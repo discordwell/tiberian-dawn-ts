@@ -20,7 +20,7 @@
 
 import {
   ACTION_ATTACK, ACTION_CAPTURE, ACTION_ENTER, ACTION_MOVE, ACTION_NONE, ACTION_SABOTAGE, ACTION_SELF, AIRCRAFT_TRANSPORT, ANIM_ART_EXP1, ANIM_CHEM_BALL,
-  ANIM_NAPALM1, CLOAKED, CONQUER_PATH_MAX, DIR_S, DO_CRAWL, DO_EXPLOSION2_DEATH, DO_EXPLOSION_DEATH, DO_FIRE_DEATH, DO_FIRE_PRONE, DO_FIRE_WEAPON, DO_GESTURE1,
+  ANIM_NAPALM1, CLOAKED, CONQUER_PATH_MAX, DIR_N, DIR_S, DO_CRAWL, DO_EXPLOSION2_DEATH, DO_EXPLOSION_DEATH, DO_FIRE_DEATH, DO_FIRE_PRONE, DO_FIRE_WEAPON, DO_GESTURE1,
   DO_GESTURE2, DO_GET_UP, DO_GRENADE_DEATH, DO_GUN_DEATH, DO_IDLE1, DO_IDLE2, DO_KICK_DEATH, DO_LIE_DOWN, DO_NOTHING, DO_ON_GUARD, DO_PRONE, DO_PUNCH_DEATH,
   DO_READY_WEAPON, DO_SALUTE1, DO_SALUTE2, DO_STAND_GUARD, DO_STAND_READY, DO_WALK, FACING_COUNT, FACING_N, FACING_NONE, FACING_NW, FEAR_ANXIOUS, FEAR_MAXIMUM,
   FEAR_PANIC, FEAR_SCARED, FIRE_CLOAKED, FIRE_ILLEGAL, FIRE_MOVING, FIRE_OK, FIRE_REARM, FootClass_PATH_RETRY, G, GAME_NORMAL, HOUSE_GOOD, HOUSE_NONE,
@@ -274,7 +274,7 @@ export class InfantryClass extends FootClass {
     }
   }
 
-  override Unlimbo(coord: number, facing: number): boolean {
+  override Unlimbo(coord: number, facing: number = DIR_N): boolean {
     /*
     **	Make sure that the infantry start in a legal position on the map.
     */
@@ -507,7 +507,7 @@ export class InfantryClass extends FootClass {
     super.Assign_Mission(order)
   }
 
-  override Fire_At(target: number, which: number): BulletClass | null {
+  override Fire_At(target: number, which: number = 0): BulletClass | null {
     this.IsFiring = false
 
     const bullet = super.Fire_At(target, which)
@@ -667,7 +667,7 @@ export class InfantryClass extends FootClass {
     return Build_Target(KIND_INFANTRY, Infantry.ID(this))
   }
 
-  override Can_Fire(target: number, which: number): number {
+  override Can_Fire(target: number, which: number = 0): number {
     /*
     **	Don't allow firing if the turret is not ready.
     */
@@ -753,7 +753,7 @@ export class InfantryClass extends FootClass {
     return super.Receive_Message(from, message, param)
   }
 
-  override Rearm_Delay(second: boolean): number {
+  override Rearm_Delay(second: boolean = true): number {
     return super.Rearm_Delay(second)
   }
 
@@ -1773,7 +1773,7 @@ export class InfantryClass extends FootClass {
     this.Assign_Mission(order)
   }
 
-  override Scatter(threat: number, forced: boolean = false): void {
+  override Scatter(threat: number = 0, forced: boolean = false): void {
     /*
     **	A unit that is in the process of going somewhere will never scatter.
     */
