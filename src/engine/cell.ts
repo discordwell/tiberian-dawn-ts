@@ -28,13 +28,14 @@ import {
   OVERLAY_NONE, OVERLAY_SANDBAG_WALL, OVERLAY_STEEL_CRATE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, ObjectClass, OverlayTypeClass, Pixel_To_Lepton, RTTI_AIRCRAFT, RTTI_BUILDING, RTTI_INFANTRY,
   RTTI_SPECIAL, RTTI_TERRAIN, RTTI_UNIT, Random_Pick, SMUDGE_NONE, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, STRUCTF_CONST, STRUCTF_REFINERY, STRUCT_POWER, STRUCT_REFINERY,
   SmudgeTypeClass, Special, StoppingCoordAbs, TBLACK, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, UNITF_HARVESTER, UNITF_MCV, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MCV,
-  UNIT_VICE, UnitClass, UnitTypeClass, UnitTypeClass_TIBERIUM_STEP, Untranslated, WARHEAD_FIRE, WARHEAD_HE, XY_Coord, type BuildingClass, type FootClass, type InfantryClass, type TechnoClass, type TerrainClass, type TriggerClass,
+  UNIT_VICE, UnitClass, UnitTypeClass, UnitTypeClass_TIBERIUM_STEP, Untranslated, WARHEAD_FIRE, WARHEAD_HE, XY_Coord, type BuildingClass, type FootClass, type InfantryClass,
+  type TechnoClass, type TerrainClass, type TriggerClass,
 } from './all.ts'
 
 // The bits of Flag, the C++ union with `Occupy`. Bits 0 to 4 are the five places for infantry: center, NW, NE, SW, SE.
 const OCCUPY_VEHICLE = 0x20 // Reserved for vehicle occupation.
 const OCCUPY_MONOLITH = 0x40 // Some immovable blockage is in cell.
-const OCCUPY_BUILDING = 0x80 // A building of some time (usually blocks movement).
+const OCCUPY_BUILDING = 0x80 // A building of some type (usually blocks movement).
 
 /** Beside the cell in the four directions of a wall, and the cell itself last. */
 const _offsets: readonly number[] = [FACING_N, FACING_E, FACING_S, FACING_W, FACING_NONE]
