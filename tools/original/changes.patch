@@ -1,0 +1,472 @@
+diff --git a/SDLLIB/file.cpp b/SDLLIB/file.cpp
+index 7e3cdd9..5cf5502 100644
+--- a/SDLLIB/file.cpp
++++ b/SDLLIB/file.cpp
+@@ -256,6 +256,6 @@ uint64_t Disk_Space_Available()
+     if(statvfs(path, &fsbuf) < 0)
+         return 0;
+ 
+-    return fsbuf.f_bavail * fsbuf.f_bsize;
++    return (uint64_t)fsbuf.f_bavail * fsbuf.f_bsize;	// cut to 32 bits, it now and then left less than the game asks for
+ }
+ #endif
+\ No newline at end of file
+diff --git a/SDLLIB/misc.cpp b/SDLLIB/misc.cpp
+index b8cfd77..838e762 100644
+--- a/SDLLIB/misc.cpp
++++ b/SDLLIB/misc.cpp
+@@ -1,10 +1,10 @@
+-#include <random>
+ #include <stddef.h>
+ #include <stdio.h>
+ #include <stdint.h>
+ #include <stdlib.h>
+ 
+ #include "misc.h"
++#include "../TD/judge.h"
+ #include "timer.h"
+ #include "ww_win.h"
+ 
+@@ -12,7 +12,7 @@ SurfaceMonitorClass	AllSurfaces;
+ 
+ extern "C"
+ {
+-long RandNumb;
++long RandNumb = 0x12349876;
+ }
+ 
+ void (*Misc_Focus_Loss_Function)(void);
+@@ -168,18 +168,31 @@ int Confine_Rect(int *x, int *y, int dw, int dh, int width, int height)
+     return ret;
+ }
+ 
+-// these are used by TD
+-static std::minstd_rand IRandomEngine; // use something simple like rand()
++// These are used by TD. They are those of WIN32LIB/MISC (IRANDOM.CPP and RANDOM.ASM) again: the port to SDL had others, which play another game.
+ 
+-static int Get_Random_Mask(unsigned int maxval)
++// rand() of the C library that the original was built with. It has a name of its own here, so that nothing else moves it.
++uint32_t RandNext = 1;
++
++static int Watcom_Rand()
+ {
+-    // original asm did something using bsr but I can't be bothered
+-    maxval |= maxval >> 1;
+-    maxval |= maxval >> 2;
+-    maxval |= maxval >> 4;
+-    maxval |= maxval >> 8;
+-    maxval |= maxval >> 16;
+-    return maxval;
++    RandNext = RandNext * 1103515245u + 12345u;
++    Judge_Draw(0, RandNext);
++    return (RandNext >> 16) & 0x7FFF;
++}
++
++int Get_Random_Mask(int maxval)
++{
++    unsigned mask = maxval;
++    if(!mask)
++        return 1;	// so a range of one number draws until the lowest bit is 0
++    if(mask >> 31)
++        return 0;	// the shift by 32 bits is none
++    mask |= mask >> 1;
++    mask |= mask >> 2;
++    mask |= mask >> 4;
++    mask |= mask >> 8;
++    mask |= mask >> 16;
++    return mask;
+ }
+ 
+ int IRandom(int minval, int maxval)
+@@ -195,36 +208,37 @@ int IRandom(int minval, int maxval)
+ 
+ 	mask = Get_Random_Mask(maxval - minval);
+ 
+-	while( (num = (IRandomEngine() & mask) + minval) > maxval ) ;
++	while( (num = (Watcom_Rand() & mask) + minval) > maxval ) ;
++	Judge_Pick(minval, maxval, num);
+ 	return(num);
+ }
+ 
+ void IRandom_Seed(int seed)
+ {
+-    IRandomEngine.seed(seed);
++    RandNext = seed;	// srand()
+ }
+ 
+ uint8_t Random()
+ {
+-    // mmm
+     auto r = (uint8_t *)&RandNumb;
+ 
+-    uint8_t tmp = r[0] >> 1;
+-    int c = tmp & 1;
+-    tmp >>= 1;
+-
+-    int c1 = r[2] & 0x80;
+-    r[2] = r[2] << 1 | c;
++    // shr al,1 twice, and rcl twice: the carry goes from one byte into the next
++    uint8_t al = r[0] >> 1;
++    int carry = al & 1;
++    al >>= 1;
+ 
+-    int c2 = r[1] & 0x80;
+-    r[1] = r[1] << 1 | c1 >> 7;
++    int out = r[2] >> 7;
++    r[2] = r[2] << 1 | carry;
++    carry = out;
+ 
+-    tmp = tmp - ((RandNumb & 0xFF) + (1 - c2));
+-    int c3 = tmp & 1;
+-    tmp >>= 1;
++    out = r[1] >> 7;
++    r[1] = r[1] << 1 | carry;
++    carry = !out;		// cmc
+ 
+-    r[0] = r[0] >> 1 | c3 << 7;
++    al = al - r[0] - carry;	// sbb
++    r[0] = r[0] >> 1 | (al & 1) << 7;	// shr al,1 and rcr
+ 
++    Judge_Draw(1, RandNumb);
+     return r[0] ^ r[1];
+ }
+ 
+diff --git a/TD/CMakeLists.txt b/TD/CMakeLists.txt
+index 78cd053..a052f40 100644
+--- a/TD/CMakeLists.txt
++++ b/TD/CMakeLists.txt
+@@ -66,6 +66,7 @@ add_executable(tdsdl WIN32
+ 	interpal.cpp
+ 	intro.cpp
+ 	iomap.cpp
++	judge.cpp
+ 	ioobj.cpp
+ 	ipx.cpp
+ 	ipxaddr.cpp
+@@ -186,6 +187,9 @@ target_link_libraries(tdsdl PRIVATE port sdllib vqa32)
+ 
+ install(TARGETS tdsdl)
+ 
++# it reads members that the game keeps private
++set_source_files_properties(judge.cpp PROPERTIES COMPILE_OPTIONS -fno-access-control)
++
+ if(EMSCRIPTEN)
+ 	set_target_properties(tdsdl PROPERTIES
+ 		SUFFIX ".html"
+diff --git a/TD/conquer.cpp b/TD/conquer.cpp
+index 3a4c1d1..d2eb35d 100644
+--- a/TD/conquer.cpp
++++ b/TD/conquer.cpp
+@@ -74,6 +74,7 @@
+ #endif
+ 
+ #include  "ccdde.h"
++#include	"judge.h"
+ 
+ #define SHAPE_TRANS		0x40
+ 
+@@ -1427,6 +1428,7 @@ static void Sync_Delay(void)
+ 	**	This accumulates into a running histogram of performance.
+ 	*/
+ 	SpareTicks += FrameTimer.Time();
++	FrameTimer.Set(0);		// no waiting here
+ 	while (FrameTimer.Time()) {
+ 		Color_Cycle();
+ 		Call_Back();
+@@ -1536,6 +1538,8 @@ bool Main_Loop()
+ 		FrameTimer.Set(Options.GameSpeed);
+ 	}
+ 
++	Judge_Orders();
++
+ 	/*
+ 	**	Update the display, unless we're inside a dialog.
+ 	*/
+@@ -1600,6 +1604,8 @@ bool Main_Loop()
+ 	*/
+ 	Queue_AI();
+ 
++	Judge_Tick();
++
+ // Heap_Dump_Check( "After Queue_AI" );
+ 
+ 	/*
+@@ -2318,6 +2324,8 @@ extern void Suspend_Audio_Thread(void);
+ extern void Resume_Audio_Thread(void);
+ void Play_Movie(char const * name, ThemeType theme, bool clrscrn)
+ {
++	return;				// nobody watches it here
++
+ 	/*
+ 	** Don't play movies in editor mode
+ 	*/
+diff --git a/TD/coord.cpp b/TD/coord.cpp
+index 6a1699c..d22b6c3 100644
+--- a/TD/coord.cpp
++++ b/TD/coord.cpp
+@@ -556,7 +556,7 @@ void Move_Point(short &x, short &y, register DirType dir, unsigned short distanc
+ unsigned int Cardinal_To_Fixed(unsigned base, unsigned cardinal)
+ {
+ 	if(!base)
+-		return 0xFFFF;
++		return cardinal;	// as the #pragma in the first release's jshell.h does
+ 
+ 	return (cardinal << 8) / base;
+ }
+diff --git a/TD/face.cpp b/TD/face.cpp
+index 30441f0..b96bcbb 100644
+--- a/TD/face.cpp
++++ b/TD/face.cpp
+@@ -149,79 +149,33 @@ DirType Desired_Facing8(int x1, int y1, int x2, int y2)
+  *=============================================================================================*/
+ DirType Desired_Facing256(int srcx, int srcy, int dstx, int dsty)
+ {
+-	int composite=0;		// Facing built from intermediate calculations.
+-
+-	/*
+-	**	Fetch the absolute X difference. This also gives a clue as
+-	**	to which hemisphere the direction lies.
+-	*/
++	// What was here is Red Alert's. This game used the library's assembly (WIN32LIB/MISC/FACINGFF.ASM), and this is what that does.
++	int composite = 0;
+ 	int xdiff = dstx - srcx;
+ 	if (xdiff < 0) {
+-		composite |= 0x00C0;
++		composite = 0x00C0;
+ 		xdiff = -xdiff;
+ 	}
+-
+-	/*
+-	**	Fetch the absolute Y difference. This clarifies the exact
+-	**	quadrant that the direction lies.
+-	*/
+ 	int ydiff = srcy - dsty;
+ 	if (ydiff < 0) {
+ 		composite ^= 0x0040;
+ 		ydiff = -ydiff;
+ 	}
+-
+-	/*
+-	**	Bail early if the coordinates are the same. This check also
+-	**	has the added bonus of ensuring that checking for division
+-	**	by zero is not needed in the following section.
+-	*/
+-	if (xdiff == 0 && ydiff == 0) return(DirType(0xFF));
+-
+-	/*
+-	**	Determine which of the two direction offsets it bigger. The
+-	**	offset direction that is bigger (X or Y) will indicate which
+-	**	orthogonal direction the facing is closer to.
+-	*/
+-	unsigned bigger;
+-	unsigned smaller;
+-	if (xdiff < ydiff) {
++	int adder = (composite & 0x0040) ^ 0x0040;
++	unsigned smaller = ydiff;
++	unsigned bigger = xdiff;
++	if (smaller >= bigger) {
+ 		smaller = xdiff;
+ 		bigger = ydiff;
+-	} else {
+-		smaller = ydiff;
+-		bigger = xdiff;
+-	}
+-
+-	/*
+-	**	Now that the quadrant is known, we need to determine how far
+-	**	from the orthogonal directions, the facing lies. This value
+-	**	is calculated as a ratio from 0 (matches orthogonal) to 31
+-	**	(matches diagonal).
+-	*/
+-	//lint -e414		Division by zero cannot occur here.
+-	int frac = (smaller * 32U) / bigger;
+-
+-	/*
+-	**	Given the quadrant and knowing whether the facing is closer
+-	**	to the X or Y axis, we must make an adjustment toward the
+-	**	subsequent quadrant if necessary.
+-	*/
+-	int adder = (composite & 0x0040);
+-	if (xdiff > ydiff) {
+ 		adder ^= 0x0040;
+ 	}
+-	if (adder) {
+-		frac = (adder - frac)-1;
+-	}
+-
+-	/*
+-	**	Integrate the fraction value into the quadrant.
+-	*/
+-	composite += frac;
+ 
+-	/*
+-	**	Return with the final facing value.
+-	*/
+-	return(DirType(composite & 0x00FF));
++	// It gives up precision until the bigger one fits into a byte, unless the smaller one does not.
++	while (smaller < 256 && bigger >= 256) {
++		bigger >>= 1;
++		smaller >>= 1;
++	}
++	int frac = (bigger ? (smaller << 8) / bigger : 0xFFFFFFFF) >> 3;
++	if (adder) frac = adder - 1 - frac;
++	return(DirType((composite + frac) & 0x00FF));
+ }
+diff --git a/TD/init.cpp b/TD/init.cpp
+index 2d1d2e3..af5e7f9 100644
+--- a/TD/init.cpp
++++ b/TD/init.cpp
+@@ -44,6 +44,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include	"function.h"
++#include	"judge.h"
+ #include	"loaddlg.h"
+ #include	"tcpip.h"
+ #ifndef PORTABLE
+@@ -907,6 +908,9 @@ bool Select_Game(bool fade)
+ 			Set_Logic_Page(SeenBuff);
+ 		}
+ 
++		// The mission is given, so there is no menu.
++		Judge_Select_Game();
++		process = false;
+ 
+ 		while (process) {
+ 
+@@ -1661,7 +1665,7 @@ bool Select_Game(bool fade)
+ 		if (Debug_Map) {
+ 			Set_Scenario_Name(ScenarioName, Scenario, ScenPlayer, ScenDir, SCEN_VAR_A);
+ 		} else {
+-			Set_Scenario_Name(ScenarioName, Scenario, ScenPlayer, ScenDir);
++			Set_Scenario_Name(ScenarioName, Scenario, ScenPlayer, ScenDir, ScenVar);	// the variation is given too, and not drawn
+ 		}
+ 
+ 		/*
+diff --git a/TD/msgbox.cpp b/TD/msgbox.cpp
+index 98134b9..8c0bec0 100644
+--- a/TD/msgbox.cpp
++++ b/TD/msgbox.cpp
+@@ -38,6 +38,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include	"function.h"
++#include	"judge.h"
+ #include	"msgbox.h"
+ #include "gadget.h"
+ 
+@@ -78,6 +79,8 @@ CCMessageBox::CCMessageBox(int caption, bool pict) : Caption(caption), IsPicture
+ #define	BUTTON_FLAG	0x8000
+ int CCMessageBox::Process(const char *msg, const char *b1txt, const char *b2txt, const char *b3txt, bool preserve)
+ {
++	Judge_Message(msg);
++
+ #define BUFFSIZE (511)
+ //#define BUFFSIZE (255)
+ 	char buffer[BUFFSIZE];
+diff --git a/TD/rand.cpp b/TD/rand.cpp
+index ffb0e87..caec0d2 100644
+--- a/TD/rand.cpp
++++ b/TD/rand.cpp
+@@ -36,6 +36,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include "function.h"
++#include "judge.h"
+ 
+ int SimRandIndex = 0;
+ 
+@@ -84,6 +85,7 @@ int Sim_Random(void)
+ 
+ 	((unsigned char&)SimRandIndex)++;
+ //	SimRandIndex &= 0xff;
++	Judge_Draw(2, SimRandIndex);
+ 	return(_randvals[SimRandIndex]);
+ }
+ 
+diff --git a/TD/scenario.cpp b/TD/scenario.cpp
+index 683ab80..0674da2 100644
+--- a/TD/scenario.cpp
++++ b/TD/scenario.cpp
+@@ -675,6 +675,8 @@ void Do_Restart(void)
+  *=============================================================================================*/
+ bool Restate_Mission(char const * name, int button1, int button2)
+ {
++	return(false);		// nobody reads it here
++
+ 	if (name) {
+ #ifdef JAPANESE
+ 		char fname[14];
+diff --git a/TD/startup.cpp b/TD/startup.cpp
+index 87354cc..a8896a1 100644
+--- a/TD/startup.cpp
++++ b/TD/startup.cpp
+@@ -39,6 +39,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include	"function.h"
++#include	"judge.h"
+ #ifdef WIN32
+ #ifndef PORTABLE
+ #include 	<windows.h>
+@@ -255,10 +256,12 @@ int main(int argc, char * argv[])
+ 	**	Change directory to the where the executable is located. Handle the
+ 	**	case where there is no path attached to argv[0].
+ 	*/
+-	char drive[_MAX_DRIVE];
+ 	char path[_MAX_PATH];
+-	unsigned drivecount;
+-	_splitpath(argv[0], drive, path, NULL, NULL);
++
++	// It takes the options and changes to a folder with the data.
++	Judge_Command_Line(argc, argv);
++	argc = 1;
++	strcpy(path, ".");
+ #ifndef PORTABLE
+ 	if (!drive[0]) {
+ 		unsigned olddrive;
+@@ -549,7 +552,7 @@ int main(int argc, char * argv[])
+ 			**	configuration file says "no", then don't run the intro.
+ 			*/
+ 			char tempbuff[5];
+-			WWGetPrivateProfileString("Intro", "PlayIntro", "Yes", tempbuff, 4, buffer);
++			WWGetPrivateProfileString("Intro", "PlayIntro", "No", tempbuff, 4, buffer);
+ 			if ((stricmp(tempbuff, "No") == 0) || SpawnedFromWChat) {
+ 				Special.IsFromInstall = false;
+ 			}else{
+diff --git a/TD/trigger.cpp b/TD/trigger.cpp
+index 2eb1488..0d75449 100644
+--- a/TD/trigger.cpp
++++ b/TD/trigger.cpp
+@@ -59,6 +59,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include "function.h"
++#include "judge.h"
+ 
+ static void Do_All_To_Hunt(void);
+ 
+@@ -411,6 +412,7 @@ bool TriggerClass::Spring(EventType event, ObjectClass *obj)
+ 	/*
+ 	**	Otherwise, take an appropriate action.
+ 	*/
++	Judge_Spring(this);
+ 	bool success = true;
+ 	TriggerClass * trig = NULL;
+ 	switch (Action) {
+@@ -607,6 +609,7 @@ bool TriggerClass::Spring(EventType event, CELL cell)
+ 	/*
+ 	**	Otherwise, take an appropriate action.
+ 	*/
++	Judge_Spring(this);
+ 	bool success = true;
+ 	TriggerClass * trig = NULL;
+ 	int index;
+@@ -797,6 +800,7 @@ bool TriggerClass::Spring(EventType event, HousesType house, long data)
+ 	/*
+ 	**	The trigger has gone off; take appropriate action
+ 	*/
++	Judge_Spring(this);
+ 	bool success = true;
+ 	TriggerClass * trig = NULL;
+ 	switch (Action) {

@@ -1,0 +1,839 @@
+/*
+**	Command & Conquer(tm)
+**	Copyright 2025 Electronic Arts Inc.
+**
+**	This program is free software: you can redistribute it and/or modify
+**	it under the terms of the GNU General Public License as published by
+**	the Free Software Foundation, either version 3 of the License, or
+**	(at your option) any later version.
+**
+**	This program is distributed in the hope that it will be useful,
+**	but WITHOUT ANY WARRANTY; without even the implied warranty of
+**	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+**	GNU General Public License for more details.
+**
+**	You should have received a copy of the GNU General Public License
+**	along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+// Not part of the original. Starts a mission without menus, gives it orders from a file and writes its record.
+// The record's format is in judge/format.ts. Everything here only reads the game, except the orders and -fault.
+
+#include "function.h"
+#include "judge.h"
+#include <SDL.h>
+#include <dirent.h>
+#include <limits.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <algorithm>
+#include <string>
+#include <type_traits>
+#include <vector>
+
+extern uint32_t RandNext;
+extern "C" long RandNumb;
+extern int SimRandIndex;
+
+static char const *Mission = "SCG01EA";
+static int Level = 1;						// 0 easy, 1 normal, 2 hard
+static int Ticks = 5000;
+static int DetailTick = -2, DetailLast = -2;
+static int DetailCell = -1;				// the one cell that is watched
+static int FaultTick = -2;
+static std::vector<std::string> Fault;		// "draw", or KIND id
+static std::string Folder;					// where the game runs, with links to the data
+static FILE *Record;
+static FILE *Detail;
+
+static int Draws[3];						// steps of each generator since the last tick was written
+static std::string Events;
+static bool Watching;						// Main_Loop is inside the tick that -detail names
+
+struct OrderType {
+	int Tick;
+	std::vector<std::string> Word;
+};
+static std::vector<OrderType> Orders;
+
+// The files of a folder
+static std::vector<std::string> Files(std::string const &folder)
+{
+	std::vector<std::string> names;
+	DIR *dir = opendir(folder.c_str());
+	while (dirent *entry = dir ? readdir(dir) : NULL) {
+		if (entry->d_name[0] != '.') names.push_back(entry->d_name);
+	}
+	if (dir) closedir(dir);
+	std::sort(names.begin(), names.end());
+	return(names);
+}
+
+static void Finish(int code)
+{
+	if (Record) fclose(Record);
+	if (Detail) fclose(Detail);
+	fflush(stdout);
+	if (!Folder.empty()) {
+		for (std::string const &name : Files(Folder)) unlink((Folder + "/" + name).c_str());
+		rmdir(Folder.c_str());
+	}
+	_exit(code);
+}
+
+static void Fail(char const *why, char const *what)
+{
+	fprintf(stderr, "judge: %s: %s (%s, tick %ld)\n", why, what ? what : "", Mission, Frame);
+	Finish(3);
+}
+
+
+/*
+**	What is recorded of each object. A field has the name that it has in the C++. GET takes a member, FIELD a name and what it is. Each Read() runs with
+**	Names to learn the fields, and then with Values, which alone looks at the object.
+*/
+
+struct Names {
+	std::vector<std::string> List;
+	template<class T> void operator()(std::string const &name, T const &) {List.push_back(name);}
+};
+
+struct Values {
+	int *At;
+	template<class T> void operator()(char const *, T const &get) {*At++ = get();}
+};
+
+#define FIELD(name, what) row(name, [&]() -> int {return(Value(what));})
+#define GET(member) FIELD(#member, o->member)
+// A counter that goes down by one in each tick. It is the frame at which it runs out, so that it stands still while it counts
+#define COUNT(member) FIELD(#member, o->member ? (int)Frame + (int)o->member : 0)
+
+template<class T> static typename std::enable_if<!std::is_pointer<T>::value && !std::is_class<T>::value, int>::type Value(T value) {return((int)value);}
+static int Value(TCountDownTimerClass const &timer)
+{
+	int left = timer.Time();
+	return(left ? (int)Frame + left : 0);
+}
+
+template<class T> static int Place(TFixedIHeapClass<T> const &heap, void const *object)
+{
+	long const at = (char const *)object - (char const *)heap.Buffer;
+	return(object && at >= 0 && at < (long)heap.TotalCount * heap.Size ? at / heap.Size : -1);
+}
+
+// Which object it is, as a TARGET. It may be gone, so nothing in it is read. -1 is one outside the heaps, 0 none
+static int Value(ObjectClass const *object)
+{
+	int id;
+	if (!object) return(TARGET_NONE);
+	if ((id = Place(Units, object)) >= 0) return(Build_Target(KIND_UNIT, id));
+	if ((id = Place(Infantry, object)) >= 0) return(Build_Target(KIND_INFANTRY, id));
+	if ((id = Place(Buildings, object)) >= 0) return(Build_Target(KIND_BUILDING, id));
+	if ((id = Place(Aircraft, object)) >= 0) return(Build_Target(KIND_AIRCRAFT, id));
+	if ((id = Place(Terrains, object)) >= 0) return(Build_Target(KIND_TERRAIN, id));
+	if ((id = Place(Anims, object)) >= 0) return(Build_Target(KIND_ANIMATION, id));
+	if ((id = Place(Bullets, object)) >= 0) return(Build_Target(KIND_BULLET, id));
+	return(-1);
+}
+
+// These are the place in the heap, or -1
+static int Value(TriggerClass const *trigger) {return(Place(Triggers, trigger));}
+static int Value(TeamClass const *team) {return(Place(Teams, team));}
+static int Value(TeamTypeClass const *type) {return(Place(TeamTypes, type));}
+static int Value(FactoryClass const *factory) {return(Place(Factories, factory));}
+
+// And these the number of the type
+static int Value(HouseTypeClass const *type) {return(type ? type->House : HOUSE_NONE);}
+static int Value(HouseClass const *house) {return(house ? house->Class->House : HOUSE_NONE);}
+template<class T> static int Type(T const *type) {return(type ? type->Type : -1);}
+
+// Many numbers as one, for what differs seldom and is too long to be written
+template<class T> static int Hash(T const *list, int count)
+{
+	uint32_t hash = 0;
+	for (int i = 0; i < count; i++) hash = hash * 31 + (uint32_t)Value(list[i]);
+	return((int)hash);
+}
+
+template<class R> static void Read_Stage(StageClass *o, R &row)
+{
+	GET(Stage); COUNT(StageTimer); GET(Rate);
+}
+
+template<class R, class T> static void Read_Object(T *o, R &row)
+{
+	FIELD("Class", Type(o->Class));
+	GET(Coord); GET(Strength); GET(IsInLimbo); GET(IsDown); GET(IsToDamage); GET(IsSelected); GET(IsAnimAttached); GET(Next); GET(Trigger);
+}
+
+template<class R, class T> static void Read_Techno(T *o, R &row)
+{
+	Read_Object(o, row);
+	GET(House); GET(Mission); GET(SuspendedMission); GET(MissionQueue); GET(Status); FIELD("Timer", o->MissionClass::Timer); GET(LastMessage); GET(Radio);
+	GET(IsTickedOff); GET(IsCloakable); GET(IsLeader); GET(IsALoaner); GET(IsLocked); GET(IsInRecoilState); GET(IsTethered); GET(IsOwnedByPlayer);
+	GET(IsDiscoveredByPlayer); GET(IsDiscoveredByComputer); GET(IsALemon); GET(IsSecondShot);
+	GET(Cloak); GET(CloakingDevice.Stage); COUNT(CloakingDevice.StageTimer); GET(CloakingDevice.Rate);
+	GET(TarCom); GET(SuspendedTarCom); GET(PrimaryFacing.CurrentFacing); GET(PrimaryFacing.DesiredFacing);
+	COUNT(Arm); GET(Ammo); GET(PurchasePrice); GET(FlashCount); GET(Quantity); GET(CargoHold); GET(Kills);
+	GET(State); GET(Stages); GET(Control.Stage); COUNT(Control.StageTimer); GET(Control.Rate);
+	Read_Stage(o, row);
+}
+
+template<class R, class T> static void Read_Foot(T *o, R &row)
+{
+	Read_Techno(o, row);
+	GET(IsInitiated); GET(IsNewNavCom); GET(IsPlanningToLook); GET(IsDeploying); GET(IsFiring); GET(IsRotating); GET(IsDriving); GET(IsUnloading);
+	GET(Speed); GET(ArchiveTarget); GET(NavCom); GET(SuspendedNavCom); GET(Team); GET(Group); GET(Member);
+	GET(Path[0]); GET(Path[1]); GET(Path[2]); GET(Path[3]); GET(Path[4]); GET(Path[5]); GET(Path[6]); GET(Path[7]); GET(Path[8]);
+	GET(PathDelay); GET(TryTryAgain); GET(BaseAttackTimer); GET(HeadToCoord);
+}
+
+template<class R> static void Read(AircraftClass *o, R &row)
+{
+	Read_Foot(o, row);
+	GET(SecondaryFacing.CurrentFacing); GET(SecondaryFacing.DesiredFacing); GET(IsLanding); GET(IsTakingOff); GET(IsHoming); GET(IsHovering);
+	GET(Jitter); GET(Altitude); GET(SightTimer); GET(AttacksRemaining); GET(SpeedAccum); GET(SpeedAdd);
+}
+
+template<class R> static void Read(AnimClass *o, R &row)
+{
+	Read_Object(o, row);
+	Read_Stage((StageClass *)o, row);
+	GET(Object); GET(Owner); GET(Loops); GET(IsToDelete); GET(IsBrandNew); GET(IsAlternate); GET(IsInvisible); COUNT(Delay); GET(Accum);
+}
+
+template<class R> static void Read(BuildingClass *o, R &row)
+{
+	Read_Techno(o, row);
+	GET(Factory); GET(ActLike); GET(IsReadyToCommence); GET(IsRepairing); GET(IsWrenchVisible); GET(IsGoingToBlow); GET(IsSurvivorless); GET(IsCharging);
+	GET(IsCharged); GET(IsCaptured); GET(CountDown); GET(BState); GET(QueueBState); GET(WhoLastHurtMe); GET(WhomToRepay); GET(LastStrength); GET(PlacementDelay);
+}
+
+template<class R> static void Read(BulletClass *o, R &row)
+{
+	Read_Object(o, row);
+	GET(Payback); GET(PrimaryFacing.CurrentFacing); GET(PrimaryFacing.DesiredFacing); GET(IsInaccurate); GET(IsToAnimate); GET(Altitude); GET(Riser);
+	GET(TarCom); GET(IsLocked); GET(SpeedAccum); GET(SpeedAdd); COUNT(Timer); COUNT(Arming); GET(HeadTo); GET(Proximity);
+}
+
+template<class R> static void Read(InfantryClass *o, R &row)
+{
+	Read_Foot(o, row);
+	GET(Doing); GET(Comment); GET(IsTechnician); GET(IsStoked); GET(IsProne); GET(IsBoxing); GET(Fear);
+}
+
+template<class R> static void Read(TerrainClass *o, R &row)
+{
+	Read_Object(o, row);
+	Read_Stage(o, row);
+	GET(IsOnFire); GET(IsCrumbling); GET(IsBlossoming); GET(IsBarnacled); GET(IsSporing);
+}
+
+template<class R> static void Read(UnitClass *o, R &row)
+{
+	Read_Foot(o, row);
+	GET(Tiberium); GET(IsHarvesting); GET(IsReturning); GET(IsTurretLockedDown); GET(IsOnShortTrack); GET(SpeedAccum); GET(TrackNumber); GET(TrackIndex);
+	GET(Reload); GET(SecondaryFacing.CurrentFacing); GET(SecondaryFacing.DesiredFacing); GET(Flagged);
+}
+
+template<class R> static void Read(FactoryClass *o, R &row)
+{
+	Read_Stage((StageClass *)o, row);
+	GET(House); GET(Object); GET(SpecialItem); GET(IsSuspended); GET(IsDifferent); GET(Balance); GET(OriginalBalance);
+}
+
+template<class R> static void Read(TeamClass *o, R &row)
+{
+	GET(Class); GET(House); GET(IsForcedActive); GET(IsHasBeen); GET(IsFullStrength); GET(IsUnderStrength); GET(IsReforming); GET(IsLagging); GET(IsAltered);
+	GET(IsMoving); GET(IsNextMission); GET(Suspended); GET(Center); GET(ObjectiveCenter); GET(MissionTarget); GET(Target); GET(Total); GET(Risk);
+	GET(SuspendTimer); GET(CurrentMission); GET(TimeOut); GET(Member);
+	GET(Quantity[0]); GET(Quantity[1]); GET(Quantity[2]); GET(Quantity[3]); GET(Quantity[4]);
+}
+
+template<class R> static void Read(TeamTypeClass *o, R &row)
+{
+	GET(IsRoundAbout); GET(IsLearning); GET(IsSuicide); GET(IsAutocreate); GET(IsMercenary); GET(IsPrebuilt); GET(IsReinforcable); GET(IsTransient);
+	GET(RecruitPriority); GET(InitNum); GET(MaxAllowed); GET(Fear); GET(House); GET(MissionCount); GET(ClassCount);
+	FIELD("Number", TeamClass::Number[TeamTypes.ID(o)]); FIELD("Success", TeamClass::Success[TeamTypes.ID(o)]);
+}
+
+template<class R> static void Read(TriggerClass *o, R &row)
+{
+	GET(Team); GET(IsPersistant); GET(AttachCount); GET(Event); GET(Action); GET(House); GET(Data); GET(DataCopy);
+}
+
+#define SUPER(weapon) GET(weapon.IsPresent); GET(weapon.IsOneTime); GET(weapon.IsReady); GET(weapon.IsSuspended); GET(weapon.Control); \
+	GET(weapon.OldStage); GET(weapon.SuspendTime); GET(weapon.RechargeTime)
+
+template<class R> static void Read(HouseClass *o, R &row)
+{
+	GET(Class); GET(ActLike); GET(IsActive); GET(IsHuman); GET(IsStarted); GET(IsAlerted); GET(IsDiscovered); GET(IsMaxedOut); GET(IsDefeated); GET(IsToDie);
+	GET(IsToWin); GET(IsToLose); GET(IsCivEvacuated); GET(IsRecalcNeeded); GET(IsVisionary); GET(IsAirstrikePending); GET(NukePieces); GET(IsFreeHarvester);
+	GET(FreeHarvester); SUPER(IonCannon); SUPER(AirStrike); SUPER(NukeStrike); GET(JustBuilt); GET(Blockage); GET(AlertTime); GET(BorrowedTime);
+	GET(BScan); GET(ActiveBScan); GET(NewBScan); GET(NewActiveBScan); GET(UScan); GET(ActiveUScan); GET(NewUScan); GET(NewActiveUScan);
+	GET(IScan); GET(ActiveIScan); GET(NewIScan); GET(NewActiveIScan); GET(AScan); GET(ActiveAScan); GET(NewAScan); GET(NewActiveAScan);
+	GET(CreditsSpent); GET(HarvestedCredits); GET(CurUnits); GET(CurBuildings); GET(MaxUnit); GET(MaxBuilding); GET(Tiberium); GET(Credits);
+	GET(InitialCredits); GET(Capacity); GET(Resigned); GET(IGaveUp); GET(AircraftFactories); GET(InfantryFactories); GET(UnitFactories);
+	GET(BuildingFactories); GET(SpecialFactories); GET(Power); GET(Drain); GET(Edge); GET(AircraftFactory); GET(InfantryFactory); GET(UnitFactory);
+	GET(BuildingFactory); GET(SpecialFactory); GET(FlagLocation); GET(FlagHome); GET(RemapColor); FIELD("UnitsKilled", Hash(o->UnitsKilled, HOUSE_COUNT));
+	GET(UnitsLost); FIELD("BuildingsKilled", Hash(o->BuildingsKilled, HOUSE_COUNT)); GET(BuildingsLost); GET(WhoLastHurtMe);
+	FIELD("Regions", Hash(&o->Regions[0].Threat, MAP_TOTAL_REGIONS)); GET(BlitzTime); GET(NukeDest); GET(Allies); GET(DamageTime); GET(TeamTime);
+	GET(TriggerTime); GET(SpeakAttackDelay); GET(SpeakPowerDelay); GET(SpeakMoneyDelay); GET(SpeakMaxedDelay);
+	FIELD("HouseTriggers", HouseTriggers[o->Class->House].Count() ? Hash(&HouseTriggers[o->Class->House][0], HouseTriggers[o->Class->House].Count()) : 0);
+}
+
+template<class R> static void Read(CellClass *o, R &row)
+{
+	GET(TType); GET(TIcon); GET(Overlay); GET(OverlayData); GET(Smudge); GET(SmudgeData); GET(Land); GET(Owner); GET(InfType); GET(IsMapped); GET(IsVisible);
+	GET(IsTrigger); GET(IsWaypoint); GET(IsFlagged); FIELD("Flag", o->Flag.Composite); GET(OccupierPtr); GET(Overlapper[0]); GET(Overlapper[1]); GET(Overlapper[2]);
+}
+
+template<class R> static void Read(BaseNodeClass *o, R &row)
+{
+	GET(Type); GET(Coord);
+}
+
+template<class R> static void Read(MouseClass *o, R &row)
+{
+	FIELD("PlayerPtr", PlayerPtr); FIELD("GameSpeed", Options.GameSpeed); FIELD("Special", *(uint32_t const *)&Special); FIELD("BuildLevel", BuildLevel);
+	FIELD("ScenarioInit", ScenarioInit); FIELD("EndCountDown", EndCountDown); FIELD("CrateCount", CrateCount); FIELD("CrateTimer", CrateTimer);
+	FIELD("CrateMaker", CrateMaker); FIELD("TutorFlags[0]", TutorFlags[0]); FIELD("TutorFlags[1]", TutorFlags[1]); FIELD("SabotagedType", SabotagedType);
+	FIELD("MPlayerBlitz", MPlayerBlitz); FIELD("Overlays", Overlays.Count()); FIELD("Smudges", Smudges.Count()); FIELD("Templates", Templates.Count());
+	GET(TotalValue); GET(TiberiumScan); GET(IsForwardScan); FIELD("TiberiumGrowth", Hash(o->TiberiumGrowth, o->TiberiumGrowthCount)); GET(TiberiumGrowthCount);
+	FIELD("TiberiumSpread", Hash(o->TiberiumSpread, o->TiberiumSpreadCount)); GET(TiberiumSpreadCount); GET(TacticalCoord);
+	FIELD("NKilled", Score.NKilled); FIELD("GKilled", Score.GKilled); FIELD("CKilled", Score.CKilled); FIELD("NBKilled", Score.NBKilled);
+	FIELD("GBKilled", Score.GBKilled); FIELD("CBKilled", Score.CBKilled); FIELD("NHarvested", Score.NHarvested); FIELD("GHarvested", Score.GHarvested);
+	FIELD("CHarvested", Score.CHarvested);
+}
+
+struct KindInfo {
+	char const *Name;
+	FixedIHeapClass *Heap;					// NULL for what is no heap
+	int Slots;								// or how many there are, from 0
+	void (*Learn)(Names &row);				// NULL for a list, which has no fields
+	void (*Read)(void *object, Values &row);
+	std::vector<std::string> Field;
+	std::vector<int> Last;					// what was last seen in each slot, a row of Field.size()
+	std::vector<char> Seen;
+	std::vector<int> Order;					// the slots in use, in the order in which the game goes through them. A list: its TARGETs
+	std::vector<char> Memory;				// -detail: what the slots looked like, so that only what changed is read again
+};
+
+#define KIND(name, heap, slots, T) {name, heap, slots, [](Names &row) {Read((T *)NULL, row);}, [](void *object, Values &row) {Read((T *)object, row);}}
+#define LIST(name) {name, NULL, 0, NULL, NULL}
+
+static KindInfo Kinds[] = {
+	KIND("GAME", NULL, 1, MouseClass),
+	KIND("NODE", NULL, 0, BaseNodeClass),
+	KIND("HOUSE", &Houses, 0, HouseClass),
+	KIND("TEAMTYPE", &TeamTypes, 0, TeamTypeClass),
+	KIND("TRIGGER", &Triggers, 0, TriggerClass),
+	KIND("TEAM", &Teams, 0, TeamClass),
+	KIND("FACTORY", &Factories, 0, FactoryClass),
+	KIND("BUILDING", &Buildings, 0, BuildingClass),
+	KIND("UNIT", &Units, 0, UnitClass),
+	KIND("INFANTRY", &Infantry, 0, InfantryClass),
+	KIND("AIRCRAFT", &Aircraft, 0, AircraftClass),
+	KIND("BULLET", &Bullets, 0, BulletClass),
+	KIND("ANIM", &Anims, 0, AnimClass),
+	KIND("TERRAIN", &Terrains, 0, TerrainClass),
+	KIND("CELL", NULL, MAP_CELL_TOTAL, CellClass),
+	LIST("LOGIC"),							// the objects in the order in which they act
+	LIST("GROUND"), LIST("AIR"), LIST("TOP"),	// the layers of the map
+	LIST("SELECTED"),
+	LIST("LEFT"), LIST("RIGHT"),				// the sidebar: BuildableType * 256 + BuildableID
+};
+enum {AT_GAME, AT_NODE, AT_HOUSE, AT_TEAMTYPE, AT_CELL = 14, AT_LOGIC, AT_GROUND, AT_AIR, AT_TOP, AT_SELECTED, AT_LEFT, AT_RIGHT};
+
+static void Get_Ready(void)
+{
+	for (KindInfo &kind : Kinds) {
+		if (!kind.Learn) continue;
+		if (kind.Heap) kind.Slots = kind.Heap->TotalCount;
+		if (&kind == &Kinds[AT_NODE]) kind.Slots = Base.Nodes.Count();
+		Names names;
+		kind.Learn(names);
+		kind.Field = names.List;
+		kind.Last.resize(kind.Slots * kind.Field.size());
+		kind.Seen.resize(kind.Slots);
+	}
+}
+
+template<class T> static void Take(DynamicVectorClass<T *> const &from, std::vector<int> &order)
+{
+	for (int i = 0; i < from.Count(); i++) order.push_back(Value(from[i]));
+}
+
+static void In_Use(KindInfo const &kind, std::vector<int> &order)
+{
+	order.clear();
+	int const list = &kind - Kinds;
+	if (kind.Heap) {
+		DynamicVectorClass<void *> const &active = kind.Heap->ActivePointers;	// not Count(), which is ahead of it for a moment
+		for (int i = 0; i < active.Count(); i++) order.push_back(kind.Heap->ID(active[i]));
+	} else if (list == AT_LOGIC) Take(Logic, order);
+	else if (list >= AT_GROUND && list <= AT_TOP) Take(Map.Layer[LAYER_GROUND + list - AT_GROUND], order);
+	else if (list == AT_SELECTED) Take(CurrentObject, order);
+	else if (list == AT_LEFT || list == AT_RIGHT) {
+		SidebarClass::StripClass const &strip = Map.Column[list - AT_LEFT];
+		for (int i = 0; i < strip.BuildableCount; i++) order.push_back(strip.Buildables[i].BuildableType * 256 + strip.Buildables[i].BuildableID);
+	}
+}
+
+static void *Slot(KindInfo const &kind, int id)
+{
+	if (kind.Heap) return((*kind.Heap)[id]);
+	if (&kind == &Kinds[AT_CELL]) return(&Map[(CELL)id]);
+	return(&kind == &Kinds[AT_NODE] ? (void *)&Base.Nodes[id] : &Map);
+}
+
+
+/*
+**	The record.
+*/
+
+static int const MAX_FIELDS = 200;
+
+static void Read_Row(KindInfo &kind, int id, int *to)
+{
+	Values row = {to};
+	kind.Read(Slot(kind, id), row);
+}
+
+static void Write_Row(KindInfo &kind, int id)
+{
+	int now[MAX_FIELDS];
+	int const count = kind.Field.size();
+	int *last = &kind.Last[id * count];
+	Read_Row(kind, id, now);
+	bool const first = !kind.Seen[id];
+	if (!first && memcmp(now, last, count * sizeof(int)) == 0) return;
+	fprintf(Record, "%s %d", kind.Name, id);
+	for (int i = 0; i < count; i++) {
+		if (first || now[i] != last[i]) fprintf(Record, " %s=%d", kind.Field[i].c_str(), now[i]);
+		last[i] = now[i];
+	}
+	fputc('\n', Record);
+	kind.Seen[id] = true;
+}
+
+static void Write_Order(KindInfo &kind)
+{
+	std::vector<int> now;
+	In_Use(kind, now);
+	std::vector<int> const &old = kind.Order;
+	size_t from = 0;
+	while (from < now.size() && from < old.size() && now[from] == old[from]) from++;
+	size_t same = 0;
+	while (same < now.size() - from && same < old.size() - from && now[now.size() - 1 - same] == old[old.size() - 1 - same]) same++;
+	if (from + same < now.size() || from + same < old.size()) {
+		fprintf(Record, "%s order %d %d", kind.Name, (int)from, (int)(old.size() - from - same));
+		for (size_t i = from; i < now.size() - same; i++) fprintf(Record, " %d", now[i]);
+		fputc('\n', Record);
+	}
+	kind.Order.swap(now);
+}
+
+static void Write_Tick(int tick)
+{
+	fprintf(Record, "tick %d %d %d %d %d %d %d\n", tick, (int)RandNext, Draws[0], (int)RandNumb, Draws[1], SimRandIndex, Draws[2]);
+	Draws[0] = Draws[1] = Draws[2] = 0;
+	fputs(Events.c_str(), Record);
+	Events.clear();
+	for (KindInfo &kind : Kinds) {
+		if (kind.Slots == 0 || kind.Heap) Write_Order(kind);
+		if (kind.Heap) for (int id : kind.Order) Write_Row(kind, id);
+		else for (int id = 0; id < kind.Slots; id++) Write_Row(kind, id);
+	}
+}
+
+static void Write_Start(void)
+{
+	fprintf(Record, "record 1\nmission %s\nseed %d\ndifficulty %d\nticks %d\norders %d\n", Mission, CustomSeed, Level, Ticks, (int)Orders.size());
+	for (KindInfo &kind : Kinds) {
+		fprintf(Record, "fields %s", kind.Name);
+		for (std::string const &field : kind.Field) fprintf(Record, " %s", field.c_str());
+		fputc('\n', Record);
+	}
+	Write_Tick(-1);
+}
+
+
+/*
+**	The detailed log of one tick. In a build with -finstrument-functions every function reports itself, so each change
+**	of a recorded field can be put down to the function that made it: the one that was running when it changed.
+*/
+
+static void *Stack[10000];
+static int Depth;
+static bool Busy;
+
+static void Write_Stack(void)
+{
+	fputs(" |", Detail);
+	for (int i = Depth - 1; i >= 0 && i >= Depth - 24; i--) fprintf(Detail, " %lx", (unsigned long)Stack[i]);
+	fputc('\n', Detail);
+}
+
+static void Look_At(KindInfo &kind, int id, bool write)
+{
+	// GAME, HOUSE and TEAMTYPE show what lies outside of the object too, and of the others only those that changed are read
+	if (kind.Heap && &kind != &Kinds[AT_HOUSE] && &kind != &Kinds[AT_TEAMTYPE]) {
+		if (kind.Memory.empty()) kind.Memory.resize(kind.Slots * kind.Heap->Size);
+		char *memory = &kind.Memory[id * kind.Heap->Size];
+		if (write && memcmp(memory, Slot(kind, id), kind.Heap->Size) == 0) return;
+		memcpy(memory, Slot(kind, id), kind.Heap->Size);
+	}
+	int const count = kind.Field.size();
+	int value[MAX_FIELDS];
+	int *last = &kind.Last[id * count];
+	Read_Row(kind, id, value);
+	if (memcmp(value, last, count * sizeof(int)) == 0) return;
+	for (int i = 0; i < count; i++) {
+		if (value[i] == last[i]) continue;
+		if (write) { fprintf(Detail, "write %s %d %s %d %d", kind.Name, id, kind.Field[i].c_str(), last[i], value[i]); Write_Stack(); }
+		last[i] = value[i];
+	}
+}
+
+// The objects that are in a list and not in the other one
+static void Tell_Missing(char const *what, KindInfo const &kind, std::vector<int> const &list, std::vector<int> const &other)
+{
+	for (int id : list) {
+		if (std::find(other.begin(), other.end(), id) == other.end()) { fprintf(Detail, "%s %s %d", what, kind.Name, id); Write_Stack(); }
+	}
+}
+
+static void Look(bool write)
+{
+	static std::vector<int> _now;
+	for (KindInfo &kind : Kinds) {
+		if (kind.Slots == 0 || kind.Heap) {
+			In_Use(kind, _now);
+			if (_now != kind.Order) {
+				if (write) {
+					Tell_Missing("new", kind, _now, kind.Order);
+					Tell_Missing("gone", kind, kind.Order, _now);
+					if (_now.size() == kind.Order.size()) { fprintf(Detail, "order %s", kind.Name); Write_Stack(); }
+				}
+				kind.Order = _now;
+			}
+		}
+		if (kind.Heap) for (int id : kind.Order) Look_At(kind, id, write);
+		else if (&kind != &Kinds[AT_CELL]) for (int id = 0; id < kind.Slots; id++) Look_At(kind, id, write);
+		else if (DetailCell >= 0) Look_At(kind, DetailCell, write);
+	}
+}
+
+extern "C" __attribute__((no_instrument_function)) void __cyg_profile_func_enter(void *function, void *)
+{
+	if (Watching && !Busy) { Busy = true; Look(true); Busy = false; }
+	if (!Busy) Stack[Depth++] = function;
+}
+
+extern "C" __attribute__((no_instrument_function)) void __cyg_profile_func_exit(void *, void *)
+{
+	if (Busy) return;
+	if (Watching) { Busy = true; Look(true); Busy = false; }
+	Depth--;
+}
+
+static void Write_Event(char const *format, int a, int b = 0, int c = 0)
+{
+	Busy = true;
+	fprintf(Detail, format, a, b, c);
+	Write_Stack();
+	Busy = false;
+}
+
+
+/*
+**	What the game calls.
+*/
+
+void Judge_Draw(int generator, long state)
+{
+	Draws[generator]++;
+	if (Watching) Write_Event("draw %d %d", generator, (int)state);
+}
+
+void Judge_Pick(int minval, int maxval, int result)
+{
+	if (Watching) Write_Event("pick %d %d %d", minval, maxval, result);
+}
+
+void Judge_Spring(TriggerClass const *trigger)
+{
+	char line[100];
+	sprintf(line, "event spring %d %.4s\n", Triggers.ID(trigger), trigger->Get_Name());
+	Events += line;
+	if (Watching) Write_Event("spring %d", Triggers.ID(trigger));
+}
+
+void Judge_Message(char const *text)
+{
+	Fail("a message box asks", text);
+}
+
+
+static int Number(std::string const &word)
+{
+	char *end;
+	long number = strtol(word.c_str(), &end, 0);
+	if (*end || end == word.c_str()) Fail("an order has no number", word.c_str());
+	return(number);
+}
+
+// A target is its number, or KIND:id as in UNIT:3 or CELL:1234
+static TARGET Target(std::string const &word)
+{
+	static struct { char const *Name; KindType Kind; } const _kinds[] = {
+		{"CELL", KIND_CELL}, {"UNIT", KIND_UNIT}, {"INFANTRY", KIND_INFANTRY}, {"BUILDING", KIND_BUILDING}, {"TERRAIN", KIND_TERRAIN}, {"AIRCRAFT", KIND_AIRCRAFT}
+	};
+	size_t colon = word.find(':');
+	if (colon == std::string::npos) return(Number(word));
+	for (auto const &kind : _kinds) {
+		if (word.compare(0, colon, kind.Name) == 0) return(Build_Target(kind.Kind, Number(word.substr(colon + 1))));
+	}
+	Fail("an order has an unknown target", word.c_str());
+	return(TARGET_NONE);
+}
+
+static EventClass Event(std::vector<std::string> const &w)
+{
+	EventClass::EventType type = EventClass::EMPTY;
+	for (int i = 0; i < EventClass::FRAMESYNC; i++) {		// those behind it are for the network
+		if (w[0] == EventClass::EventNames[i]) type = (EventClass::EventType)i;
+	}
+	size_t words = 2;
+	switch (type) {
+		case EventClass::MEGAMISSION: words = 5; break;
+		case EventClass::ANIMATION: words = 4; break;
+		case EventClass::PRODUCE: case EventClass::PLACE: case EventClass::SPECIAL_PLACE: words = 3; break;
+		case EventClass::DESTRUCT: case EventClass::DEPLOY: case EventClass::OPTIONS: case EventClass::EXIT: words = 1; break;
+		default: break;
+	}
+	if (w.size() != words) Fail("an order has the wrong number of values", w[0].c_str());
+	switch (type) {
+		case EventClass::MEGAMISSION:
+			return(EventClass(Target(w[1]), (MissionType)Number(w[2]), Target(w[3]), Target(w[4])));
+		case EventClass::IDLE: case EventClass::SCATTER: case EventClass::PRIMARY: case EventClass::REPAIR: case EventClass::SELL:
+			return(EventClass(type, Target(w[1])));
+		case EventClass::ALLY: case EventClass::GAMESPEED:
+			return(EventClass(type, Number(w[1])));
+		case EventClass::PRODUCE:
+			return(EventClass(type, (RTTIType)Number(w[1]), Number(w[2])));
+		case EventClass::SUSPEND: case EventClass::ABANDON:
+			return(EventClass(type, (RTTIType)Number(w[1]), 0));
+		case EventClass::PLACE:
+			return(EventClass(type, (RTTIType)Number(w[1]), (CELL)Number(w[2])));
+		case EventClass::SPECIAL_PLACE:
+			return(EventClass(type, Number(w[1]), (CELL)Number(w[2])));
+		case EventClass::ANIMATION:
+			return(EventClass((AnimType)Number(w[1]), (HousesType)Number(w[2]), (COORDINATE)Number(w[3])));
+		case EventClass::DESTRUCT: case EventClass::DEPLOY: case EventClass::OPTIONS: case EventClass::EXIT:
+			return(EventClass(type));
+		case EventClass::SPECIAL: {
+			uint32_t bits = Number(w[1]);
+			SpecialClass special;
+			memcpy((void *)&special, &bits, sizeof(bits));
+			return(EventClass(special));
+		}
+		default:
+			break;
+	}
+	Fail("an order has an unknown type", w[0].c_str());
+	return(EventClass());
+}
+
+// What the player does without an order: selecting, and making a group (0 to 9) with action 2 of Handle_Team(). True when it was one of these.
+extern void Handle_Team(int team, int action);
+static bool Select(std::vector<std::string> const &w)
+{
+	if (w[0] == "SELECT" && w.size() == 2) {
+		ObjectClass *object = As_Object(Target(w[1]));
+		if (object) object->Select();
+	} else if (w[0] == "UNSELECT" && w.size() == 1) {
+		Unselect_All();
+	} else if (w[0] == "TEAM" && w.size() == 3) {
+		Handle_Team(Number(w[1]), Number(w[2]));
+	} else return(false);
+	return(true);
+}
+
+static void Read_Orders(char const *name)
+{
+	FILE *file = fopen(name, "r");
+	if (!file) Fail("cannot read the orders", name);
+	char line[1000];
+	while (fgets(line, sizeof(line), file)) {
+		OrderType order;
+		for (char *word = strtok(line, " \t\r\n"); word && *word != '#'; word = strtok(NULL, " \t\r\n")) order.Word.push_back(word);
+		if (order.Word.empty()) continue;
+		order.Tick = Number(order.Word[0]);
+		order.Word.erase(order.Word.begin());
+		if (order.Word.empty()) Fail("an order is only a tick", name);
+		if (!Orders.empty() && order.Tick < Orders.back().Tick) Fail("the orders are not sorted by tick", name);
+		Orders.push_back(order);
+	}
+	fclose(file);
+}
+
+// Makes the original go wrong on purpose, to prove that the comparison finds it.
+static void Make_Fault(void)
+{
+	if (Fault[0] == "draw") {
+		IRandom(0, 1);
+		return;
+	}
+	for (KindInfo &kind : Kinds) {
+		if (Fault[0] != kind.Name || Fault.size() != 2 || std::find(kind.Field.begin(), kind.Field.end(), "Strength") == kind.Field.end()) continue;
+		int const id = Number(Fault[1]);
+		if (std::find(kind.Order.begin(), kind.Order.end(), id) == kind.Order.end()) Fail("a fault for an object that is not there", Fault[1].c_str());
+		((ObjectClass *)Slot(kind, id))->Strength--;
+		return;
+	}
+	Fail("unknown fault", Fault[0].c_str());
+}
+
+void Judge_Orders(void)
+{
+	static size_t _next = 0;
+	static bool _ready = false;
+	if (!_ready) {
+		_ready = true;
+		Get_Ready();
+		Write_Start();
+	}
+	for (; _next < Orders.size() && Orders[_next].Tick <= Frame; _next++) {
+		std::vector<std::string> const &word = Orders[_next].Word;
+		if (Orders[_next].Tick != Frame || Select(word)) continue;
+		if (word[0] == "WIN") PlayerWins = true;
+		else if (!OutList.Add(Event(word))) Fail("the queue of orders is full", "");
+	}
+	if (Frame == FaultTick) Make_Fault();
+	if (Frame >= DetailTick && Frame <= DetailLast) {
+		fprintf(Detail, "tick %ld\n", Frame);
+		Look(false);			// timers that ran out with the new frame
+		Watching = true;
+	}
+}
+
+void Judge_Tick(void)
+{
+	Watching = false;
+	SpecialDialog = SDLG_NONE;		// the options, which nobody can close
+	if (Detail && Frame >= DetailLast) Finish(0);
+	if (PlayerWins) Events += "event won\n";
+	if (PlayerLoses) Events += "event lost\n";
+	if (PlayerRestarts) Events += "event restarted\n";
+	Write_Tick(Frame);
+
+	// The game would go on to the next mission here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick.
+	PlayerWins = PlayerLoses = PlayerRestarts = false;
+
+	if (Frame + 1 >= Ticks || !GameActive) {
+		fprintf(Record, "end %ld%s\n", Frame, GameActive ? "" : " left");
+		Finish(0);
+	}
+}
+
+// The missions in the data: GDI, Nod, dinosaurs, and the maps for several players, each with its variations
+static void List_Missions(void)
+{
+	for (char side : {'G', 'B', 'J', 'M'}) {
+		for (int number = 1; number < 100; number++) {
+			for (char direction : {'E', 'W'}) {
+				for (char variation : {'A', 'B', 'C', 'D', 'L'}) {
+					char name[20];
+					sprintf(name, "SC%c%02d%c%c.INI", side, number, direction, variation);
+					if (CCFileClass(name).Is_Available()) printf("%s %.7s\n", side == 'M' ? "map" : "mission", name);
+				}
+			}
+		}
+	}
+	Finish(0);
+}
+
+void Judge_Select_Game(void)
+{
+	if (strcmp(Mission, "list") == 0) List_Missions();
+
+	// What the menus leave behind when the player starts a new game, or picks a mission of an expansion
+	char side, direction, variation;
+	if (sscanf(Mission, "SC%c%2d%c%c", &side, &Scenario, &direction, &variation) != 4 || strlen(Mission) != 7) Fail("no name of a mission", Mission);
+	if (!CCFileClass((std::string(Mission) + ".INI").c_str()).Is_Available()) Fail("no such mission", Mission);
+	ScenPlayer = side == 'G' ? SCEN_PLAYER_GDI : side == 'B' ? SCEN_PLAYER_NOD : side == 'J' ? SCEN_PLAYER_JP : SCEN_PLAYER_MPLAYER;
+	ScenDir = direction == 'W' ? SCEN_DIR_WEST : SCEN_DIR_EAST;
+	ScenVar = variation == 'L' ? SCEN_VAR_LOSE : (ScenarioVarType)(variation - 'A');
+	Whom = side == 'B' && Scenario < 20 ? HOUSE_BAD : HOUSE_GOOD;
+	Special.IsJurassic = AreThingiesEnabled = side == 'J';
+	CarryOverMoney = 0;
+	BuildLevel = 1;
+	GameToPlay = GAME_NORMAL;
+
+	// The game takes them from its command line only
+	Special.IsEasy = Level == 0;
+	Special.IsDifficult = Level == 2;
+}
+
+// The game reads its data from the folder that it runs in, and writes some files there. So each run gets a folder of its own, with links to the data.
+static void Make_Folder(char const *data)
+{
+	char const *temporary = getenv("TMPDIR");
+	Folder = std::string(temporary ? temporary : "/tmp") + "/judge-" + std::to_string(getpid());
+	if (mkdir(Folder.c_str(), 0700) != 0) Fail("cannot make the folder", Folder.c_str());
+	std::string folders = data;
+	for (size_t at = 0; at <= folders.size(); at = folders.find(':', at) + 1) {
+		char path[PATH_MAX];
+		std::string const folder = folders.substr(at, folders.find(':', at) - at);
+		if (!realpath(folder.c_str(), path)) Fail("no such folder", folder.c_str());
+		for (std::string const &name : Files(path)) {
+			std::string upper = name;
+			std::transform(upper.begin(), upper.end(), upper.begin(), ::toupper);
+			if (upper.size() > 4 && upper.compare(upper.size() - 4, 4, ".MIX") == 0) symlink((std::string(path) + "/" + name).c_str(), (Folder + "/" + upper).c_str());	// the first folder wins
+		}
+		if (folders.find(':', at) == std::string::npos) break;
+	}
+	if (chdir(Folder.c_str()) != 0) Fail("cannot go to the folder", Folder.c_str());
+}
+
+// td list
+// td <mission> [-seed n] [-difficulty 0..2] [-ticks n] [-orders file] [-data folder:folder] -record file
+//    [-detail tick file | -detail first-last file] [-cell id]    the log of these ticks, and the cell to watch in it
+//    [-fault tick draw | -fault tick UNIT id]                     one draw too many, or one point of health lost
+void Judge_Command_Line(int argc, char *argv[])
+{
+	char const *data = getenv("TD_DATA");
+	char const *record = NULL;
+	CustomSeed = 1;
+	for (int i = 1; i < argc; i++) {
+		std::string option = argv[i];
+		if (option[0] != '-') { Mission = argv[i]; continue; }
+		if (i + 1 >= argc) Fail("an option has no value", argv[i]);
+		char const *value = argv[++i];
+		if (option == "-seed") CustomSeed = atoi(value);
+		else if (option == "-difficulty") Level = atoi(value);
+		else if (option == "-ticks") Ticks = atoi(value);
+		else if (option == "-orders") Read_Orders(value);
+		else if (option == "-data") data = value;
+		else if (option == "-record") record = value;
+		else if (option == "-detail" && i + 1 < argc) {
+			DetailTick = DetailLast = atoi(value);
+			if (strchr(value, '-')) DetailLast = atoi(strchr(value, '-') + 1);
+			Detail = fopen(argv[++i], "w");
+			if (!Detail) Fail("cannot write", argv[i]);
+		} else if (option == "-cell") DetailCell = atoi(value);
+		else if (option == "-fault") {
+			FaultTick = atoi(value);
+			while (i + 1 < argc && argv[i + 1][0] != '-') Fault.push_back(argv[++i]);
+			if (Fault.empty()) Fail("a fault needs its kind", "");
+		} else Fail("unknown option", option.c_str());
+	}
+	if (CustomSeed <= 0) Fail("the seed must be above 0", "");
+	if (Level < 0 || Level > 2) Fail("the difficulty is 0, 1 or 2", "");
+	Record = fopen(record ? record : "/dev/null", "w");
+	if (!Record) Fail("cannot write", record);
+	if (!data) Fail("where is the game's data?", "set TD_DATA or give -data");
+	Make_Folder(data);
+}
