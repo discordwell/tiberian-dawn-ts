@@ -136,6 +136,12 @@ const FINDHOME = 2
 const HEADINGHOME = 3
 const GOINGTOIDLE = 4
 
+/**
+ * A vehicle, also a boat, a hovercraft or a dinosaur.
+ *
+ * The game still asks a deleted object now and then. In the original a deleted unit has only the functions of FootClass left, so some functions
+ * here look at IsActive first.
+ */
 export class UnitClass extends TarComClass {
   /** The house whose flag this unit carries. */
   Flagged: number = 0 // HousesType, 1 byte
@@ -180,23 +186,26 @@ export class UnitClass extends TarComClass {
     this.Destruct_TarCom()
   }
 
-  /** C++ delete. */
+  /** C++ delete. A second time only the destructor of FootClass runs, and the house counts one unit less again. */
   override Delete(): void {
+    if (!this.IsActive) return this.Destruct_Foot()
     this.Destruct_Unit()
     this.IsActive = false
     Units.Free(this)
   }
 
   override What_Am_I(): number {
-    return RTTI_UNIT
+    return this.IsActive ? RTTI_UNIT : super.What_Am_I()
   }
 
   override As_Target(): number {
-    return Build_Target(KIND_UNIT, Units.ID(this))
+    return this.IsActive ? Build_Target(KIND_UNIT, Units.ID(this)) : super.As_Target()
   }
 
   /** The place in the order from back to front. */
   override Sort_Y(): number {
+    if (!this.IsActive) return super.Sort_Y()
+
     if (this.IsTethered && this.Class.Type === UNIT_HOVER) {
       return Coord_Add(this.Coord, 0xFF800000)
     }
@@ -213,9 +222,7 @@ export class UnitClass extends TarComClass {
 
     super.AI()
 
-    if (!this.IsActive) {
-      return
-    }
+    // The unit can be deleted by now. The C++ goes on with it all the same.
 
     /*
     **	Delete this unit if it finds itself off the edge of the map and it is in
@@ -1578,7 +1585,7 @@ export class UnitClass extends TarComClass {
     if (this.IsSelected || this.Class.IsGigundo || this.IsAnimAttached) {
       size = ICON_PIXEL_W * 2
     }
-    return Coord_Spillage_List(this.Coord, size).slice(1)
+    return Behind_First(Coord_Spillage_List(this.Coord, size))
   }
 
   override Can_Enter_Cell(cell: number, _facing: number = FACING_NONE): number {
@@ -1777,6 +1784,8 @@ export class UnitClass extends TarComClass {
 
   /** Moves the unit to a cell beside it, roughly away from the threat. */
   override Scatter(threat: number, forced: boolean = false): void {
+    if (!this.IsActive) return super.Scatter(threat, forced)
+
     if (this.Class.Type !== UNIT_GUNBOAT && this.Class.Type !== UNIT_HOVER) {
       if ((!Target_Legal(this.TarCom) && !Target_Legal(this.NavCom)) || forced || Random_Pick(1, 4) === 1) {
         let toface: number
@@ -2191,7 +2200,7 @@ export class UnitClass extends TarComClass {
 
   /** Prepares the removal of the unit. A flag that it carries falls to the ground. */
   override Stun(): void {
-    if (this.Flagged !== HOUSE_NONE) {
+    if (this.IsActive && this.Flagged !== HOUSE_NONE) {
       HouseClass.As_Pointer(this.Flagged)!.Flag_Attach_Cell_Bool(Coord_Cell(this.Coord))
     }
     super.Stun()
@@ -2237,6 +2246,23 @@ export class UnitClass extends TarComClass {
     }
     return super.Crew_Type()
   }
+}
+
+const Tails = new WeakMap<readonly number[], readonly number[]>()
+
+/**
+ * C++ `list + 1`: a list of cells without its first entry. It reads the list itself and is no copy: the next call of Coord_Spillage_List can
+ * change its list while the map still walks along it, and the original then goes on with the new entries.
+ */
+function Behind_First(list: readonly number[]): readonly number[] {
+  let tail = Tails.get(list)
+  if (tail === undefined) {
+    const entries: PropertyDescriptorMap = {}
+    for (let index = 1; index < list.length; index++) entries[index - 1] = { get: () => list[index]!, enumerable: true }
+    tail = Object.defineProperties<number[]>([], entries)
+    Tails.set(list, tail)
+  }
+  return tail
 }
 
 /** C++ `strtok` over one text, with other delimiters in each call. Null when no token is left. */
