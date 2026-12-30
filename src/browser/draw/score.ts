@@ -909,7 +909,7 @@ function Get_Key(): number {
 }
 
 /** Lets the player write his name into the hall of fame. The letters come flying. */
-function* Input_Name(fame: Fame, xpos: number, ypos: number, pal: FontPalette): Screen {
+export function* Input_Name(fame: Fame, xpos: number, ypos: number, pal: FontPalette): Screen {
   const str = fame.name.padEnd(MAX_FAMENAME_LENGTH, '\0').split('')
   let key = KA_NONE
   let index = 0
@@ -956,6 +956,9 @@ function* Input_Name(fame: Fame, xpos: number, ypos: number, pal: FontPalette): 
         str[index + 1] = '\0'
 
         Play_Sample('KEYSTROK.AUD', Options.Normalize_Sound(255))
+        // The empty lines of the list are objects too, for the first two ticks. The original does not find a place for a letter that comes so early, and
+        // waits for the clock in the place 0 to go away, which it never does. Here the letter waits for a place.
+        while (!ScoreObjs.includes(null)) yield* Call_Back_Delay(1)
         const objindex = Alloc_Object(new ScoreScaleClass(letter, xpos + index * 6, ypos, pal))
         while (ScoreObjs[objindex]) yield* Call_Back_Delay(1)
 
