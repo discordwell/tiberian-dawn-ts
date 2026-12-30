@@ -859,6 +859,8 @@ static void Write_Playback(void)
 	if (!RecordFile.Open(READ)) Fail("cannot read", RecordFile.File_Name());
 	Load_Recording_Values();
 	ScenVar = SCEN_VAR_NONE;					// the game draws it, and with it a random number
+}
+
 // As the game's command line does: the pictures of the dinosaurs are loaded only when it is known by then
 void Judge_Init_Game(void)
 {
