@@ -30,12 +30,12 @@ import { Load_Uncompress } from '../../formats/cps.ts'
 import { Animate_Frame, Get_Animation_Frame_Count, Open_Animation, type SysAnimHeaderType } from '../../formats/wsa.ts'
 import { Interpolate_2X_Scale, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
 import {
-  Alloc_Object, BlitList, Call_Back_Delay, Fade_To, MultiStagePrintClass, Play_Sample, PseudoSeenBuff, ScoreObjs, ScorePrintClass, ScoreStatics, Set_Play_Sample, TextPrintBuffer, type PlaySample,
-  type Screen,
+  Alloc_Object, BlitList, Call_Back_Delay, Fade_To, MultiStagePrintClass, Play_Sample, PseudoSeenBuff, ScoreObjs, ScorePrintClass, ScoreStatics, Set_Font_Palette, Set_Play_Sample, TextPrintBuffer,
+  type PlaySample, type Screen,
 } from './score.ts'
 import {
   BlackPalette, CC_Draw_Shape, CurrentPalette, GraphicBufferClass, HidPage, HiddenPage, Increase_Palette_Luminance, PALETTE_BYTES, Palette, Retrieve, SHAPE_CENTER, SHAPE_WIN_REL, ScoreFontPtr, SeenBuff,
-  Set_Font, Set_Font_Palette_Range, Set_Logic_Page, Set_Palette, String_Pixel_Width, SysMemPage,
+  Set_Font, Set_Logic_Page, Set_Palette, String_Pixel_Width, SysMemPage,
 } from './shared.ts'
 
 /**
@@ -178,7 +178,7 @@ export function* Map_Selection(play: PlaySample): Generator<boolean | void, void
   Set_Play_Sample(play)
   Keyboard.Clear()
   Set_Font(ScoreFontPtr) // The C++ does not put the old font back.
-  Set_Font_Palette_Range(_regpal, 0, 15)
+  Set_Font_Palette(_regpal)
   Set_Palette(BlackPalette)
 
   // Check if they're even entitled to map selection this time
