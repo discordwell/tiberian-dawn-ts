@@ -41,6 +41,8 @@ static int Ticks = 5000;
 static int DetailTick = -2, DetailLast = -2;
 static int DetailCell = -1;				// the one cell that is watched
 static int FaultTick = -2;
+static std::string Playback;				// what is in the file of -playback
+static std::vector<std::vector<TARGET>> Selected;	// and what it has selected in each frame
 static std::vector<std::string> Fault;		// "draw", or KIND id
 static std::string Folder;					// where the game runs, with links to the data
 static FILE *Record;
@@ -708,6 +710,10 @@ void Judge_Orders(void)
 		Get_Ready();
 		Write_Start();
 	}
+	if (Frame < (long)Selected.size()) for (TARGET target : Selected[Frame]) {
+		ObjectClass const *object = As_Object(target);
+		if (!object || !object->IsActive) Fail("the recording has selected what is gone here", std::to_string(target).c_str());
+	}
 	for (; _next < Orders.size() && Orders[_next].Tick <= Frame; _next++) {
 		std::vector<std::string> const &word = Orders[_next].Word;
 		if (Orders[_next].Tick != Frame || Select(word)) continue;
@@ -758,9 +764,107 @@ static void List_Missions(void)
 	Finish(0);
 }
 
+template<class T> static void Write(T value) {RecordFile.Write(&value, sizeof(value));}
+
+/*
+**	A game that the original recorded, as RECORD.BIN in TRANSIT.MIX: a network game of one person against three computer players on SCM01EA. A version from
+**	before C&C95 wrote it, whose Options were shorter and which did not save FrameSendRate and CommProtocol yet. The original's own code plays it. That reads
+**	whole structures, so the file is written anew first with the layout that they have in this build. In the file nothing is aligned, and an event has 13 bytes.
+**
+**	It holds no checksums. But what it has selected was alive in that frame, so the run fails at the first frame in which that is not so. With the discs of
+**	C&C95 this comes at frame 2454: their SCM01EA is not the map of the recording. The player's start place is another, and rock lies where a power plant stood.
+*/
+static void Write_Playback(void)
+{
+	size_t at = 0;
+	auto take = [&](void *to, size_t size) {
+		if (at + size > Playback.size()) Fail("the recording is cut short", "");
+		memcpy(to, &Playback[at], size);
+		at += size;
+	};
+	auto byte = [&]() -> int {signed char value; take(&value, 1); return(value);};
+	auto number = [&]() -> int {int32_t value; take(&value, 4); return(value);};
+
+	GameToPlay = (GameType)byte();
+	ModemGameToPlay = (ModemGameType)byte();
+	BuildLevel = number();
+	take(MPlayerName, 12);
+	MPlayerPrefColor = number();
+	MPlayerColorIdx = number();
+	MPlayerHouse = (HousesType)byte();
+	MPlayerLocalID = byte();
+	for (int *value : {&MPlayerCount, &MPlayerBases, &MPlayerCredits, &MPlayerTiberium, &MPlayerGoodies, &MPlayerGhosts, &MPlayerUnitCount}) *value = number();
+	take(MPlayerID, 6);
+	for (HousesType &house : MPlayerHouses) house = (HousesType)byte();
+	Seed = number();
+	Scenario = number();
+	ScenPlayer = (ScenarioPlayerType)byte();
+	ScenDir = (ScenarioDirType)byte();
+	Whom = (HousesType)byte();
+	take(&Special, 4);
+	take(&Options, 18);
+
+	RecordFile.Set_Name("PLAYBACK.BIN");		// RECORD.BIN would be found in TRANSIT.MIX
+	if (!RecordFile.Open(WRITE)) Fail("cannot write", RecordFile.File_Name());
+	Save_Recording_Values();
+	int frames = 0;
+	for (; at < Playback.size(); frames++) {
+		Write((COORDINATE)number());
+		int count = number();
+		Write(count);
+		Write((unsigned long)(uint32_t)number());
+		std::vector<TARGET> selected(count);
+		take(selected.data(), count * 2);
+		for (TARGET target : selected) Write(target);
+		Selected.push_back(selected);
+		if (frames == 0) continue;				// a network game begins with a frame without orders
+		count = number();
+		Write(count);
+		for (; count > 0; count--) {
+			EventClass event;
+			event.Type = (EventClass::EventType)byte();
+			uint32_t const bits = number();
+			event.Frame = bits & 0x7FFFFFF;
+			event.ID = bits >> 27 & 15;
+			event.MPlayerID = byte();
+			char data[7];
+			take(data, sizeof(data));
+			auto word = [&](int from) {uint16_t value; memcpy(&value, data + from, 2); return(value);};
+			memcpy(&event.Data, data, sizeof(data));
+			if (event.Type == EventClass::MEGAMISSION) {
+				event.Data.MegaMission.Whom = word(0);
+				event.Data.MegaMission.Mission = (MissionType)(signed char)data[2];
+				event.Data.MegaMission.Target = word(3);
+				event.Data.MegaMission.Destination = word(5);
+			} else if (event.Type == EventClass::ANIMATION) {
+				event.Data.Anim.What = (AnimType)(signed char)data[0];
+				event.Data.Anim.Owner = (HousesType)(signed char)data[1];
+				memcpy(&event.Data.Anim.Where, data + 2, 4);
+			} else if (event.Type == EventClass::PRODUCE || event.Type == EventClass::SUSPEND || event.Type == EventClass::ABANDON) {
+				event.Data.Specific.Type = (RTTIType)(signed char)data[0];
+				memcpy(&event.Data.Specific.ID, data + 1, 4);
+			} else if (event.Type == EventClass::PLACE) {
+				event.Data.Place.Type = (RTTIType)(signed char)data[0];
+				event.Data.Place.Cell = (CELL)word(1);
+			}
+			Write(event);
+		}
+	}
+	RecordFile.Close();
+	if (frames < Ticks) Ticks = frames;
+
+	// As the menu starts it
+	CustomSeed = Seed;
+	PlaybackGame = true;
+	if (!RecordFile.Open(READ)) Fail("cannot read", RecordFile.File_Name());
+	Load_Recording_Values();
+	ScenVar = SCEN_VAR_NONE;					// the game draws it, and with it a random number
+}
+
 void Judge_Select_Game(void)
 {
 	if (strcmp(Mission, "list") == 0) List_Missions();
+	if (!Playback.empty()) { Write_Playback(); return; }
 
 	// What the menus leave behind when the player starts a new game, or picks a mission of an expansion
 	char side, direction, variation;
@@ -806,6 +910,7 @@ static void Make_Folder(char const *data)
 
 // td list
 // td <mission> [-seed n] [-difficulty 0..2] [-ticks n] [-orders file] [-data folder:folder] -record file
+//    [-playback file]                                             the game in this recording, with its own mission, seed and orders
 //    [-detail tick file | -detail first-last file] [-cell id]    the log of these ticks, and the cell to watch in it
 //    [-fault tick draw | -fault tick UNIT id]                     one draw too many, or one point of health lost
 void Judge_Command_Line(int argc, char *argv[])
@@ -822,7 +927,13 @@ void Judge_Command_Line(int argc, char *argv[])
 		else if (option == "-difficulty") Level = atoi(value);
 		else if (option == "-ticks") Ticks = atoi(value);
 		else if (option == "-orders") Read_Orders(value);
-		else if (option == "-data") data = value;
+		else if (option == "-playback") {
+			FILE *file = fopen(value, "rb");
+			if (!file) Fail("cannot read the recording", value);
+			for (int byte; (byte = fgetc(file)) != EOF; ) Playback += (char)byte;
+			fclose(file);
+			Mission = "playback";
+		} else if (option == "-data") data = value;
 		else if (option == "-record") record = value;
 		else if (option == "-detail" && i + 1 < argc) {
 			DetailTick = DetailLast = atoi(value);
