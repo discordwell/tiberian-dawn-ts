@@ -658,21 +658,15 @@ export class TechnoClass extends RadioClass {
         }
 
         if (threat > weakest) {
-          let newweakest = threat
-
           for (let lp = 0; lp < count; lp++) {
             if (value[lp] === weakest) {
               value[lp] = threat
               defender[lp] = infantry
-              continue
-            }
-            // The C++ compares value[count], behind the end of the array. In the original's program that is the index of the loop
-            // below, which has no value yet here. So this compares what was meant.
-            if (value[lp]! < newweakest) {
-              newweakest = value[lp]!
             }
           }
-          weakest = newweakest
+          // The C++ looks for the new weakest with value[count], behind the end of the array. In the original's program that is the index of the loop
+          // below, and here still what an earlier call left there: mostly an address, larger than any threat. So nothing is found.
+          weakest = threat
         }
       }
     }
