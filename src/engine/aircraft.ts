@@ -82,7 +82,7 @@ export class AircraftClass extends FootClass {
   IsHoming: boolean = false
   IsHovering: boolean = false
 
-  /** Counts the pictures of a flying helicopter, which bobs. Only Draw_It uses it. 8 bits, no sign. */
+  /** Counts how often a flying helicopter was drawn, which bobs. DisplayClass.Draw_It counts, and drawing reads it. 8 bits, no sign. */
   Jitter: number = 0
 
   /** In pixels: how far south the shadow is. Zero is landed, FLIGHT_LEVEL is flying. */
