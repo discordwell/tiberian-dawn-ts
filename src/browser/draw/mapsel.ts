@@ -20,7 +20,7 @@
 // follows from it, is in the engine's mapsel.ts.
 
 import {
-  BLACK, Choose_Country, Country_Choices, Country_Row, FADE_PALETTE_MEDIUM, G, Get_Mouse_X, Get_Mouse_Y, HOUSE_GOOD, IRandom, Is_Speaking, KN_LMOUSE, Keyboard, Options, RESFACTOR, Stop_Speaking, TBLACK,
+  BLACK, Choose_Country, Country_Choices, Country_Row, FADE_PALETTE_MEDIUM, G, Get_Mouse_X, Get_Mouse_Y, HOUSE_GOOD, IRandom, KN_LMOUSE, Keyboard, Options, RESFACTOR, Stop_Speaking, TBLACK,
   THEME_MAP1, THEME_NONE, TXT_ANALYZING, TXT_ENHANCING_IMAGE, TXT_ENHANCING_IMAGE_DATA, TXT_ESTABLISHING_TRADITIONAL_BOUNDARIES, TXT_FOR_VISUAL_REFERENCE, TXT_ISOLATING_OPERATIONAL_THEATER,
   TXT_MAP_A00, TXT_MAP_ARMY0, TXT_MAP_C00, TXT_MAP_CLICK2, TXT_MAP_COUNTRYNAME0, TXT_MAP_GDI, TXT_MAP_GDISTAT0, TXT_MAP_GDISTAT2, TXT_MAP_GDISTAT3, TXT_MAP_GDISTAT5, TXT_MAP_GDP00, TXT_MAP_GOVT0,
   TXT_MAP_LOCATE, TXT_MAP_MILITARY0, TXT_MAP_NEXT_MISSION, TXT_MAP_NOD, TXT_MAP_NODSTAT0, TXT_MAP_NODSTAT1, TXT_MAP_NODSTAT2, TXT_MAP_NODSTAT3, TXT_MAP_NODSTAT4, TXT_MAP_P01, TXT_MAP_PC00,
@@ -255,9 +255,7 @@ export function* Map_Selection(play: PlaySample): Generator<boolean | void, void
 
   Interpolate_2X_Scale(PseudoSeenBuff, SeenBuff)
 
-  Stop_Speaking()
-
-  while (Is_Speaking()) yield
+  Stop_Speaking() // The C++ waits here for whoever speaks, but after this nobody does.
 
   /*
   ** now make the grid appear
