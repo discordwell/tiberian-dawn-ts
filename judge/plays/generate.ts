@@ -6,7 +6,7 @@
 //   -player n                his seed. -seed is the one of the game
 //   -watch n                 says every n ticks how it goes
 //   -play FILE -after n      gives the orders of this play again for the first n ticks, but none that no person could give. Then the player takes over
-//   -script FILE             what the general does beside beating everybody: `export default function* (g: General): Script`, in place of the one in missions.ts
+//   -script FILE             what the general does beside beating everybody: `export default function* (g: General): Script`, in place of the one in missions/
 //   -look "x y x y"          shows this part of the map at the end, or all of it with "all", and then the triggers and teams of the mission too.
 //                            -plan nothing leaves the orders of the file alone
 //

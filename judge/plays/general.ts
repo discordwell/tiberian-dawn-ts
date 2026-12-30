@@ -1,5 +1,5 @@
 // A player who wants to win. He builds a base, harvests, gathers an army, and leads it from one enemy to the next until none is left. Missions that ask for
-// something else have a script in missions.ts, which takes the people it needs out of the general's hands. He knows where everybody is, as somebody who plays the
+// something else have a script in missions/, which takes the people it needs out of the general's hands. He knows where everybody is, as somebody who plays the
 // mission for the tenth time, but he only clicks on what the game lets a player click on.
 
 import * as td from '../../src/engine/all.ts'

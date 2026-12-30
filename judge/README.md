@@ -53,7 +53,7 @@ node judge/run.ts judge/orders/SCG01EA-won.txt                                  
 ```
 
 **A script for a mission.** The general (`plays/general.ts`) builds a base, harvests, gathers an army and leads it from one enemy to the next, until none is left. That wins many missions as it is. For
-those that ask for something else, or that he loses, `plays/missions.ts` holds a script for each. To write one:
+those that ask for something else, or that he loses, `plays/missions/` holds a script for each. To write one:
 
 1. `node judge/plays/generate.ts SCG03EA -plan nothing -ticks 1 -look all -out /dev/null` prints the triggers (what wins, what loses, who comes when), the teams, the waypoints, and the map with everybody on it.
 2. See how far the general comes: `-plan win -ticks 60000 -watch 2000`, with other seeds of his too (`-player 2` and so on: another size of his army, another base). Often one of them wins, and then no script is needed.
@@ -72,7 +72,7 @@ export default function* (g: General): Script {
 
    `g.hands` has the rest: `click`, `key`, `select`, and `give` for the sidebar. An order that nobody could give does not happen.
 4. To go on from the middle of a play that went well: `-play good.txt -after 9000 -script my.ts -plan win`. `-look` with `-play good.txt -plan nothing -ticks 9000` shows the map at that moment.
-5. Move the script into `SCRIPTS` in `missions.ts`, keep the play as `judge/orders/<mission>-won.txt`, and run it with `judge/run.ts`: it has to agree to its last tick and to hold no order that nobody could give.
+5. Keep the script as `plays/missions/<mission>.ts`, keep the play as `judge/orders/<mission>-won.txt`, and run it with `judge/run.ts`: it has to agree to its last tick and to hold no order that nobody could give.
    A lost one comes from `-plan lose` (sells everything and runs into the guns) or `-plan quit` (plays well first), best with `-difficulty 2`.
 
 | File | What |
@@ -83,7 +83,7 @@ export default function* (g: General): Script {
 | `plays/player.ts` | What each player sees |
 | `plays/random.ts` | Does by chance whatever a player can do |
 | `plays/wild.ts` | Does what players rarely do, often several things to one object in one tick |
-| `plays/general.ts` | Wants to win. `missions.ts` has his scripts for single missions, `paths.ts` finds his ways |
+| `plays/general.ts` | Wants to win. `missions/` has his scripts for single missions, `paths.ts` finds his ways |
 | `plays/loser.ts` | Wants to lose |
 | `plays/look.ts` | Shows the map as text, and the triggers and teams of a mission |
 | `orders/` | Whole plays, won and lost. The first line says which run it is. All of them hold only orders that a person could have given |
