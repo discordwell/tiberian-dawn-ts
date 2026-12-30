@@ -27,14 +27,14 @@
 
 import {
   BLACK, DO_GUN_DEATH, DO_STAND_READY, DO_WALK, Enter_Hall_Of_Fame, FADE_PALETTE_FAST, G, INFANTRY_C1, INFANTRY_E1, INFANTRY_E5, InfantryTypeClass, KA_BACKSPACE,
-  KA_NONE, KA_RETURN, KA_SPACE, KA_TILDA, KN_ALT_BIT, KN_CTRL_BIT, KN_LCTRL, KN_Q, Keyboard, LTBLUE, LTCYAN, Lepton_To_Pixel, Load_Alloc_Data, MOUSE_NORMAL, MPlayerScore, Map, NUMFAMENAMES,
+  KA_NONE, KA_RETURN, KA_SPACE, KA_TILDA, KN_ALT_BIT, KN_CTRL_BIT, KN_LCTRL, KN_Q, Keyboard, LTBLUE, LTCYAN, Lepton_To_Pixel, Load_Alloc_Data, MAX_FAMENAME_LENGTH, MOUSE_NORMAL, MPlayerScore, Map, NUMFAMENAMES,
   Options, RED, RESFACTOR, Random, Score, Sound_Effect_Voctype_Voltype_Int_Short, TBLACK, THEME_NONE, THEME_WIN1, TIMER_SECOND, TPF_CENTER, TPF_VCR, TXT_MAP_CLICK2, TXT_MISSION,
   TXT_SCORE_BUIL, TXT_SCORE_BUIL1, TXT_SCORE_BUIL2, TXT_SCORE_CASU, TXT_SCORE_EFFI, TXT_SCORE_ENDCRED, TXT_SCORE_GDI, TXT_SCORE_LEAD, TXT_SCORE_NEUT, TXT_SCORE_NOD, TXT_SCORE_TIME,
   TXT_SCORE_TIMEFORMAT1, TXT_SCORE_TIMEFORMAT2, TXT_SCORE_TOP, TXT_SCORE_TOTA, Text_String, Theme, VOC_CRUMBLE, VOL_FULL, WHITE, WINDOW_MAIN, type Fame, type ScoreResult,
 } from '../../engine/all.ts'
 import { Get_Build_Frame_Count } from '../../formats/keyframe.ts'
 import { Animate_Frame, Get_Animation_Frame_Count, Open_Animation } from '../../formats/wsa.ts'
-import { Interpolate_2X_Scale, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
+import { Interpolate_2X_Scale, Set_Interpolation_Palette } from './interpal.ts'
 import { Bit_It_In_Scale } from './mapsel.ts'
 import {
   BlackPalette, CC_Draw_Shape, Fade_Palette_To, Fancy_Text_Print, Font, GamePalette, GraphicBufferClass, HidPage, HiddenPage, Increase_Palette_Luminance, LogicPage, Palette, Retrieve,
@@ -51,7 +51,6 @@ const SIZEGBAR = 119
 const HALLFAME_X = 19
 const HALLFAME_Y = 120
 const NUMINFANTRYMEN = 15
-const MAX_FAMENAME_LENGTH = 12
 const MAX_ENTRIES = 128
 export const MAXSCOREOBJS = 8
 
@@ -251,7 +250,7 @@ export class ScorePrintClass extends ScoreAnimClass {
     for (let step = 0; step < this.Steps && this.Stage <= DataPtr.length; step++) {
       const pos = XPos + this.Stage * 6
       if (this.Stage) {
-        const letter = DataPtr[this.Stage - 1]!
+        const letter = DataPtr[this.Stage - 1]
 
         /*
         ** Clear out the white letter overlay
@@ -265,7 +264,7 @@ export class ScorePrintClass extends ScoreAnimClass {
         Print(letter, pos - 6, YPos)
       }
       if (this.Stage < DataPtr.length) {
-        const letter = DataPtr[this.Stage]!
+        const letter = DataPtr[this.Stage]
         Set_Font_Palette(_whitepal)
         Print(letter, pos, YPos - 1)
         Print(letter, pos, YPos + 1)
@@ -303,16 +302,16 @@ class ScoreScaleClass extends ScoreAnimClass {
     ** Restore the background for the scaled-up letter
     */
     if (this.Stage !== 5) {
-      const x = _destx[this.Stage + 1]! * RESFACTOR
-      const w = _destw[this.Stage + 1]! * RESFACTOR
+      const x = _destx[this.Stage + 1] * RESFACTOR
+      const w = _destw[this.Stage + 1] * RESFACTOR
       TextPrintBuffer.Blit(HidPage, x, y, x, y, w, w)
     }
     Set_Font_Palette(this.Palette)
     if (this.Stage) {
-      const w = _destw[this.Stage]! * RESFACTOR
+      const w = _destw[this.Stage] * RESFACTOR
       TextPrintBuffer.Fill_Rect(0, 0, 7 * RESFACTOR, 7 * RESFACTOR, TBLACK)
       Print(this.DataPtr, 0, 0)
-      TextPrintBuffer.Scale(HidPage, 0, 0, _destx[this.Stage]! * RESFACTOR, y, 5 * RESFACTOR, 5 * RESFACTOR, w, w, true)
+      TextPrintBuffer.Scale(HidPage, 0, 0, _destx[this.Stage] * RESFACTOR, y, 5 * RESFACTOR, 5 * RESFACTOR, w, w, true)
       this.Stage--
     } else {
       this.Remove()
@@ -334,8 +333,8 @@ function* Next_Tick(): Screen {
 }
 
 /**
- * Moves the objects and shows the page, for so many sixtieths of a second, but at least once. Each page stays for one of them, even with a time of 0: the
- * original needed about as long to draw it. For a player who skips the screen each call is over after one page, and he sees every fourth.
+ * Moves the objects and shows the page, for so many sixtieths of a second, and for one at least. For a player who skips the screen each call is over after one
+ * page, and he sees every fourth: some callers go on until he presses a key, so the page has to come.
  */
 export function* Call_Back_Delay(time: number): Screen {
   if (!ScoreStatics.ControlQ && Keyboard.Down(KN_LCTRL) && Keyboard.Down(KN_Q)) {
@@ -458,7 +457,7 @@ function* Presentation(result: ScoreResult, hallfame: Fame[]): Screen {
   Set_Font(ScoreFontPtr)
 
   /* --- Now display the background animation --- */
-  yield* Show_Background(ScreenNames[house]!, SysMemPage, house ? 'SNODPAL1.PAL' : 'SCORPAL1.PAL', 'COUNTRY4.AUD')
+  yield* Show_Background(ScreenNames[house], SysMemPage, house ? 'SNODPAL1.PAL' : 'SCORPAL1.PAL', 'COUNTRY4.AUD')
 
   /*
   ** Background's up, so now load various shapes and animations
@@ -590,7 +589,7 @@ function* Presentation(result: ScoreResult, hallfame: Fame[]): Screen {
   */
   Set_Logic_Page(PseudoSeenBuff)
   for (let i = 0; i < NUMFAMENAMES; i++) {
-    const { name, score, level } = hallfame[i]!
+    const { name, score, level } = hallfame[i]
     const y = HALLFAME_Y + i * 8
     Alloc_Object(new ScorePrintClass(name, HALLFAME_X, y, _bluepal))
     if (score) {
@@ -607,7 +606,7 @@ function* Presentation(result: ScoreResult, hallfame: Fame[]): Screen {
   */
   Keyboard.Clear()
   if (index !== -1) {
-    yield* Input_Name(hallfame[index]!, HALLFAME_X, HALLFAME_Y + index * 8, _bluepal)
+    yield* Input_Name(hallfame[index], HALLFAME_X, HALLFAME_Y + index * 8, _bluepal)
   } else {
     Alloc_Object(new ScorePrintClass(TXT_MAP_CLICK2, 149, 190, _yellowpal))
     yield* Cycle_Wait_Click()
@@ -649,7 +648,7 @@ function* Do_Nod_Buildings_Graph({ GBKilled, NBKilled, CBKilled }: ScoreResult):
   const factptr = Retrieve('FACT.SHP')!
   const rmboptr = Retrieve('RMBO.SHP')
   const fball1ptr = Retrieve('FBALL1.SHP')!
-  const { Frame, Count, Jump } = InfantryTypeClass.As_Reference(INFANTRY_E5).DoControls[DO_WALK]!
+  const { Frame, Count, Jump } = InfantryTypeClass.As_Reference(INFANTRY_E5).DoControls[DO_WALK]
 
   /*
   ** Print the # of buildings on the hidpage so we only need to do it once
@@ -1016,7 +1015,7 @@ function Draw_InfantryMan(man: InfantryAnim): void {
   /* If the infantryman's dead, just abort this function */
   if (man.anim === -1) return
 
-  const { Frame, Count } = man.Class.DoControls[man.anim]!
+  const { Frame, Count } = man.Class.DoControls[man.anim]
   CC_Draw_Shape(man.shapefile, man.stage + Frame, man.xpos, man.ypos, WINDOW_MAIN, SHAPE_FADING | SHAPE_CENTER | SHAPE_WIN_REL, man.remap)
 
   /*
@@ -1054,7 +1053,7 @@ function Draw_Bar_Graphs(i: number, gkilled: number, nkilled: number, ckilled: n
     LogicPage.Draw_Line(length + 1, y + 1, length + 1, y + 1, TBLACK)
     if (i <= killed) {
       const place = Math.trunc(i / 11)
-      const man = InfantryMan[row * (NUMINFANTRYMEN / 3) + place]!
+      const man = InfantryMan[row * (NUMINFANTRYMEN / 3) + place]
       if (man.anim !== -1 && man.anim < DO_GUN_DEATH) New_Infantry_Anim(man, DO_GUN_DEATH + (place ? Random() & 3 : 0))
     }
   })
@@ -1092,7 +1091,7 @@ function* Multi_Score_Presentation(): Screen {
   let y = 41
   for (const { Name, Wins, Kills, Color } of MPlayerScore) {
     if (!Name) continue
-    const pal = _colors[Color]!
+    const pal = _colors[Color]
 
     Alloc_Object(new ScorePrintClass(Name, 15, y, pal))
     yield* Call_Back_Delay(20)
@@ -1101,7 +1100,7 @@ function* Multi_Score_Presentation(): Screen {
     yield* Call_Back_Delay(6)
 
     for (let k = 0; k < G.MPlayerCurGame; k++) {
-      if (Kills[k]! >= 0) {
+      if (Kills[k] >= 0) {
         Alloc_Object(new ScorePrintClass(String(Kills[k]), 225 + 24 * k, y, pal))
         yield* Call_Back_Delay(6)
       }
