@@ -1714,6 +1714,7 @@ export class HouseClass {
       level = 1
     }
 
+    if (G.Debug_Cheat) level = 98
     return (pre & flags) === pre && type.Scenario <= level
   }
 
@@ -1752,7 +1753,7 @@ export class HouseClass {
       */
       case RTTI_UNIT:
       case RTTI_UNITTYPE:
-        if (this.CurUnits < this.MaxUnit) {
+        if (this.CurUnits >>> 0 < this.MaxUnit >>> 0) {
           /*
           **	A computer controlled house will try to build a replacement
           **	harvester if possible. Never replace harvesters if the game
@@ -1863,7 +1864,7 @@ export class HouseClass {
       */
       case RTTI_INFANTRY:
       case RTTI_INFANTRYTYPE:
-        if (this.CurUnits < this.MaxUnit) {
+        if (this.CurUnits >>> 0 < this.MaxUnit >>> 0) {
           const counter = new Int32Array(INFANTRY_COUNT)
           if (G.GameToPlay !== GAME_NORMAL) {
             for (let index = INFANTRY_FIRST; index < INFANTRY_COUNT; index++) {
@@ -1963,7 +1964,7 @@ export class HouseClass {
       */
       case RTTI_BUILDING:
       case RTTI_BUILDINGTYPE:
-        if (this.CurBuildings < this.MaxBuilding) {
+        if (this.CurBuildings >>> 0 < this.MaxBuilding >>> 0) {
           const node = Base.Next_Buildable()
           if (node !== null) {
             techno = BuildingTypeClass.As_Reference(node.Type)
