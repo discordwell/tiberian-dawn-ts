@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: MAP.CPP and its header.
 
 import {
-  GScreenClass, Untranslated, type Logic, type ObjectClass,
+  CellClass, GScreenClass, Untranslated, type ObjectClass,
 } from './all.ts'
 
 export class MapClass extends GScreenClass {
@@ -39,6 +39,23 @@ export class MapClass extends GScreenClass {
   TiberiumSpreadCount: number = 0
   TiberiumScan: number = 0 // CELL
   IsForwardScan: boolean = false
+  /** The cells, in the order of their numbers. In the C++ the map is a vector of them. */
+  Vector: CellClass[] = []
+  private Places = new globalThis.Map<CellClass, number>()
+
+  /** The C++ `Map[cell]`. It reads whatever lies there for a cell outside of the map, and here that is an error. */
+  Cell(cell: number): CellClass {
+    const ptr = this.Vector[cell]
+    if (ptr === undefined) throw new Error(`cell ${cell} is outside the map`)
+    return ptr
+  }
+
+  /** The number of a cell of this map. */
+  ID(ptr: CellClass): number {
+    const index = this.Places.get(ptr)
+    if (index === undefined) throw new Error('this cell is not of the map')
+    return index
+  }
 
   // map.h:49
   Construct_Map(): void {
@@ -55,14 +72,18 @@ export class MapClass extends GScreenClass {
     throw new Untranslated('MapClass::Init_Clear')
   }
 
-  // map.cpp:161
   Alloc_Cells(): void {
-    throw new Untranslated('MapClass::Alloc_Cells')
+    this.Vector = Array.from({ length: this.Size }, () => {
+      const cell = new CellClass()
+      cell.Construct_Cell()
+      return cell
+    })
+    this.Places = new globalThis.Map(this.Vector.map((cell, index) => [cell, index]))
   }
 
-  // map.cpp:193
   Free_Cells(): void {
-    throw new Untranslated('MapClass::Free_Cells')
+    this.Vector = []
+    this.Places = new globalThis.Map()
   }
 
   // map.cpp:218
