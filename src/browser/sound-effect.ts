@@ -101,7 +101,7 @@ export function Sound_Effect(sound: SoundClass, game: SoundGame, voc: number, vo
     else ext = odd ? 'V01' : 'V03'
   }
 
-  // Of the answers many were never on the discs. Then nobody answers.
+  // Some files that the game asks for were never on the discs: RITWAWA, TOSS and those of the dinosaurs. They stay silent.
   const ptr = game.Retrieve(`${name}.${ext}`)
   return ptr === null ? -1 : sound.Play_Sample(ptr, Fixed_To_Cardinal(priority, volume), volume, pan_value)
 }

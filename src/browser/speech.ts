@@ -51,7 +51,7 @@ export class SpeechClass {
   Speak_AI(): void {
     if (this.SpeakQueue === VOX_NONE || this.Sound.Is_Sample_Playing(this.SpeechBuffer)) return
 
-    // Some files were never on the discs. The first request for one is silent. A second one straight behind it says what is in the buffer: the message before.
+    // The same message once more is not read again. A missing file leaves the buffer as it was. (The discs lack ten, and the game asks for none of them.)
     let sample = this.SpeechBuffer
     if (this.SpeakQueue !== this.Last) {
       sample = this.Game.Retrieve(`${Speech[this.SpeakQueue]!}.AUD`)
