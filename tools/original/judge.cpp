@@ -300,7 +300,7 @@ template<class R> static void Read(MouseClass *o, R &row)
 {
 	FIELD("PlayerPtr", PlayerPtr); FIELD("GameSpeed", Options.GameSpeed); FIELD("Special", *(uint32_t const *)&Special); FIELD("BuildLevel", BuildLevel);
 	FIELD("ScenarioInit", ScenarioInit); FIELD("EndCountDown", EndCountDown); FIELD("CrateCount", CrateCount); FIELD("CrateTimer", CrateTimer);
-	FIELD("CrateMaker", CrateMaker); FIELD("TutorFlags[0]", TutorFlags[0]); FIELD("TutorFlags[1]", TutorFlags[1]); FIELD("SabotagedType", SabotagedType);
+	FIELD("CrateMaker", CrateMaker); FIELD("SabotagedType", SabotagedType);
 	FIELD("MPlayerBlitz", MPlayerBlitz); FIELD("Overlays", Overlays.Count()); FIELD("Smudges", Smudges.Count()); FIELD("Templates", Templates.Count());
 	GET(TotalValue); GET(TiberiumScan); GET(IsForwardScan); FIELD("TiberiumGrowth", Hash(o->TiberiumGrowth, o->TiberiumGrowthCount)); GET(TiberiumGrowthCount);
 	FIELD("TiberiumSpread", Hash(o->TiberiumSpread, o->TiberiumSpreadCount)); GET(TiberiumSpreadCount); GET(TacticalCoord);

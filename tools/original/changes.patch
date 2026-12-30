@@ -559,6 +559,26 @@ index a08bb4e..b5fca70 100644
  					if (Cell_X(cells[index-1])+1 == Cell_X(cells[index]) && Cell_X(cells[index+1])-1 == Cell_X(cells[index])) {
  						alternate[counter2++] = cells[index];
  					}
+diff --git a/TD/externs.h b/TD/externs.h
+index 194a2bd..aae2b21 100644
+--- a/TD/externs.h
++++ b/TD/externs.h
+@@ -158,7 +158,14 @@ extern DynamicVectorClass<ObjectClass *>					CurrentObject;
+ extern DynamicVectorClass<TriggerClass *> 				CellTriggers;
+ extern DynamicVectorClass<TriggerClass *> 				HouseTriggers[HOUSE_COUNT];
+ 
+-extern CELL															Waypoint[WAYPT_COUNT];
++// Teams of SCG07EA and SCB04EA go to the waypoints -14 to -16. In the original (Waypoint is at 540574h) HouseTriggers lies in front: these are
++// the ActiveCount (0) and GrowthStep (10) of the lists of the last two houses, which have no triggers.
++struct WaypointStorageType {
++	CELL Front[16];
++	CELL List[WAYPT_COUNT];
++};
++extern WaypointStorageType WaypointStorage;
++#define Waypoint WaypointStorage.List
+ 
+ extern BaseClass													Base;
+ 
 diff --git a/TD/face.cpp b/TD/face.cpp
 index 30441f0..b96bcbb 100644
 --- a/TD/face.cpp
@@ -714,6 +734,19 @@ index 86c0c41..4aecc58 100644
 +};
 +
  #endif
+diff --git a/TD/globals.cpp b/TD/globals.cpp
+index 296bf67..a54417d 100644
+--- a/TD/globals.cpp
++++ b/TD/globals.cpp
+@@ -425,7 +425,7 @@ DynamicVectorClass<TriggerClass *> HouseTriggers[HOUSE_COUNT];
+ ** it; the only way to find which waypoint it is, is to scan this array.  This
+ ** shouldn't be needed often; usually, you know the waypoint & you want the CELL.
+ */
+-CELL Waypoint[WAYPT_COUNT];
++WaypointStorageType WaypointStorage = {{0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0}};
+ 
+ 
+ /***************************************************************************
 diff --git a/TD/house.cpp b/TD/house.cpp
 index 2ed6443..c5260d4 100644
 --- a/TD/house.cpp
@@ -1037,7 +1070,7 @@ index 46f202f..87525d6 100644
  		}
  	}
 diff --git a/TD/team.cpp b/TD/team.cpp
-index 4743f91..898fc03 100644
+index 4743f91..d973e4a 100644
 --- a/TD/team.cpp
 +++ b/TD/team.cpp
 @@ -148,6 +148,7 @@ void * TeamClass::operator new (size_t) throw()
@@ -1048,8 +1081,19 @@ index 4743f91..898fc03 100644
  		((TeamClass *)ptr)->IsActive = false;
  	}
  	Teams.Free((TeamClass *)ptr);
+@@ -493,7 +494,9 @@ void TeamClass::AI(void)
+ 
+ 				case TMISSION_MOVE:
+ 				case TMISSION_UNLOAD:
+-					Assign_Mission_Target(::As_Target((CELL)Waypoint[mission->Argument]));
++					// The plane that brings a vehicle to an airstrip has the TARGET of the building here and no waypoint (building.cpp, Exit_Object).
++					// 32 KB behind Waypoint the original finds PaletteInterpolationTable, which is 0 until a film with colours of its own was shown.
++					Assign_Mission_Target(::As_Target(mission->Argument < WAYPT_COUNT ? Waypoint[mission->Argument] : (CELL)0));
+ 					break;
+ 
+ 				case TMISSION_ATTACKTARCOM:
 diff --git a/TD/techno.cpp b/TD/techno.cpp
-index 4916a77..82a61dc 100644
+index 4916a77..2a4387e 100644
 --- a/TD/techno.cpp
 +++ b/TD/techno.cpp
 @@ -1591,9 +1591,6 @@ void TechnoClass::AI(void)
@@ -1062,6 +1106,24 @@ index 4916a77..82a61dc 100644
  	/*
  	** Handle decision to re-cloak here. Process the cloaking/decloaking operation.
  	*/
+@@ -3326,7 +3323,7 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const *enemy)
+ 						defender[lp] = (FootClass *) infantry;
+ 						continue;
+ 					}
+-					if (value[lp] < newweakest) {
++					if (0x7FFFFFFF < newweakest) {		// value[count]: chance, what an earlier call left on the stack
+ 						newweakest = value[lp];
+ 					}
+ 				}
+@@ -3387,7 +3384,7 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const *enemy)
+ 						defender[lp] = (FootClass *) unit;
+ 						continue;
+ 					}
+-					if (value[lp] < newweakest) {
++					if (index < newweakest) {		// value[count] in the original, one behind the array: there lies index
+ 						newweakest = value[lp];
+ 					}
+ 				}
 @@ -3909,7 +3906,7 @@ BuildingClass * TechnoClass::Find_Docking_Bay(StructType b, bool friendly) const
  	**	type in thi house's inventory. If not, then don't bother to scan
  	**	for one.

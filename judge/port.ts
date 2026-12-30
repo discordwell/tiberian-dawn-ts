@@ -8,6 +8,8 @@ import { FIELDS, KINDS, RecordWriter, type Kind } from './format.ts'
 import { parseRun } from './options.ts'
 
 interface Heap {
+  /** Makes an object as it lies in a place that was never used. */
+  Blank(): object
   readonly ActivePointers: readonly object[]
   ID(object: object): number
   Raw_Ptr(id: number): object
@@ -38,7 +40,7 @@ export interface Engine {
   readonly RandomState: { Next: number; Draws: number; RandNumb: number; SimRandIndex: number }
   readonly G: {
     PlayerPtr: object | null; PlayerWins: boolean; PlayerLoses: boolean; PlayerRestarts: boolean; GameActive: boolean; BuildLevel: number; ScenarioInit: number; EndCountDown: number
-    CrateCount: number; CrateMaker: boolean; SabotagedType: number
+    CrateCount: number; CrateMaker: boolean; SabotagedType: number; MPlayerBlitz: number
   }
   readonly Options: { GameSpeed: number }
   readonly Special: object
@@ -46,7 +48,7 @@ export interface Engine {
   readonly Score: Record<'NKilled' | 'GKilled' | 'CKilled' | 'NBKilled' | 'GBKilled' | 'CBKilled' | 'NHarvested' | 'GHarvested' | 'CHarvested', number>
   readonly Map: {
     Cell(cell: number): object; readonly Column: readonly Strip[]; TotalValue: number; TiberiumScan: number; IsForwardScan: boolean; TiberiumGrowth: ArrayLike<number>; TiberiumGrowthCount: number
-    TiberiumSpread: ArrayLike<number>; TiberiumSpreadCount: number
+    TiberiumSpread: ArrayLike<number>; TiberiumSpreadCount: number; TacticalCoord: number
   }
   readonly DisplayClass: { readonly Layer: readonly Layer[] }
   readonly Logic: Layer
@@ -66,6 +68,9 @@ export interface Engine {
   readonly Bullets: Heap
   readonly Anims: Heap
   readonly Terrains: Heap
+  readonly Overlays: Heap
+  readonly Smudges: Heap
+  readonly Templates: Heap
 }
 
 const { run, data, rest } = parseRun(process.argv.slice(2), 'record')
@@ -89,8 +94,8 @@ const TARGET_KIND: Partial<Record<HeapKind, number>> = {
 const CONVERT = new Map<unknown, (object: any) => number>()
 for (const [kind, heap] of Object.entries(HEAPS) as [HeapKind, Heap][]) {
   const type = TARGET_KIND[kind]
-  if (type !== undefined) CONVERT.set(heap.Raw_Ptr(0).constructor, (object) => (type << TARGET_MANTISSA) | heap.ID(object))
-  else CONVERT.set(heap.Raw_Ptr(0).constructor, (house) => house.Class.House)
+  if (type !== undefined) CONVERT.set(heap.Blank().constructor, (object) => (type << TARGET_MANTISSA) | heap.ID(object))
+  else CONVERT.set(heap.Blank().constructor, (house) => house.Class.House)
 }
 CONVERT.set(td.CrateTimer.constructor, (timer) => count(timer.Time()))
 
@@ -120,6 +125,7 @@ const OTHERWISE: Record<string, (object: any) => number> = {
   'HOUSE.UnitsKilled': (house) => hash(house.UnitsKilled),
   'HOUSE.BuildingsKilled': (house) => hash(house.BuildingsKilled),
   'HOUSE.Regions': (house) => hash(house.Regions.map((region: { Threat: number }) => region.Threat)),
+  'ANIM.Owner': (anim) => anim.OwnerHouse, // Owner is a function there
   'HOUSE.HouseTriggers': (house) => hash(td.HouseTriggers[house.Class.House]!),
   'TEAMTYPE.Number': (type) => td.TeamClass.Number[td.TeamTypes.ID(type)]!,
   'TEAMTYPE.Success': (type) => td.TeamClass.Success[td.TeamTypes.ID(type)]!,
@@ -154,25 +160,26 @@ const changed = new Function('value', 'count', 'otherwise', 'last', `return (o, 
 }`)(value, count, OTHERWISE, cells) as (cell: object, at: number) => boolean
 
 const readers = new Map(KINDS.map((kind) => [kind, reader(kind)]))
+const inUse = (heap: Heap) => heap.ActivePointers.length
+function game(): Record<(typeof FIELDS.GAME)[number], number | boolean> {
+  const { G, Options, Special, Score, Map } = td
+  return {
+    PlayerPtr: value(G.PlayerPtr), GameSpeed: Options.GameSpeed, BuildLevel: G.BuildLevel, ScenarioInit: G.ScenarioInit, EndCountDown: G.EndCountDown, SabotagedType: G.SabotagedType,
+    MPlayerBlitz: G.MPlayerBlitz, Special: Object.values(Special).reduce<number>((bits, flag, i) => bits | (Number(flag) << i), 0),
+    CrateCount: G.CrateCount, CrateTimer: value(td.CrateTimer), CrateMaker: G.CrateMaker, Overlays: inUse(td.Overlays), Smudges: inUse(td.Smudges), Templates: inUse(td.Templates),
+    TotalValue: Map.TotalValue, TiberiumScan: Map.TiberiumScan, IsForwardScan: Map.IsForwardScan, TiberiumGrowth: hash(Map.TiberiumGrowth, Map.TiberiumGrowthCount),
+    TiberiumGrowthCount: Map.TiberiumGrowthCount, TiberiumSpread: hash(Map.TiberiumSpread, Map.TiberiumSpreadCount), TiberiumSpreadCount: Map.TiberiumSpreadCount, TacticalCoord: Map.TacticalCoord,
+    NKilled: Score.NKilled, GKilled: Score.GKilled, CKilled: Score.CKilled, NBKilled: Score.NBKilled, GBKilled: Score.GBKilled, CBKilled: Score.CBKilled, NHarvested: Score.NHarvested,
+    GHarvested: Score.GHarvested, CHarvested: Score.CHarvested,
+  }
+}
 /** One row for each of these, by its number. */
 const ROWS: Partial<Record<Kind, () => (number | boolean)[][]>> = {
   GAME: () => {
-    const { G, Options, Special, Score, Map } = td
-    return [[
-      value(G.PlayerPtr), Options.GameSpeed, Object.values(Special).reduce<number>((bits, flag, i) => bits | (Number(flag) << i), 0), G.BuildLevel, G.ScenarioInit, G.EndCountDown, G.CrateCount,
-      value(td.CrateTimer), G.CrateMaker, G.SabotagedType, Map.TotalValue, Map.TiberiumScan, Map.IsForwardScan, hash(Map.TiberiumGrowth, Map.TiberiumGrowthCount), Map.TiberiumGrowthCount,
-      hash(Map.TiberiumSpread, Map.TiberiumSpreadCount), Map.TiberiumSpreadCount, Score.NKilled, Score.GKilled, Score.CKilled, Score.NBKilled, Score.GBKilled, Score.CBKilled, Score.NHarvested,
-      Score.GHarvested, Score.CHarvested,
-    ]]
+    const now = game()
+    return [FIELDS.GAME.map((field) => now[field])]
   },
   NODE: () => td.Base.Nodes.map(readers.get('NODE')!),
-}
-const KNOWN: Partial<Record<Kind, readonly string[]>> = {
-  ...FIELDS,
-  GAME: [
-    'PlayerPtr', 'GameSpeed', 'Special', 'BuildLevel', 'ScenarioInit', 'EndCountDown', 'CrateCount', 'CrateTimer', 'CrateMaker', 'SabotagedType', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
-    'TiberiumGrowth', 'TiberiumGrowthCount', 'TiberiumSpread', 'TiberiumSpreadCount', 'NKilled', 'GKilled', 'CKilled', 'NBKilled', 'GBKilled', 'CBKilled', 'NHarvested', 'GHarvested', 'CHarvested',
-  ],
 }
 const strip = (column: number) => {
   const { Buildables, BuildableCount } = td.Map.Column[column]!
@@ -190,7 +197,7 @@ const LISTS: Partial<Record<Kind, () => number[]>> = {
 
 const file = openSync(record, 'w')
 let text = ''
-const writer = new RecordWriter((part) => void (text += part), run, KNOWN)
+const writer = new RecordWriter((part) => void (text += part), run)
 
 function write(tick: number, events: string[]): void {
   const { Next, Draws, RandNumb, SimRandIndex } = td.RandomState

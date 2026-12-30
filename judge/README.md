@@ -68,3 +68,26 @@ The page is taken when `Map.Render` is done. The pointer is not in it, since the
 tools/original/build.sh ../original-source build/original drawing ../release
 node tools/original/picture/drawing.ts build/original/drawing/drawing --cases 20000
 ```
+
+## What the original's build changes
+
+No rule of the game. There is no window, no sound and no clock: time passes when the game asks for events. No menu, film or box with text opens. The mission is
+given with its variation, which the game else draws by chance. A mission that is won or lost goes on until the last tick, since nobody is there to be asked.
+
+The C++ of the port to SDL is not quite the game of 1996: its author wrote anew what was assembly, and today's compilers read some places in another way than Watcom's did. The patch
+puts these right. Where it says "the program", the instructions of the game's own `C&C95.EXE` were read.
+
+- **The random generators.** `IRandom` draws from the `rand()` of Watcom's library, with a state of its own (`RandNext`). For a range of one number it draws until the lowest bit is 0.
+  `Random` follows `RANDOM.ASM` with all its carries. `Shake_Screen` does nothing, as in the library: what the port to SDL has there drew numbers.
+- **Assembly that is back in its own words:** `Desired_Facing256` (`FACINGFF.ASM`), `Cardinal_To_Fixed` with a base of 0, `Bound` and `Confine_Rect`.
+- **Arguments.** 13 calls draw two or three random numbers in one list of arguments, and C++ leaves the order open. Watcom took the last argument first, and none when the heap is full.
+- **Shifts.** `1L << type` with the types of 32 and more, the houses of villages, starts again at bit 0.
+- **Deleted objects.** The game goes on asking some of them for a moment. In the program they still answer, a building as a building, a soldier or vehicle as `FootClass`. The patch puts
+  these functions back and takes out the nine checks that the port to SDL had put in their place, since those change the game.
+- **`Base_Is_Attacked`** compares with the number behind the end of a list of 6. For vehicles that is the loop's own counter. For soldiers it is chance, and here the comparison fails.
+- **Waypoints that are none.** The teams of `SCG07EA` and `SCB04EA` go to the waypoints -14 to -16. In the program they are the ends of the lists of triggers in front, 10, 0 and 0. The plane that
+  brings a vehicle takes the number of the airstrip for a waypoint, and finds the table of colours of the last film. Without films that is 0.
+- `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
+- The byte in front of an empty path is 0. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
+
+All builds of the patched source agree on all 64 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set.

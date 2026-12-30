@@ -45,8 +45,8 @@ const SUPER = (weapon: string) => ['IsPresent', 'IsOneTime', 'IsReady', 'IsSuspe
 /** The kinds in the order in which a tick lists them, each with its fields: the members of the C++ by their names, those of a second base class with the class in front. */
 export const FIELDS = {
   GAME: [
-    'PlayerPtr', 'GameSpeed', 'Special', 'BuildLevel', 'ScenarioInit', 'EndCountDown', 'CrateCount', 'CrateTimer', 'CrateMaker', 'TutorFlags[0]',
-    'TutorFlags[1]', 'SabotagedType', 'MPlayerBlitz', 'Overlays', 'Smudges', 'Templates', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
+    'PlayerPtr', 'GameSpeed', 'Special', 'BuildLevel', 'ScenarioInit', 'EndCountDown', 'CrateCount', 'CrateTimer', 'CrateMaker',
+    'SabotagedType', 'MPlayerBlitz', 'Overlays', 'Smudges', 'Templates', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
     'TiberiumGrowth', 'TiberiumGrowthCount', 'TiberiumSpread', 'TiberiumSpreadCount', 'TacticalCoord', 'NKilled', 'GKilled', 'CKilled', 'NBKilled',
     'GBKilled', 'CBKilled', 'NHarvested', 'GHarvested', 'CHarvested',
   ],
