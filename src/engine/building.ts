@@ -3083,7 +3083,7 @@ export class BuildingClass extends TechnoClass {
     /*
     **	Add in any Tiberium that was stored within the building.
     */
-    if ('IsV107' in G && G.IsV107 && this.Class.Capacity > 0) {
+    if (G.IsV107 && this.Class.Capacity > 0) {
       cost += Fixed_To_Cardinal(this.Class.Capacity, Cardinal_To_Fixed(this.House.Capacity, this.House.Tiberium))
     }
     return cost
