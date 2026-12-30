@@ -80,14 +80,16 @@ export class PageSound {
 
   /** Comes after each tick and each look at the mouse and the keys. */
   Call_Back(): void {
-    if (!this.InMovie) for (const request of SoundQueue.splice(0)) this.Start(request)
+    // The films of a mission that begins anew are for whoever shows them.
+    if (!this.InMovie) SoundQueue.splice(0, Infinity, ...SoundQueue.filter((request) => !this.Start(request)))
     this.Sound.Sound_Callback()
     if (this.InMovie) return
     Theme.AI()
     this.Speech.Speak_AI()
   }
 
-  private Start(request: SoundRequest): void {
+  /** Returns whether it is a sound. */
+  private Start(request: SoundRequest): boolean {
     switch (request.What) {
       case 'Sound_Effect':
         Sound_Effect(this.Sound, this.Game, request.voc, request.volume, request.variation, request.pan_value)
@@ -104,7 +106,11 @@ export class PageSound {
       case 'Stop_Speaking':
         this.Speech.Stop_Speaking()
         break
+
+      case 'Play_Movie':
+        return false
     }
+    return true
   }
 
   /** Play_Sample of the original, for the screens between two missions. */

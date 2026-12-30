@@ -278,9 +278,11 @@ export interface MovieOptions {
   readonly clrscrn?: boolean
   /** PreserveVQAScreen: it goes on from the picture that is there, which does not fade first. */
   readonly preserve?: boolean
+  /** The song that begins with the film and goes on behind it. */
+  readonly theme?: number
 }
 
-/** The films that the player has. One that is missing is passed over. */
+/** The films that the player has. */
 export class MoviesClass {
   private readonly Folder: PlayerFolder
   private readonly Sound: PageSound
@@ -302,15 +304,16 @@ export class MoviesClass {
     return this.Folder.Film(`${name}.VQA`) !== null
   }
 
-  /** The song that plays fades under the film, and no other one begins by itself. */
-  *Play_Movie(name: string, { clrscrn = true, preserve = false }: MovieOptions = {}): Screen {
-    Theme.Queue_Song(THEME_NONE)
-    if (!this.Has(name)) return
+  /** The song that plays fades, and no other one begins by itself. The picture fades too, even if there is no film. */
+  *Play_Movie(name: string, { clrscrn = true, preserve = false, theme = THEME_NONE }: MovieOptions = {}): Screen {
+    Theme.Queue_Song(theme)
     if (!preserve) {
       yield* Fade_To(BlackPalette, FADE_PALETTE_MEDIUM)
       VisiblePage.Clear()
+      Theme.AI() // Also behind a fade that has nothing to do. So `theme` begins with the film.
     }
     Keyboard.Clear()
+    if (!this.Has(name)) return
     SysMemPage.Clear()
 
     this.Sound.InMovie = true

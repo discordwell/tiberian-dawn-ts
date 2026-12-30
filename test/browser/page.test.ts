@@ -39,16 +39,21 @@ async function Pass(page: Page, done: string): Promise<void> {
   assert.ok(reached, `never came: ${done}`)
 }
 
-/** Opens the menu, behind the film with the logo. */
+/** Ends the film with the logo, and whatever else comes before the menu. */
+async function To_Menu(page: Page): Promise<void> {
+  while (!(await page.evaluate(Dialog(MENU)))) {
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
+  }
+}
+
+/** Opens the menu. */
 async function Open(page: Page): Promise<void> {
   page.on('pageerror', (error) => assert.fail(error))
   await page.goto(Address())
   await page.waitForFunction(`window.loop && (document.querySelector('dialog') || document.body.classList.contains('playing'))`)
   if (await page.evaluate(Dialog('The game is ready'))) await page.click('dialog >> text=Start')
-  while (!(await page.evaluate(Dialog(MENU)))) {
-    await page.keyboard.press('Escape')
-    await page.waitForTimeout(200)
-  }
+  await To_Menu(page)
 }
 
 /** Starts a mission without its films, with the smallest seed. From then on the time of the game goes by only in Pass. */
@@ -96,6 +101,19 @@ Test('a mission that is lost starts again', skip, async (browser) => {
   await page.click('dialog >> text=Yes')
   await Pass(page, 'loop.IsRunning && Engine.Frame > 20')
   assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.Waits]'), ['SCB01EA', ''])
+  await page.close()
+})
+
+Test('a mission that begins anew shows its film again', skip, async (browser) => {
+  const page = await Start(browser, 'SCG01EA')
+  await page.evaluate('folder.Film = film')
+  await page.keyboard.press('Escape')
+  await Pass(page, Dialog('Options'))
+  await page.click('dialog >> text=Restart')
+  await page.click('dialog:has-text("Start this mission again?") >> button:text-is("Restart")')
+  await Pass(page, '!loop.IsRunning && loop.TickCount > (window.since ??= loop.TickCount) + 60') // The map would be there after 30.
+  await page.keyboard.press('Escape')
+  await Pass(page, 'loop.IsRunning')
   await page.close()
 })
 
@@ -153,7 +171,7 @@ Test('a closed tab has saved its game by itself, and it goes on at the same tick
   assert.equal(await other.locator('dialog:has-text("Load a game") option').count(), 1)
   await other.evaluate('loop.Advance = () => true')
   await other.click('dialog:has-text("Load a game") >> button:text-is("Load")')
-  await other.waitForSelector('.playing')
+  await Pass(other, 'loop.IsRunning')
   assert.equal(await other.evaluate('Engine.Frame'), 200)
   await context.close()
 })
@@ -170,7 +188,7 @@ Test('the images of both discs give the whole game with its films, and the brows
     await Says('those of the GDI disc')
     await Says('The game: complete')
     await page.click('text=Use these')
-    await page.waitForSelector('#mission')
+    await To_Menu(page)
     assert.deepEqual(await Missions(), ['SCG02EA'])
     // Not the German texts that lie on the disc too.
     assert.match(await page.evaluate('Engine.Text_String(Engine.TXT_SCENARIO_WON)'), /^accomplished/i)
@@ -179,11 +197,11 @@ Test('the images of both discs give the whole game with its films, and the brows
     await Choose(discs[1]!)
     await Says('those of both discs')
     await page.click('dialog >> text=Back')
-    await page.waitForSelector('#mission')
+    await To_Menu(page)
     assert.deepEqual(await Missions(), ['SCG02EA', 'SCB02EA'])
 
     await page.reload()
-    await page.waitForSelector('#mission')
+    await To_Menu(page)
     assert.deepEqual(await Missions(), ['SCG02EA', 'SCB02EA'])
     await page.click('button:text-is("Files")')
     await Says('Films: none')

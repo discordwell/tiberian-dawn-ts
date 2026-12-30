@@ -2,7 +2,7 @@
 
 import {
   FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, Init_Game, KN_ESC, Keyboard, Main_Game, Map, NUMFAMENAMES, Next_Mission,
-  Play_Again, Queue_First_Song, Skip_Sabotaged_Mission, SoundQueue, Special, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
+  Play_Again, Queue_First_Song, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
 } from '../../engine/all.ts'
 import { Is_Paused } from '../comfort.ts'
 import { GDI_Ending, Nod_Ending } from '../draw/ending.ts'
@@ -122,7 +122,12 @@ async function Main(): Promise<void> {
     document.body.classList.add('in-game')
     if (choice === 'intro') await Show(Introduction(movies))
     else if (choice === 'load') {
-      if (await Load_Dialog()) await Play()
+      if (await Load_Dialog()) {
+        Theme.Pending = THEME_NONE // In a mission another song begins here.
+        Theme.Queue_Song(THEME_AOI)
+        await Appear(FADE_PALETTE_MEDIUM)
+        await Play()
+      }
     } else if (await Start(choice)) await Play()
   }
 }
@@ -148,11 +153,14 @@ async function Title(): Promise<void> {
   if (await sound.Is_Allowed()) await movies.Play('LOGO')
 }
 
-/** Loads a mission. The engine draws its map at once, but its films come first, and until then the player goes on seeing what was there. */
+/** Loads a mission. The engine draws its map and starts its song at once, but its films come first, and until then nothing changes for the player. */
 function Load<T>(mission: () => T): T {
   const seen = VisiblePage.Buffer.slice()
+  const player = Theme.Player
   Draw.InMainLoop = false
+  Theme.Player = null
   const result = mission()
+  Theme.Player = player
   VisiblePage.Buffer.set(seen)
   return result
 }
@@ -161,8 +169,8 @@ function Load<T>(mission: () => T): T {
 async function Start({ Name, Difficulty }: GameChoice): Promise<boolean> {
   // The original takes the seed from the clock.
   G.CustomSeed = 1 + Math.floor(Math.random() * 0x7ffe)
+  Theme.Fade_Out()
   if (Name === null) {
-    Theme.Fade_Out()
     Special.IsJurassic = G.AreThingiesEnabled = false // Of the last game.
     await Show(Choose_Side(stage))
   }
@@ -234,27 +242,36 @@ function Report(error: unknown): HTMLElement {
 
 /**
  * A mission is loaded, and has asked for its films. They come after those in `before`. Then its map appears, and the briefing as text for whoever has no film
- * of it, unless the mission is played `again`.
+ * of it, unless a mission of the campaign is played `again`.
  */
 async function Begin(time: number, again: boolean, before: readonly string[] = []): Promise<void> {
   Keep_From_Now_On()
   const films = [...before, ...SoundQueue.flatMap((request) => (request.What === 'Play_Movie' ? [request.name] : []))]
   SoundQueue.length = 0
   Theme.Pending = THEME_NONE // The song of the mission comes behind them.
+  // The song of a mission begins with this one, and in the others behind the films.
+  const is_song = G.TransitTheme !== THEME_NONE && films.at(-1) === G.ActionMovie
   for (const name of films) {
     const preserve = G.PreserveVQAScreen !== 0
     G.PreserveVQAScreen = 0
-    await movies.Play(name, { preserve })
+    await movies.Play(name, { preserve, theme: is_song && name === G.ActionMovie ? G.TransitTheme : THEME_NONE })
   }
-  Queue_First_Song()
+  if (!is_song) Queue_First_Song()
 
+  await Appear(time)
+  const is_asked = ScenarioStatics.Message !== null // An additional mission shows its briefing each time.
+  ScenarioStatics.Message = null
+  if ((is_asked || !again) && G.GameToPlay === GAME_NORMAL && !movies.Has(G.BriefMovie)) await Restate_Mission(false)
+}
+
+/** The map comes out of the dark. */
+async function Appear(time: number): Promise<void> {
   await loop.Show(Fade_To(BlackPalette, FADE_PALETTE_MEDIUM))
   HiddenPage.Clear()
   VisiblePage.Clear()
   Map.Flag_To_Redraw(true)
   Map.Render()
   await loop.Show(Fade_To(GamePalette, time))
-  if (!again && G.GameToPlay === GAME_NORMAL && !movies.Has(G.BriefMovie)) await Restate_Mission(false)
 }
 
 /** The keys and the mouse belong to the game while it runs, and not to the page. */
