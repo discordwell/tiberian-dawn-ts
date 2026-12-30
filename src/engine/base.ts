@@ -19,70 +19,150 @@
 // Translated to TypeScript and changed: BASE.CPP and its header.
 
 import {
-  STRUCT_NONE, Untranslated, type BuildingClass,
+  BuildingTypeClass, Coord_Cell, HOUSE_BAD, HOUSE_GOOD, HouseTypeClass, Map, RTTI_BUILDING, STRUCT_NONE, WWGetPrivateProfileInt, WWGetPrivateProfileString, atoi,
+  type BuildingClass, type ObjectClass,
 } from './all.ts'
 
+/** One building of a pre-built base: what to build, and where. */
 export class BaseNodeClass {
   Type: number = 0 // StructType, 1 byte
   Coord: number = 0 // COORDINATE
 
-  // base.h:47
-  Construct_BaseNode(): void {
-    throw new Untranslated('BaseNodeClass::BaseNodeClass')
-  }
+  Construct_BaseNode(): void {}
 }
 
+/** The pre-built base of the computer in a mission: what it builds, and builds again, in this order. */
 export class BaseClass {
+  /*
+  ** This is the list of "nodes" that define the base.  Portions of this
+  ** list can be pre-built by simply saving those buildings in the INI
+  ** along with non-base buildings, so Is_Built will return true for them.
+  */
   Nodes: BaseNodeClass[] = []
+
+  /** The house this base belongs to. */
   House: number = 0 // HousesType, 1 byte
 
-  // base.h:68
-  Construct_Base(): void {
-    throw new Untranslated('BaseClass::BaseClass')
-  }
+  Construct_Base(): void {}
 
-  // base.h:74
   Init(): void {
-    throw new Untranslated('BaseClass::Init')
+    this.Nodes.length = 0
   }
 
-  // base.cpp:136
+  /** `BLDG=COORD`, with the numbers from 000 on as the names of the entries. */
   Read_INI(buffer: string | null): void {
-    throw new Untranslated('BaseClass::Read_INI')
+    /*
+    **	First, determine the house of the human player, and set the Base's house
+    **	accordingly.
+    */
+    if (HouseTypeClass.From_Name(WWGetPrivateProfileString('BASIC', 'Player', 'GoodGuy', 20, buffer!)) === HOUSE_GOOD) {
+      this.House = HOUSE_BAD
+    } else {
+      this.House = HOUSE_GOOD
+    }
+
+    /*
+    **	Read the number of buildings that will go into the base node list
+    */
+    const count = WWGetPrivateProfileInt(BaseClass.INI_Name(), 'Count', 0, buffer!)
+
+    /*
+    **	Read each entry in turn, in the same order they were written out.
+    */
+    for (let i = 0; i < count; i++) {
+      /*
+      ** Get an INI entry. Without one, or without its second part, the C++ crashes.
+      */
+      const uname = `${i}`.padStart(3, '0')
+      const buf = WWGetPrivateProfileString(BaseClass.INI_Name(), uname, null, 127, buffer!)!.split(',').filter((token) => token !== '') // strtok(buf, ",")
+
+      /*
+      ** Set the node's building type and coordinate, and add it to the Base's list
+      */
+      const node = new BaseNodeClass()
+      node.Type = BuildingTypeClass.From_Name(buf[0] ?? null)
+      node.Coord = atoi(buf[1]!)
+      this.Nodes.push(node)
+    }
   }
 
-  // base.h:81
-  static INI_Name(): string | null {
-    throw new Untranslated('BaseClass::INI_Name')
+  static INI_Name(): string {
+    return 'Base'
   }
 
-  // base.cpp:365
   Is_Built(index: number): boolean {
-    throw new Untranslated('BaseClass::Is_Built')
+    if (this.Get_Building(index) !== null) {
+      return true
+    } else {
+      return false
+    }
   }
 
-  // base.cpp:390
+  /** The building of this node, if it stands at its place. */
   Get_Building(index: number): BuildingClass | null {
-    throw new Untranslated('BaseClass::Get_Building')
+    /*
+    ** Check the location on the map where this building should be; if it's
+    ** there, return a pointer to it.
+    */
+    const node = this.Nodes[index]!
+    const cellptr = Map.Cell(Coord_Cell(node.Coord))
+    const obj: (ObjectClass | null)[] = [cellptr.Cell_Building(), cellptr.Overlapper[0]!, cellptr.Overlapper[1]!, cellptr.Overlapper[2]!]
+
+    for (let i = 0; i < 4; i++) {
+      const it = obj[i]!
+      if (it !== null &&
+        it.Coord === node.Coord &&
+        it.What_Am_I() === RTTI_BUILDING &&
+        (it as BuildingClass).Class.Type === node.Type) {
+
+        return it as BuildingClass
+      }
+    }
+
+    return null
   }
 
-  // base.cpp:437
   Is_Node(obj: BuildingClass | null): boolean {
-    throw new Untranslated('BaseClass::Is_Node')
+    if (this.Get_Node_Building(obj) !== null) {
+      return true
+    } else {
+      return false
+    }
   }
 
-  // base.cpp:462
   Get_Node_Building(obj: BuildingClass | null): BaseNodeClass | null {
-    throw new Untranslated('BaseClass::Get_Node')
+    for (let i = 0; i < this.Nodes.length; i++) {
+      if (obj!.Class.Type === this.Nodes[i]!.Type && obj!.Coord === this.Nodes[i]!.Coord) {
+        return this.Nodes[i]!
+      }
+    }
+    return null
   }
 
-  // base.h:106
-  Get_Node_Int(index: number): BaseNodeClass | null {
-    throw new Untranslated('BaseClass::Get_Node')
+  Get_Node_Int(index: number): BaseNodeClass {
+    return this.Nodes[index]!
   }
 
-  // base.cpp:491
+  /** The first node of the list whose building does not stand, of this type or of any. */
   Next_Buildable(type: number = STRUCT_NONE): BaseNodeClass | null {
-    throw new Untranslated('BaseClass::Next_Buildable')
+    for (let i = 0; i < this.Nodes.length; i++) {
+      /*
+      ** For STRUCT_NONE, return the first hole found
+      */
+      if (type === STRUCT_NONE) {
+        if (!this.Is_Built(i)) {
+          return this.Nodes[i]!
+        }
+      } else {
+        /*
+        ** For a "real" building type, return the first hold for that type
+        */
+        if (this.Nodes[i]!.Type === type && !this.Is_Built(i)) {
+          return this.Nodes[i]!
+        }
+      }
+    }
+
+    return null
   }
 }

@@ -18,47 +18,36 @@
 
 // Translated to TypeScript and changed: UTRACKER.CPP and its header.
 
-import {
-  Untranslated,
-} from './all.ts'
-
+/** Counts by type what a house built, lost or destroyed. Only the statistics of a network game read it. */
 export class UnitTrackerClass {
   UnitTotals: Int32Array = new Int32Array(0)
   UnitCount: number = 0
   InNetworkFormat: number = 0
 
-  // utracker.cpp:82
   Construct_UnitTracker(unit_count: number): void {
-    throw new Untranslated('UnitTrackerClass::UnitTrackerClass')
+    this.UnitTotals = new Int32Array(unit_count)
+    this.UnitCount = unit_count
+    this.InNetworkFormat = 0
+    this.Clear_Unit_Total()
   }
 
-  // utracker.cpp:126
   Increment_Unit_Total(unit_type: number): void {
-    throw new Untranslated('UnitTrackerClass::Increment_Unit_Total')
+    this.UnitTotals[unit_type]!++
   }
 
-  // utracker.cpp:146
   Decrement_Unit_Total(unit_type: number): void {
-    throw new Untranslated('UnitTrackerClass::Decrement_Unit_Total')
+    this.UnitTotals[unit_type]!--
   }
 
-  // utracker.cpp:186
   Clear_Unit_Total(): void {
-    throw new Untranslated('UnitTrackerClass::Clear_Unit_Total')
+    this.UnitTotals.fill(0)
   }
 
-  // utracker.h:57
-  Get_Unit_Total(unit_type: number): number {
-    throw new Untranslated('UnitTrackerClass::Get_Unit_Total')
+  Get_All_Totals(): Int32Array {
+    return this.UnitTotals
   }
 
-  // utracker.cpp:166
-  Get_All_Totals(): unknown {
-    throw new Untranslated('UnitTrackerClass::Get_All_Totals')
-  }
-
-  // utracker.h:59
   Get_Unit_Count(): number {
-    throw new Untranslated('UnitTrackerClass::Get_Unit_Count')
+    return this.UnitCount
   }
 }

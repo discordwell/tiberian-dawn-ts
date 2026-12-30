@@ -16,32 +16,26 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: REGION.CPP and its header.
+// Translated to TypeScript and changed: REGION.H.
 
-import {
-  Untranslated,
-} from './all.ts'
-
+/** How dangerous a part of the map is for a house. */
 export class RegionClass {
   Threat: number = 0
 
-  // region.h:44
   Construct_Region(): void {
-    throw new Untranslated('RegionClass::RegionClass')
+    this.Threat = 0
   }
 
-  // region.h:51
   Reset_Threat(): void {
-    throw new Untranslated('RegionClass::Reset_Threat')
+    this.Threat = 0
   }
 
-  // region.h:52
   Adjust_Threat(threat: number, neg: number): void {
-    throw new Untranslated('RegionClass::Adjust_Threat')
+    if (neg) this.Threat = (this.Threat - threat) | 0
+    else this.Threat = (this.Threat + threat) | 0
   }
 
-  // region.h:53
   Threat_Value(): number {
-    throw new Untranslated('RegionClass::Threat_Value')
+    return this.Threat
   }
 }

@@ -19,9 +19,12 @@
 // Translated to TypeScript and changed: SUPER.CPP and its header.
 
 import {
-  TCountDownTimerClass, Untranslated, VOX_NONE,
+  Cardinal_To_Fixed, Fixed_To_Cardinal, Speak, TCountDownTimerClass, VOX_NONE,
 } from './all.ts'
 
+const ANIMATION_STAGES = 102
+
+/** A special weapon of a house: the ion cannon, the air strike and the nuclear bomb. */
 export class SuperClass {
   IsPresent: boolean = false
   IsOneTime: boolean = false
@@ -36,68 +39,159 @@ export class SuperClass {
   VoxSuspend: number = 0 // VoxType, 1 byte
   RechargeTime: number = 0
 
-  // super.cpp:71
+  /** The order of the parameters is the one of SUPER.CPP. The header has the names of the second and the third the other way round. */
   Construct_Super(recharge: number = 0, ready: number = VOX_NONE, charging: number = VOX_NONE, impatient: number = VOX_NONE, suspend: number = VOX_NONE): void {
-    throw new Untranslated('SuperClass::SuperClass')
+    this.IsPresent = false
+    this.IsOneTime = false
+    this.IsReady = false
+    this.IsSuspended = false
+    this.OldStage = -1
+    this.Control.Set(0)
+    this.RechargeTime = recharge
+    this.SuspendTime = 0
+    this.VoxRecharge = ready
+    this.VoxCharging = charging
+    this.VoxImpatient = impatient
+    this.VoxSuspend = suspend
   }
 
-  // super.cpp:103
+  /** Puts the charging on hold or lets it go on. Returns whether that changed anything. */
   Suspend(on: boolean): boolean {
-    throw new Untranslated('SuperClass::Suspend')
+    if (this.IsPresent && !this.IsReady && !this.IsOneTime) {
+      if (on !== this.IsSuspended) {
+        if (on) {
+          this.SuspendTime = this.Control.Time()
+        } else {
+          this.Control.Set(this.SuspendTime)
+        }
+        this.IsSuspended = on
+        return true
+      }
+    }
+    return false
   }
 
-  // super.cpp:141
   Enable(onetime: boolean = false, player: boolean = false, quiet: boolean = false): boolean {
-    throw new Untranslated('SuperClass::Enable')
+    if (!this.IsPresent) {
+      this.IsPresent = true
+      this.IsOneTime = onetime
+      const retval = this.Recharge(player && !quiet)
+      if (quiet) this.Suspend(true)
+      return retval
+    }
+    return false
   }
 
-  // super.cpp:377
-  Forced_Charge(player: boolean = false): void {
-    throw new Untranslated('SuperClass::Forced_Charge')
-  }
-
-  // super.cpp:270
-  AI(player: boolean = false): boolean {
-    throw new Untranslated('SuperClass::AI')
-  }
-
-  // super.cpp:170
+  /** A weapon for one time only goes when it is discharged, or when `forced`. */
   Remove(forced: boolean = false): boolean {
-    throw new Untranslated('SuperClass::Remove')
+    if (this.IsPresent && (!this.IsOneTime || forced)) {
+      this.IsReady = false
+      this.IsPresent = false
+      return true
+    }
+    return false
   }
 
-  // super.cpp:346
-  Impatient_Click(): void {
-    throw new Untranslated('SuperClass::Impatient_Click')
-  }
-
-  // super.cpp:313
-  Anim_Stage(): number {
-    throw new Untranslated('SuperClass::Anim_Stage')
-  }
-
-  // super.cpp:237
-  Discharged(player: boolean): boolean {
-    throw new Untranslated('SuperClass::Discharged')
-  }
-
-  // super.h:56
-  Is_Ready(): boolean {
-    throw new Untranslated('SuperClass::Is_Ready')
-  }
-
-  // super.h:57
-  Is_Present(): boolean {
-    throw new Untranslated('SuperClass::Is_Present')
-  }
-
-  // super.h:58
-  Is_One_Time(): boolean {
-    throw new Untranslated('SuperClass::Is_One_Time')
-  }
-
-  // super.cpp:197
   Recharge(player: boolean = false): boolean {
-    throw new Untranslated('SuperClass::Recharge')
+    if (this.IsPresent && !this.IsReady) {
+      this.IsSuspended = false
+      this.OldStage = -1
+      this.Control.Set(this.RechargeTime)
+      if (player && this.VoxCharging !== VOX_NONE) {
+        Speak(this.VoxCharging)
+      }
+      return true
+    }
+    return false
+  }
+
+  /** Returns whether the weapon is gone, so that the sidebar has to be built anew. */
+  Discharged(player: boolean): boolean {
+    if (!this.IsSuspended && this.IsPresent && this.IsReady) {
+      this.IsReady = false
+      if (this.IsOneTime) {
+        this.IsOneTime = false
+        return this.Remove()
+      } else {
+        this.Recharge(player)
+      }
+    }
+    return false
+  }
+
+  /** Returns whether the picture on the sidebar changes. */
+  AI(player: boolean = false): boolean {
+    if (this.IsPresent && !this.IsReady) {
+      if (this.IsSuspended) {
+        if (this.OldStage !== -1) {
+          this.OldStage = -1
+          return true
+        }
+      } else {
+        if (this.Control.Expired()) {
+          this.IsReady = true
+          if (player && this.VoxRecharge !== VOX_NONE) {
+            Speak(this.VoxRecharge)
+          }
+          return true
+        } else {
+          if (this.Anim_Stage() !== this.OldStage) {
+            this.OldStage = this.Anim_Stage()
+            return true
+          }
+        }
+      }
+    }
+    return false
+  }
+
+  /** How far the weapon is charged, from 0 to ANIMATION_STAGES. */
+  Anim_Stage(): number {
+    if (this.IsPresent) {
+      if (this.IsReady) {
+        return ANIMATION_STAGES
+      }
+      let time = this.Control.Time()
+      if (this.IsSuspended) {
+        time = this.SuspendTime
+      }
+
+      return Fixed_To_Cardinal(ANIMATION_STAGES, Cardinal_To_Fixed(this.RechargeTime, (this.RechargeTime - time) | 0))
+    }
+    return 0
+  }
+
+  Impatient_Click(): void {
+    if (this.IsSuspended) {
+      if (this.VoxSuspend !== VOX_NONE) {
+        Speak(this.VoxSuspend)
+      }
+    } else {
+      if (this.VoxImpatient !== VOX_NONE) {
+        Speak(this.VoxImpatient)
+      }
+    }
+  }
+
+  Forced_Charge(player: boolean = false): void {
+    if (this.IsPresent) {
+      this.IsReady = true
+      this.IsSuspended = false
+      if (player && this.VoxRecharge !== VOX_NONE) {
+        Speak(this.VoxRecharge)
+      }
+    }
+  }
+
+  Is_Ready(): boolean {
+    return this.IsReady
+  }
+
+  Is_Present(): boolean {
+    return this.IsPresent
+  }
+
+  Is_One_Time(): boolean {
+    return this.IsOneTime && this.IsPresent
   }
 }
