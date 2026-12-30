@@ -323,7 +323,8 @@ function parse(unit: Unit, root: string, tree: Node): Facts {
           scope.fn?.globals.push(`#${target.id}`)
           return []
         }
-        return FUNCTIONS.has(target.kind) ? [record(`#${target.id}`, 'refer', here)] : []
+        // `Class::Name` begins with the class, and ends with the name. An operator stands where it begins.
+        return FUNCTIONS.has(target.kind) ? [record(`#${target.id}`, 'refer', /^operator\W/.test(target.name ?? '') ? here : to)] : []
       }
       case 'CXXConstructExpr': case 'CXXTemporaryObjectExpr': {
         const cls = className(node.type!.qualType)
