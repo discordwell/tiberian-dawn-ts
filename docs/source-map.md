@@ -12,7 +12,66 @@ It takes about a minute. It keeps what is written by hand and names every file t
 
 ## Traps
 
-@@TRAPS@@
+These are places where a straightforward translation goes wrong. Each was checked in the C++, and in both releases of it. Where a compiler decides, it was read in the game's program. Numbers in brackets are lines of the source named above.
+
+**Random numbers**
+
+1. **Order of arguments.** 13 calls draw two or three random numbers in one list of arguments. C++ leaves the order open; the game's program takes the last argument first, JavaScript the first. So these calls need their draws taken out in front, the one for the last argument first. They are listed under "Two draws in one call".
+2. **A full heap draws nothing.** `new AnimClass(...)` first asks the heap for a slot. If there is none, the arguments are not evaluated, so their random numbers are not drawn. In the game's program the call of `operator new` stands before those of `IRandom`, with a jump behind them. The places are listed under "Draws that a full heap leaves out".
+3. **A draw is not one step.** `IRandom` takes numbers from the C library's `rand` and cuts them with a mask until one fits the range, so one call can take many. For a range of one value the mask is 1 and not 0: `Random_Pick(5, 5)` goes on until a number is even. It happens: `Random_Pick(0, TiberiumGrowthCount-1)` with one cell, `Random_Pick(0, bestcount-1)` with one candidate.
+4. **Three generators.** `Random_Pick` and `IRandom` belong to the game. `Sim_Random_Pick` only decides what is heard and seen, but `Random` decides when a blossom tree sheds its spores, and those do damage.
+
+**Order and lists**
+
+5. **The best target is not the best.** In `TechnoClass::Greatest_Threat`, the search in rings around the object [1412-1482] compares with `bestval` and never sets it. So of all targets with a value of 0 or more the last one looked at wins, not the best one. Aircraft, which are looked at before, do set it. The search over the whole map does it right. Red Alert's function looks the same and sets it.
+6. **The ground layer is part of the game.** A search over the whole map in `Greatest_Threat` goes through `Map.Layer[LAYER_GROUND]` and takes the first of equally good targets. So do crates [`cell.cpp` 2003, 2185]. Its order comes from `Sort_Y`, compared as unsigned numbers, from one bubble step per tick, and from three more when a vehicle is unloaded [`unit.cpp` 1383].
+7. **Lists change while they are walked.** `LogicClass::AI` corrects its index for `Logic`. For `Teams` it does not: when a team ends itself, the next team misses that tick. In `HouseClass::AI` a house trigger that has fired and is gone makes the next one wait a tick, and one that destroys other triggers moves the list under the loop. `Factories` and `Buildings` are walked like `Teams`. Keep the index arithmetic as it is.
+8. **The sidebar gives orders.** When the player's vehicle, aircraft or infantry is finished, it leaves the factory because `SidebarClass::StripClass::AI` adds a `PLACE` event. That runs inside `Map.Input`, not inside `Logic.AI`, and only when the column has the factory. A build without `Map.Input` never lets these out.
+9. **What the house owns is a tick old.** `BScan`, `UScan` and so on are collected at the end of the objects' turn and taken over at the start of the house's turn. Placing an object sets the bit at once, losing it does not clear it.
+
+**Objects that are gone**
+
+10. **A deleted object is still read.** `delete` marks the slot free and sets `IsActive` to false; the members stay as they are until the slot is given out again, and only then are they set to 0. The code counts on it:
+    - `TechnoClass::Fire_At` [2034-2111] deletes a bullet that finds no place, then asks `bullet->Class`, and returns the bullet all the same. So a shot that never was still costs ammunition and time.
+    - `TriggerClass::Spring` goes on after the trigger may have destroyed itself.
+    - `As_Unit`, `As_Building` and their kin give back an object that is gone; only `As_Object` and `As_Techno` look at `IsActive`.
+11. **Some triggers are deleted twice.** `ACTION_DESTROY_XXXX`, `YYYY`, `ZZZZ` call `trig->Remove()`, which ends with `delete this`, and then `delete trig`. The heap does not mind, but the destructor runs twice: for a trigger with `ACTION_ALLOWWIN` it takes 2 from `Blockage`, not below 0, and sets `BorrowedTime`.
+12. **Fields that a constructor leaves out are 0,** because the heap clears the slot when it gives it out. The slot is the lowest free one; `Ptr(index)` counts in the order of creation, `Raw_Ptr(index)` by slot, and targets hold the slot.
+
+**Functions that are not what they seem**
+
+13. **The three `TriggerClass::Spring` are three functions.** `ACTION_BEGIN_PRODUCTION` starts the trigger's house for an object or a house, but the player's enemy for a cell. `ACTION_AUTOCREATE` alerts the object's house, all houses, or the trigger's. `ACTION_AIRSTRIKE` differs too. An object lets any event through when the trigger has `EVENT_ANY`; the others do not.
+14. **Two overrides are none.** `AnimClass::Occupy_List()` and `BulletClass::Occupy_List()` lack the parameter of `ObjectClass::Occupy_List(bool)`. A call through an `ObjectClass *`, as in `MapClass::Place_Down`, goes to the one of the type; a call inside `BulletClass` goes to its own. All such pairs are listed under "Not an override".
+15. **`&&` binds before `||`.** `MapClass::Logic` [818]: a blossom tree spreads tiberium also when `IsTSpread` is off, as long as `IsTGrowth` is on. `TeamClass::AI` [459]: a team that is not moving recruits also for a person.
+16. **`ACTION_NONE` is 0 for the mouse and -1 for a trigger.** `EventType` and `ActionType` are the name of two enums each. The one in a class has the class in front in `defines.ts`.
+
+**Numbers**
+
+17. **`long`, sets of bits and buildings.** `BScan` has 32 bits, and there are 65 types of building. `1L << Type` takes the type modulo 32, on the processor as in JavaScript. So whoever owns the house V31 (53) has `STRUCTF_EYE` (21), and the wooden wall (64) or V10 (32) counts as a weapons factory. Do not mend it. `BScan` is unsigned and V09 is bit 31: compare it with 0, not with `>`.
+18. **Fractions of 256.** `Cardinal_To_Fixed(base, x)` is `(x << 8) / base`, unsigned and in 32 bits; with a base of 0 it gives back `x`. `Fixed_To_Cardinal(base, f)` is `(base * f + 0x80) >> 8`, and 0xFFFF when that product does not fit in 24 bits. So money carried over to the next mission never exceeds 65535.
+19. **Narrow members.** `Arm`, `Fear`, `Speed`, `SpeedAccum`, the `Rate` and `StageTimer` of `StageClass`, `Delay` and `Loops` of an animation are bytes without a sign; `Strength` is 16 bits with a sign, `Riser` 8. What is assigned is cut off: `Set_Rate` with 256 is 0 and stops the animation. `char` has a sign: `TrackNumber` is -1 when there is no track. In an expression they are `int` again. Enum types are as narrow as their values allow, see the comments in `defines.ts`.
+20. **Coordinates are two signed halves of 16 bits.** `Coord_Add` and `Coord_Sub` keep the carry out of the other half. A coordinate is compared as one unsigned number. The map has 64 by 64 cells of 256 leptons, so a coordinate off the map has bits in `0xC000C000`.
+21. **Cells run on.** `Adjacent_Cell(CELL, facing)` only adds: from the right edge it comes to the left edge one row down, and from the top row to a negative number. `CellClass::Adjacent_Cell` gives back the cell itself when the neighbour is off the map, at the top and the bottom, not at the sides.
+22. **Facings and directions go round.** `operator+` for `FacingType` cuts with 7 and for `DirType` with 255, also with an `int` on the right. `++` does not, so loops up to `FACING_COUNT` end. `FACING_NONE + 1` is `FACING_N`.
+23. **Shifts by -1.** `findpath.cpp` [340, 352, 404, 419, 601] marks cells with `1 << ((cell & 31) - 1)`. For every 32nd cell that is a shift by -1, which the processor and JavaScript both take as 31. `Modify_Damage` shifts by a spread of 255, which is 31 too.
+24. **Targets are 16 bits:** 4 for the kind, 12 for the slot. `TARGET_NONE` is 0. A cell as a target has its kind in front, so `As_Target((CELL)0)` is not `TARGET_NONE`. `TMISSION_ATTACKTARCOM` puts the number from the mission file there as it is.
+
+**Time**
+
+25. **Two kinds of timers.** `TCountDownTimerClass` stores the frame at which it was set and compares it with `Frame`; all of them move together at `Frame++`. But `Arm`, `Fear`, `EndCountDown`, `StageTimer`, the fuse of a bullet and the delay of an animation go down by one where their function runs, so it matters whether that was before or after in the same tick, and whether it ran at all.
+26. **Pictures set times.** The number of frames in a SHP file decides how long an animation lasts (`AnimTypeClass::Stages` of -1, set at the first use [`anim.cpp` 540]), how fast a building goes up [`bdata.cpp` 4153], when a felled tree is gone and when a blossom tree sheds spores [`terrain.cpp` 555, 577]. The size of vehicles' pictures only matters for drawing. The engine needs the counts, not the pictures.
+27. **The speed setting changes the game.** `OptionsClass::Normalize_Delay` scales by `Options.GameSpeed` the rates of buildings under construction or idle, of infantry actions, of vehicles with an animated picture and dinosaurs, of blossom trees and of animations marked `IsNormalized`. Both sides of a comparison need the same setting. 4 is the default.
+28. **A mission that ends still counts its frame.** `Do_Win` and `Do_Lose` load the next mission inside `Main_Loop`, and `Frame++` comes after them. `Frame` is not set back between missions, nor are the random generators.
+
+**Outside of an array**
+
+These came out of a build of the original with checks for bad addresses and undefined behaviour, which played all 72 missions for 9000 ticks without orders.
+
+29. **`Waypoint` is read far outside,** in `TeamClass::AI` [496]. Two missions name waypoints below 0 (`SCB04EA` team `civ2` with -14 and -15, `SCG07EA` team `grd3` with -16): that is the memory of `HouseTriggers`, which lies in front of it. And every cargo plane for an airstrip carries the building's target as the number of its waypoint [`building.cpp` 2092], 0x4000 and more. What it reads there becomes `NavCom` and `MissionTarget`, until `AircraftClass::Mission_Unload` finds the airstrip by itself.
+30. **`Weapons[-1]`.** `InfantryClass::Can_Fire` [1755] takes the address for the unarmed before it asks whether there is a weapon. It does not read it. In JavaScript the member of an `undefined` throws.
+31. **The shroud looks below the map.** `DisplayClass::Cell_Shadow` [1515] asks `IsMapped` of cells after the last row, when the last row is uncovered.
+32. **`memcpy` onto itself.** `SidebarClass::StripClass::Recalc` [2087] closes a gap with it, from the front. It is meant as a move.
+33. **Static lists.** `Occupy_List`, `Overlap_List` and `Coord_Spillage_List` may give back an array that the next call fills again. A caller that keeps the list over another call reads the new one.
 
 ## One tick
 
