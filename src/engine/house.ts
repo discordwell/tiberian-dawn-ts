@@ -21,7 +21,7 @@
 import {
   AIR_CANNON_GONE_TIME, Aircraft, AIRCRAFT_A10, AIRCRAFT_COUNT, AIRCRAFTF_A10, AIRCRAFTF_CARGO, AIRCRAFTF_TRANSPORT, AircraftTypeClass, ANIM_ION_CANNON, AnimClass, As_Cell, As_Target_Cell, As_Techno,
   As_Unit, Base, Bound, type BuildingClass, Buildings, BuildingTypeClass, BULLET_NUKE_DOWN, BulletClass, Cardinal_To_Fixed, Cell_Coord, Cell_X, Coord_Cell, Coord_Move, Create_Air_Reinforcement,
-  Create_Special_Reinforcement, DIR_S, DisplayClass, EACH_BUILDING_MAX, EACH_UNIT_MAX, EVENT_ALL_DESTROYED, EVENT_ATTACKED, EVENT_BUILD, EVENT_BUILDINGS_DESTROYED, EVENT_CREDITS, EVENT_EVAC_CIVILIAN,
+  Create_Special_Reinforcement, DIR_S, EACH_BUILDING_MAX, EACH_UNIT_MAX, EVENT_ALL_DESTROYED, EVENT_ATTACKED, EVENT_BUILD, EVENT_BUILDINGS_DESTROYED, EVENT_CREDITS, EVENT_EVAC_CIVILIAN,
   EVENT_HOUSE_DISCOVERED, EVENT_NBUILDINGS_DESTROYED, EVENT_NOFACTORIES, EVENT_NUNITS_DESTROYED, EVENT_TIME, EVENT_UNITS_DESTROYED, Explosion_Damage, Facing_Dir, FACING_N, FACING_NW, Factories,
   FactoryClass, Fetch_Techno_Type, type FootClass, Frame, G, GAME_INTERNET, GAME_IPX, GAME_NORMAL, HOUSE_BAD, HOUSE_COUNT, HOUSE_FIRST, HOUSE_GOOD, HOUSE_JP, HOUSE_MULTI1, HOUSE_NEUTRAL, HOUSE_NONE,
   HouseClass_DAMAGE_DELAY, HouseClass_SPEAK_DELAY, HouseClass_TEAM_DELAY, Houses, HouseTriggers, HouseTypeClass, Infantry, INFANTRY_COUNT, INFANTRY_E3, INFANTRY_FIRST, InfantryTypeClass,
@@ -35,7 +35,7 @@ import {
   STRUCTF_EYE, STRUCTF_HAND, STRUCTF_HELIPAD, STRUCTF_MISSION, STRUCTF_OBELISK, STRUCTF_POWER, STRUCTF_RADAR, STRUCTF_REFINERY, STRUCTF_SAM, STRUCTF_TEMPLE, STRUCTF_WEAP, SuperClass, Target_Legal,
   TARGET_NONE, TCountDownTimerClass, Teams, TeamTypeClass, TeamTypes, type TechnoClass, type TechnoTypeClass, Text_String, TICKS_PER_MINUTE, TICKS_PER_SECOND, TOTAL_CRATE_TYPES, TPF_6PT_GRAD,
   TPF_FULLSHADOW, TPF_USE_GRAD_PAL, Triggers, TXT_AT_WAR, TXT_HAS_ALLIED, TXT_PLAYER_DEFEATED, TXT_UNKNOWN, UNIT_APC, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MLRS, UNIT_STANK, UNIT_STEG,
-  UNIT_TRIC, UNIT_VICE, UnitClass, UNITF_GUNBOAT, UNITF_HARVESTER, UNITF_VICE, Units, UnitTrackerClass, UnitTypeClass, Unselect_All, VOC_NUKE_FIRE, VOC_SLAM, VOX_AIRSTRIKE_READY,
+  UNIT_TRIC, UNIT_VICE, UnitClass, UNITF_GUNBOAT, UNITF_HARVESTER, UNITF_VICE, Units, UnitTrackerClass, UnitTypeClass, Unselect_All, Untranslated, VOC_NUKE_FIRE, VOC_SLAM, VOX_AIRSTRIKE_READY,
   VOX_BASE_UNDER_ATTACK, VOX_DEPLOY, VOX_INCOMING_NUKE, VOX_ION_CHARGING, VOX_ION_READY, VOX_LOW_POWER, VOX_NEED_MO_CAPACITY, VOX_NO_POWER, VOX_NONE, VOX_NOT_READY, VOX_NUKE_AVAILABLE, WARHEAD_AP,
   WARHEAD_FIRE, WARHEAD_HE, WARHEAD_SA, WWGetPrivateProfileInt, WWGetPrivateProfileString, XY_Cell,
 } from './all.ts'
@@ -1719,28 +1719,7 @@ export class HouseClass {
   }
 
   Remap_Table(blushing: boolean = false, unit: boolean = false): Uint8Array | null {
-    if (blushing) return DisplayClass.FadingLight
-
-    /*
-    **	For normal game play, return the TypeClass's remap table for this
-    **	house type
-    */
-    if (G.GameToPlay === GAME_NORMAL) {
-      /*
-      **	Special case exception for Nod and single player only. Remap
-      **	buildings to red as opposed to the default color of bluegrey.
-      */
-      if (!unit && this.Class.House === HOUSE_BAD) {
-        return RemapRed
-      }
-
-      return this.Class.RemapTable
-    } else {
-      /*
-      **	For multiplayer games, return the remap table for this exact house instance.
-      */
-      return this.RemapTable
-    }
+    throw new Untranslated('HouseClass::Remap_Table') // drawing
   }
 
   Suggest_New_Object(objecttype: number): TechnoTypeClass | null {
