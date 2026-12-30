@@ -46,7 +46,7 @@ static std::string Folder;					// where the game runs, with links to the data
 static FILE *Record;
 static FILE *Detail;
 
-static int Draws[3];						// steps of each generator since the last tick was written
+static int Draws;							// steps of rand() since the last tick was written
 static std::string Events;
 static bool Watching;						// Main_Loop is inside the tick that -detail names
 
@@ -89,8 +89,9 @@ static void Fail(char const *why, char const *what)
 
 
 /*
-**	What is recorded of each object. A field has the name that it has in the C++. GET takes a member, FIELD a name and what it is. Each Read() runs with
-**	Names to learn the fields, and then with Values, which alone looks at the object.
+**	What is recorded of each object. A field has the name that it has in the C++, with the class in front when it comes from another base than the first:
+**	Cargo.Quantity. The port reads its fields by the same names. GET takes a member, BASE a member of another base, COUNT a counter that goes down by one in
+**	each tick, and FIELD a name and what it is. Each Read() runs with Names to learn the fields, and then with Values, which alone looks at the object.
 */
 
 struct Names {
@@ -105,8 +106,9 @@ struct Values {
 
 #define FIELD(name, what) row(name, [&]() -> int {return(Value(what));})
 #define GET(member) FIELD(#member, o->member)
-// A counter that goes down by one in each tick. It is the frame at which it runs out, so that it stands still while it counts
-#define COUNT(member) FIELD(#member, o->member ? (int)Frame + (int)o->member : 0)
+#define BASE(name, member) FIELD(#name "." #member, o->member)
+// The frame at which it runs out, so that it stands still while it counts
+#define COUNT(name, member) FIELD(name, o->member ? (int)Frame + (int)o->member : 0)
 
 template<class T> static typename std::enable_if<!std::is_pointer<T>::value && !std::is_class<T>::value, int>::type Value(T value) {return((int)value);}
 static int Value(TCountDownTimerClass const &timer)
@@ -136,11 +138,11 @@ static int Value(ObjectClass const *object)
 	return(-1);
 }
 
-// These are the place in the heap, or -1
-static int Value(TriggerClass const *trigger) {return(Place(Triggers, trigger));}
-static int Value(TeamClass const *team) {return(Place(Teams, team));}
-static int Value(TeamTypeClass const *type) {return(Place(TeamTypes, type));}
-static int Value(FactoryClass const *factory) {return(Place(Factories, factory));}
+static int const KIND_FACTORY = 15;		// the game has none for it
+static int Value(TriggerClass const *trigger) {return(trigger ? Build_Target(KIND_TRIGGER, Place(Triggers, trigger)) : TARGET_NONE);}
+static int Value(TeamClass const *team) {return(team ? Build_Target(KIND_TEAM, Place(Teams, team)) : TARGET_NONE);}
+static int Value(TeamTypeClass const *type) {return(type ? Build_Target(KIND_TEAMTYPE, Place(TeamTypes, type)) : TARGET_NONE);}
+static int Value(FactoryClass const *factory) {return(factory ? Build_Target((KindType)KIND_FACTORY, Place(Factories, factory)) : TARGET_NONE);}
 
 // And these the number of the type
 static int Value(HouseTypeClass const *type) {return(type ? type->House : HOUSE_NONE);}
@@ -157,7 +159,7 @@ template<class T> static int Hash(T const *list, int count)
 
 template<class R> static void Read_Stage(StageClass *o, R &row)
 {
-	GET(Stage); COUNT(StageTimer); GET(Rate);
+	BASE(Stage, Stage); COUNT("Stage.StageTimer", StageTimer); BASE(Stage, Rate);
 }
 
 template<class R, class T> static void Read_Object(T *o, R &row)
@@ -172,10 +174,10 @@ template<class R, class T> static void Read_Techno(T *o, R &row)
 	GET(House); GET(Mission); GET(SuspendedMission); GET(MissionQueue); GET(Status); FIELD("Timer", o->MissionClass::Timer); GET(LastMessage); GET(Radio);
 	GET(IsTickedOff); GET(IsCloakable); GET(IsLeader); GET(IsALoaner); GET(IsLocked); GET(IsInRecoilState); GET(IsTethered); GET(IsOwnedByPlayer);
 	GET(IsDiscoveredByPlayer); GET(IsDiscoveredByComputer); GET(IsALemon); GET(IsSecondShot);
-	GET(Cloak); GET(CloakingDevice.Stage); COUNT(CloakingDevice.StageTimer); GET(CloakingDevice.Rate);
+	GET(Cloak); GET(CloakingDevice.Stage); COUNT("CloakingDevice.StageTimer", CloakingDevice.StageTimer); GET(CloakingDevice.Rate);
 	GET(TarCom); GET(SuspendedTarCom); GET(PrimaryFacing.CurrentFacing); GET(PrimaryFacing.DesiredFacing);
-	COUNT(Arm); GET(Ammo); GET(PurchasePrice); GET(FlashCount); GET(Quantity); GET(CargoHold); GET(Kills);
-	GET(State); GET(Stages); GET(Control.Stage); COUNT(Control.StageTimer); GET(Control.Rate);
+	COUNT("Arm", Arm); GET(Ammo); GET(PurchasePrice); BASE(Flasher, FlashCount); BASE(Cargo, Quantity); BASE(Cargo, CargoHold); BASE(Crew, Kills);
+	BASE(Door, State); BASE(Door, Stages); BASE(Door, Control.Stage); COUNT("Door.Control.StageTimer", Control.StageTimer); BASE(Door, Control.Rate);
 	Read_Stage(o, row);
 }
 
@@ -192,14 +194,14 @@ template<class R> static void Read(AircraftClass *o, R &row)
 {
 	Read_Foot(o, row);
 	GET(SecondaryFacing.CurrentFacing); GET(SecondaryFacing.DesiredFacing); GET(IsLanding); GET(IsTakingOff); GET(IsHoming); GET(IsHovering);
-	GET(Jitter); GET(Altitude); GET(SightTimer); GET(AttacksRemaining); GET(SpeedAccum); GET(SpeedAdd);
+	GET(Jitter); GET(Altitude); GET(SightTimer); GET(AttacksRemaining); BASE(Fly, SpeedAccum); BASE(Fly, SpeedAdd);
 }
 
 template<class R> static void Read(AnimClass *o, R &row)
 {
 	Read_Object(o, row);
 	Read_Stage((StageClass *)o, row);
-	GET(Object); GET(Owner); GET(Loops); GET(IsToDelete); GET(IsBrandNew); GET(IsAlternate); GET(IsInvisible); COUNT(Delay); GET(Accum);
+	GET(Object); GET(Owner); GET(Loops); GET(IsToDelete); GET(IsBrandNew); GET(IsAlternate); GET(IsInvisible); COUNT("Delay", Delay); GET(Accum);
 }
 
 template<class R> static void Read(BuildingClass *o, R &row)
@@ -213,7 +215,8 @@ template<class R> static void Read(BulletClass *o, R &row)
 {
 	Read_Object(o, row);
 	GET(Payback); GET(PrimaryFacing.CurrentFacing); GET(PrimaryFacing.DesiredFacing); GET(IsInaccurate); GET(IsToAnimate); GET(Altitude); GET(Riser);
-	GET(TarCom); GET(IsLocked); GET(SpeedAccum); GET(SpeedAdd); COUNT(Timer); COUNT(Arming); GET(HeadTo); GET(Proximity);
+	GET(TarCom); GET(IsLocked); BASE(Fly, SpeedAccum); BASE(Fly, SpeedAdd); COUNT("Fuse.Timer", Timer); COUNT("Fuse.Arming", Arming); BASE(Fuse, HeadTo);
+	BASE(Fuse, Proximity);
 }
 
 template<class R> static void Read(InfantryClass *o, R &row)
@@ -436,8 +439,8 @@ static void Write_Order(KindInfo &kind)
 
 static void Write_Tick(int tick)
 {
-	fprintf(Record, "tick %d %d %d %d %d %d %d\n", tick, (int)RandNext, Draws[0], (int)RandNumb, Draws[1], SimRandIndex, Draws[2]);
-	Draws[0] = Draws[1] = Draws[2] = 0;
+	fprintf(Record, "tick %d %d %d %d %d\n", tick, (int)RandNext, Draws, (int)RandNumb, SimRandIndex);
+	Draws = 0;
 	fputs(Events.c_str(), Record);
 	Events.clear();
 	for (KindInfo &kind : Kinds) {
@@ -553,7 +556,7 @@ static void Write_Event(char const *format, int a, int b = 0, int c = 0)
 
 void Judge_Draw(int generator, long state)
 {
-	Draws[generator]++;
+	if (generator == 0) Draws++;
 	if (Watching) Write_Event("draw %d %d", generator, (int)state);
 }
 
@@ -791,7 +794,10 @@ static void Make_Folder(char const *data)
 		for (std::string const &name : Files(path)) {
 			std::string upper = name;
 			std::transform(upper.begin(), upper.end(), upper.begin(), ::toupper);
-			if (upper.size() > 4 && upper.compare(upper.size() - 4, 4, ".MIX") == 0) symlink((std::string(path) + "/" + name).c_str(), (Folder + "/" + upper).c_str());	// the first folder wins
+			if (upper.size() < 5 || upper.compare(upper.size() - 4, 4, ".MIX") != 0) continue;
+			std::string const from = std::string(path) + "/" + name;
+			// The first folder wins. Only each disc has a GENERAL.MIX with the missions of its side, and the game also takes in every SC*.MIX that it finds
+			if (symlink(from.c_str(), (Folder + "/" + upper).c_str()) != 0 && upper == "GENERAL.MIX") symlink(from.c_str(), (Folder + "/SC-GENERAL.MIX").c_str());
 		}
 		if (folders.find(':', at) == std::string::npos) break;
 	}

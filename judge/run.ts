@@ -1,0 +1,184 @@
+// Runs missions in the original and in the port, side by side, and says for each where the port first differs.
+//
+//   node judge/run.ts                          every mission in the data
+//   node judge/run.ts SCG01EA SCB03EA          these
+//   node judge/run.ts judge/orders/SCG01EA-won.txt    a whole play: the first line of the file says which run it is and how it ends
+//   node judge/run.ts --plays                  every whole play in judge/orders whose mission is in the data
+//     --ticks 5000 --seed 1 --difficulty 1     0 easy, 1 normal, 2 hard
+//     --orders file                            the orders of the player, for one mission (see parseOrders in format.ts)
+//     --port port                              what is judged: port, native64, gcc, pattern, sanitize, native, or a command line that takes the options of
+//                                              judge.cpp and writes a record
+//     --fault "77 draw"                        a fault to plant in what is judged (the original takes it, so with --port native): one draw too many,
+//                                              or "77 UNIT 3": one point of health less
+//     --out judge/results/port.json            writes the results for judge/table.ts
+//     --jobs 8
+//
+// It needs TD_DATA, the folder with the game's data. TD_ORIGINAL is the folder that tools/original/build.sh built into, build/original if not set.
+
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { availableParallelism, tmpdir } from 'node:os'
+import { basename, dirname, join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { compare, report, writtenBy, type Difference } from './compare.ts'
+import { log, missions, program, run, type Entry } from './original.ts'
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    ticks: { type: 'string', default: '5000' },
+    seed: { type: 'string', default: '1' },
+    difficulty: { type: 'string', default: '1' },
+    orders: { type: 'string' },
+    plays: { type: 'boolean', default: false },
+    port: { type: 'string', default: 'port' },
+    fault: { type: 'string' },
+    out: { type: 'string' },
+    jobs: { type: 'string', default: String(availableParallelism()) },
+  },
+})
+
+/** What is kept of a mission: numbers and names of functions only. */
+export interface MissionResult {
+  /** Ticks that agree. -1 when the state after loading already differs. */
+  agrees: number
+  of: number
+  failure: string | null
+  /** The first field that differs, as `UNIT.mission`. */
+  field: string | null
+  function: string | null
+  /** `KIND` or `KIND.field` that was not compared, since only one of the two records holds it. */
+  uncompared: string[]
+}
+
+/** The file that --out writes. */
+export interface Results {
+  date: string
+  ticks: string
+  seed: string
+  difficulty: string
+  missions: Record<string, MissionResult>
+}
+
+/** The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. Without the last word it is not a whole one. */
+const PLAY = /^# (\w+) (.*-ticks \d+)(?: (won|lost))?$/
+
+const always = ['-ticks', values.ticks, '-seed', values.seed, '-difficulty', values.difficulty]
+const [original, port] = [program('native'), program(values.port)]
+const names = positionals.length > 0 ? [...new Set(positionals)] : values.plays ? plays() : missions()
+const jobs = Number(values.jobs)
+if (!(jobs >= 1)) throw new Error(`--jobs ${values.jobs} is no number of jobs`)
+const folder = mkdtempSync(join(tmpdir(), 'judge-'))
+const results: Record<string, MissionResult> = {}
+const started = performance.now()
+
+function plays(): string[] {
+  const folder = join(import.meta.dirname, 'orders')
+  const whole = readdirSync(folder).sort().map((name) => join(folder, name)).filter((path) => playOf(path)?.[3])
+  const data = missions()
+  const absent = whole.filter((path) => !data.includes(playOf(path)![1]!))
+  if (absent.length > 0) console.log(`not judged, since the data has no such mission: ${absent.map((path) => basename(path, '.txt')).join(' ')}`)
+  return whole.filter((path) => !absent.includes(path))
+}
+
+function playOf(path: string): RegExpExecArray | null {
+  return PLAY.exec(bytes(path).toString().split('\n')[0]!)
+}
+
+async function judge(name: string): Promise<void> {
+  if (!name.endsWith('.txt')) return judgeRun(name, name, [...always, ...(values.orders ? ['-orders', resolve(values.orders)] : [])])
+  const [, mission, options, end] = playOf(name) ?? []
+  if (mission === undefined) throw new Error(`${name} does not begin with the line of a play`)
+  return judgeRun(basename(name, '.txt'), mission, [...options!.split(' '), '-orders', resolve(name)], end)
+}
+
+/** With `end`, the run has to be won or lost in its last tick. */
+async function judgeRun(name: string, mission: string, options: string[], end?: string): Promise<void> {
+  const [ours, theirs] = [join(folder, `${name}.original`), join(folder, `${name}.port`)]
+  const fault = values.fault ? ['-fault', ...values.fault.split(' ')] : []
+  const longest = Math.max(600, Number(options[options.indexOf('-ticks') + 1]) / 100)
+  const [outcome, outcomeToo] = await Promise.all([
+    run(original, [mission, ...options, '-record', ours], longest),
+    run(port, [mission, ...options, ...fault, '-record', theirs], longest),
+  ])
+  const record = bytes(ours)
+  const result = compare(record, bytes(theirs))
+  if (end && result.failure === null && result.tick === null) {
+    const last = record.lastIndexOf('\ntick ')
+    if (!record.toString('latin1', last).includes(`\nevent ${end}\n`)) result.failure = `it is not ${end} in its last tick`
+  }
+  // A run that crashed is no agreement, whatever it wrote before
+  const error = outcome.error ? `the original: ${outcome.error}` : outcomeToo.error ? `the port: ${outcomeToo.error}` : ''
+  if (error && result.tick === null) result.failure = [error, result.failure].filter(Boolean).join('; ')
+  rmSync(ours, { force: true })
+  rmSync(theirs, { force: true })
+
+  const lines = [report(name, result)]
+  const first = result.differences[0]
+  let writer: string | undefined
+  if (first && result.tick !== null && result.tick >= 0) {
+    const entries = await log(mission, options, String(result.tick), first.kind === 'CELL' ? first.id : -1)
+    // The first field that differs, and the draws, which often are the cause
+    for (const difference of new Set([first, result.differences.find(({ kind }) => kind === 'RANDOM') ?? first])) {
+      const stacks = entries.filter((entry) => isAbout(entry, difference)).map(({ stack }) => stack)
+      writer ??= stacks[0]?.[0]
+      const what = difference.kind === 'RANDOM' ? 'draws' : 'changes it'
+      if (stacks.length > 0) lines.push(`    in this tick the original ${what} in`)
+      for (const stack of stacks.slice(0, 12)) lines.push(`      ${stack.slice(0, 6).join(' < ')}`)
+      if (stacks.length > 12) lines.push(`      and ${stacks.length - 12} more: node judge/detail.ts ${mission} ${result.tick}`)
+    }
+  }
+  console.log(lines.join('\n'))
+  results[name] = {
+    agrees: result.agrees,
+    of: result.of,
+    failure: result.failure,
+    field: first ? `${first.kind}.${first.field}` : null,
+    function: first ? (writer ?? writtenBy(first)[0] ?? null) : null,
+    uncompared: result.uncompared,
+  }
+}
+
+/** Whether a line of the original's log writes the field that differs, or draws when the draws differ. */
+function isAbout({ type, words }: Entry, { kind, id, field }: Difference): boolean {
+  if (kind === 'RANDOM') return type === 'draw' && words[0] === field
+  if (kind === 'EVENT') return type === 'spring'
+  if (words[0] !== kind) return false
+  if (field === 'order') return type === 'new' || type === 'gone' || type === 'order'
+  return type === 'write' && words[1] === String(id) && words[2] === field
+}
+
+/** Nothing for a file that is not there. */
+function bytes(path: string): Buffer {
+  try {
+    return readFileSync(path)
+  } catch {
+    return Buffer.alloc(0)
+  }
+}
+
+try {
+  const waiting = [...names]
+  const work = async () => {
+    for (let mission = waiting.shift(); mission; mission = waiting.shift()) await judge(mission)
+  }
+  // Each mission runs the original and the port at once, so half as many missions as threads
+  await Promise.all(Array.from({ length: Math.ceil(jobs / 2) }, work))
+} finally {
+  rmSync(folder, { recursive: true })
+}
+
+const all = Object.values(results)
+// Held against the list that was asked for, so that a mission that was not judged is no agreement
+const whole = all.filter((result) => result.field === null && result.failure === null).length
+console.log(
+  `${whole} of ${names.length} ${names.every((name) => name.endsWith('.txt')) ? 'plays agree to their last tick' : `missions agree for all ${values.ticks} ticks`}, ${all.filter((result) => result.failure).length} failed, ` +
+    `${((performance.now() - started) / 1000).toFixed(0)} s`,
+)
+if (values.out) {
+  const sorted = Object.fromEntries(Object.keys(results).sort().map((name) => [name, results[name]!]))
+  mkdirSync(dirname(resolve(values.out)), { recursive: true })
+  const { ticks, seed, difficulty } = values
+  const file: Results = { date: new Date().toISOString().slice(0, 10), ticks, seed, difficulty, missions: sorted }
+  writeFileSync(values.out, `${JSON.stringify(file, null, 1)}\n`)
+}
+process.exitCode = names.length > 0 && whole === names.length ? 0 : 1

@@ -12,6 +12,7 @@
 #   pattern   32 bits, clang: what the original forgot to set holds rubbish and not 0
 #   sanitize  32 bits, clang, with the checks for bad addresses and undefined behaviour
 set -euo pipefail
+export LC_ALL=C	# the order of the files in the stamp is the same everywhere, as judge/original.ts makes it
 here=$(cd "$(dirname "$0")" && pwd)
 source=$(cd "$1" && pwd)
 mkdir -p "$2"
