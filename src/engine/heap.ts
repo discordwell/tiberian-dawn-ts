@@ -27,7 +27,7 @@
  */
 export class TFixedIHeapClass<T extends object> {
   readonly ActivePointers: T[] = []
-  private readonly Blank: () => T
+  readonly Blank: () => T
   private Buffer: T[] = []
   private FreeFlag = new Uint8Array(0)
   private Places = new Map<T, number>()
