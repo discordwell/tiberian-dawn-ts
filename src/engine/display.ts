@@ -1522,13 +1522,14 @@ export class DisplayClass extends MapClass {
     this.Set_Default_Mouse(shadow ? Mouse_Over_Shadow(action) : Mouse_Over_Clear(action), wwsmall)
 
     /*
-    **	Give a generic help message when over shadow terrain.
+    **	Give a generic help message when over shadow terrain. The colour is the default value
+    **	of this class, which counts here: the one of HelpClass is LTGREY.
     */
     if (shadow) {
       if (G.Scenario < 4) {
-        this.Help_Text(TXT_SHADOW)
+        this.Help_Text(TXT_SHADOW, -1, -1, YELLOW)
       } else {
-        this.Help_Text(TXT_NONE)
+        this.Help_Text(TXT_NONE, -1, -1, YELLOW)
       }
     } else {
       /*
@@ -1580,10 +1581,10 @@ export class DisplayClass extends MapClass {
         if (G.Scenario > 3 || object.What_Am_I() !== RTTI_TERRAIN) {
           this.Help_Text(text, -1, -1, color)
         } else {
-          this.Help_Text(TXT_NONE)
+          this.Help_Text(TXT_NONE, -1, -1, YELLOW)
         }
       } else {
-        this.Help_Text(TXT_NONE)
+        this.Help_Text(TXT_NONE, -1, -1, YELLOW)
       }
     }
   }
