@@ -103,16 +103,18 @@ function Join(parts: readonly FilmSource[]): FilmSource {
   }
 }
 
-/** A MIX file with the files of all of these. Of two with one name it takes the first. */
+/** A MIX file with the files of all of these. Of two with one name it takes the first. When the first lacks nothing it comes back as it is. */
 export async function Merge_Mix(mixes: readonly FilmSource[]): Promise<FilmSource> {
-  if (mixes.length === 1) return mixes[0]!
   const files = new Map<number, FilmSource>()
+  let first: number | undefined
   for (const source of mixes) {
     const count = new DataView((await source.Read(0, 2)).slice().buffer).getInt16(0, true)
     const mix = new MixFileClass('', await source.Read(0, FILE_HEADER_SIZE + count * SUB_BLOCK_SIZE))
     mix.Unlink()
     for (const { CRC, Offset, Size } of mix.Buffer) if (!files.has(CRC)) files.set(CRC, Part(source, mix.DataStart + Offset, Size))
+    first ??= files.size
   }
+  if (files.size === first) return mixes[0]!
   const sorted = [...files].sort(([a], [b]) => a - b)
   const header = new DataView(new ArrayBuffer(FILE_HEADER_SIZE + sorted.length * SUB_BLOCK_SIZE))
   let offset = 0

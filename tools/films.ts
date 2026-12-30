@@ -64,8 +64,8 @@ const Films = async (mix: Piece): Promise<Piece[]> => {
 /** The pictures of a reference one by one, each with its colours if they are new. */
 interface Reference {
   readonly Pictures: AsyncIterable<{ Image: Uint8Array; Palette: Uint8Array | null }>
-  /** What the sound has to be. */
-  readonly Sound: () => Promise<Int16Array>
+  /** What the sound has to be, or null when the reference does not know. */
+  readonly Sound: () => Promise<Int16Array | null>
   /** What it says when something is wrong. */
   readonly Complaint: () => string
   readonly End: () => Promise<void>
@@ -113,7 +113,7 @@ function Decode(packed: Uint8Array, isOriginal: boolean): Int16Array {
 
 const Equal = (one: Int16Array, other: Int16Array): boolean => Buffer.compare(new Uint8Array(one.buffer), new Uint8Array(other.buffer)) === 0
 
-function FFmpeg(film: Piece, { ImageWidth, ImageHeight, SampleRate }: VQAHeader): Reference {
+function FFmpeg(film: Piece, { ImageWidth, ImageHeight, SampleRate, Channels }: VQAHeader): Reference {
   const input = ['-nostdin', '-v', 'error', '-f', 'wsvqa', '-i', `subfile,,start,${film.Start},end,${film.Start + film.Size},,:${film.Path}`]
   const picture = ['-map', '0:v:0', '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'pal8', 'pipe:1']
   const sound = ['-map', '0:a:0', '-c:a', 'copy', '-f', 'data', 'pipe:3', '-map', '0:a:0', '-f', 's16le', 'pipe:4']
@@ -127,6 +127,8 @@ function FFmpeg(film: Piece, { ImageWidth, ImageHeight, SampleRate }: VQAHeader)
   // All pipes are emptied side by side, or ffmpeg waits for one of them.
   const [packed, plain] = [3, 4].map((pipe) => buffer(child.stdio[pipe] as NodeJS.ReadableStream).then((all) => new Uint8Array(all)))
   const pixels = ImageWidth * ImageHeight
+  // It drops the last byte of a piece with an odd size, where the original takes half of it for each side.
+  const isMono = Channels === 1
   return {
     Pictures: (async function* () {
       for await (const record of Records(child.stdout!, pixels + 1024)) {
@@ -137,6 +139,7 @@ function FFmpeg(film: Piece, { ImageWidth, ImageHeight, SampleRate }: VQAHeader)
     async Sound() {
       const theirs = Samples(await plain!)
       const bytes = await packed!
+      if (!isMono) return null
       return Equal(theirs, Decode(bytes, false)) ? Decode(bytes, true) : theirs
     },
     Complaint: () => complaint.trim().split('\n')[0]!,
@@ -191,6 +194,7 @@ async function Compare(film: VQAClass, reference: Reference): Promise<{ differen
   let samples = 0
   if (film.Header.SampleRate > 0 && difference === null) {
     const wanted = await reference.Sound()
+    if (wanted === null) return { difference, frames, samples: 0 }
     for (const piece of sound) {
       const wrong = piece.findIndex((sample, at) => sample !== wanted[samples + at])
       if (wrong !== -1) Differs(`sample ${samples + wrong}`)
@@ -253,7 +257,7 @@ for (const film of share.Films) {
     difference = result.difference
     if (difference !== null && reference.Complaint()) difference += ` (${reference.Complaint()})`
     line += ` ${String(result.frames).padStart(5)} pictures of ${ImageWidth} x ${ImageHeight}, ${FPS} a second, `
-    line += SampleRate === 0 ? 'no sound' : `${String(result.samples).padStart(8)} samples of ${SampleRate} Hz`
+    line += SampleRate === 0 ? 'no sound' : result.samples === 0 ? 'sound in stereo, to be held against --original' : `${String(result.samples).padStart(8)} samples of ${SampleRate} Hz`
   }
   if (difference !== null) wrong++
   console.log(`${line}  ${difference === null ? 'agrees' : 'DIFFERS: ' + difference}  ${((performance.now() - start) / 1000).toFixed(1)} s`)

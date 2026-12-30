@@ -381,9 +381,9 @@ export class VQAClass {
       if (Channels === 1) {
         sosCODECDecompressData(this.ADPCM_Info[0]!, data.subarray(0, chunk.Size), samples)
       } else {
-        // The bytes belong to the left and the right by turns.
+        // The bytes belong to the left and the right by turns. Of an odd number of samples the last ones take only half of their bytes.
         for (let side = 0; side < 2; side++) {
-          const one = new Int16Array(chunk.Size + 1)
+          const one = new Int16Array(chunk.Size)
           sosCODECDecompressData(this.ADPCM_Info[side]!, data.filter((_, i) => i % 2 === side), one)
           for (let i = 0; i < chunk.Size; i++) samples[i * 2 + side] = one[i]!
         }

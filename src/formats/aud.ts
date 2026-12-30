@@ -154,11 +154,12 @@ export interface _SOS_COMPRESS_INFO {
   dwPredicted: number
 }
 
-/** Uncompresses ADPCM of 4 bits a sample: two samples from each byte. */
+/** Uncompresses ADPCM of 4 bits a sample: two samples from each byte, the lower half first, as far as dest has room. */
 export function sosCODECDecompressData(info: _SOS_COMPRESS_INFO, source: Uint8Array, dest: Int16Array): void {
   let fastindex = info.dwSampleIndex
   let sample = info.dwPredicted
-  for (let i = 0; i < source.length * 2; i++) {
+  const count = Math.min(source.length * 2, dest.length)
+  for (let i = 0; i < count; i++) {
     const token = source[i >> 1]!
     fastindex += i & 1 ? token >> 4 : token & 0x0f
     sample += DiffTable[fastindex]!
