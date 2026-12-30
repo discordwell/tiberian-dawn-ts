@@ -1,0 +1,194 @@
+// The page in real browsers, with the game's files out of the folder TD_DATA. The images of the two discs, GDI95.ISO and NOD95.ISO, are in the folder TD_DISCS.
+// Needs Playwright's browsers too. What is missing is skipped.
+
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import type { AddressInfo } from 'node:net'
+import { join } from 'node:path'
+import { after, before } from 'node:test'
+import type { Browser, Page } from 'playwright'
+import { Serve } from '../../tools/page.ts'
+import { Start_Browsers, Test } from './browsers.ts'
+
+const data = process.env.TD_DATA
+const skip = data === undefined && 'TD_DATA names no folder with the game’s files'
+const discs = ['GDI95.ISO', 'NOD95.ISO'].map((name) => join(process.env.TD_DISCS ?? '', name))
+const no_discs = !discs.every((disc) => existsSync(disc)) && 'TD_DISCS names no folder with the images of the discs'
+
+if (!skip || !no_discs) Start_Browsers()
+let server: Awaited<ReturnType<typeof Serve>>
+before(async () => {
+  if (data !== undefined) server = await Serve(0, data)
+})
+after(() => void server?.close())
+
+const Address = (own = server): string => `http://localhost:${(own.address() as AddressInfo).port}/`
+
+const Dialog = (text: string): string => `document.querySelector('dialog')?.textContent.includes('${text}')`
+const MENU = 'New campaign'
+
+/** Lets the time of the page go by, until `done` is true. Whoever waits for it gets a turn now and then. */
+async function Pass(page: Page, done: string): Promise<void> {
+  const reached = await page.evaluate(`(async () => {
+    for (let i = 0; i < 20000; i++) {
+      if (${done}) return true
+      loop.Step()
+      if (i % 5 === 0) await new Promise((resolve) => setTimeout(resolve))
+    }
+  })()`)
+  assert.ok(reached, `never came: ${done}`)
+}
+
+/** Opens the menu, behind the film with the logo. */
+async function Open(page: Page): Promise<void> {
+  page.on('pageerror', (error) => assert.fail(error))
+  await page.goto(Address())
+  await page.waitForFunction(`window.loop && (document.querySelector('dialog') || document.body.classList.contains('playing'))`)
+  if (await page.evaluate(Dialog('The game is ready'))) await page.click('dialog >> text=Start')
+  while (!(await page.evaluate(Dialog(MENU)))) {
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
+  }
+}
+
+/** Starts a mission without its films, with the smallest seed. From then on the time of the game goes by only in Pass. */
+async function Start(browser: Browser, mission: string, page?: Page): Promise<Page> {
+  page ??= await browser.newPage({ viewport: { width: 1300, height: 860 } })
+  await Open(page)
+  await page.selectOption('#mission', mission)
+  await page.evaluate('Math.random = () => 0; window.film = folder.Film; folder.Film = () => null; loop.Advance = () => true')
+  await page.click('text=Play the mission')
+  await Pass(page, Dialog('Briefing'))
+  await page.click('dialog >> text=OK')
+  await page.waitForSelector('.playing')
+  return page
+}
+
+Test('behind a mission that is won come the score and the map, and then the next mission', skip, async (browser) => {
+  const page = await Start(browser, 'SCG01EA')
+  await Pass(page, 'Engine.Frame > 100')
+  await page.evaluate('Engine.G.PlayerWins = true')
+  await Pass(page, 'Engine.G.Waits === "won"')
+  await page.evaluate('window.since = loop.TickCount')
+  await Pass(page, 'loop.TickCount > since + 2000') // The announcement, and the score counts up.
+  await page.keyboard.type('Me')
+  await page.keyboard.press('Enter')
+  /** Clicks, on Estonia as soon as the map is there, until `done` is true. */
+  const Next = async (done: string): Promise<void> => {
+    const box = (await page.locator('canvas').boundingBox())!
+    for (let tries = 0; !(await page.evaluate(done)); tries++) {
+      assert.ok(tries < 200, `never came: ${done}`)
+      await page.mouse.click(box.x + (box.width * (380 + 12 * (tries % 6))) / 640, box.y + (box.height * (20 + 8 * (Math.floor(tries / 6) % 5))) / 400)
+      await page.evaluate('(async () => { for (let i = 0; i < 100; i++) { loop.Step(); if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve)) } })()')
+    }
+  }
+  await Next('localStorage["tiberian-dawn-ts fame"]')
+  assert.match(await page.evaluate('JSON.parse(localStorage["tiberian-dawn-ts fame"])[0].name'), /^ME/)
+  await Next(Dialog('Briefing'))
+  assert.equal(await page.evaluate('Engine.G.ScenarioName'), 'SCG02EA')
+  await page.close()
+})
+
+Test('a mission that is lost starts again', skip, async (browser) => {
+  const page = await Start(browser, 'SCB01EA')
+  await page.evaluate('Engine.G.PlayerLoses = true')
+  await Pass(page, Dialog('again'))
+  await page.click('dialog >> text=Yes')
+  await Pass(page, 'loop.IsRunning && Engine.Frame > 20')
+  assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.Waits]'), ['SCB01EA', ''])
+  await page.close()
+})
+
+Test('after an error in the game it goes on from where it was saved, or back to the menu', skip, async (browser) => {
+  const page = await Start(browser, 'SCG01EA')
+  // Until the next tick, in which the engine throws. The time goes by as when somebody plays.
+  const Break = async (): Promise<void> => {
+    await page.evaluate(`Engine.Logic.AI = () => { delete Engine.Logic.AI; throw new Error('made up') }; loop.Advance = () => { loop.Step(); return true }`)
+    await page.waitForSelector('dialog:has-text("The game stopped")')
+  }
+  await Pass(page, 'Engine.Frame > 100')
+  await Break()
+  assert.match((await page.locator('dialog').textContent())!, /SCG01EA, seed 1, tick \d+\s+Error: made up/)
+  await page.click('dialog >> text=/Go on from .* ago/')
+  await page.waitForSelector('.playing')
+  await page.waitForFunction('Engine.Frame > 20')
+  assert.ok((await page.evaluate<number>('Engine.Frame')) < 100) // It began again where it was saved: at the start of the mission.
+
+  await Break()
+  await page.click('dialog >> text=Leave the game')
+  await page.waitForSelector(`dialog:has-text("${MENU}")`)
+  assert.equal(await page.evaluate('Engine.G.GameActive'), false)
+  await page.close()
+})
+
+Test('sound and colours are at the next start as the player left them', skip, async (browser) => {
+  const page = await Start(browser, 'SCG01EA')
+  await page.keyboard.press('Escape')
+  await Pass(page, Dialog('Options'))
+  for (const name of ['Sound', 'Brightness', 'Colour', 'Contrast', 'Tint']) await page.locator(`dialog label:has-text("${name}") input[type=range]`).fill('10')
+  await page.click('dialog >> text=Leave')
+  await page.click('dialog:has-text("Leave the game?") >> button:text-is("Leave")')
+  await Pass(page, Dialog(MENU))
+  await page.reload()
+  await page.waitForFunction('window.Engine')
+  const values = ['Volume', 'Get_Brightness()', 'Get_Color()', 'Get_Contrast()', 'Get_Tint()'].map((name) => `Engine.Options.${name}`)
+  assert.deepEqual(await page.evaluate(`[${values}]`), [10, 10, 10, 10, 10])
+  await page.close()
+})
+
+Test('a closed tab has saved its game by itself, and it goes on at the same tick', skip, async (browser) => {
+  const context = await browser.newContext({ viewport: { width: 1300, height: 860 } })
+  const page = await Start(browser, 'SCG01EA', await context.newPage())
+  await page.waitForTimeout(1000) // It saves once a second at most.
+  await page.evaluate('while (Engine.Frame < 200) loop.Step()')
+  page.on('dialog', (dialog) => dialog.accept())
+  const closed = page.waitForEvent('close')
+  await page.close({ runBeforeUnload: true })
+  await closed
+
+  const other = await context.newPage()
+  await Open(other)
+  await other.click('button:text-is("Load")')
+  assert.match((await other.textContent('dialog:has-text("Load a game") option'))!, /GDI 1.*saved by itself/)
+  assert.equal(await other.locator('dialog:has-text("Load a game") option').count(), 1)
+  await other.evaluate('loop.Advance = () => true')
+  await other.click('dialog:has-text("Load a game") >> button:text-is("Load")')
+  await other.waitForSelector('.playing')
+  assert.equal(await other.evaluate('Engine.Frame'), 200)
+  await context.close()
+})
+
+Test('the images of both discs give the whole game with its films, and the browser keeps all but the films', no_discs, async (browser) => {
+  const own = await Serve(0, null)
+  const page = await browser.newPage()
+  const Says = (text: string) => page.waitForSelector(`dialog:has-text("${text}")`, { timeout: 120_000 })
+  const Choose = (disc: string): Promise<void> => page.locator('dialog label:has-text("Files") input').setInputFiles(disc)
+  const Missions = () => page.locator('#mission option').evaluateAll((all) => all.map((one) => (one as HTMLOptionElement).value).filter((name) => /SC[GB]02EA/.test(name)))
+  try {
+    await page.goto(Address(own))
+    await Choose(discs[0]!)
+    await Says('those of the GDI disc')
+    await Says('The game: complete')
+    await page.click('text=Use these')
+    await page.waitForSelector('#mission')
+    assert.deepEqual(await Missions(), ['SCG02EA'])
+    // Not the German texts that lie on the disc too.
+    assert.match(await page.evaluate('Engine.Text_String(Engine.TXT_SCENARIO_WON)'), /^accomplished/i)
+
+    await page.click('button:text-is("Files")')
+    await Choose(discs[1]!)
+    await Says('those of both discs')
+    await page.click('dialog >> text=Back')
+    await page.waitForSelector('#mission')
+    assert.deepEqual(await Missions(), ['SCG02EA', 'SCB02EA'])
+
+    await page.reload()
+    await page.waitForSelector('#mission')
+    assert.deepEqual(await Missions(), ['SCG02EA', 'SCB02EA'])
+    await page.click('button:text-is("Files")')
+    await Says('Films: none')
+  } finally {
+    await page.close()
+    own.close()
+  }
+})
