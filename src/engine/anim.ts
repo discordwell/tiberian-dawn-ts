@@ -403,7 +403,7 @@ export class AnimClass extends ObjectClass {
             **	then the attached damaging anim is also destroyed.
             */
             const damage = accum >> 8
-            if (this.Object.Take_Damage({ Value: damage }, 0, WARHEAD_FIRE) === RESULT_DESTROYED) {
+            if (this.Object.Take_Damage({ Value: damage }, 0, WARHEAD_FIRE, null) === RESULT_DESTROYED) {
               this.Delete()
               return
             }
