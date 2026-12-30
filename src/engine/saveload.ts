@@ -46,6 +46,8 @@ export const LEFT_OUT: Readonly<Record<string, string>> = {
   'Keyboard.Head': 'the keys now',
   'Keyboard.Tail': 'the keys now',
   'GadgetClass.ColorScheme': 'the colours of the buttons, which the drawing sets',
+  'G.TheaterData': 'the MIX file of the theater, which Init_Theater opens',
+  'G.TheaterIcons': 'the MIX file of the theater, which Init_Theater opens',
   'G.ScreenWidth': 'the screen',
   'G.ScreenHeight': 'the screen',
   'G.SampleType': 'whether there is sound',

@@ -34,10 +34,12 @@ const GROWTH_STEP = 10
 /**
  * C++ `Waypoint[index]`. Some teams are sent to a waypoint with a number below 0, down to -16. The C++ then reads what lies in front of the list, and that is
  * HouseTriggers: 24 bytes for the vector of each house, the last 8 of them its ActiveCount and its GrowthStep.
+ *
+ * The plane that brings a vehicle to an airstrip has the TARGET of the building as its number, 0x4000 and more. The C++ then reads 32 KB behind the list, in a
+ * table of colours for films, which is 0 until a film has colours of its own.
  */
 function Waypoint_At(index: number): number {
-  if (index >= Waypoint.length) throw new Error(`waypoint ${index}: the original reads what lies behind the list here`)
-  if (index >= 0) return Waypoint[index]!
+  if (index >= 0) return Waypoint[index] ?? 0
   const vector = Math.floor(index / 12)
   const triggers = HouseTriggers[HOUSE_COUNT + vector]
   const word = index - vector * 12
