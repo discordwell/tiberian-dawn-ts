@@ -360,7 +360,9 @@ export class MapClass extends GScreenClass {
 
       /*
       **	Verify that the template type actually contains the template number specified. If
-      **	an illegal icon was specified, then replace it with clear terrain.
+      **	an illegal icon was specified, then replace it with clear terrain. For a number beyond the
+      **	end of the template's file the original looks at what lies behind it. That makes no
+      **	difference in the three cells of the released maps that have such a number.
       */
       if (TType !== TEMPLATE_CLEAR1 && TType !== TEMPLATE_NONE) {
         const shape = TemplateTypeClass.As_Reference(TType).Get_Image_Data()
