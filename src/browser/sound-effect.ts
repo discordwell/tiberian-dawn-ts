@@ -83,7 +83,7 @@ export function Sound_Effect_Coord(sound: SoundClass, game: SoundGame, voc: numb
   Sound_Effect(sound, game, voc, Fixed_To_Cardinal(distance, game.Volume), variation, pan_value)
 }
 
-/** `volume` runs from 0 to 255. Of that of the options only 0 counts here. Returns the voice, or -1 when nothing is played. */
+/** `volume` runs from 0 to 255. The volume of the options counts here only when it is 0. Returns the voice, or -1 when nothing is played. */
 export function Sound_Effect(sound: SoundClass, game: SoundGame, voc: number, volume: number, variation = 1, pan_value = 0): number {
   if (game.Volume === 0 || voc === VOC_NONE) return -1
 
