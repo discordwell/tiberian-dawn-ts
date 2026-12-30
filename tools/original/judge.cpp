@@ -196,7 +196,7 @@ template<class R> static void Read(AircraftClass *o, R &row)
 {
 	Read_Foot(o, row);
 	GET(SecondaryFacing.CurrentFacing); GET(SecondaryFacing.DesiredFacing); GET(IsLanding); GET(IsTakingOff); GET(IsHoming); GET(IsHovering);
-	GET(Jitter); GET(Altitude); GET(SightTimer); GET(AttacksRemaining); BASE(Fly, SpeedAccum); BASE(Fly, SpeedAdd);
+	GET(Altitude); GET(SightTimer); GET(AttacksRemaining); BASE(Fly, SpeedAccum); BASE(Fly, SpeedAdd);
 }
 
 template<class R> static void Read(AnimClass *o, R &row)
@@ -859,6 +859,10 @@ static void Write_Playback(void)
 	if (!RecordFile.Open(READ)) Fail("cannot read", RecordFile.File_Name());
 	Load_Recording_Values();
 	ScenVar = SCEN_VAR_NONE;					// the game draws it, and with it a random number
+// As the game's command line does: the pictures of the dinosaurs are loaded only when it is known by then
+void Judge_Init_Game(void)
+{
+	Special.IsJurassic = AreThingiesEnabled = Mission[2] == 'J';
 }
 
 void Judge_Select_Game(void)
@@ -874,7 +878,6 @@ void Judge_Select_Game(void)
 	ScenDir = direction == 'W' ? SCEN_DIR_WEST : SCEN_DIR_EAST;
 	ScenVar = variation == 'L' ? SCEN_VAR_LOSE : (ScenarioVarType)(variation - 'A');
 	Whom = side == 'B' && Scenario < 20 ? HOUSE_BAD : HOUSE_GOOD;
-	Special.IsJurassic = AreThingiesEnabled = side == 'J';
 	CarryOverMoney = 0;
 	BuildLevel = 1;
 	GameToPlay = GAME_NORMAL;

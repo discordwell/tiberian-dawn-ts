@@ -27,6 +27,7 @@ node judge/run.ts                         # every mission, 5000 ticks, side by s
 node judge/run.ts SCG01EA --ticks 500     # one
 node judge/run.ts SCB01EA --orders orders.txt
 node judge/run.ts --port gcc              # the original against another build of itself
+node judge/run.ts --out judge/results/port.json && node judge/table.ts    # the table in README.md
 node judge/run.ts SCB01EA --port native --fault "77 draw"    # one random number too many, or "77 UNIT 0": one point of health less
 node judge/run.ts --player 7 --ticks 12000                # orders by chance: the player with seed 7 plays each mission in the port, then both get his orders
 node judge/run.ts --player 7 --plan wild --keep ../plays  # he does what players rarely do, and looks for what stops the game. His orders stay in this folder

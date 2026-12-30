@@ -803,7 +803,7 @@ index a8cb230..c1ccc7a 100644
  	}
  	Infantry.Free((InfantryClass *)ptr);
 diff --git a/TD/init.cpp b/TD/init.cpp
-index 2d1d2e3..af5e7f9 100644
+index 2d1d2e3..1d73bbd 100644
 --- a/TD/init.cpp
 +++ b/TD/init.cpp
 @@ -44,6 +44,7 @@
@@ -814,7 +814,16 @@ index 2d1d2e3..af5e7f9 100644
  #include	"loaddlg.h"
  #include	"tcpip.h"
  #ifndef PORTABLE
-@@ -907,6 +908,9 @@ bool Select_Game(bool fade)
+@@ -115,6 +116,8 @@ bool Init_Game(int , char *[])
+ {
+ 	void const *temp_mouse_shapes;
+ 
++	Judge_Init_Game();
++
+ #ifndef PORTABLE
+ 	CCDebugString ("C&C95 - About to load reslib.dll\n");
+ 	hCCLibrary = LoadLibrary("reslib.dll");
+@@ -907,6 +910,9 @@ bool Select_Game(bool fade)
  			Set_Logic_Page(SeenBuff);
  		}
  
@@ -824,7 +833,7 @@ index 2d1d2e3..af5e7f9 100644
  
  		while (process) {
  
-@@ -1661,7 +1665,7 @@ bool Select_Game(bool fade)
+@@ -1661,7 +1667,7 @@ bool Select_Game(bool fade)
  		if (Debug_Map) {
  			Set_Scenario_Name(ScenarioName, Scenario, ScenPlayer, ScenDir, SCEN_VAR_A);
  		} else {

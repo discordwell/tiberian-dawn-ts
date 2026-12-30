@@ -84,7 +84,7 @@ export const FIELDS = {
   ],
   INFANTRY: [...FOOT, 'Doing', 'Comment', 'IsTechnician', 'IsStoked', 'IsProne', 'IsBoxing', 'Fear'],
   AIRCRAFT: [
-    ...FOOT, 'SecondaryFacing.CurrentFacing', 'SecondaryFacing.DesiredFacing', 'IsLanding', 'IsTakingOff', 'IsHoming', 'IsHovering', 'Jitter',
+    ...FOOT, 'SecondaryFacing.CurrentFacing', 'SecondaryFacing.DesiredFacing', 'IsLanding', 'IsTakingOff', 'IsHoming', 'IsHovering',
     'Altitude', 'SightTimer', 'AttacksRemaining', 'Fly.SpeedAccum', 'Fly.SpeedAdd',
   ],
   BULLET: [

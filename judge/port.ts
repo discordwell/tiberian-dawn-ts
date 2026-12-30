@@ -5,7 +5,7 @@
 // With -impossible FILE it writes there which orders no person could have given: see possible.ts.
 
 import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs'
-import { MAP_CELL_TOTAL, TARGET_MANTISSA } from '../src/engine/defines.ts'
+import { MAP_CELL_TOTAL, SDLG_NONE, TARGET_MANTISSA } from '../src/engine/defines.ts'
 import { FIELDS, KINDS, RecordWriter, type Kind } from './format.ts'
 import { parseRun } from './options.ts'
 
@@ -42,7 +42,7 @@ export interface Engine {
   readonly RandomState: { Next: number; Draws: number; RandNumb: number; SimRandIndex: number }
   readonly G: {
     PlayerPtr: object | null; PlayerWins: boolean; PlayerLoses: boolean; PlayerRestarts: boolean; GameActive: boolean; BuildLevel: number; ScenarioInit: number; EndCountDown: number
-    CrateCount: number; CrateMaker: boolean; SabotagedType: number; MPlayerBlitz: number
+    CrateCount: number; CrateMaker: boolean; SabotagedType: number; MPlayerBlitz: number; SpecialDialog: number
   }
   readonly Options: { GameSpeed: number }
   readonly Special: object
@@ -249,6 +249,7 @@ for (let tick = 0; tick < run.ticks; tick++) {
       write(tick, events)
       // The game would go on to the next mission here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick, as in the original.
       td.G.PlayerWins = td.G.PlayerLoses = td.G.PlayerRestarts = false
+      td.G.SpecialDialog = SDLG_NONE // the options, which nobody can close
     },
   )
   if (!td.G.GameActive) throw new Error(`the game was left in tick ${tick}`)

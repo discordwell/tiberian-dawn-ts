@@ -7,6 +7,7 @@
 class TriggerClass;
 
 void Judge_Command_Line(int argc, char *argv[]);	// main(): before anything else
+void Judge_Init_Game(void);							// Init_Game(): before it loads anything
 void Judge_Select_Game(void);						// Select_Game(): in place of the menu
 void Judge_Orders(void);							// Main_Loop(): where the game reads its input
 void Judge_Tick(void);								// Main_Loop(): after Queue_AI()
