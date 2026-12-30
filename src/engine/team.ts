@@ -36,6 +36,7 @@ const GROWTH_STEP = 10
  * HouseTriggers: 24 bytes for the vector of each house, the last 8 of them its ActiveCount and its GrowthStep.
  */
 function Waypoint_At(index: number): number {
+  if (index >= Waypoint.length) throw new Error(`waypoint ${index}: the original reads what lies behind the list here`)
   if (index >= 0) return Waypoint[index]!
   const vector = Math.floor(index / 12)
   const triggers = HouseTriggers[HOUSE_COUNT + vector]
@@ -517,7 +518,7 @@ export class TeamClass extends AbstractClass {
       **	If the current mission is one that times out, then check for
       **	this case. If it has timed out then advance to the next
       **	mission in the list or disband the team. TMISSION_MOVECELL is not here:
-      **	a team that gets there stays at it for good, without orders.
+      **	a team whose list comes to it gets no orders any more, and never goes on to the next entry.
       */
       const mission = this.Class.MissionList[this.CurrentMission]!
       switch (mission.Mission) {
