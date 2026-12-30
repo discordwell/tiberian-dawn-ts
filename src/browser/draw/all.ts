@@ -23,6 +23,8 @@
 
 import './shared.ts'
 import './credits.ts'
+import './gadget.ts'
+import './help.ts'
 import './power.ts'
 import './sidebar.ts'
 import './tab.ts'
