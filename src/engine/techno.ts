@@ -32,7 +32,7 @@ import {
   Aircraft, AnimClass, As_Building, As_Coord, As_Object, As_Target_Cell, Bound, Buildings, BulletClass, BulletTypeClass, Cardinal_To_Fixed, CargoClass, Cell_X, Cell_Y, Coord_Cell, CrewClass, CurrentObject, Dir_Facing, Direction,
   DisplayClass, Distance, DoorClass, FacingClass, Fixed_To_Cardinal, FlasherClass, G, HouseClass, Infantry, Keyboard, Map, OverlayTypeClass, Queue_Mission, RadioClass, Random_Pick, Sound_Effect_Voctype_Coordinate_Int, Special,
   StageClass, Target_Legal, TeamClass, Units, Untranslated, Warheads, Weapons, XY_Cell,
-  type AircraftClass, type BuildingClass, type BuildingTypeClass, type FootClass, type InfantryTypeClass, type ObjectClass, type Ref, type TechnoTypeClass, type UnitClass, type UnitTypeClass,
+  type AircraftClass, type BuildingClass, type BuildingTypeClass, type FootClass, type InfantryClass, type InfantryTypeClass, type ObjectClass, type Ref, type TechnoTypeClass, type UnitClass, type UnitTypeClass,
 } from './all.ts'
 
 /***************************************************************************
@@ -158,7 +158,6 @@ export class TechnoClass extends RadioClass {
   }
 
   Destruct_Techno(): void {
-    this.Cargo.Destruct_Cargo()
     this.Destruct_Radio()
   }
 
@@ -530,7 +529,7 @@ export class TechnoClass extends RadioClass {
   }
 
   override Select(): boolean {
-    if (!this.IsDiscoveredByPlayer && !this.IsOwnedByPlayer) {
+    if (!this.IsDiscoveredByPlayer && !this.IsOwnedByPlayer && !G.Debug_Unshroud) {
       return false
     }
 
@@ -791,7 +790,12 @@ export class TechnoClass extends RadioClass {
     if (this.Trigger) this.Trigger.Spring_Eventtype_Object(EVENT_DESTROYED, this)
 
     if (source) {
-      source.Crew.Made_A_Kill()
+      // Infantry has a function of its own for this, which draws a random number.
+      if (source.What_Am_I() === RTTI_INFANTRY) {
+        ;(source as unknown as InfantryClass).Made_A_Kill()
+      } else {
+        source.Crew.Made_A_Kill()
+      }
 
       this.House.WhoLastHurtMe = source.Owner()
     }
@@ -1329,7 +1333,7 @@ export class TechnoClass extends RadioClass {
   }
 
   /** In leptons. */
-  override Weapon_Range(which: number): number {
+  override Weapon_Range(which: number = 0): number {
     let weapon = WEAPON_NONE
     const ttype = this.Techno_Type_Class()
 
@@ -1404,7 +1408,7 @@ export class TechnoClass extends RadioClass {
     return false
   }
 
-  override Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null): number {
+  override Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null = null): number {
     const result = super.Take_Damage(damage, distance, warhead, source)
 
     switch (result) {
