@@ -22,3 +22,7 @@
 // A new file gets its line here.
 
 import './shared.ts'
+import './credits.ts'
+import './power.ts'
+import './sidebar.ts'
+import './tab.ts'
