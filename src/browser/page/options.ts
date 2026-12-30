@@ -3,7 +3,7 @@
 
 import {
   EventClass_DESTRUCT, EventClass_GAMESPEED, EventClass_Int, EventClass_Type, G, GAME_NORMAL, Load_Alloc_Data, MOUSE_NORMAL, Map, Options, OptionsClass_MAX_SCROLL_SETTING, OptionsClass_MAX_SPEED_SETTING, OutList, Queue_Exit, SDLG_NONE,
-  SDLG_SURRENDER, THEME_PICK_ANOTHER, TXT_NONE, Theme, WWWritePrivateProfileInt,
+  SDLG_SURRENDER, THEME_NONE, THEME_PICK_ANOTHER, TXT_NONE, Theme, WWWritePrivateProfileInt,
 } from '../../engine/all.ts'
 import { Comfort, Set_Comfort } from '../comfort.ts'
 import type { PlayerFolder } from './files.ts'
@@ -17,7 +17,7 @@ const SCROLLS = OptionsClass_MAX_SCROLL_SETTING - 1
 /** The written briefing. If there is a film of it, the player is asked for that too. Returns whether he wants it. */
 export async function Restate_Mission(is_film: boolean): Promise<boolean> {
   const text = G.BriefingText
-  if (is_film) return text === '' || (await Ask('Briefing', [text], [{ Value: 'resume', Label: 'Resume', IsEscape: true }, { Value: 'film', Label: 'Film' }])) === 'film'
+  if (is_film) return text === '' || (await Ask('Briefing', [text], [{ Value: 'back', Label: 'Options', IsEscape: true }, { Value: 'film', Label: 'Film' }])) === 'film'
   if (text !== '') await Tell('Briefing', [text])
   return false
 }
@@ -46,11 +46,11 @@ function Sound_Controls(): HTMLElement[] {
   if (Theme.Player === null) return controls
 
   const names = Array.from({ length: Theme.Max_Themes() }, (_, theme) => theme).filter((theme) => Theme.Is_Allowed(theme))
-  const songs = Choice([['', ''], ...names.map((theme) => {
+  const songs = Choice([['', 'None'], ...names.map((theme) => {
     const length = Theme.Track_Length(theme)
     return [String(theme), `${Theme.Full_Name(theme)} (${Math.trunc(length / 60)}:${String(length % 60).padStart(2, '0')})`] as const
   })], String(Theme.What_Is_Playing()))
-  songs.addEventListener('change', () => void (songs.value !== '' && Theme.Queue_Song(Number(songs.value))))
+  songs.addEventListener('change', () => Theme.Queue_Song(songs.value === '' ? THEME_NONE : Number(songs.value)))
   const shuffle = Make('input', { type: 'checkbox', checked: Options.IsScoreShuffle, onchange: () => Options.Set_Shuffle(shuffle.checked) })
   const repeat = Make('input', { type: 'checkbox', checked: Options.IsScoreRepeat, onchange: () => Options.Set_Repeat(repeat.checked) })
   return [
@@ -157,7 +157,7 @@ async function Options_Dialog(folder: PlayerFolder, movies: MoviesClass): Promis
     if (answer === 'resume') return
     if (answer === 'briefing') {
       const film = [G.BriefMovie, G.ActionMovie].find((name) => movies.Has(name))
-      if (!(await Restate_Mission(film !== undefined))) return
+      if (!(await Restate_Mission(film !== undefined))) continue
       await movies.Play(film!)
       Map.Flag_To_Redraw(true)
       Theme.Queue_Song(THEME_PICK_ANOTHER)

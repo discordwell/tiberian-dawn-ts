@@ -66,6 +66,7 @@ const stage: ScreenStage = {
 const FAME = 'tiberian-dawn-ts fame'
 
 async function Main(): Promise<void> {
+  Draw.InMainLoop = false
   await folder.Load().catch(() => {}) // A browser that keeps nothing asks for the files each time.
   if (FILES_ADDRESS !== '') await folder.Fetch(FILES_ADDRESS).catch(console.error)
   await Choose_Files(folder)

@@ -197,6 +197,7 @@ export async function Save_Dialog(): Promise<void> {
       const store = await Store('games', 'readwrite')
       Put(store, game, Now(), place.value === '' ? null : Number(place.value))
       await Written(store)
+      await Tell('The game is saved', [])
     }
   } catch (error) {
     await Tell('The game is not saved', [`${error}\n\nThe browser has no room, or may keep nothing for this page. You can save the game to a file.`])
