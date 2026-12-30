@@ -2,33 +2,39 @@
 //
 //   node judge/plays/generate.ts SCG01EA -ticks 10000 -player 7 -out orders.txt
 //
-//   -plan chance|wild        what he is after (chance)
+//   -plan chance|wild|win|lose|quit    what he is after (chance)
 //   -player n                his seed. -seed is the one of the game
 //   -watch n                 says every n ticks how it goes
 //   -play FILE -after n      gives the orders of this play again for the first n ticks, but none that no person could give. Then the player takes over
-//   -look "x y x y"          shows this part of the map at the end, or all of it with "all". -plan nothing leaves the orders of the file alone
+//   -script FILE             what the general does beside beating everybody: `export default function* (g: General): Script`, in place of the one in missions.ts
+//   -look "x y x y"          shows this part of the map at the end, or all of it with "all", and then the triggers and teams of the mission too.
+//                            -plan nothing leaves the orders of the file alone
+//
+// When he wants to win or lose, the play ends with the mission, and -ticks is only the longest that he gets.
 
 import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import * as td from '../../src/engine/all.ts'
+import { Give_Order, Main_Loop, Open_Folder, Start_Mission } from '../../src/engine/index.ts'
 import { parseOrders } from '../format.ts'
 import { parseRun } from '../options.ts'
-import type { Engine } from '../port.ts'
 import { impossible } from '../possible.ts'
+import { General } from './general.ts'
 import { Hands, type Mine } from './hands.ts'
-import { look } from './look.ts'
+import { look, rules } from './look.ts'
+import { Loser, Quitter } from './loser.ts'
+import { SCRIPTS } from './missions.ts'
 import { nameOf, Player } from './player.ts'
 import { RandomPlayer } from './random.ts'
 import { WildPlayer } from './wild.ts'
 
-const index: string = '../../src/engine/index.ts'
-const { Give_Order, Main_Loop, Open_Folder, Start_Mission } = (await import(index)) as Engine
+const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, win: General, lose: Loser, quit: Quitter, nothing: Player }
 
-const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, nothing: Player }
-
-const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'look')
-const { player: seed = '1', plan = 'chance', watch, out, look: box } = rest
+const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'script', 'look')
+const { player: seed = '1', plan = 'chance', watch, out, script, look: box } = rest
 const Plan = PLANS[plan]
 if (out === undefined || Plan === undefined) throw new Error('where shall the orders go (-out), and which plan is it?')
+if (script !== undefined) SCRIPTS[run.mission] = (await import(resolve(script))).default
 Open_Folder(data)
 Start_Mission(run.mission, run.seed, run.difficulty)
 
@@ -39,7 +45,7 @@ const given = parseOrders(text).filter((order) => order.tick < after)
 const written = text.split('\n').filter((line) => /^\d/.test(line))
 
 const { G } = td
-const hands = new Hands(Give_Order)
+const hands = new Hands()
 let left_out = 0
 let player = new Player(hands, 0)
 const names = (list: readonly Mine[]) => {
@@ -83,6 +89,7 @@ try {
 const line = `${run.mission} -seed ${run.seed} -difficulty ${run.difficulty} -ticks ${tick}${end && ` ${end}`}`
 writeFileSync(out, [`# ${line}`, ...hands.lines, ''].join('\n'))
 console.log(line, `${hands.lines.length} orders${left_out ? `, ${left_out} left out that nobody could give` : ''}`)
+if (box === 'all') rules()
 if (box !== undefined) look(player, box === 'all' ? [] : box.split(' ').map(Number))
 if (failure !== null) {
   console.error(`the port stopped at tick ${td.Frame}:`, failure)

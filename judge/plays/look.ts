@@ -42,3 +42,19 @@ export function look(player: Player, [x0 = map.MapCellX, y0 = map.MapCellY, x1 =
   }
   console.log(lists.join('\n'))
 }
+
+/** What the mission's own rules are: its triggers and teams. */
+export function rules(): void {
+  const names = (prefix: string) => new Map(Object.entries(td).filter(([name, value]) => name.startsWith(prefix) && typeof value === 'number').map(([name, value]) => [value as number, name.slice(prefix.length)]))
+  const [events, actions, missions] = [names('EVENT_'), names('TriggerClass_ACTION_'), names('TMISSION_')]
+  const house = (id: number) => (id === td.HOUSE_NONE ? '-' : td.HouseTypeClass.As_Reference(id).IniName)
+  for (const t of td.Triggers.ActivePointers) {
+    console.log(`trigger ${t.Name}: ${events.get(t.Event)} ${t.Data || ''} of ${house(t.House)} -> ${actions.get(t.Action)} ${t.Team?.IniName ?? ''}${t.IsPersistant ? ' (again and again)' : ''}`)
+  }
+  for (const t of td.TeamTypes.ActivePointers) {
+    const people = t.Class.slice(0, t.ClassCount).map((type, i) => `${t.DesiredNum[i]} ${type!.IniName}`).join(', ')
+    console.log(`team ${t.IniName} of ${house(t.House)}: ${people}; ${t.MissionList.slice(0, t.MissionCount).map((m) => `${missions.get(m.Mission)} ${m.Argument}`).join(', ')}${t.IsAutocreate ? ' (by itself)' : ''}`)
+  }
+  const { Waypoint } = td
+  console.log(`waypoints ${Array.from(Waypoint, (cell, i) => `${i}: ${td.Cell_X(cell)},${td.Cell_Y(cell)}`).filter((_, i) => Waypoint[i]! > 0).join('  ')}`)
+}

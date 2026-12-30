@@ -32,11 +32,11 @@ import {
   THEATER_DESERT, TXT_ENEMY_SOLDIER, TXT_ENEMY_STRUCTURE, TXT_ENEMY_VEHICLE, TXT_NONE, TXT_SHADOW, VOX_DEPLOY, WAYPT_COUNT, WAYPT_HOME, WAYPT_REINF, YELLOW,
   Adjacent_Cell, Bound, Cell_Coord, Cell_To_Lepton, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Coord_Move, Coord_Scatter, Coord_X, Coord_XCell, Coord_Y, Coord_YCell, Dir_Facing, Distance,
   Lepton_To_Cell, Lepton_To_Pixel, Pixel_To_Lepton, XYPixel_Coord, XY_Cell, XY_Coord,
-  AircraftClass_FLIGHT_LEVEL, AircraftTypeClass, AnimClass, AnimTypeClass, As_Target_Cell, BuildingClass, BuildingTypeClass, Buildings, BulletTypeClass, CellClass, CellTriggers, CurrentObject, EventClass_Int_Cell,
+  AircraftTypeClass, AnimClass, AnimTypeClass, As_Target_Cell, BuildingClass, BuildingTypeClass, Buildings, BulletTypeClass, CellClass, CellTriggers, CurrentObject, EventClass_Int_Cell,
   EventClass_Rtti_Int, EventClass_Target, G, GadgetClass, Get_Mouse_X, Get_Mouse_Y, Infantry, InfantryTypeClass, Keyboard, LayerClass, Map, MapClass, New_MixFile, OutList, OverlayTypeClass,
   Random_Pick, SmudgeTypeClass, Speak, TemplateTypeClass, TerrainTypeClass, Theater_From_Name, Theaters, TriggerClass, UnitTypeClass, Units, Unselect_All, Untranslated,
   Views, WWGetPrivateProfileEntries, WWGetPrivateProfileInt, WWGetPrivateProfileString, Waypoint, atoi, type HouseClass, type ObjectClass, type ObjectTypeClass, type Ref, type TechnoClass,
-  type AircraftClass, type TechnoTypeClass,
+  type TechnoTypeClass,
 } from './all.ts'
 
 /** What an int becomes when it is stored in a CELL. */
@@ -1120,7 +1120,7 @@ export class DisplayClass extends MapClass {
 
       /*
       **	The objects are drawn here, layer by layer. ObjectClass::Render takes the mark off each. AnimClass::Render sets it first, but not while the animation
-      **	waits for its start. TechnoClass::Draw_It takes the mark off the door too, and AircraftClass::Draw_It lets a flying helicopter bob.
+      **	waits for its start. TechnoClass::Draw_It takes the mark off the door too.
       */
       const [x, y] = [{ Value: 0 }, { Value: 0 }]
       for (let layer = LAYER_GROUND; layer < LAYER_COUNT; layer++) {
@@ -1131,11 +1131,7 @@ export class DisplayClass extends MapClass {
           }
           if (G.Debug_Unshroud || ((forced || object.IsToDisplay) && object.IsDown && !object.IsInLimbo)) {
             object.IsToDisplay = false
-            if (object.Is_Techno() && this.Coord_To_Pixel(object.Render_Coord(), x, y)) {
-              ;(object as TechnoClass).Door.Clear_Redraw_Flag()
-              const craft = object.What_Am_I() === RTTI_AIRCRAFT ? (object as AircraftClass) : null
-              if (craft !== null && craft.Altitude === AircraftClass_FLIGHT_LEVEL && !craft.Class.IsFixedWing) craft.Jitter = (craft.Jitter + 1) & 0xFF
-            }
+            if (object.Is_Techno() && this.Coord_To_Pixel(object.Render_Coord(), x, y)) (object as TechnoClass).Door.Clear_Redraw_Flag()
           }
         }
       }

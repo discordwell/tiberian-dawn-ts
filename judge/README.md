@@ -48,7 +48,32 @@ on what the pointer finds (`mouse.ts`), use keys and the sidebar, and ask `possi
 node judge/plays/generate.ts SCG01EA -plan wild -player 7 -ticks 9000 -watch 1000 -out play.txt    # says every 1000 ticks how it goes
 node judge/plays/generate.ts SCG01EA -play play.txt -plan nothing -ticks 3000 -look all -out part.txt    # the map as text in tick 3000, and who is on it
 node judge/run.ts SCG01EA --orders play.txt --ticks 9000
+node judge/plays/generate.ts SCG01EA -plan win -ticks 60000 -watch 2000 -out judge/orders/SCG01EA-won.txt    # the general, until the mission is won or lost
+node judge/run.ts judge/orders/SCG01EA-won.txt                                                               # and both sides play it again
 ```
+
+**A script for a mission.** The general (`plays/general.ts`) builds a base, harvests, gathers an army and leads it from one enemy to the next, until none is left. That wins many missions as it is. For
+those that ask for something else, or that he loses, `plays/missions.ts` holds a script for each. To write one:
+
+1. `node judge/plays/generate.ts SCG03EA -plan nothing -ticks 1 -look all -out /dev/null` prints the triggers (what wins, what loses, who comes when), the teams, the waypoints, and the map with everybody on it.
+2. See how far the general comes: `-plan win -ticks 60000 -watch 2000`, with other seeds of his too (`-player 2` and so on: another size of his army, another base). Often one of them wins, and then no script is needed.
+3. Write the script into a file of your own and try it with `-script my.ts`. It is a generator: what stands between two `yield` happens in one tick.
+
+```ts
+import type { General, Script } from './general.ts'
+export default function* (g: General): Script {
+  g.plan.wave = 20                                        // changes how the general goes about it: see `plan` in general.ts
+  g.plan.goal = (foe) => nameOf(foe) === 'C10'            // whom he goes for
+  const [engineer] = g.take(/^E6$/, 1)                    // from now on the script leads this one, and the general leaves him alone
+  yield* g.walk([engineer], td.XY_Cell(40, 20), { fear: 1 })    // around the guns of the enemy
+  yield* g.press([engineer], g.find(/^PROC$/)!)           // clicks on it until it is gone, or he is
+}
+```
+
+   `g.hands` has the rest: `click`, `key`, `select`, and `give` for the sidebar. An order that nobody could give does not happen.
+4. To go on from the middle of a play that went well: `-play good.txt -after 9000 -script my.ts -plan win`. `-look` with `-play good.txt -plan nothing -ticks 9000` shows the map at that moment.
+5. Move the script into `SCRIPTS` in `missions.ts`, keep the play as `judge/orders/<mission>-won.txt`, and run it with `judge/run.ts`: it has to agree to its last tick and to hold no order that nobody could give.
+   A lost one comes from `-plan lose` (sells everything and runs into the guns) or `-plan quit` (plays well first), best with `-difficulty 2`.
 
 | File | What |
 |---|---|
@@ -58,7 +83,10 @@ node judge/run.ts SCG01EA --orders play.txt --ticks 9000
 | `plays/player.ts` | What each player sees |
 | `plays/random.ts` | Does by chance whatever a player can do |
 | `plays/wild.ts` | Does what players rarely do, often several things to one object in one tick |
-| `plays/look.ts` | Shows the map as text |
+| `plays/general.ts` | Wants to win. `missions.ts` has his scripts for single missions, `paths.ts` finds his ways |
+| `plays/loser.ts` | Wants to lose |
+| `plays/look.ts` | Shows the map as text, and the triggers and teams of a mission |
+| `orders/` | Whole plays, won and lost. The first line says which run it is. All of them hold only orders that a person could have given |
 | `plays/clicker.ts` | Moves the mouse, clicks and presses keys by chance, mostly where something is: units, sidebar, radar, the edge of the screen. `-clicks` plays the file in both |
 | `clicks-port.ts` | What `port.ts` loads for `-clicks` |
 

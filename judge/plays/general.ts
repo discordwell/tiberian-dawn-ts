@@ -1,0 +1,407 @@
+// A player who wants to win. He builds a base, harvests, gathers an army, and leads it from one enemy to the next until none is left. Missions that ask for
+// something else have a script in missions.ts, which takes the people it needs out of the general's hands. He knows where everybody is, as somebody who plays the
+// mission for the tenth time, but he only clicks on what the game lets a player click on.
+
+import * as td from '../../src/engine/all.ts'
+import { inReach } from '../mouse.ts'
+import { factoryOf, weapon } from '../possible.ts'
+import type { Hands, Mine } from './hands.ts'
+import { SCRIPTS, type Script } from './missions.ts'
+import { beside, danger, passable, ways, weaponsOf, type Ways } from './paths.ts'
+import { alive, apart, cellOf, HARMLESS, isAircraft, isBuilding, isInfantry, nameOf, onMap, Player } from './player.ts'
+
+export type { Script }
+const { Map: map } = td
+export type Foot = Mine & td.FootClass
+
+interface Walk {
+  /** How near is there. */
+  near?: number
+  fear?: number
+  shoot?: boolean
+  /** Stops him. */
+  until?: () => boolean
+}
+
+/** From the best to the worst. */
+const TANKS = ['HTNK', 'MTNK', 'FTNK', 'LTNK', 'STNK', 'BGGY', 'JEEP', 'BIKE', 'APC']
+const PLANTS = [td.STRUCT_ADVANCED_POWER, td.STRUCT_POWER]
+const BARRACKS = [td.STRUCT_BARRACKS, td.STRUCT_HAND]
+const FACTORIES = [td.STRUCT_WEAP, td.STRUCT_AIRSTRIP]
+const GUNS = [td.STRUCT_OBELISK, td.STRUCT_ATOWER, td.STRUCT_TURRET, td.STRUCT_GTOWER]
+const idle = (man: Foot): boolean => !td.Target_Legal(man.NavCom) && !td.Target_Legal(man.TarCom)
+
+export class General extends Player {
+  /** Whom a script leads. The general leaves them alone. */
+  readonly led = new Set<Mine>()
+  /** How the general goes about it. A script may change it. */
+  readonly plan = {
+    /** So many fighters go out together. */
+    wave: 14,
+    harvesters: 3,
+    refineries: 2,
+    guns: 3,
+    /** How many soldiers he keeps when he can make vehicles, and when he cannot. */
+    infantry: 12,
+    crowd: 30,
+    /** Which part of the army shoots from afar. */
+    artillery: 0.2,
+    build: true,
+    /** Buildings that are enough for a script, in this order, in place of a whole base. */
+    order: null as readonly number[] | null,
+    train: true,
+    /** Whether damaged vehicles go back to the workshop. */
+    heal: true,
+    attack: true,
+    /** Which enemies are worth going for. Civilians are not. */
+    goal: (foe: Mine): boolean => !HARMLESS.test(nameOf(foe)) && !/^(C\d+|CHAN|DELPHI|MOEBIUS)$/.test(nameOf(foe)),
+    /** Whom nobody shoots at, whatever weapon he has. */
+    spare: (_foe: Mine): boolean => false,
+  }
+  private readonly script: Script | null
+  private readonly wave = new Set<Mine>()
+  private readonly told = new Map<Mine, number>()
+  /** Whom each one was sent against last, and when. */
+  private readonly shown = new Map<Mine, readonly [number, number]>()
+  private readonly resting = new Set<Foot>()
+  private home = -1
+  private tries = 0
+
+  constructor(hands: Hands, seed: number, mission: string) {
+    super(hands, seed)
+    hands.marks = false
+    // No plan is the best for every mission, so another seed is another general
+    if (seed !== 1) {
+      const { dice } = this
+      Object.assign(this.plan, {
+        wave: dice.pick([6, 10, 14, 20, 28]), guns: dice.pick([0, 1, 3, 6]), infantry: dice.pick([4, 12, 20]), crowd: dice.pick([20, 30, 45]), refineries: dice.pick([1, 2, 2, 3]),
+        harvesters: dice.pick([1, 2, 3, 4]), artillery: dice.pick([0, 0.1, 0.2, 0.4]), heal: dice.chance(70),
+      })
+    }
+    this.script = SCRIPTS[mission]?.(this) ?? null
+  }
+
+  override think(): void {
+    // The place of somebody who died goes to somebody new, whom no script leads
+    for (const man of this.led) if (!alive(man) && !man.IsInLimbo) this.led.delete(man)
+    this.script?.next()
+    if (td.Frame % 10 === 3) this.keep()
+    if (td.Frame % 15 === 7) this.lead()
+  }
+
+  // ---- For the scripts: each of these goes on for many ticks
+
+  *wait(ticks: number): Script {
+    for (let i = 0; i < ticks; i++) yield
+  }
+
+  /** The people of these types, whom the script leads from now on. */
+  take(names: RegExp, most = Infinity): Foot[] {
+    const found = (this.men.filter((o) => names.test(nameOf(o)) && !this.led.has(o)) as Foot[]).slice(0, most)
+    for (const man of found) this.led.add(man)
+    return found
+  }
+
+  /** Waits for somebody of this type to appear, and takes him. */
+  *meet(names: RegExp): Generator<void, Foot, void> {
+    for (;;) {
+      const [man] = this.take(names, 1)
+      if (man !== undefined) return man
+      yield
+    }
+  }
+
+  /** Makes somebody of this type, or waits for him, and takes him. */
+  *make(rtti: number, type: number, names: RegExp): Generator<void, Foot, void> {
+    for (;;) {
+      const [man] = this.take(names, 1)
+      if (man !== undefined) return man
+      if (td.Frame % 10 === 0 && factoryOf(rtti) === null) this.hands.give('PRODUCE', rtti, type)
+      yield
+    }
+  }
+
+  /** The first of this type on the map, of whatever house. */
+  find(names: RegExp): Mine | undefined {
+    return this.everybody.find((o) => names.test(nameOf(o)))
+  }
+
+  /**
+   * Leads some people to a cell, around the enemy's guns, and lets them shoot at what comes near. True when the first is there, false when he is dead.
+   * `fear` is how many cells of detour a point of danger is worth.
+   */
+  *walk(who: readonly Foot[], cell: number, { near = 1, fear = 0.2, shoot = true, until = () => false }: Walk = {}): Generator<void, boolean, void> {
+    const first = who[0]!
+    for (let next = -1; ; ) {
+      if (!alive(first)) return false
+      if (apart(cellOf(first), cell) <= near || until()) return true
+      if (td.Frame % 5 === 0) {
+        const guns = danger(this.foes, first)
+        // Only who is in reach already, so that nobody is drawn into the guns
+        const close = shoot ? this.foes.filter((foe) => first.In_Range_Object_Int(foe, 0)) : []
+        const free = this.fight(who.filter(alive), close, 7)
+        const found = ways(first, guns, fear)
+        const way = found.to(this.landOf(found, cell))
+        const step = way[Math.min(6, way.length - 1)]
+        for (const man of free) if (step !== undefined && (idle(man) || td.Target_Legal(man.TarCom) || (step !== next && td.Frame % 15 === 0))) this.hands.click([man], step)
+        if (free.length > 0) next = step ?? -1
+      }
+      yield
+    }
+  }
+
+  /** The nearest cell to this one to which a way leads. */
+  private landOf(found: Ways, cell: number): number {
+    for (let far = 0; far < 6; far++) {
+      const at = beside(found, cell, far)
+      if (at >= 0) return at
+    }
+    return cell
+  }
+
+  /** Clicks on an object until it is gone, or until `until`. */
+  *press(who: readonly Foot[], on: td.ObjectClass, until: () => boolean = () => false): Script {
+    while (alive(on) && !until() && who.some(alive)) {
+      if (td.Frame % 30 === 0) for (const man of who) if (alive(man) && idle(man)) this.hands.click([man], on)
+      yield
+    }
+  }
+
+  // ---- The base
+
+  private keep(): void {
+    const { hands, house, buildings } = this
+    for (const b of buildings) if (b.Can_Repair() && !b.IsRepairing && house.Available_Money() > 300) hands.give('REPAIR', b.As_Target())
+    if (td.Frame % 30 === 3) {
+      this.deploy()
+      this.dig()
+      // Who is brought by a boat or a helicopter gets out by himself. Who sits in a car of his own does not
+      for (const car of this.men) if (!this.led.has(car) && !isBuilding(car) && car.Cargo.How_Many() > 0 && idle(car as Foot)) hands.click([car], car)
+      this.fire()
+    }
+    if (this.plan.build) this.build()
+    if (this.plan.train) this.train()
+  }
+
+  count(...types: readonly number[]): number {
+    return this.buildings.filter((b) => types.includes(b.Class.Type)).length
+  }
+
+  /** Drives the construction vehicle to a place with room for a yard, near Tiberium, and unfolds it. */
+  private deploy(): void {
+    if (this.count(td.STRUCT_CONST) > 0) return
+    for (const mcv of this.men.filter((o) => nameOf(o) === 'MCV' && !this.led.has(o)) as Foot[]) {
+      if (mcv.Mission === td.MISSION_UNLOAD || !idle(mcv) || mcv.IsDriving) continue
+      if (this.home === cellOf(mcv) && this.tries++ < 5) {
+        this.hands.click([mcv], mcv)
+        // Somebody may stand where the yard is to be
+        const near = this.men.filter((o) => o !== mcv && !this.led.has(o) && apart(cellOf(o), this.home) < 3)
+        if (near.length > 0 && this.tries > 1) this.hands.key(near, 'SCATTER')
+        continue
+      }
+      ;[this.tries, this.home] = [0, -1]
+      const yard = td.BuildingTypeClass.As_Reference(td.STRUCT_CONST)
+      const { cost } = ways(mcv, danger(this.foes, mcv), 1)
+      const ore = this.ore.filter((_, i) => i % 5 === 0)
+      let least = Infinity
+      for (let cell = td.MAP_CELL_W + 1; cell < td.MAP_CELL_TOTAL; cell++) {
+        if (cost[cell]! >= least || !yard.Legal_Placement(cell - td.MAP_CELL_W - 1)) continue
+        // Room for the rest of the base
+        let tight = 0
+        for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) if (!passable(mcv, cell + td.MAP_CELL_W * y + x)) tight++
+        const price = cost[cell]! + tight + ore.reduce((min, other) => Math.min(min, apart(cell, other)), 20) / 2
+        if (price < least) [least, this.home] = [price, cell]
+      }
+      if (this.home >= 0 && this.home !== cellOf(mcv)) this.hands.click([mcv], this.home)
+    }
+  }
+
+  /** Harvesters that stand about go to the nearest Tiberium. */
+  private dig(): void {
+    for (const harvester of this.men.filter((o) => nameOf(o) === 'HARV' && !this.led.has(o)) as Foot[]) {
+      if (harvester.Mission !== td.MISSION_GUARD || !idle(harvester) || harvester.In_Radio_Contact()) continue
+      const { cost } = ways(harvester)
+      const [ore] = this.ore.filter((cell) => cost[cell]! < Infinity).sort((a, b) => cost[a]! - cost[b]!)
+      if (ore !== undefined) this.hands.click([harvester], ore)
+    }
+  }
+
+  private get ore(): number[] {
+    const found: number[] = []
+    for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) if (map.In_Radar(cell) && map.Cell(cell).Land_Type() === td.LAND_TIBERIUM) found.push(cell)
+    return found
+  }
+
+  /** The special weapons hit what is worth the most. */
+  private fire(): void {
+    for (const id of [td.SPC_ION_CANNON, td.SPC_NUCLEAR_BOMB, td.SPC_AIR_STRIKE]) {
+      if (!weapon(id)!.Is_Ready()) continue
+      const goals = this.foes.filter((foe) => this.plan.goal(foe) && !this.plan.spare(foe) && (id !== td.SPC_AIR_STRIKE || !this.foes.some((o) => nameOf(o) === 'SAM' && apart(cellOf(o), cellOf(foe)) < 6)))
+      if (goals.length > 0) this.hands.give('SPECIAL_PLACE', id, cellOf(goals.reduce((best, foe) => (foe.Techno_Type_Class().Cost > best.Techno_Type_Class().Cost ? foe : best))))
+    }
+  }
+
+  /** What to build next, or -1. */
+  private wish(can: readonly number[]): number {
+    const { house, plan } = this
+    if (plan.order !== null) {
+      const have = this.buildings.map((b) => b.Class.Type)
+      const next = plan.order.find((type) => !have.includes(type) || have.splice(have.indexOf(type), 1).length === 0) ?? -1
+      return can.includes(next) ? next : -1
+    }
+    const flies = this.foes.some(isAircraft)
+    const wants: [readonly number[], number][] = [
+      [PLANTS, 1], [[td.STRUCT_REFINERY], 1], [BARRACKS, 1], [FACTORIES, 1], [GUNS, Math.min(1, plan.guns)], [[td.STRUCT_REFINERY], Math.min(2, plan.refineries)], [[td.STRUCT_RADAR], 1],
+      [GUNS, plan.guns], [[td.STRUCT_REPAIR], plan.heal ? 1 : 0], [[td.STRUCT_REFINERY], plan.refineries], [[td.STRUCT_SAM, td.STRUCT_ATOWER], flies ? 2 : 0],
+      [[td.STRUCT_EYE, td.STRUCT_TEMPLE], 1], [[td.STRUCT_HELIPAD], 1],
+    ]
+    const plant = PLANTS.find((type) => can.includes(type)) ?? -1
+    if (house.Power < house.Drain && plant >= 0) return plant
+    if (house.Capacity > 0 && house.Tiberium > house.Capacity * 0.8 && can.includes(td.STRUCT_STORAGE)) return td.STRUCT_STORAGE
+    for (const [types, number] of wants) {
+      const type = types.find((one) => can.includes(one))
+      if (type === undefined || this.count(...types) >= number) continue
+      return house.Power < house.Drain + td.BuildingTypeClass.As_Reference(type).Drain && plant >= 0 ? plant : type
+    }
+    return -1
+  }
+
+  private build(): void {
+    const factory = factoryOf(td.RTTI_BUILDINGTYPE)
+    if (factory === null) {
+      const type = this.wish(this.offers(td.RTTI_BUILDINGTYPE))
+      if (type >= 0 && this.house.Available_Money() > 100) this.hands.give('PRODUCE', td.RTTI_BUILDINGTYPE, type)
+    } else if (factory.Has_Completed()) {
+      const cell = this.site(factory.Get_Object() as td.BuildingClass)
+      if (cell >= 0) this.hands.give('PLACE', td.RTTI_BUILDING, cell)
+      else if (td.Frame % 500 === 3) this.hands.give('ABANDON', td.RTTI_BUILDINGTYPE)
+    }
+  }
+
+  /** The best place for a finished building. */
+  private site(building: td.BuildingClass): number {
+    const own = this.buildings
+    if (own.length === 0) return -1
+    const { Type } = building.Class
+    const middle = cellOf(own.find((b) => b.Class.Type === td.STRUCT_CONST) ?? own[0]!)
+    const cells = new Set(own.flatMap((b) => Array.from({ length: 121 }, (_, i) => cellOf(b) + td.MAP_CELL_W * (Math.floor(i / 11) - 5) + (i % 11) - 5)))
+    const goals = Type === td.STRUCT_REFINERY ? this.ore : GUNS.includes(Type as never) ? this.foes.filter((foe) => this.plan.goal(foe)).map(cellOf) : []
+    const [w, h] = [building.Class.Width(), building.Class.Height()]
+    let [best, least] = [-1, Infinity]
+    for (const cell of cells) {
+      if (!map.In_Radar(cell) || !building.Passes_Proximity_Check(cell) || building.Can_Enter_Cell(cell) !== td.MOVE_OK) continue
+      // A lane of one cell around each building, and of two below it, keeps the base open
+      let tight = 0
+      for (let y = -1; y <= h + 1; y++) for (let x = -1; x <= w; x++) {
+        const at = cell + td.MAP_CELL_W * y + x
+        if (!map.In_Radar(at) || map.Cell(at).Cell_Building() !== null) tight += 2
+        else if (td.Ground[map.Cell(at).Land_Type()]!.Cost[td.SPEED_TRACK] === 0) tight++
+      }
+      const score = tight * 2 + (goals.length > 0 ? 2 * goals.reduce((min, other) => Math.min(min, apart(cell, other)), 60) : apart(cell, middle))
+      if (score < least) [best, least] = [cell, score]
+    }
+    return best
+  }
+
+  private train(): void {
+    const { men, plan } = this
+    const money = this.house.Available_Money()
+    const start = (rtti: number, type: number | undefined) => {
+      if (factoryOf(rtti) === null) {
+        if (type !== undefined) this.hands.give('PRODUCE', rtti, type)
+        // Who found the door blocked waits inside for another click
+      } else if (td.Frame % 60 === 3 && factoryOf(rtti)!.Has_Completed()) this.hands.give('PLACE', rtti, -1)
+    }
+    const units = this.offers(td.RTTI_UNITTYPE)
+    const named = (name: string) => units.find((type) => td.UnitTypeClass.As_Reference(type).IniName === name)
+    const refineries = this.count(td.STRUCT_REFINERY)
+    if (refineries > 0 && men.filter((o) => nameOf(o) === 'HARV').length < Math.min(plan.harvesters, refineries + 1) && named('HARV') !== undefined) start(td.RTTI_UNITTYPE, named('HARV'))
+    else if (money > 400) {
+      const guns = men.filter((o) => /^(ARTY|MSAM|MLRS)$/.test(nameOf(o))).length
+      const tank = TANKS.map(named).find((type) => type !== undefined)
+      start(td.RTTI_UNITTYPE, guns < plan.artillery * (men.length - 8) ? (named('MLRS') ?? named('MSAM') ?? named('ARTY') ?? tank) : tank)
+    }
+    const infantry = men.filter(isInfantry).length
+    if (money > (units.length > 0 ? 1000 : 100) && infantry < (units.length > 0 ? plan.infantry : plan.crowd)) {
+      const offers = this.offers(td.RTTI_INFANTRYTYPE).filter((type) => /^E[1-5]$/.test(td.InfantryTypeClass.As_Reference(type).IniName))
+      if (offers.length > 0) start(td.RTTI_INFANTRYTYPE, this.dice.pick(offers))
+    }
+  }
+
+  // ---- The army
+
+  /** Sends a few damaged vehicles to the workshop, and leaves them alone until they are whole. */
+  private heal(): void {
+    const shop = this.buildings.find((b) => b.Class.Type === td.STRUCT_REPAIR)
+    const health = (man: Foot) => man.Strength / man.Class_Of().MaxStrength
+    for (const man of this.resting) if (shop === undefined || !alive(man) || health(man) > 0.9) this.resting.delete(man)
+    if (shop === undefined) return
+    for (const man of this.men as Foot[]) {
+      if (this.resting.size < 3 && man.What_Am_I() === td.RTTI_UNIT && man.Is_Weapon_Equipped() && !this.led.has(man) && health(man) < 0.45) this.resting.add(man)
+    }
+    for (const man of this.resting) if (idle(man) && !man.In_Radio_Contact()) this.hands.click([man], shop)
+  }
+
+  private lead(): void {
+    const { foes, plan, wave } = this
+    if (plan.heal) this.heal()
+    const fighters = this.men.filter((o) => o.Is_Weapon_Equipped() && !this.led.has(o) && !this.resting.has(o as Foot) && !/^(E6|RMBO|BOAT)$/.test(nameOf(o))) as Foot[]
+    const goals = foes.filter((foe) => !isAircraft(foe) && plan.goal(foe))
+    const own = this.buildings.map(cellOf)
+    const threats = foes.filter((foe) => !isBuilding(foe) && plan.goal(foe) && own.some((cell) => apart(cell, cellOf(foe)) < 9))
+    for (const man of wave) if (!alive(man) || this.led.has(man)) wave.delete(man)
+    const reserve = fighters.filter((o) => !wave.has(o))
+    // Without anybody who makes new soldiers there is nothing to wait for
+    if (plan.attack && (reserve.length >= plan.wave || this.count(...BARRACKS, ...FACTORIES) === 0)) for (const man of reserve) wave.add(man)
+    this.fight(fighters.filter((o) => !wave.has(o)), threats, 40)
+    this.march(fighters.filter((o) => wave.has(o)), foes, goals)
+  }
+
+  /** Gives each one an enemy to shoot at, the nearest armed one first. Says who has none. */
+  fight(group: readonly Foot[], foes: readonly Mine[], far: number): Foot[] {
+    const free: Foot[] = []
+    const seen = foes.filter((foe) => foe.Cloak !== td.CLOAKED && !this.plan.spare(foe) && (this.plan.goal(foe) || foe.Is_Weapon_Equipped()) && group.some((man) => apart(cellOf(man), cellOf(foe)) <= far) && inReach(foe))
+    for (const man of group) {
+      const near = seen.filter((foe) => apart(cellOf(man), cellOf(foe)) <= far && weaponsOf(man, foe).hurt > 1)
+      if (near.length === 0) {
+        free.push(man)
+        continue
+      }
+      const worth = (foe: Mine) => man.Distance_Abstract(foe) / 256 + (foe.Is_Weapon_Equipped() ? 0 : 5) + (foe.As_Target() === man.TarCom ? -2 : 0)
+      const foe = near.reduce((best, other) => (worth(other) < worth(best) ? other : best))
+      const target = foe.As_Target()
+      const [last, when] = this.shown.get(man) ?? [0, 0]
+      if (man.TarCom === target || (last === target && td.Frame - when < 120) || this.hands.room < 10) continue
+      this.shown.set(man, [target, td.Frame])
+      this.hands.click([man], foe)
+    }
+    return free
+  }
+
+  /** Leads a group together to the nearest goal, and lets it fight whatever comes near. False when there is nothing that it can get at. */
+  march(group: readonly Foot[], foes: readonly Mine[], goals: readonly Mine[]): boolean {
+    const free = this.fight(group, foes, 7)
+    if (free.length === 0) return true
+    // The one with the most others around him is the middle
+    const around = (man: Foot) => group.filter((other) => apart(cellOf(man), cellOf(other)) < 7).length
+    const middle = group.reduce((best, man) => (around(man) > around(best) ? man : best))
+    const found = ways(middle, danger(foes, middle), 0.02)
+    let goal = -1
+    for (const foe of goals) {
+      // So near that he sees it
+      const { hurt, range } = weaponsOf(middle, foe)
+      const cell = hurt > 1 ? beside(found, cellOf(foe), Math.max(1, Math.min(4, Math.floor(range) - 1))) : -1
+      if (cell >= 0 && (goal < 0 || found.cost[cell]! < found.cost[goal]!)) goal = cell
+    }
+    if (goal < 0) return false
+    const way = found.to(goal)
+    const next = way[Math.min(way.length - 1, around(middle) >= group.length * 0.7 ? 9 : 2)] ?? goal
+    const go = free.filter((man) => apart(cellOf(man), next) > 2 && !(td.Target_Legal(man.NavCom) && apart(this.told.get(man) ?? 0, next) <= 3) && this.hands.room > 10)
+    for (const man of go) {
+      this.told.set(man, next)
+      this.hands.click([man], onMap(td.Cell_X(next) + this.dice.below(3) - 1, td.Cell_Y(next) + this.dice.below(3) - 1))
+    }
+    return true
+  }
+}
+
