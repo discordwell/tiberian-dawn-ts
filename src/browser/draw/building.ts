@@ -27,12 +27,12 @@ import { CC_Draw_Shape, LogicPage, SHAPE_CENTER, SHAPE_WIN_REL, SeenBuff, Set_Lo
 
 declare module '../../engine/building.ts' {
   interface BuildingClass {
-    /** The engine's does nothing. */
+    /** In the engine it is empty. */
     Draw_Laser(source: number, dest: number): void
   }
 }
 
-// From SAMState of building.cpp: the states of a SAM site in which its launcher turns.
+// The states of a SAM site (SAMState of building.cpp) in which its launcher turns.
 const SAM_READY = 2
 const SAM_FIRING = 3
 const SAM_LOCKING = 6
