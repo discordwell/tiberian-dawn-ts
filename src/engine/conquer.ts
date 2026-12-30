@@ -25,7 +25,7 @@ import {
   Aircraft, AircraftTypeClass, Buildings, BuildingTypeClass, CurrentObject, DisplayClass, Do_Lose, Do_Restart, Do_Win, EventClass_ALLY, EventClass_IDLE, EventClass_Int, EventClass_Mission,
   EventClass_SCATTER, EventClass_Target, FACING_E, FACING_N, FACING_NE, FACING_NONE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, Frame, G, GAME_NORMAL, HOUSE_MULTI1, HouseClass, IRandom,
   Infantry, InfantryTypeClass, Is_Film_Available, KN_ALT_BIT, KN_CTRL_BIT, KN_DOWN, KN_DOWNLEFT, KN_DOWNRIGHT, KN_ESC, KN_LEFT, KN_NONE, KN_RIGHT, KN_SHIFT_BIT, KN_SPACE, KN_UP, KN_UPLEFT,
-  KN_UPRIGHT, Keyboard, LAYER_GROUND, LTGREEN, Logic, MISSION_GUARD_AREA, MPlayerTColors, Map, Messages, Options, OutList, Queue_AI, Queue_Options, RTTI_AIRCRAFT, RTTI_AIRCRAFTTYPE, RTTI_BUILDING,
+  KN_UPRIGHT, Keyboard, LAYER_GROUND, LTGREEN, Logic, MAX_NUM_MESSAGES, MISSION_GUARD_AREA, MPlayerTColors, Map, Messages, Options, OutList, Queue_AI, Queue_Options, RTTI_AIRCRAFT, RTTI_AIRCRAFTTYPE, RTTI_BUILDING,
   RTTI_BUILDINGTYPE, RTTI_INFANTRY, RTTI_INFANTRYTYPE, RTTI_UNIT, RTTI_UNITTYPE, SDLG_NONE, SDLG_SURRENDER, SOURCE_COUNT, SOURCE_FIRST, SOURCE_NONE, STRUCT_CONST, Score, Select_Game, Set_Frame,
   SoundQueue, SourceName, Speak_AI, THEATER_COUNT, THEATER_FIRST, THEATER_NONE, THEME_NONE, THEME_PICK_ANOTHER, TICKS_PER_SECOND, TIMER_SECOND, TPF_6PT_GRAD,
   TPF_FULLSHADOW, TPF_USE_GRAD_PAL, TXT_COMP_MSG1, TXT_FROM_COMPUTER, TXT_NONE, TXT_READING_IMAGE_DATA, Theaters, Theme, UNIT_MCV, UnitTypeClass, Units, VK_0, VK_1, VK_2, VK_3, VK_4, VK_5,
@@ -691,8 +691,6 @@ export interface MessageType {
   /** How long it is shown, in sixtieths of a second by the clock on the wall. -1 is for ever. */
   readonly Timeout: number
 }
-
-const MAX_NUM_MESSAGES = 14
 
 /**
  * The messages that the game has for the player, the oldest first. The engine knows neither the clock nor the font. So whoever shows them takes them off

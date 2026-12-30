@@ -370,13 +370,14 @@ export function Select_Game(name: string | null, difficulty: number): boolean {
 }
 
 /**
- * Switches the dinosaurs on or off. The original does it with its command line, before it loads the pictures, and only then it loads those of the dinosaurs. So
- * they are loaded here, and those for the sidebar with the theater.
+ * Switches the dinosaurs on or off. The original does it with its command line, before it loads the pictures, and only then it loads those of the dinosaurs and
+ * gives their house its color on the radar. So both are done here, and the pictures for the sidebar come with the theater.
  */
 function Set_Jurassic(on: boolean): void {
   const load = on && !(Special.IsJurassic && G.AreThingiesEnabled)
   Special.IsJurassic = G.AreThingiesEnabled = on
   if (!load) return
+  HouseTypeClass.One_Time()
   UnitTypeClass.One_Time()
   G.LastTheater = THEATER_NONE
 }
