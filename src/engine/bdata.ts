@@ -44,8 +44,8 @@ import { MixFileClass } from '../formats/mixfile.ts'
 const XYCELL = (x: number, y: number): number => y * MAP_CELL_W + x
 
 /*
-**	Lists of cells, as offsets from the building's upper left one. The first four say where a unit heads to when it leaves, the best first. In the
-**	others the digits of a name are the cells of the building, row by row, and an O in front means cells that only its picture covers.
+**	Lists of cells, as offsets from the building's upper left one. The first four say where a unit heads to when it leaves, the best first. The others
+**	are the cells that a building stands on, or those that only its picture covers. Names of ones and zeros show them row by row.
 */
 const ExitPyle: readonly number[] = [XYCELL(1, 2), XYCELL(2, 2), XYCELL(0, 2), XYCELL(-1, 2), XYCELL(-1, -1), XYCELL(0, -1), XYCELL(1, -1), XYCELL(2, -1), XYCELL(2, -1), XYCELL(-1, 0), XYCELL(2, 0), XYCELL(2, 1), XYCELL(-1, 1), REFRESH_EOL]
 const ExitHand: readonly number[] = [XYCELL(2, 3), XYCELL(1, 3), XYCELL(0, 3), XYCELL(2, 2), XYCELL(-1, 3), XYCELL(-1, 2), XYCELL(0, 0), XYCELL(1, 0), XYCELL(-1, 0), XYCELL(2, 0), XYCELL(2, 1), XYCELL(-1, 1), REFRESH_EOL]
@@ -102,11 +102,11 @@ const _anims: readonly (readonly [type: number, stage: number, start: number, le
   [STRUCT_POWER, BSTATE_IDLE, 0, 4, 15],
   [STRUCT_PUMP, BSTATE_IDLE, 0, 14, 4],
   [STRUCT_RADAR, BSTATE_IDLE, 0, 16, 4],
-  [STRUCT_REFINERY, BSTATE_ACTIVE, 12, 7, 4],
-  [STRUCT_REFINERY, BSTATE_AUX1, 19, 5, 4],
-  [STRUCT_REFINERY, BSTATE_AUX2, 24, 6, 4],
+  [STRUCT_REFINERY, BSTATE_ACTIVE, 12, 7, 4], // docking
+  [STRUCT_REFINERY, BSTATE_AUX1, 19, 5, 4], // siphoning
+  [STRUCT_REFINERY, BSTATE_AUX2, 24, 6, 4], // undocking
   [STRUCT_REFINERY, BSTATE_IDLE, 0, 6, 4],
-  [STRUCT_REFINERY, BSTATE_FULL, 6, 6, 4],
+  [STRUCT_REFINERY, BSTATE_FULL, 6, 6, 4], // flashing lights
   [STRUCT_REPAIR, BSTATE_ACTIVE, 0, 7, 2],
   [STRUCT_REPAIR, BSTATE_IDLE, 0, 1, 0],
   [STRUCT_TEMPLE, BSTATE_IDLE, 0, 1, 0],
@@ -497,7 +497,10 @@ export class BuildingTypeClass extends TechnoTypeClass {
     return TXT_CIVILIAN_BUILDING
   }
 
-  /** The cost without the aircraft or the harvester that comes with the building. (The old price of a turret for playing with version 1.07 over a network is left out, here and in Cost_Of.) */
+  /**
+   * The cost without the aircraft or the harvester that comes with the building. The old price of a turret, for playing with version 1.07 over a network,
+   * is left out here and in Cost_Of.
+   */
   override Raw_Cost(): number {
     let cost = super.Raw_Cost()
 
