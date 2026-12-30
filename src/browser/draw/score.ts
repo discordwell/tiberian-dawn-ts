@@ -643,7 +643,7 @@ export function* Cycle_Wait_Click(): Screen {
   Keyboard.Clear()
 }
 
-/** Kane's commando blows up the construction yard, and then the losses are counted. */
+/** A commando runs from a construction yard that blows up, and then the losses are counted. */
 function* Do_Nod_Buildings_Graph({ GBKilled, NBKilled, CBKilled }: ScoreResult): Screen {
   const factptr = Retrieve('FACT.SHP')!
   const rmboptr = Retrieve('RMBO.SHP')
@@ -919,7 +919,7 @@ function* Input_Name(fame: Fame, xpos: number, ypos: number, pal: FontPalette): 
   */
   PseudoSeenBuff.Blit(SysMemPage)
 
-  /** Makes room for a letter. In the picture the last line of it stays, if so many pixels less than 6 are cleared there. */
+  /** Makes room for a letter. A new one leaves the last line of its place in the picture as it is, one that is taken back does not: that is what height is for. */
   const Erase = (height: number): void => {
     const x = xpos + index * 6
     PseudoSeenBuff.Fill_Rect(x, ypos, x + 6, ypos + height, TBLACK)
