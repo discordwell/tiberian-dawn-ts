@@ -26,9 +26,8 @@ import {
   TXT_MAP_LOCATE, TXT_MAP_MILITARY0, TXT_MAP_NEXT_MISSION, TXT_MAP_NOD, TXT_MAP_NODSTAT0, TXT_MAP_NODSTAT1, TXT_MAP_NODSTAT2, TXT_MAP_NODSTAT3, TXT_MAP_NODSTAT4, TXT_MAP_P01, TXT_MAP_PC00,
   TXT_MAP_SELECT, TXT_MAP_TO_ATTACK, TXT_READING_IMAGE_DATA, Text_String, Theme, WINDOW_MAIN, type EastWest, type Three,
 } from '../../engine/all.ts'
-import { Load_Uncompress } from '../../formats/cps.ts'
 import { Animate_Frame, Get_Animation_Frame_Count, Open_Animation, type SysAnimHeaderType } from '../../formats/wsa.ts'
-import { Interpolate_2X_Scale, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
+import { Interpolate_2X_Scale, Load_Picture, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
 import {
   Alloc_Object, BlitList, Call_Back_Delay, Fade_To, MultiStagePrintClass, Play_Sample, PseudoSeenBuff, ScoreObjs, ScorePrintClass, ScoreStatics, Set_Font_Palette, Set_Play_Sample, TextPrintBuffer,
   type PlaySample, type Screen,
@@ -468,8 +467,7 @@ export function* Map_Selection(play: PlaySample): Generator<boolean | void, void
   ** Now the crosshairs are over the target countries - loop until a
   ** selection is made. The player does not see the page with a color for each country.
   */
-  const click = is_gdi ? (lastscenario ? 'CLICK_EB.CPS' : 'CLICK_E.CPS') : lastscenario ? 'CLICK_SA.CPS' : 'CLICK_A.CPS'
-  SysMemPage.Buffer.set(Load_Uncompress(Retrieve(click)!))
+  Load_Picture(is_gdi ? (lastscenario ? 'CLICK_EB.CPS' : 'CLICK_E.CPS') : lastscenario ? 'CLICK_SA.CPS' : 'CLICK_A.CPS', SysMemPage)
   if (!is_gdi && lastscenario) attackxcoord = 200
 
   Play('TEXT2.AUD', 90)

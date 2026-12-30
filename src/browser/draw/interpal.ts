@@ -23,7 +23,8 @@
 // The original writes a table that it had to compute to the disk. The discs have the tables of all the game's pictures, so here nothing is written.
 
 import { Create_Palette_Interpolation_Table as Create_Table, Interpolate_2X_Scale as Interpolate } from '../blit.ts'
-import { Palette, Retrieve, type GraphicViewPortClass } from './shared.ts'
+import { LCW_Uncompress } from '../../formats/lcw.ts'
+import { Palette, Retrieve, type GraphicBufferClass, type GraphicViewPortClass } from './shared.ts'
 
 /** The colors that the next table is made for. */
 let InterpolationPalette: Uint8Array = Palette
@@ -53,4 +54,18 @@ export function Interpolate_2X_Scale(source: GraphicViewPortClass, dest: Graphic
     InterpolationPaletteChanged = false
   }
   Interpolate(source, dest, PaletteInterpolationTable)
+}
+
+/**
+ * Load_Uncompress of JSHELL.CPP for a .CPS of the game. Its palette goes to palette. The picture is unpacked in the page itself, where the packed bytes lie at the
+ * end. They are written over just when the last of them is needed, so that one stays, 0x80: a dot in the lower right corner of the page.
+ */
+export function Load_Picture(name: string, page: GraphicBufferClass, palette?: Uint8Array): void {
+  const file = Retrieve(name)!
+  const data = 10 + (file[8] | (file[9] << 8))
+  palette?.set(file.subarray(10, data))
+  const { Buffer } = page
+  const packed = Buffer.subarray(Buffer.length - (file.length - data))
+  packed.set(file.subarray(data))
+  LCW_Uncompress(packed, Buffer, Buffer.length)
 }

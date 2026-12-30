@@ -19,8 +19,7 @@
 // Translated to TypeScript and changed: ENDING.CPP, what comes after the last mission of each campaign.
 
 import { FADE_PALETTE_MEDIUM, G, KN_LMOUSE, KN_RLSE_BIT, Keyboard, RESFACTOR, TIMER_SECOND, TXT_SEL_TARGET } from '../../engine/all.ts'
-import { Load_Uncompress } from '../../formats/cps.ts'
-import { Interpolate_2X_Scale, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
+import { Interpolate_2X_Scale, Load_Picture, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
 import type { ScreenStage } from './intro.ts'
 import { Alloc_Object, BlitList, Call_Back_Delay, Fade_To, PseudoSeenBuff, ScoreObjs, ScorePrintClass, TextPrintBuffer, type Screen } from './score.ts'
 import {
@@ -53,7 +52,8 @@ export function* Nod_Ending(stage: ScreenStage): Screen {
   PseudoSeenBuff.Clear()
 
   const localpal = Retrieve('SATSEL.PAL')!.slice()
-  PseudoSeenBuff.Buffer.set(Load_Uncompress(Retrieve('SATSEL.CPS')!))
+  Load_Picture('SATSEL.CPS', SysMemPage)
+  SysMemPage.Blit(PseudoSeenBuff)
 
   yield* stage.Play_Movie('NODFINAL', { clrscrn: false })
 
@@ -97,7 +97,7 @@ export function* Nod_Ending(stage: ScreenStage): Screen {
   /* get rid of all the animating objects */
   ScoreObjs.fill(null)
   // erase the "choose a target" text
-  for (const page of [SeenBuff, TextPrintBuffer]) page.Fill_Rect(0, 180 * RESFACTOR, 319 * RESFACTOR, 199 * RESFACTOR, 0)
+  for (const place of [SeenBuff, TextPrintBuffer]) place.Fill_Rect(0, 180 * RESFACTOR, 319 * RESFACTOR, 199 * RESFACTOR, 0)
 
   Keyboard.Clear()
 
@@ -114,7 +114,7 @@ function* Teasers(stage: ScreenStage): Screen {
   for (const name of ['TRAILER', 'CC2TEASE']) { // Red Alert teaser.
     if (name === 'TRAILER' && !stage.Has_Movie(name)) continue
     yield* Fade_To(BlackPalette, FADE_PALETTE_MEDIUM)
-    SysMemPage.Buffer.set(Load_Uncompress(Retrieve('ATTRACT2.CPS')!, Palette))
+    Load_Picture('ATTRACT2.CPS', SysMemPage, Palette)
     SysMemPage.Scale(SeenBuff, 0, 0, 0, 0, 320, 199, 640, 398)
     yield* Fade_To(Palette, FADE_PALETTE_MEDIUM)
     Keyboard.Clear()
