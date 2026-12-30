@@ -19,10 +19,8 @@
 // Translated to TypeScript and changed: the tables that turn colors into others, from WIN32LIB/MISC/FADING.ASM and SUPPORT.ASM, and those of a
 // theater, from DisplayClass::Init_Theater in TD/display.cpp and SidebarClass::StripClass::Init_Theater in TD/sidebar.cpp.
 
+import { BLACK, DisplayClass, WHITE } from '../engine/all.ts'
 import { COLOR_COUNT } from './remap-palette.ts'
-
-const BLACK = 12
-const WHITE = 15
 
 /** How many colors at the end of the palette the shadows take. */
 const ALLOWED_COUNT = 16
@@ -77,23 +75,12 @@ export function Conquer_Build_Fading_Table(palette: Uint8Array, dest: Uint8Array
   }
 }
 
-/** A table for some colors that are translucent: first, for each color, 0xff or the number of its own table, then those tables. */
-const Translucent_Table_Size = (count: number) => COLOR_COUNT + COLOR_COUNT * count
-
-// The static tables of DisplayClass, and the one for the clock on the sidebar.
-export const FadingBrighten = new Uint8Array(COLOR_COUNT)
-export const FadingShade = new Uint8Array(COLOR_COUNT)
-export const FadingLight = new Uint8Array(COLOR_COUNT)
-export const FadingGreen = new Uint8Array(COLOR_COUNT)
-export const FadingYellow = new Uint8Array(COLOR_COUNT)
-export const FadingRed = new Uint8Array(COLOR_COUNT)
-export const TranslucentTable = new Uint8Array(Translucent_Table_Size(12))
-export const WhiteTranslucentTable = new Uint8Array(Translucent_Table_Size(1))
-export const MouseTranslucentTable = new Uint8Array(Translucent_Table_Size(4))
-export const ShadowTrans = new Uint8Array(Translucent_Table_Size(4))
-export const UnitShadow = new Uint8Array(Translucent_Table_Size(1))
-export const SpecialGhost = new Uint8Array(Translucent_Table_Size(1))
-export const ClockTranslucentTable = new Uint8Array(Translucent_Table_Size(1))
+/** For a table with some translucent colors comes first, for each color, 0xff or the number of its own table, and then those tables. */
+export const {
+  FadingBrighten, FadingShade, FadingLight, FadingGreen, FadingYellow, FadingRed, RemapTables, TranslucentTable, WhiteTranslucentTable, MouseTranslucentTable, ShadowTrans, UnitShadow, SpecialGhost,
+} = DisplayClass
+/** For the clock on the sidebar, from TD/sidebar.cpp. */
+export const ClockTranslucentTable = new Uint8Array(2 * COLOR_COUNT)
 
 const Files: [base: string, table: Uint8Array][] = [
   ['GREEN', FadingGreen], ['YELLOW', FadingYellow], ['RED', FadingRed], ['MOUSE', MouseTranslucentTable], ['TRANS', TranslucentTable],

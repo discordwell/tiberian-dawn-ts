@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: view ports and pages, from WIN32LIB/DRAWBUFF/GBUFFER.CPP and .H, and CC_Draw_Shape from
 // TD/conquer.cpp. A page is bytes in memory, so there is nothing to lock and no pitch. Nothing here needs a browser.
 
-import { WINDOW_MAIN } from '../engine/defines.ts'
+import { WINDOW_MAIN } from '../engine/all.ts'
 import { Linear_Blit_To_Linear, Linear_Scale_To_Linear } from './blit.ts'
 import { Buffer_Frame_To_Page, SHAPE_FADING, SHAPE_GHOST, SHAPE_PREDATOR, SHAPE_TRANS } from './blit-keyfbuf.ts'
 import { Buffer_Clear, Buffer_Draw_Line, Buffer_Fill_Rect, Buffer_Get_Pixel, Buffer_Put_Pixel, Buffer_Remap, Buffer_To_Buffer } from './drawbuff.ts'
@@ -175,6 +175,8 @@ export class GraphicBufferClass extends GraphicViewPortClass {
 export const Draw = {
   /** The engine's Frame, for the shimmer of cloaked units. */
   Frame: 0,
+  /** Whether a mission is played. Boxes have another texture in the menus. */
+  InMainLoop: true,
 }
 
 /** Where most of the game draws to. Set_Logic_Page has to be called before the first drawing. */
@@ -203,6 +205,11 @@ export const WindowList: [x: number, y: number, w: number, h: number][] = [
   [5, 30, 30, 140],
   [0, 0, 0, 0],
 ]
+
+/** Takes all four in pixels. */
+export function Set_Window(window: number, x: number, y: number, w: number, h: number): void {
+  WindowList[window] = [x >> 3, y, w >> 3, h]
+}
 
 /** The frames of a shape file, unpacked. Build_Frame gives the same array for the same frame every time. */
 export interface ShapeFileType {

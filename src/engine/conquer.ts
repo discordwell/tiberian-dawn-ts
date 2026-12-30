@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: CONQUER.CPP and its header.
 
 import {
-  THEME_NONE, Untranslated, type Ref, type TechnoTypeClass,
+  THEME_NONE, TXT_READING_IMAGE_DATA, Untranslated, type Ref, type TechnoTypeClass,
 } from './all.ts'
 
 // conquer.cpp:139
@@ -95,4 +95,27 @@ export function Handle_View(view: number, action: number = 0): void {
 // conquer.cpp:3647
 export function Force_CD_Available(cd: number): boolean {
   throw new Untranslated('Force_CD_Available')
+}
+
+/** CONQUER.ENG, the texts of the game. Init_Game loads it. */
+export const Language = { SystemStrings: null as Uint8Array | null }
+
+/** The texts that the release for Windows 95 had not got in its file. */
+const NewStrings = [
+  'READING IMAGE DATA', 'ANALYZING', 'ENHANCING IMAGE DATA', 'ISOLATING OPERATIONAL THEATER', 'ESTABLISHING TRADITIONAL BOUNDARIES', 'FOR VISUAL REFERENCE', 'ENHANCING IMAGE',
+  'Bonus Missions', 'Bonus Mission 1', 'Bonus Mission 2', 'Bonus Mission 3', 'Bonus Mission 4', 'Bonus Mission 5',
+]
+
+/** The text with this number, one of the TXT_ constants. */
+export function Text_String(string: number): string {
+  return NewStrings[string - TXT_READING_IMAGE_DATA] ?? Extract_String(Language.SystemStrings, string)
+}
+
+function Extract_String(data: Uint8Array | null, string: number): string {
+  if (!data || string < 0) return ''
+  const Offset = (index: number) => data[index * 2]! | (data[index * 2 + 1]! << 8)
+  // The first text begins where the table of the offsets ends
+  if (string >= Offset(0) >> 1) return ''
+  const start = Offset(string)
+  return String.fromCharCode(...data.subarray(start, data.indexOf(0, start)))
 }
