@@ -928,7 +928,8 @@ export class DriveClass extends FootClass {
   /** The coordinate for an offset of the current track. Turns `dir` as the track is turned. */
   Smooth_Turn(adj: number, dir: Ref<number>): number {
     let workdir = dir.Value
-    // Without a track (a new destination was set in Per_Cell_Process, and there is no way to it) the original reads what lies before the table: the last number of RawTracks, -1.
+    // Per_Cell_Process can set a new destination to which there is no way, and then there is no track (-1).
+    // The original reads what lies before the table: the last number of RawTracks, -1.
     const flags = TrackControl[this.TrackNumber]?.Flag ?? 0xFF
 
     let x = Coord_X(adj)
