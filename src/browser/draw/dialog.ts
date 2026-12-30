@@ -725,7 +725,7 @@ export class EditClass extends ControlClass {
   }
 }
 
-/** The ornaments in the upper corners of a dialog. */
+/** The ornaments in the upper corners of a dialog. Those of the network dialogs are left out. */
 const Filigree: Readonly<Record<number, number>> = {
   [TXT_GAME_CONTROLS]: OPTION_CONTROLS,
   [TXT_OPTIONS]: OPTION_CONTROLS,
