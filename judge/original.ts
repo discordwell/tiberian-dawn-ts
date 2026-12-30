@@ -16,16 +16,17 @@ export function program(name: string): string[] {
   if (name.includes(' ') || name.includes('/')) return name.split(' ')
   const folder = join(BUILD, name)
   if (!existsSync(join(folder, 'td'))) throw new Error(`${folder}/td is missing: build it with tools/original/build.sh, and set TD_ORIGINAL`)
-  if (readFileSync(join(folder, '.stamp'), 'utf8').trim() !== stamp()) throw new Error(`${folder} is older than tools/original: build it again`)
+  if (readFileSync(join(folder, '.stamp'), 'utf8').trim() !== stamp(name)) throw new Error(`${folder} is older than tools/original: build it again`)
   return [join(folder, 'td')]
 }
 
 /** The checksum that build.sh makes of what it builds with. */
-function stamp(): string {
+function stamp(variant: string): string {
   const folder = resolve(import.meta.dirname, '..', 'tools', 'original')
-  const hash = createHash('sha256')
-  for (const file of ['changes.patch', 'judge.h', 'judge.cpp', ...readdirSync(join(folder, 'sdl')).sort().map((name) => join('sdl', name))]) hash.update(readFileSync(join(folder, file)))
-  return hash.digest('hex').slice(0, 16)
+  const checksum = (files: string[]) => files.reduce((hash, file) => hash.update(readFileSync(join(folder, file))), createHash('sha256')).digest('hex').slice(0, 16)
+  const common = checksum(['changes.patch', 'judge.h', 'judge.cpp', ...readdirSync(join(folder, 'sdl')).sort().map((name) => join('sdl', name))])
+  if (variant !== 'picture') return common
+  return `${common}-${checksum([...['changes.patch', 'picture.cpp', 'picture.h', 'tasm2nasm.py'].map((name) => join('picture', name)), 'build.sh'])}`
 }
 
 export interface Outcome {

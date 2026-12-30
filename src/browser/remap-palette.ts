@@ -180,7 +180,7 @@ export class ColorCycle {
     if (tick >= this.timer) {
       this.timer = tick + Math.trunc(TIMER_SECOND / 4)
       const water = palette.subarray(CYCLE_COLOR_START * 3, (CYCLE_COLOR_START + CYCLE_COLOR_COUNT) * 3)
-      const last = water.slice(-3)
+      const last = [...water.subarray(-3)]
       water.copyWithin(3, 0, water.length - 3)
       water.set(last)
       changed = true

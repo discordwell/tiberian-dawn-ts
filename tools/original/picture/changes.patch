@@ -1,0 +1,278 @@
+diff --git a/SDLLIB/drawbuff.cpp b/SDLLIB/drawbuff.cpp
+index 4195e4e..0417b6a 100644
+--- a/SDLLIB/drawbuff.cpp
++++ b/SDLLIB/drawbuff.cpp
+@@ -20,6 +20,7 @@ inline int Make_Code(int x, int y, int w, int h)
+     return (x < 0 ? 0b1000 : 0) | (x >= w ? 0b0100 : 0) | (y < 0 ? 0b0010 : 0) | (y >= h ? 0b0001 : 0);
+ }
+ 
++#if 0 // the original's own assembly takes this place
+ void Buffer_Put_Pixel(void *thisptr, int x, int y, unsigned char color)
+ {
+     auto vp_dst = (GraphicViewPortClass *)thisptr;
+@@ -1051,6 +1052,8 @@ int Clip_Rect(int *x, int *y, int *dw, int *dh, int width, int height)
+     return 0;
+ }
+ 
++#endif
++
+ GraphicViewPortClass *Set_Logic_Page(GraphicViewPortClass *ptr)
+ {
+     std::swap(LogicPage, ptr);
+@@ -1166,7 +1169,7 @@ void GraphicBufferClass::Init(int w, int h, void *buffer, long size, GBC_Enum fl
+         if(!Buffer) {
+             if(!Size)
+                 Size = w * h;
+-            Buffer = new uint8_t[Size];
++            Buffer = new uint8_t[Size + w]();	// a cloaked unit on the last line shows what lies on the line below it: here always the same
+         }
+ 
+         Offset = (uint8_t *)Buffer;
+diff --git a/SDLLIB/font.cpp b/SDLLIB/font.cpp
+index efbad1c..07e3b41 100644
+--- a/SDLLIB/font.cpp
++++ b/SDLLIB/font.cpp
+@@ -10,6 +10,7 @@ char *FontWidthBlockPtr;
+ 
+ void const *FontPtr;
+ 
++#if 0 // the original's own assembly takes this place
+ // most of this table is because Buffer_Print doesn't do a shift...
+ uint8_t ColorXlat[]
+ {
+@@ -60,6 +61,7 @@ uint8_t ColorXlat[]
+ 
+     0x0F
+ };
++#endif
+ 
+ 
+ void *Set_Font(void const *fontptr)
+@@ -112,6 +114,7 @@ unsigned int String_Pixel_Width(char const *string)
+ 	return largest;
+ }
+ 
++#if 0 // the original's own assembly takes this place
+ void Set_Font_Palette_Range(void const *palette, int start_idx, int end_idx)
+ {
+     auto palette8 = (uint8_t *)palette;
+@@ -139,4 +142,5 @@ void Set_Font_Palette_Range(void const *palette, int start_idx, int end_idx)
+ extern "C" void *Get_Font_Palette_Ptr()
+ {
+     return ColorXlat;
+-}
+\ No newline at end of file
++}
++#endif
+diff --git a/SDLLIB/iconcach.cpp b/SDLLIB/iconcach.cpp
+index e34fb65..d41bc77 100644
+--- a/SDLLIB/iconcach.cpp
++++ b/SDLLIB/iconcach.cpp
+@@ -28,6 +28,7 @@ typedef struct {
+ 	int32_t	Map;				// Icon map offset (if present).
+ } IControl_Type_Old;
+ 
++#if 0 // the original's own assembly takes this place
+ void Init_Stamps(void const *icon_ptr)
+ {
+     // Verify legality of parameter.
+@@ -209,6 +210,8 @@ void Buffer_Draw_Stamp_Clip(void const *thisptr, void const *icondata, int icon,
+     }
+ }
+ 
++#endif
++
+ void Restore_Cached_Icons(void)
+ {
+     printf("%s\n", __func__);
+diff --git a/SDLLIB/misc.cpp b/SDLLIB/misc.cpp
+index 838e762..8c63dc1 100644
+--- a/SDLLIB/misc.cpp
++++ b/SDLLIB/misc.cpp
+@@ -31,12 +31,15 @@ void Wait_Blit(void)
+ 
+ void Delay(int duration)
+ {
++    return; // nobody waits here, and the clock stays with the ticks
++
+     auto target = WindowsTimer->Get_System_Tick_Count() + duration;
+ 
+ 	while(WindowsTimer->Get_System_Tick_Count() < target)
+ 		Video_End_Frame();
+ }
+ 
++#if 0 // the original's own assembly takes this place
+ void *Build_Fading_Table(void const *palette, void *dest, long int color, long int frac)
+ {
+     unsigned matchvalue;
+@@ -168,6 +171,8 @@ int Confine_Rect(int *x, int *y, int dw, int dh, int width, int height)
+     return ret;
+ }
+ 
++#endif
++
+ // These are used by TD. They are those of WIN32LIB/MISC (IRANDOM.CPP and RANDOM.ASM) again: the port to SDL had others, which play another game.
+ 
+ // rand() of the C library that the original was built with. It has a name of its own here, so that nothing else moves it.
+diff --git a/TD/CMakeLists.txt b/TD/CMakeLists.txt
+index a052f40..94a2769 100644
+--- a/TD/CMakeLists.txt
++++ b/TD/CMakeLists.txt
+@@ -67,6 +67,7 @@ add_executable(tdsdl WIN32
+ 	intro.cpp
+ 	iomap.cpp
+ 	judge.cpp
++	picture.cpp
+ 	ioobj.cpp
+ 	ipx.cpp
+ 	ipxaddr.cpp
+@@ -159,14 +160,10 @@ add_executable(tdsdl WIN32
+ 
+     # also need these
+     ../RA/lcwuncmp.cpp
+-    ../RA/2keyfbuf.cpp
+-	../RA/winasm.cpp
+ 
+     ipxstub.cpp
+     nondosstub.cpp
+-    palette.cpp
+     sdlstub.cpp
+-    support.cpp
+ )
+ 
+ if(WIN32)
+@@ -188,7 +185,13 @@ target_link_libraries(tdsdl PRIVATE port sdllib vqa32)
+ install(TARGETS tdsdl)
+ 
+ # it reads members that the game keeps private
+-set_source_files_properties(judge.cpp PROPERTIES COMPILE_OPTIONS -fno-access-control)
++set_source_files_properties(judge.cpp picture.cpp PROPERTIES COMPILE_OPTIONS -fno-access-control)
++
++# the original's assembly, as build.sh hands it to NASM
++set(CMAKE_ASM_NASM_OBJECT_FORMAT elf32)
++enable_language(ASM_NASM)
++file(GLOB PICTURE_ASM ${CMAKE_SOURCE_DIR}/asm/*.asm)
++target_sources(tdsdl PRIVATE ${PICTURE_ASM})
+ 
+ if(EMSCRIPTEN)
+ 	set_target_properties(tdsdl PROPERTIES
+diff --git a/TD/conquer.cpp b/TD/conquer.cpp
+index d2eb35d..f3acf69 100644
+--- a/TD/conquer.cpp
++++ b/TD/conquer.cpp
+@@ -75,6 +75,7 @@
+ 
+ #include  "ccdde.h"
+ #include	"judge.h"
++#include	"picture.h"
+ 
+ #define SHAPE_TRANS		0x40
+ 
+@@ -1429,6 +1430,7 @@ static void Sync_Delay(void)
+ 	*/
+ 	SpareTicks += FrameTimer.Time();
+ 	FrameTimer.Set(0);		// no waiting here
++	Picture_Wait();
+ 	while (FrameTimer.Time()) {
+ 		Color_Cycle();
+ 		Call_Back();
+@@ -1557,6 +1559,8 @@ bool Main_Loop()
+ 		}
+ 	}
+ 
++	Picture_Write();
++
+ 	/*
+ 	** Save map's position & selected objects, if we're recording the game.
+ 	*/
+diff --git a/TD/externs.h b/TD/externs.h
+index 194a2bd..05048b8 100644
+--- a/TD/externs.h
++++ b/TD/externs.h
+@@ -381,7 +381,7 @@ extern int In_Debugger;
+ extern WWMouseClass	*WWMouse;
+ extern HANDLE hInstance;
+ extern int AllDone;
+-extern "C" bool MMXAvailable;
++extern "C" int MMXAvailable;
+ extern int Get_CD_Index (int cd_drive, int timeout);
+ void Memory_Error_Handler(void);
+ extern bool GameStatisticsPacketSent;
+@@ -392,7 +392,7 @@ extern void *PacketLater;
+ void Load_Title_Screen(char const *name, GraphicViewPortClass *video_page, unsigned char *palette);
+ 
+ extern "C"{
+-	extern bool IsTheaterShape;
++	extern int IsTheaterShape;
+ }
+ 
+ extern void Reset_Theater_Shapes(void);
+diff --git a/TD/globals.cpp b/TD/globals.cpp
+index 296bf67..b6256ba 100644
+--- a/TD/globals.cpp
++++ b/TD/globals.cpp
+@@ -1033,7 +1033,7 @@ HANDLE hInstance;
+ #endif
+ int AllDone;
+ bool				InMovie = FALSE;	//Are we currently playing a VQ movie?
+-bool				MMXAvailable = false;	//Does this CPU support MMX extensions?
++int				MMXAvailable = false;	//Does this CPU support MMX extensions?
+ GetCDClass		CDList;
+ bool				GameStatisticsPacketSent;
+ bool				ConnectionLost;
+diff --git a/TD/keyframe.cpp b/TD/keyframe.cpp
+index 1a0b356..7d1476b 100644
+--- a/TD/keyframe.cpp
++++ b/TD/keyframe.cpp
+@@ -65,8 +65,8 @@ unsigned	TheaterShapeBufferLength = THEATER_BIG_SHAPE_BUFFER_SIZE;
+ extern "C"{
+ 	char		*BigShapeBufferStart = NULL;
+ 	char		*TheaterShapeBufferStart = NULL;
+-	bool		UseBigShapeBuffer = FALSE;
+-	bool		IsTheaterShape = false;
++	int		UseBigShapeBuffer = FALSE;
++	int		IsTheaterShape = false;
+ }
+ char		*BigShapeBufferPtr = NULL;
+ int			TotalBigShapes=0;
+@@ -156,7 +156,7 @@ void Reallocate_Big_Shape_Buffer(void)
+ void Check_Use_Compressed_Shapes (void)
+ {
+ #ifdef PORTABLE
+-	UseBigShapeBuffer = false; // haven't implemented the draw code that uses this
++	OriginalUseBigShapeBuffer = UseBigShapeBuffer = TRUE; // as on any PC with more than 16 MB
+ #else
+ 	MEMORYSTATUS	mem_info;
+ 
+diff --git a/TD/palette.h b/TD/palette.h
+index b863a7d..5395a7f 100644
+--- a/TD/palette.h
++++ b/TD/palette.h
+@@ -3,4 +3,4 @@
+ extern "C" unsigned char  CurrentPalette[];
+ 
+ void Set_Palette(void *palette);
+-void Fade_Palette_To(unsigned char *palette, int fade, void (*callback)());
+\ No newline at end of file
++void Fade_Palette_To(void *palette, unsigned int delay, void (*callback)());
+\ No newline at end of file
+diff --git a/TD/startup.cpp b/TD/startup.cpp
+index a8896a1..5710f6e 100644
+--- a/TD/startup.cpp
++++ b/TD/startup.cpp
+@@ -40,6 +40,7 @@
+ 
+ #include	"function.h"
+ #include	"judge.h"
++#include	"picture.h"
+ #ifdef WIN32
+ #ifndef PORTABLE
+ #include 	<windows.h>
+@@ -259,6 +260,7 @@ int main(int argc, char * argv[])
+ 	char path[_MAX_PATH];
+ 
+ 	// It takes the options and changes to a folder with the data.
++	Picture_Command_Line(argc, argv);
+ 	Judge_Command_Line(argc, argv);
+ 	argc = 1;
+ 	strcpy(path, ".");

@@ -33,3 +33,38 @@ node judge/detail.ts SCB01EA 77 UNIT 1    # and only to this vehicle
 ```
 
 A run that crashes, stops early or cannot load is reported as `FAILED`, never as an agreement.
+
+## What both show
+
+Another program compares the pictures. It needs `python3`, `nasm`, a clone of Electronic Arts' release, whose assembly is not in the other clone, and the variant `picture`:
+
+```sh
+git clone https://github.com/electronicarts/CnC_Tiberian_Dawn ../release
+tools/original/build.sh ../original-source build/original picture ../release
+node judge/picture.ts                                    # every mission, the first 1000 ticks
+node judge/picture.ts SCG01EA --ticks 5000 --save ../pages
+node judge/picture.ts --port picture                     # the original against itself
+```
+
+The page has 640 by 400 pixels. For the bar at the top, the field, the radar, the sidebar and the palette it names the first tick that differs, how many
+pixels do, and the rectangle around them. Radar and sidebar are the places where these two open: while they are closed, the field goes on there. `--save`
+writes both pages and their difference as PNG. They hold the game's art, so it refuses a folder inside the repository.
+
+The variant `picture` plays the same game: `node judge/run.ts --port picture` holds it against `native`. It differs in this:
+
+- **It draws with the original's own assembly.** The C++ is that of a port to SDL, whose author wrote anew what was assembly, and some of it draws something else: a table for fading, for
+  example, takes the red of a color for its green and its blue too. `tools/original/picture/tasm2nasm.py` turns the assembly into a form that NASM takes, instruction for instruction: pixels,
+  lines, rectangles, copies, scaling, icons, text, the frames of shapes, the tables for fading, and the doubling of pictures.
+- Unpacked frames are kept, as on any PC with more than 16 MB.
+- Palettes fade as in the library (`WIN32LIB/PALETTE/PALETTE.CPP`).
+- Nobody waits in it for the clock. Each tick lasts as many sixtieths of a second as the player's setting for the speed says, 4 if nobody changed it, and the colors that move go by that.
+- A cloaked unit shows what lies beside it or on the line below. On the last line of the screen the original reads behind its page. Here that is always black.
+
+The page is taken when `Map.Render` is done. The pointer is not in it, since the port to SDL gives it to the system.
+
+`src/browser` has the same drawing in TypeScript. This holds each of its functions against the assembly, with calls and pages made by chance:
+
+```sh
+tools/original/build.sh ../original-source build/original drawing ../release
+node tools/original/picture/drawing.ts build/original/drawing/drawing --cases 20000
+```

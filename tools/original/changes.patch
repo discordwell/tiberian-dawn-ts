@@ -397,6 +397,18 @@ index 683ab80..0674da2 100644
  	if (name) {
  #ifdef JAPANESE
  		char fname[14];
+diff --git a/TD/sdlstub.cpp b/TD/sdlstub.cpp
+--- a/TD/sdlstub.cpp
++++ b/TD/sdlstub.cpp
+@@ -120,6 +120,8 @@
+ // based on Shake_The_Screen in RA's conquer.cpp
+ void Shake_Screen(int shakes)
+ {
++	return;		// the library's begins with "ret": the Windows version never shakes. What follows draws random numbers that the game needs
++
+ 	shakes += shakes;
+ 
+ 	Hide_Mouse();
 diff --git a/TD/startup.cpp b/TD/startup.cpp
 index 87354cc..a8896a1 100644
 --- a/TD/startup.cpp
