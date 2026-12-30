@@ -28,7 +28,7 @@
 import {
   BLACK, DO_GUN_DEATH, DO_STAND_READY, DO_WALK, Enter_Hall_Of_Fame, FADE_PALETTE_FAST, G, INFANTRY_C1, INFANTRY_E1, INFANTRY_E5, InfantryTypeClass, KA_BACKSPACE,
   KA_NONE, KA_RETURN, KA_SPACE, KA_TILDA, KN_ALT_BIT, KN_CTRL_BIT, KN_LCTRL, KN_Q, Keyboard, LTBLUE, LTCYAN, Lepton_To_Pixel, Load_Alloc_Data, MOUSE_NORMAL, MPlayerScore, Map, NUMFAMENAMES,
-  Options, RED, RESFACTOR, Random, RandomState, Score, Sound_Effect_Voctype_Voltype_Int_Short, TBLACK, THEME_NONE, THEME_WIN1, TIMER_SECOND, TPF_CENTER, TPF_VCR, TXT_MAP_CLICK2, TXT_MISSION,
+  Options, RED, RESFACTOR, Random, Score, Sound_Effect_Voctype_Voltype_Int_Short, TBLACK, THEME_NONE, THEME_WIN1, TIMER_SECOND, TPF_CENTER, TPF_VCR, TXT_MAP_CLICK2, TXT_MISSION,
   TXT_SCORE_BUIL, TXT_SCORE_BUIL1, TXT_SCORE_BUIL2, TXT_SCORE_CASU, TXT_SCORE_EFFI, TXT_SCORE_ENDCRED, TXT_SCORE_GDI, TXT_SCORE_LEAD, TXT_SCORE_NEUT, TXT_SCORE_NOD, TXT_SCORE_TIME,
   TXT_SCORE_TIMEFORMAT1, TXT_SCORE_TIMEFORMAT2, TXT_SCORE_TOP, TXT_SCORE_TOTA, Text_String, Theme, VOC_CRUMBLE, VOL_FULL, WHITE, WINDOW_MAIN, type Fame, type ScoreResult,
 } from '../../engine/all.ts'
@@ -772,19 +772,9 @@ interface InfantryAnim {
 const InfantryMan: InfantryAnim[] = []
 
 /**
- * Random() from a state of its own, which begins as that of the game. In the original this screen draws from the game's, so that the next mission depends
- * on it. Here a mission is the same, whether anybody has seen the screen or not.
+ * The soldiers stand and die by Random() of the game, as in the original: the next mission begins with the state that this leaves. How often it is asked
+ * depends on the losses, and not on the time or on what the player presses.
  */
-let RandNumb = 0
-function Screen_Random(): number {
-  const game = RandomState.RandNumb
-  RandomState.RandNumb = RandNumb
-  const number = Random()
-  RandNumb = RandomState.RandNumb
-  RandomState.RandNumb = game
-  return number
-}
-
 function* Do_Nod_Casualties_Graph({ GKilled, NKilled, CKilled }: ScoreResult): Screen {
   let max = Math.max(GKilled, NKilled, CKilled) || 1
   const room = MAX_BAR_X - BARGRAPH_X
@@ -800,9 +790,8 @@ function* Do_Nod_Casualties_Graph({ GKilled, NKilled, CKilled }: ScoreResult): S
   const e1 = InfantryTypeClass.As_Reference(INFANTRY_E1)
   const c1 = InfantryTypeClass.As_Reference(INFANTRY_C1)
   const q = NUMINFANTRYMEN / 3
-  RandNumb = RandomState.RandNumb
   for (let i = 0; i < q; i++) {
-    const man = { xpos: i * 10 + 7, anim: DO_STAND_READY, stage: 0, delay: Screen_Random() & 0x1F }
+    const man = { xpos: i * 10 + 7, anim: DO_STAND_READY, stage: 0, delay: Random() & 0x1F }
     InfantryMan[i] = { ...man, ypos: 11, shapefile: e1ptr, remap: ScoreRemapYellow, Class: e1 }
     InfantryMan[i + q] = { ...man, ypos: 21, shapefile: e1ptr, remap: ScoreRemapGrey, Class: e1 }
     InfantryMan[i + q * 2] = { ...man, ypos: 31, shapefile: c1ptr, remap: RemapCiv, Class: c1 }
@@ -1051,7 +1040,7 @@ function Draw_InfantryMan(man: InfantryAnim): void {
 function New_Infantry_Anim(man: InfantryAnim, anim: number): void {
   man.anim = anim
   man.stage = 0
-  man.delay = anim >= DO_GUN_DEATH ? 1 : Screen_Random() & 15 // the dying start right away
+  man.delay = anim >= DO_GUN_DEATH ? 1 : Random() & 15 // the dying start right away
 }
 
 /** Draws the bars up to i, and lets those die who stand there. */
@@ -1066,7 +1055,7 @@ function Draw_Bar_Graphs(i: number, gkilled: number, nkilled: number, ckilled: n
     if (i <= killed) {
       const place = Math.trunc(i / 11)
       const man = InfantryMan[row * (NUMINFANTRYMEN / 3) + place]!
-      if (man.anim !== -1 && man.anim < DO_GUN_DEATH) New_Infantry_Anim(man, DO_GUN_DEATH + (place ? Screen_Random() & 3 : 0))
+      if (man.anim !== -1 && man.anim < DO_GUN_DEATH) New_Infantry_Anim(man, DO_GUN_DEATH + (place ? Random() & 3 : 0))
     }
   })
 }
