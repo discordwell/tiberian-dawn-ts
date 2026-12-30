@@ -16,38 +16,58 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: AUDIO.CPP and its header.
+// Translated to TypeScript and changed: AUDIO.CPP.
+// The engine plays nothing. It puts what is to be heard into SoundQueue, and src/browser plays it by the rules of the original. sound-effect.ts has the
+// second half of Sound_Effect: volume and side by the distance, and SoundEffectName with the file, its priority and its variations. speech.ts has the files
+// of the speech, and decides which message has to wait or is dropped.
 
-import {
-  Untranslated,
-} from './all.ts'
+import { G, Options, SAMPLE_NONE, VOC_NONE, VOX_NONE, type COORDINATE } from './all.ts'
 
-// audio.cpp:226
-export function Sound_Effect_Voctype_Coordinate_Int(voc: number, coord: number = 0, variation: number = 1): void {
-  throw new Untranslated('Sound_Effect')
+export type SoundRequest =
+  /** `volume` from 0 to 255 is what is heard: Options.Volume does not change it any more. */
+  | { What: 'Sound_Effect'; voc: number; volume: number; variation: number; pan_value: number }
+  /** Of Options.Volume, less with the distance from the view. A `coord` of 0 is no place. */
+  | { What: 'Sound_Effect_Coordinate'; voc: number; coord: COORDINATE; variation: number }
+  | { What: 'Speak'; voice: number }
+  | { What: 'Stop_Speaking' }
+  | { What: 'Play_Movie'; name: string }
+
+/**
+ * What the game wants to be heard, in the order in which it asked. Whoever plays it takes the requests out after each tick. The order counts,
+ * since a new sound can take the voice of one before it. A game that nobody listens to sets `G.SampleType` to SAMPLE_NONE, or the list only grows.
+ *
+ * A film stands here too. The original shows it at once, in the middle of a tick. Here it comes when the tick is over, and what stands behind it is heard after it.
+ */
+export const SoundQueue: SoundRequest[] = []
+
+/** The two halves of the C++ ask this. Its SoundOn is false exactly when there is no SampleType. */
+const Is_Silent = (voc: number): boolean => !Options.Volume || voc === VOC_NONE || G.SampleType === SAMPLE_NONE
+
+/** A sound at a place on the map. The player hears it fade with the distance. */
+export function Sound_Effect_Voctype_Coordinate_Int(voc: number, coord: COORDINATE = 0, variation: number = 1): void {
+  if (Is_Silent(voc)) return
+  SoundQueue.push({ What: 'Sound_Effect_Coordinate', voc, coord, variation })
 }
 
-// audio.cpp:287
-export function Sound_Effect_Voctype_Voltype_Int_Short(voc: number, volume: number, variation: number = 1, pan_value: number = 0): number {
-  throw new Untranslated('Sound_Effect')
+/** A sound without a place. The C++ returns its voice, which nobody asks for. */
+export function Sound_Effect_Voctype_Voltype_Int_Short(voc: number, volume: number, variation: number = 1, pan_value: number = 0): void {
+  if (Is_Silent(voc)) return
+  SoundQueue.push({ What: 'Sound_Effect', voc, volume, variation, pan_value })
 }
 
-// audio.cpp:448
+/** Whether the message is heard, waits or is dropped depends on the one that speaks. So the browser decides it, and has SpeakQueue and CurrentVoice. */
 export function Speak(voice: number): void {
-  throw new Untranslated('Speak')
+  if (Options.Volume && G.SampleType !== SAMPLE_NONE && voice !== VOX_NONE) SoundQueue.push({ What: 'Speak', voice })
 }
 
-// audio.cpp:472
-export function Speak_AI(): void {
-  throw new Untranslated('Speak_AI')
-}
+/** Nothing waits here for its turn. The browser lets the next message speak, with each tick. */
+export function Speak_AI(): void {}
 
-// audio.cpp:512
 export function Stop_Speaking(): void {
-  throw new Untranslated('Stop_Speaking')
+  if (G.SampleType !== SAMPLE_NONE) SoundQueue.push({ What: 'Stop_Speaking' })
 }
 
-// audio.cpp:537
+/** The engine never waits for a voice: loops such as the one in EventClass::Execute would not end. Whoever shows the end of a mission waits. */
 export function Is_Speaking(): boolean {
-  throw new Untranslated('Is_Speaking')
+  return false
 }
