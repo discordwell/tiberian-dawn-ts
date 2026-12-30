@@ -21,8 +21,8 @@
 import {
   ANIM_NONE, ANIM_SMOKE_PUFF, AnimClass, As_Aircraft, As_Coord, As_Object, BULLET_BULLET, BULLET_FLAME, BULLET_GRENADE, BULLET_NUKE_DOWN, BULLET_NUKE_UP, BULLET_TOW, Build_Target, BulletTypeClass,
   Bullets, Cell_Coord, Coord_Cell, Coord_Move, Coord_Scatter, Coord_Spillage_List, Coord_Sub, DIR_N, Direction, Distance, Explosion_Damage, FacingClass, FlyClass, Frame, FuseClass, G, IMPACT_EDGE,
-  Is_Target_Aircraft, Is_Target_Cell, Is_Target_Infantry, KIND_BULLET, LAYER_GROUND, LAYER_TOP, MARK_CHANGE, MPH_IMMOBILE, MPH_LIGHT_SPEED, Map, OVERLAY_NONE, ObjectClass, OverlayTypeClass,
-  Pixel_To_Lepton, REFRESH_EOL, RTTI_BULLET, Random_Pick, TARGET_NONE, Target_Legal, Untranslated, WARHEAD_AP, XY_Coord, type ObjectTypeClass, type Ref, type TechnoClass,
+  Is_Target_Aircraft, Is_Target_Cell, Is_Target_Infantry, KIND_BULLET, LAYER_GROUND, LAYER_TOP, MAP_CELL_TOTAL, MARK_CHANGE, MPH_IMMOBILE, MPH_LIGHT_SPEED, Map, OVERLAY_NONE, ObjectClass,
+  OverlayTypeClass, Pixel_To_Lepton, REFRESH_EOL, RTTI_BULLET, Random_Pick, TARGET_NONE, Target_Legal, Untranslated, WARHEAD_AP, XY_Coord, type ObjectTypeClass, type Ref, type TechnoClass,
 } from './all.ts'
 
 const GRAVITY = 3
@@ -231,7 +231,8 @@ export class BulletClass extends ObjectClass {
       */
       default:
         this.Mark()
-        if (!this.Class.IsHigh) {
+        // A bullet as fast as light that misses can be up to a cell beside the map. The C++ then reads what lies behind the cells.
+        if (!this.Class.IsHigh && Coord_Cell(coord.Value) < MAP_CELL_TOTAL) {
           const cellptr = Map.Cell(Coord_Cell(coord.Value))
           if (cellptr.Overlay !== OVERLAY_NONE && OverlayTypeClass.As_Reference(cellptr.Overlay).IsHigh) {
             forced = true
