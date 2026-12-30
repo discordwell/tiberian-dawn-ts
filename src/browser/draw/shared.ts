@@ -502,7 +502,7 @@ export function Conquer_Clip_Text_Print(
 ): void {
   if (text === null) return
 
-  // -1 is the greatest unsigned number.
+  // width and offset have no sign, so -1 is the greatest. That also ends a text whose first letters are narrower than the space that the font takes back.
   width >>>= 0
 
   /*
@@ -526,13 +526,13 @@ export function Conquer_Clip_Text_Print(
       let end = 0
       do {
         w += Char_Pixel_Width(block.charCodeAt(end++))
-      } while (end < block.length && offset + w < width)
+      } while (end < block.length && (offset + w) >>> 0 < width)
 
       /*
       **	If the maximum width has been exceeded, then remove the last
       **	character and signal that further processing is not necessary.
       */
-      if (offset + w >= width) {
+      if ((offset + w) >>> 0 >= width) {
         end--
         w -= Char_Pixel_Width(block.charCodeAt(end))
         processing = false
