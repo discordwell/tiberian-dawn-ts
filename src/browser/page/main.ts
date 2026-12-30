@@ -148,6 +148,15 @@ async function Title(): Promise<void> {
   if (await sound.Is_Allowed()) await movies.Play('LOGO')
 }
 
+/** Loads a mission. The engine draws its map at once, but its films come first, and until then the player goes on seeing what was there. */
+function Load<T>(mission: () => T): T {
+  const seen = VisiblePage.Buffer.slice()
+  Draw.InMainLoop = false
+  const result = mission()
+  VisiblePage.Buffer.set(seen)
+  return result
+}
+
 /** Returns whether the game is there. */
 async function Start({ Name, Difficulty }: GameChoice): Promise<boolean> {
   // The original takes the seed from the clock.
@@ -157,7 +166,8 @@ async function Start({ Name, Difficulty }: GameChoice): Promise<boolean> {
     Special.IsJurassic = G.AreThingiesEnabled = false // Of the last game.
     await Show(Choose_Side(stage))
   }
-  if (Main_Game(Name ?? (G.Whom === HOUSE_BAD ? 'SCB01EA' : 'SCG01EA'), Difficulty)) {
+  const name = Name ?? (G.Whom === HOUSE_BAD ? 'SCB01EA' : 'SCG01EA')
+  if (Load(() => Main_Game(name, Difficulty))) {
     // Whoever chooses the side sees this film there.
     await Begin(FADE_PALETTE_MEDIUM, false, Name === 'SCG01EA' ? [G.BriefMovie] : [])
     return true
@@ -277,7 +287,7 @@ async function Won(): Promise<void> {
     Skip_Sabotaged_Mission()
     await Show(Map_Selection(Play_Sample))
   }
-  Next_Mission()
+  Load(Next_Mission)
   if (G.GameActive) await Begin(FADE_PALETTE_FAST, false)
 }
 
@@ -294,7 +304,7 @@ async function Lost(): Promise<void> {
   await Say_The_End(TXT_SCENARIO_LOST)
   await movies.Play(G.LoseMovie)
   const again = await Ask('Play this mission again?', [], [{ Value: 'yes', Label: 'Yes' }, { Value: 'no', Label: 'No' }])
-  Play_Again(again === 'yes')
+  Load(() => Play_Again(again === 'yes'))
   if (G.GameActive) await Begin(FADE_PALETTE_FAST, true)
 }
 
