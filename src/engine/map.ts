@@ -96,7 +96,8 @@ export class MapClass extends GScreenClass {
 
   /** The cells, in the order of their numbers. In the C++ the map is a vector of them. */
   Vector: CellClass[] = []
-  private Places = new globalThis.Map<CellClass, number>()
+  /** The number of each cell. No field that others see: it follows from Vector, and a saved game does not hold it. */
+  #Places = new globalThis.Map<CellClass, number>()
 
   /** The C++ `Map[cell]`. It reads whatever lies there for a cell outside of the map, and here that is an error. */
   Cell(cell: number): CellClass {
@@ -107,8 +108,13 @@ export class MapClass extends GScreenClass {
 
   /** The number of a cell of this map. */
   ID(ptr: CellClass): number {
-    const index = this.Places.get(ptr)
-    if (index === undefined) throw new Error('this cell is not of the map')
+    let index = this.#Places.get(ptr)
+    if (index === undefined) {
+      // The cells are new: they have just been allocated, or came out of a saved game.
+      this.#Places = new globalThis.Map(this.Vector.map((cell, place) => [cell, place]))
+      index = this.#Places.get(ptr)
+      if (index === undefined) throw new Error('this cell is not of the map')
+    }
     return index
   }
 
@@ -149,12 +155,10 @@ export class MapClass extends GScreenClass {
       cell.Construct_Cell()
       return cell
     })
-    this.Places = new globalThis.Map(this.Vector.map((cell, index) => [cell, index]))
   }
 
   Free_Cells(): void {
     this.Vector = []
-    this.Places = new globalThis.Map()
   }
 
   Init_Cells(): void {
