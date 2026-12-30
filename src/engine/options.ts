@@ -29,11 +29,12 @@ import {
 
 const OPTIONS = 'Options'
 
+/** Four rows, one after the other as in memory: a GameSpeed above 7, which a file can hold, reads on in the next row. */
 const _adjust = [
-  [2, 2, 1, 1, 1, 1, 1, 1],
-  [3, 3, 3, 2, 2, 2, 1, 1],
-  [5, 4, 4, 3, 3, 2, 2, 1],
-  [7, 6, 5, 4, 4, 4, 3, 2],
+  2, 2, 1, 1, 1, 1, 1, 1,
+  3, 3, 3, 2, 2, 2, 1, 1,
+  5, 4, 4, 3, 3, 2, 2, 1,
+  7, 6, 5, 4, 4, 4, 3, 2,
 ]
 
 /** What the player has set. GameSpeed is part of the game: Normalize_Delay turns it into the length of animations. */
@@ -337,7 +338,7 @@ export class OptionsClass {
   Normalize_Delay(delay: number): number {
     if (delay) {
       if (delay < 5) {
-        delay = _adjust[delay - 1][this.GameSpeed]
+        delay = _adjust[(delay - 1) * 8 + this.GameSpeed]
       } else {
         // GameSpeed is unsigned, and so is the division.
         delay = ((Math.imul(delay, 8) >>> 0) / (this.GameSpeed + 1)) | 0
