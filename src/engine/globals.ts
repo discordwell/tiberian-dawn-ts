@@ -21,11 +21,13 @@
 // Frame is in ftimer.ts, beside the timers that count from it. The state of the random generators is in random.ts.
 
 import {
-  GAME_NORMAL, HOUSE_COUNT, SCEN_DIR_EAST, SCEN_PLAYER_GDI, SCEN_VAR_A, SDLG_NONE, STRUCT_NONE, THEATER_NONE, THEME_NONE, VOX_NONE, WAYPT_COUNT,
-  AircraftClass, AnimClass, BaseClass, BuildingClass, BulletClass, CreditClass, EventClass, FactoryClass, HouseClass, InfantryClass, LogicClass, MouseClass, OptionsClass, OverlayClass, QueueClass,
-  ScoreClass, SmudgeClass, SpecialClass, TCountDownTimerClass, TFixedIHeapClass, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, ThemeClass, TriggerClass, UnitClass, WWKeyboardClass,
-  type ObjectClass,
+  CC_BLUE_GREEN, CC_BLUE_GREY, CC_GDI_COLOR, CC_GREEN, CC_NOD_COLOR, CC_ORANGE, GAME_NORMAL, HOUSE_COUNT, MAX_EVENTS, MAX_MULTI_GAMES, MAX_MULTI_NAMES, MAX_PLAYERS, SCEN_DIR_EAST, SCEN_PLAYER_GDI,
+  SCEN_VAR_A, SDLG_NONE, STRUCT_NONE, THEATER_NONE, THEME_NONE, VOX_NONE, WAYPT_COUNT,
+  AircraftClass, AnimClass, BaseClass, BuildingClass, BulletClass, CountDownTimerClass, CreditClass, EventClass, FactoryClass, HouseClass, InfantryClass, LogicClass, MessageListClass, MouseClass,
+  OptionsClass, OverlayClass, QueueClass, ScoreClass, SmudgeClass, SpecialClass, TCountDownTimerClass, TFixedIHeapClass, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, ThemeClass,
+  TriggerClass, UnitClass, WWKeyboardClass, type ObjectClass,
 } from './all.ts'
+import type { MixFileClass } from '../formats/mixfile.ts'
 
 export const Units = new TFixedIHeapClass<UnitClass>(() => new UnitClass())
 export const Factories = new TFixedIHeapClass<FactoryClass>(() => new FactoryClass())
@@ -51,10 +53,11 @@ export const Score = new ScoreClass()
 export const CreditDisplay = new CreditClass()
 export const Special = new SpecialClass()
 export const Base = new BaseClass()
+/** The texts over the map. */
+export const Messages = new MessageListClass()
 
 /** The objects that the player has selected. */
 export const CurrentObject: ObjectClass[] = []
-const MAX_EVENTS = 64
 /** Orders given in this tick, and orders that wait for theirs. */
 export const OutList = new QueueClass<EventClass>(MAX_EVENTS)
 export const DoList = new QueueClass<EventClass>(MAX_EVENTS * 8)
@@ -65,9 +68,13 @@ export const CellTriggers: (TriggerClass | null)[] = []
 export const HouseTriggers: TriggerClass[][] = Array.from({ length: HOUSE_COUNT }, () => [])
 /** Cells by WaypointEnum, -1 for none. */
 export const Waypoint = new Int16Array(WAYPT_COUNT)
-/** The places that the keys F9 to F12 remember. */
+/** The places that the keys F7 to F10 remember. */
 export const Views = new Int16Array(4)
+/** A bit for each text of a trigger that the player has seen. */
+export const TutorFlags = new Int32Array(2)
 export const CrateTimer = new TCountDownTimerClass()
+/** For whoever has to wait for a while by the system clock. */
+export const CountDownTimer = new CountDownTimerClass()
 
 /** The queue of keys and clicks, and the pointer. The browser side fills it, and the game reads it at its own points. */
 export const Keyboard = new WWKeyboardClass()
@@ -80,9 +87,17 @@ export const G = {
   AllowVoice: true,
   /** SAMPLE_NONE (0) for a game without sound. */
   SampleType: 1,
+  SoundOn: true,
   GameInFocus: true,
   BreakoutAllowed: true,
   SpecialDialog: SDLG_NONE as number,
+  /**
+   * Not in the C++, which waits for the player inside Do_Win and Do_Lose. The engine cannot wait. It stops there and sets this, and whoever shows the
+   * game goes on with Next_Mission after 'won', and with Play_Again after 'lost'.
+   */
+  Waits: '' as '' | 'won' | 'lost',
+  /** Main_Loop was left for that. What stands behind Do_Win and Do_Lose is still to be done. */
+  IsLoopUnfinished: false,
   Debug_Map: false,
   Debug_Unshroud: false,
   Debug_Check_Map: false,
@@ -97,6 +112,10 @@ export const G = {
   Debug_Find_Path: false,
   Debug_Playtest: false,
   Debug_Instant_Build: false,
+  Debug_Quiet: false,
+  Debug_Cheat: false,
+  /** Plays by the rules of version 1.07, for an opponent on the network who still has it. */
+  IsV107: false,
 
   IntroMovie: '',
   BriefMovie: '',
@@ -104,6 +123,8 @@ export const G = {
   LoseMovie: '',
   ActionMovie: '',
   BriefingText: '',
+  /** 1 when a film goes on from the last picture of the one before it. */
+  PreserveVQAScreen: 0,
   TransitTheme: THEME_NONE as number,
   SpeakQueue: VOX_NONE as number,
   ScoresPresent: false,
@@ -139,6 +160,9 @@ export const G = {
   CurrentCell: 0,
   PlayerPtr: null as HouseClass | null,
   LastTheater: THEATER_NONE as number,
+  /** The MIX files of the theater: what lies on the map, and the pictures for the sidebar. */
+  TheaterData: null as MixFileClass | null,
+  TheaterIcons: null as MixFileClass | null,
   AreThingiesEnabled: false,
 
   GameToPlay: GAME_NORMAL as number,
@@ -172,9 +196,25 @@ export const G = {
   ScenarioIdx: 0,
 }
 
-const MAX_PLAYERS = 6
 export const MPlayerCountMin: readonly number[] = [1, 0]
 export const MPlayerCountMax: readonly number[] = [50, 12]
 export const MPlayerID = new Uint8Array(MAX_PLAYERS)
 export const MPlayerHouses = new Int8Array(MAX_PLAYERS)
 export const MPlayerNames: string[] = Array.from({ length: MAX_PLAYERS }, () => '')
+/** The colors of the players on the radar and in texts, by MPlayerColorIdx and RemapColor. */
+export const MPlayerGColors: readonly number[] = [5, 127, 135, 26, 4, 202]
+export const MPlayerTColors: readonly number[] = [CC_GDI_COLOR, CC_NOD_COLOR, CC_BLUE_GREEN, CC_ORANGE, CC_GREEN, CC_BLUE_GREY]
+
+/** The numbers of the maps for several players that are there, and their names. */
+export const MPlayerFilenum: number[] = []
+export const MPlayerScenarios: string[] = []
+
+/** A line of the score of the games between several players. */
+export class MPlayerScoreType {
+  Name = ''
+  Wins = 0
+  /** In each of the last games. -1 is for a game without this player. */
+  readonly Kills = new Int32Array(MAX_MULTI_GAMES)
+  Color = 0
+}
+export const MPlayerScore: readonly MPlayerScoreType[] = Array.from({ length: MAX_MULTI_NAMES }, () => new MPlayerScoreType())

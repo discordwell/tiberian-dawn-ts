@@ -1,0 +1,107 @@
+// The engine as the judge and other programs in Node use it: the game's data from the disk, and a mission from its name, without sound.
+
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  EventClass_Anim, EventClass_Int, EventClass_Int_Cell, EventClass_Mission, EventClass_Rtti_Cell, EventClass_Rtti_Int, EventClass_Special, EventClass_Target,
+  EventClass_Type, G, Handle_Team, Init_Game, As_Object, Keyboard, Main_Game, OutList, SAMPLE_NONE, STRUCT_WEAP, Special, SpecialClass, Unselect_All, type EventClass, type FolderType,
+} from './all.ts'
+import * as defines from './defines.ts'
+
+export * from './all.ts'
+
+/**
+ * The MIX files of a folder, or of several with `:` between them. Of two files with one name the first counts. Only of GENERAL.MIX each disc has its own, with
+ * the missions of its side: the second one gets a name with which Init_Game finds it too. The films and the music, 800 MB, are left out.
+ */
+function Read_Folder(path: string): FolderType {
+  const files = new Map<string, string>()
+  for (const folder of path.split(':')) {
+    for (const name of readdirSync(folder).sort()) {
+      const upper = name.toUpperCase()
+      if (!upper.endsWith('.MIX') || upper === 'MOVIES.MIX' || upper === 'SCORES.MIX') continue
+      if (!files.has(upper)) files.set(upper, join(folder, name))
+      else if (upper === 'GENERAL.MIX') files.set('SC-GENERAL.MIX', join(folder, name))
+    }
+  }
+  return {
+    Names: [...files.keys()],
+    Read: (name) => {
+      const file = files.get(name.toUpperCase())
+      return file === undefined ? null : new Uint8Array(readFileSync(file))
+    },
+  }
+}
+
+let Folder: FolderType | null = null
+
+/** Takes the game's data from a folder, or from several with `:` between them. */
+export function Open_Folder(data: string): void {
+  Folder = Read_Folder(data)
+}
+
+/** Loads a mission, up to its first tick. The difficulty is 0 for easy, 1 for normal and 2 for hard. */
+export function Start_Mission(name: string, seed: number, difficulty: number): void {
+  if (Folder === null) throw new Error('no folder with the data is open')
+  G.SampleType = SAMPLE_NONE
+  if (!Init_Game(Folder)) throw new Error('CCLOCAL.MIX or CONQUER.MIX is missing')
+  // The middle of the map, where the pointer does not scroll it. The original has it there too when it is judged.
+  Keyboard.MouseX = 240
+  Keyboard.MouseY = 200
+  G.CustomSeed = seed
+  if (!Main_Game(name, difficulty)) throw new Error(`the mission ${name} does not load`)
+  // Here judge.cpp leaves the original in another state than its menus and its command line do: nothing was won yet, and the hard game keeps the health bars.
+  G.SabotagedType = STRUCT_WEAP
+  Special.IsHealthBar = true
+}
+
+type Make = (type: number, values: readonly number[]) => EventClass
+const type_only: Make = (type) => EventClass_Type(type)
+const target: Make = (type, [whom]) => EventClass_Target(type, whom!)
+const int: Make = (type, [value]) => EventClass_Int(type, value!)
+const rtti_int: Make = (type, [rtti, id = 0]) => EventClass_Rtti_Int(type, rtti!, id)
+
+/** How the values of an order, in the order of parseOrders() in judge/format.ts, go into its event. tools/original/judge.cpp does the same. */
+const EVENTS: Record<string, Make> = {
+  MEGAMISSION: (_, [whom, mission, tarcom, navcom]) => EventClass_Mission(whom!, mission!, tarcom!, navcom!),
+  IDLE: target,
+  SCATTER: target,
+  PRIMARY: target,
+  REPAIR: target,
+  SELL: target,
+  ALLY: int,
+  GAMESPEED: int,
+  PRODUCE: rtti_int,
+  SUSPEND: rtti_int,
+  ABANDON: rtti_int,
+  PLACE: (type, [rtti, cell]) => EventClass_Rtti_Cell(type, rtti!, cell!),
+  SPECIAL_PLACE: (type, [weapon, cell]) => EventClass_Int_Cell(type, weapon!, cell!),
+  ANIMATION: (_, [anim, house, coord]) => EventClass_Anim(anim!, house!, coord! | 0),
+  DESTRUCT: type_only,
+  DEPLOY: type_only,
+  OPTIONS: type_only,
+  EXIT: type_only,
+  SPECIAL: (_, [bits]) => {
+    const special = new SpecialClass()
+    const flags = Object.keys(special) as (keyof SpecialClass)[]
+    return EventClass_Special(Object.assign(special, Object.fromEntries(flags.map((flag, i) => [flag, ((bits! >> i) & 1) !== 0]))))
+  },
+}
+
+/** What the player does without an event: it takes effect at once. */
+const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
+  SELECT: ([whom]) => void As_Object(whom!)?.Select(),
+  UNSELECT: () => Unselect_All(),
+  TEAM: ([team, action]) => Handle_Team(team!, action!),
+  WIN: () => void (G.PlayerWins = true), // Not the player: the judge wants to see the next mission.
+}
+
+/** An order of the player, as the game would queue it after a click. */
+export function Give_Order(type: string, values: readonly number[]): void {
+  const at_once = AT_ONCE[type]
+  if (at_once !== undefined) return at_once(values)
+  const make = EVENTS[type]
+  const number = (defines as unknown as Record<string, number>)[`EventClass_${type}`]
+  if (make === undefined || number === undefined) throw new Error(`an order of an unknown type: ${type}`)
+  if (!OutList.Add(make(number, values))) throw new Error('the queue of orders is full')
+}

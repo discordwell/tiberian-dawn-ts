@@ -16,13 +16,11 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: EXPAND.CPP and its header.
+// Translated to TypeScript and changed: EXPAND.CPP. The lists of the missions to choose from are menus and belong to the browser side.
 
-import {
-  Untranslated,
-} from './all.ts'
+import { Is_Available } from './all.ts'
 
-// expand.cpp:42
+/** Whether the missions of the add-on are there. */
 export function Expansion_Present(): boolean {
-  throw new Untranslated('Expansion_Present')
+  return Is_Available('EXPAND.DAT')
 }
