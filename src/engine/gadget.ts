@@ -16,12 +16,13 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: LINK.CPP, GADGET.CPP, CONTROL.CPP, TOGGLE.CPP and SHAPEBTN.CPP with their headers.
+// Translated to TypeScript and changed: LINK.CPP, GADGET.CPP, CONTROL.CPP, TOGGLE.CPP, SHAPEBTN.CPP and TEXTBTN.CPP with their headers.
 // Draw_Me only clears the flag that asks for drawing. src/browser/draw/gadget.ts puts the picture of a button behind it.
 
 import {
   GadgetClass_KEYBOARD, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, GadgetClass_LEFTUP, GadgetClass_RIGHTHELD, GadgetClass_RIGHTPRESS,
-  GadgetClass_RIGHTRELEASE, GadgetClass_RIGHTUP, Get_Mouse_X, Get_Mouse_Y, KN_BUTTON, KN_LMOUSE, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, Keyboard, type Ref,
+  GadgetClass_RIGHTRELEASE, GadgetClass_RIGHTUP, Get_Mouse_X, Get_Mouse_Y, KN_BUTTON, KN_LMOUSE, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, Keyboard, TXT_NONE, Text_String, Untranslated,
+  type Ref,
 } from './all.ts'
 import { Get_Build_Frame_Height, Get_Build_Frame_Width } from '../formats/keyframe.ts'
 
@@ -128,6 +129,11 @@ export class LinkClass {
     }
     return head
   }
+
+  /** The destructor. In a C++ destructor the functions of heirs are gone already. */
+  Delete(): void {
+    LinkClass.prototype.Remove.call(this)
+  }
 }
 
 /** A region of the screen that the mouse can act on. */
@@ -140,8 +146,6 @@ export class GadgetClass extends LinkClass {
 
   /** The one that gets all keys. */
   static Focused: GadgetClass | null = null
-
-  static ColorScheme: { Color: number } = { Color: 0 }
 
   X: number
   Y: number
@@ -167,33 +171,11 @@ export class GadgetClass extends LinkClass {
     }
   }
 
-  /** The destructor: nothing may point to this one any more. */
-  Delete(): void {
+  override Delete(): void {
     if (this.Has_Focus()) {
       this.Clear_Focus()
     }
-
-    if (this === GadgetClass.StuckOn) {
-      GadgetClass.StuckOn = null
-    }
-
-    if (this === GadgetClass.LastList) {
-      GadgetClass.LastList = null
-    }
-
-    if (this === GadgetClass.Focused) {
-      GadgetClass.Focused = null
-    }
-
-    this.Remove()
-  }
-
-  static Set_Color_Scheme(scheme: { Color: number }): void {
-    GadgetClass.ColorScheme = scheme
-  }
-
-  static Get_Color_Scheme(): { Color: number } {
-    return GadgetClass.ColorScheme
+    super.Delete()
   }
 
   /** Calls Action if the event is one of Flags and the mouse is over this region. Returns whether the others are to be left out. */
@@ -341,7 +323,7 @@ export class GadgetClass extends LinkClass {
     */
     let mousex: number
     let mousey: number
-    if ((key.Value & 0xFF) === KN_LMOUSE || (key.Value & 0xFF) === KN_RMOUSE) {
+    if ((key.Value & 0x10FF) === KN_LMOUSE || (key.Value & 0x10FF) === KN_RMOUSE) {
       mousex = Keyboard.MouseQX
       mousey = Keyboard.MouseQY
     } else {
@@ -407,9 +389,8 @@ export class GadgetClass extends LinkClass {
     */
     if (GadgetClass.StuckOn) {
       GadgetClass.StuckOn.Draw_Me(false)
-      const oldstuck = GadgetClass.StuckOn
       GadgetClass.StuckOn.Clicked_On(key, flags, mousex, mousey)
-      ;(GadgetClass.StuckOn ?? oldstuck).Draw_Me(false)
+      GadgetClass.StuckOn?.Draw_Me(false)
     } else {
       /*
       **	If there is a gadget that has the keyboard focus, then route all keyboard
@@ -515,15 +496,6 @@ export class GadgetClass extends LinkClass {
     }
     return false
   }
-
-  Is_To_Redraw(): boolean {
-    return this.IsToRepaint
-  }
-
-  Set_Position(x: number, y: number): void {
-    this.X = x
-    this.Y = y
-  }
 }
 
 /** A gadget with a number, which Input returns when something happens to it. */
@@ -540,6 +512,14 @@ export class ControlClass extends GadgetClass {
 
   override Action(flags: number, key: Ref<number>): number {
     /*
+    **	If there is a peer link established, inform that gadget of this
+    **	action call.
+    */
+    if (this.Peer) {
+      this.Peer.Peer_To_Peer(flags, key, this)
+    }
+
+    /*
     **	Only if the flags indicate that a recognized action has occurred, do the
     **	normal processing of this gadget and set return value to the gadget ID.
     */
@@ -549,14 +529,6 @@ export class ControlClass extends GadgetClass {
       } else {
         key.Value = KN_NONE
       }
-    }
-
-    /*
-    **	If there is a peer link established, inform that gadget of this
-    **	action call.
-    */
-    if (this.Peer) {
-      this.Peer.Peer_To_Peer(flags, key, this)
     }
 
     return super.Action(flags, key)
@@ -607,9 +579,8 @@ export class ToggleClass extends ControlClass {
     **	must never actually function like a real call, but rather only performs any necessary
     **	graphic updating.
     */
-    const overbutton = (Get_Mouse_X() - this.X) >>> 0 < this.Width >>> 0 && (Get_Mouse_Y() - this.Y) >>> 0 < this.Height >>> 0
     if (!flags) {
-      if (overbutton) {
+      if ((Get_Mouse_X() - this.X) >>> 0 < this.Width >>> 0 && (Get_Mouse_Y() - this.Y) >>> 0 < this.Height >>> 0) {
         if (!this.IsPressed) {
           this.IsPressed = true
           this.Flag_To_Redraw()
@@ -644,11 +615,10 @@ export class ToggleClass extends ControlClass {
 
     if (flags & GadgetClass_LEFTRELEASE) {
       if (this.IsPressed) {
-        if (this.IsToggleType && overbutton) {
+        if (this.IsToggleType) {
           this.IsOn = !this.IsOn
         }
         this.IsPressed = false
-        this.Flag_To_Redraw()
       } else {
         flags &= ~GadgetClass_LEFTRELEASE
       }
@@ -680,8 +650,66 @@ export class ShapeButtonClass extends ToggleClass {
       this.Height = Get_Build_Frame_Height(this.ShapeData)
     }
   }
+}
 
-  Get_Shape_Data(): Uint8Array | null {
-    return this.ShapeData
+/**
+ * A button with a text. The browser side knows the fonts: it measures the text and draws the button. Draw_Me of the original calls Draw_Background and then
+ * Draw_Text with the text of the button.
+ */
+export class TextButtonClass extends ToggleClass {
+  IsBlackBorder: boolean
+  String: string | null = null
+
+  /** How the text is printed: TextPrintType. */
+  PrintFlags: number
+
+  /** A number as the text is one of the game's texts. A width or height of -1 is taken from the text. */
+  constructor(id: number, text: string | number | null, style: number, x: number, y: number, w = -1, h = -1, blackborder = false) {
+    super(id, x, y, w, h)
+    this.PrintFlags = style
+    this.IsBlackBorder = blackborder
+    if (typeof text === 'number') {
+      this.Set_Text_Int(text)
+    } else {
+      this.String = text
+    }
+
+    if (w === -1 || h === -1) {
+      this.Fit_Text(w === -1, h === -1)
+    }
+  }
+
+  Set_Text_Char(text: string | null, resize = false): void {
+    this.String = text
+    this.Flag_To_Redraw()
+    if (resize && this.String) {
+      this.Fit_Text(true, true)
+    }
+  }
+
+  Set_Text_Int(text: number, resize = false): void {
+    if (text !== TXT_NONE) {
+      this.Set_Text_Char(Text_String(text), resize)
+    }
+  }
+
+  Set_Style(style: number): void {
+    this.PrintFlags = style
+  }
+
+  /**
+   * Sets the font of PrintFlags with an empty Fancy_Text_Print. Then Width is String_Pixel_Width(String) + 8, and Height is FontHeight + FontYSpacing + 2. The original
+   * has these lines three times.
+   */
+  Fit_Text(_width: boolean, _height: boolean): void {
+    throw new Untranslated('TextButtonClass::TextButtonClass') // drawing
+  }
+
+  Draw_Background(): void {
+    throw new Untranslated('TextButtonClass::Draw_Background') // drawing
+  }
+
+  Draw_Text(_text: string | null): void {
+    throw new Untranslated('TextButtonClass::Draw_Text') // drawing
   }
 }

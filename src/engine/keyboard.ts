@@ -16,30 +16,11 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: KEYBOARD.H and KEYBOARD.CPP of the SDL port, and KEY.CPP of the first release.
+// Translated to TypeScript and changed: KEYBOARD.H and KEYBOARD.CPP of the library, as the SDL port and the first release have them, and the class Keyboard of JSHELL.H.
 
 import {
-  KN_0, KN_1, KN_A, KN_ALT_BIT, KN_BACKSLASH, KN_BACKSPACE, KN_CAPSLOCK, KN_COMMA, KN_CTRL_BIT, KN_DELETE, KN_DOWN, KN_END, KN_EQUAL, KN_ESC, KN_E_END, KN_F1, KN_GRAVE, KN_HOME, KN_INSERT, KN_KEYPAD_ASTERISK, KN_KEYPAD_MINUS, KN_KEYPAD_PLUS, KN_KEYPAD_SLASH, KN_LALT, KN_LBRACKET, KN_LCTRL, KN_LEFT, KN_LMOUSE, KN_LSHIFT, KN_MINUS, KN_NONE, KN_NUMLOCK, KN_PAUSE, KN_PERIOD, KN_PGDN, KN_PGUP, KN_PRNTSCRN, KN_RBRACKET, KN_RETURN, KN_RIGHT, KN_RLSE_BIT, KN_RMOUSE, KN_SCROLLLOCK, KN_SEMICOLON, KN_SHIFT_BIT, KN_SLASH, KN_SPACE, KN_SQUOTE, KN_TAB, KN_UP, VK_DECIMAL, VK_MBUTTON, VK_NUMPAD0,
+  KN_A, KN_ALT_BIT, KN_CTRL_BIT, KN_LALT, KN_LCTRL, KN_LMOUSE, KN_LSHIFT, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, KN_SHIFT_BIT, VK_MBUTTON,
 } from './defines.ts'
-
-/** The number that the Windows version has for each key. CONQUER.INI holds these. */
-const VirtualKey = new Map<number, number>([
-  [KN_LMOUSE, 1], [KN_RMOUSE, 2], [VK_MBUTTON, 4], [KN_BACKSPACE, 8], [KN_TAB, 9], [KN_RETURN, 13], [KN_LSHIFT, 16], [KN_LCTRL, 17], [KN_LALT, 18],
-  [KN_PAUSE, 19], [KN_CAPSLOCK, 20], [KN_ESC, 27], [KN_SPACE, 32], [KN_PGUP, 33], [KN_PGDN, 34], [KN_END, 35], [KN_HOME, 36], [KN_LEFT, 37], [KN_UP, 38],
-  [KN_RIGHT, 39], [KN_DOWN, 40], [KN_PRNTSCRN, 44], [KN_INSERT, 45], [KN_DELETE, 46], [KN_0, 48],
-  ...Array.from({ length: 9 }, (_, index) => [KN_1 + index, 49 + index] as const),
-  ...Array.from({ length: 26 }, (_, index) => [KN_A + index, 65 + index] as const),
-  [VK_NUMPAD0, 96], ...Array.from({ length: 9 }, (_, index) => [KN_E_END + index, 97 + index] as const),
-  [KN_KEYPAD_ASTERISK, 106], [KN_KEYPAD_PLUS, 107], [KN_KEYPAD_MINUS, 109], [VK_DECIMAL, 110], [KN_KEYPAD_SLASH, 111],
-  ...Array.from({ length: 12 }, (_, index) => [KN_F1 + index, 112 + index] as const),
-  [KN_NUMLOCK, 144], [KN_SCROLLLOCK, 145], [KN_SEMICOLON, 186], [KN_EQUAL, 187], [KN_COMMA, 188], [KN_MINUS, 189], [KN_PERIOD, 190], [KN_SLASH, 191],
-  [KN_GRAVE, 192], [KN_LBRACKET, 219], [KN_BACKSLASH, 220], [KN_RBRACKET, 221], [KN_SQUOTE, 222],
-])
-const KeyOfVirtual = new Map([...VirtualKey].map(([key, virtual]) => [virtual, key]))
-
-const MODIFIERS = KN_SHIFT_BIT | KN_CTRL_BIT | KN_ALT_BIT
-export const To_Virtual_Key = (key: number): number => (VirtualKey.get(key & 0xff) ?? KN_NONE) | (key & MODIFIERS)
-export const From_Virtual_Key = (key: number): number => (KeyOfVirtual.get(key & 0xff) ?? KN_NONE) | (key & MODIFIERS)
 
 /** What the keys from KN_A to KN_SLASH write on an American keyboard. */
 const Unshifted = 'abcdefghijklmnopqrstuvwxyz1234567890\r\x1b\b\t -=[]\\\0;\'`,./'
@@ -97,7 +78,7 @@ export class WWKeyboardClass {
     return true
   }
 
-  /** The SDL port sets the shift bit also while caps lock or num lock is on, and then S no longer means stop. Here only the shift key sets it. */
+  /** The original also sets the shift bit for letters while caps lock is on, and the SDL port for all keys. A key then means something else. Here only the shift key sets it. */
   Put_Key_Message(vk_key: number, release = false): boolean {
     if (!this.Is_Mouse_Key(vk_key)) {
       if (this.Down(KN_LSHIFT)) vk_key |= KN_SHIFT_BIT
