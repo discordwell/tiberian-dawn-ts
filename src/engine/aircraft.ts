@@ -63,6 +63,12 @@ function Assign_Facing(to: FacingClass, from: FacingClass): void {
 const Is_Civilian = (obj: ObjectClass): boolean =>
   obj.What_Am_I() === RTTI_INFANTRY && (obj as InfantryClass).Class.IsCivilian && !(obj as InfantryClass).IsTechnician
 
+/**
+ * A helicopter or an airplane.
+ *
+ * The game still asks a deleted object now and then. In the original a deleted aircraft has only the functions of FootClass left, so some functions
+ * here look at IsActive first.
+ */
 export class AircraftClass extends FootClass {
   Fly = new FlyClass()
   Class: AircraftTypeClass = null!
@@ -146,15 +152,16 @@ export class AircraftClass extends FootClass {
     this.Destruct_Foot()
   }
 
-  /** C++ delete. */
+  /** C++ delete. A second time only the destructor of FootClass runs, and the house counts one unit less again. */
   override Delete(): void {
+    if (!this.IsActive) return this.Destruct_Foot()
     this.Destruct_Aircraft()
     this.IsActive = false
     Aircraft.Free(this)
   }
 
   override What_Am_I(): number {
-    return RTTI_AIRCRAFT
+    return this.IsActive ? RTTI_AIRCRAFT : super.What_Am_I()
   }
 
   /** The C++ also makes one object and deletes it, to learn the address of its virtual functions. */
@@ -698,6 +705,8 @@ export class AircraftClass extends FootClass {
   }
 
   override In_Which_Layer(): number {
+    if (!this.IsActive) return super.In_Which_Layer()
+
     if (this.Class.IsFixedWing) return LAYER_TOP
 
     if (this.Altitude < FLIGHT_LEVEL - ((FLIGHT_LEVEL / 3) | 0)) {
@@ -707,6 +716,8 @@ export class AircraftClass extends FootClass {
   }
 
   override Sort_Y(): number {
+    if (!this.IsActive) return super.Sort_Y()
+
     return Coord_Add(this.Coord, 0x00800000)
   }
 
@@ -1390,6 +1401,8 @@ export class AircraftClass extends FootClass {
   }
 
   override Target_Coord(): number {
+    if (!this.IsActive) return super.Target_Coord()
+
     return Coord_Add(XYP_Coord(0, -this.Altitude), this.Coord)
   }
 
@@ -1834,7 +1847,9 @@ export class AircraftClass extends FootClass {
     return this.SecondaryFacing.Current()
   }
 
-  override Scatter(_threat: number, _forced: boolean = false): void {
+  override Scatter(threat: number, forced: boolean = false): void {
+    if (!this.IsActive) return super.Scatter(threat, forced)
+
     if (this.IsLanding || this.Altitude === 0) {
       this.IsLanding = false
       this.IsTakingOff = true
@@ -2035,7 +2050,7 @@ export class AircraftClass extends FootClass {
   }
 
   override As_Target(): number {
-    return Build_Target(KIND_AIRCRAFT, Aircraft.ID(this))
+    return this.IsActive ? Build_Target(KIND_AIRCRAFT, Aircraft.ID(this)) : super.As_Target()
   }
 
   /** Lines of the form `number=house,type,strength,cell,facing,mission`. */
