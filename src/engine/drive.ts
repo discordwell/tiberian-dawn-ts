@@ -635,7 +635,7 @@ export class DriveClass extends FootClass {
 
                 case MOVE_TEMP:
                   if (this.Class.Type === UNIT_HARVESTER || !this.House.IsHuman) {
-                    Clear_The_Way(Map.Cell(Coord_Cell(c)))
+                    Scatter_Cell(Map.Cell(Coord_Cell(c)))
                   }
                   break
               }
@@ -715,7 +715,7 @@ export class DriveClass extends FootClass {
         if (this.Distance_Target(this.NavCom) < 0x0280 && (this.Mission === MISSION_MOVE || this.Mission === MISSION_GUARD_AREA)) {
           this.Assign_Destination(TARGET_NONE)
         } else {
-          this.Clear_Blockage(Adjacent_Cell(Coord_Cell(this.Center_Coord()), Dir_Facing(this.PrimaryFacing.Current())))
+          this.Scatter_Friend(Adjacent_Cell(Coord_Cell(this.Center_Coord()), Dir_Facing(this.PrimaryFacing.Current())))
 
           if (this.TryTryAgain) {
             this.TryTryAgain--
@@ -731,7 +731,7 @@ export class DriveClass extends FootClass {
         return false
       }
 
-      this.Clear_Blockage(Adjacent_Cell(Coord_Cell(this.Center_Coord()), this.Path[0]!))
+      this.Scatter_Friend(Adjacent_Cell(Coord_Cell(this.Center_Coord()), this.Path[0]!))
 
       this.TryTryAgain = FootClass_PATH_RETRY
       facing = this.Path[0]!
@@ -775,7 +775,7 @@ export class DriveClass extends FootClass {
         this.Assign_Destination(TARGET_NONE)
       }
 
-      this.Cell_Is_Blocked(destcell, cando)
+      this.Disturb_Blockage(destcell, cando)
 
       this.Stop_Driver()
       if (cando !== MOVE_MOVING_BLOCK) {
@@ -852,7 +852,7 @@ export class DriveClass extends FootClass {
       }
 
       if (cando !== MOVE_OK) {
-        this.Cell_Is_Blocked(destcell, cando)
+        this.Disturb_Blockage(destcell, cando)
 
         this.Path[0] = FACING_NONE // Path is blocked!
         this.TrackNumber = -1
@@ -884,23 +884,23 @@ export class DriveClass extends FootClass {
     return false
   }
 
-  /** Part of Start_Of_Move: if a friendly object is in the cell only for now, it gets out of the way. */
-  private Clear_Blockage(cell: number): void {
+  /** Part of Start_Of_Move: if it is a friendly object that blocks the cell for now, it gets out of the way. */
+  private Scatter_Friend(cell: number): void {
     if (Map.In_Radar(cell)) {
       if (this.Can_Enter_Cell(cell) === MOVE_TEMP) {
         const cellptr = Map.Cell(cell)
         const blockage = cellptr.Cell_Techno()
         if (blockage && this.House.Is_Ally_Object(blockage)) {
-          Clear_The_Way(cellptr)
+          Scatter_Cell(cellptr)
         }
       }
     }
   }
 
-  /** Part of Start_Of_Move: a temporary friendly object leaves the cell, and a cloaked one shimmers. */
-  private Cell_Is_Blocked(cell: number, cando: number): void {
+  /** Part of Start_Of_Move: a friendly object that is in the cell only for now leaves it, and a cloaked one shimmers. */
+  private Disturb_Blockage(cell: number, cando: number): void {
     if (cando === MOVE_TEMP) {
-      Clear_The_Way(Map.Cell(cell))
+      Scatter_Cell(Map.Cell(cell))
     }
     if (cando === MOVE_CLOAK) {
       Map.Cell(cell).Shimmer()
@@ -928,7 +928,7 @@ export class DriveClass extends FootClass {
   /** The coordinate for an offset of the current track. Turns `dir` as the track is turned. */
   Smooth_Turn(adj: number, dir: Ref<number>): number {
     let workdir = dir.Value
-    // Without a track the original reads what lies before the table: the last number of RawTracks, -1.
+    // Without a track (a new destination was set in Per_Cell_Process, and there is no way to it) the original reads what lies before the table: the last number of RawTracks, -1.
     const flags = TrackControl[this.TrackNumber]?.Flag ?? 0xFF
 
     let x = Coord_X(adj)
@@ -958,7 +958,7 @@ export class DriveClass extends FootClass {
 }
 
 /** Whoever stands in the cell leaves it, as if the game had the option IsScatter on. */
-function Clear_The_Way(cellptr: CellClass): void {
+function Scatter_Cell(cellptr: CellClass): void {
   const old = Special.IsScatter
   Special.IsScatter = true
   cellptr.Incoming(0, true)
