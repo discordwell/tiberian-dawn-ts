@@ -23,8 +23,8 @@ import { Calculate_CRC } from './crc.ts'
 /*
 **	A MIX file:  the number of files in it (16 bits), the size of the data section (32 bits), a SubBlock of 12 bytes for each file, the data section.
 */
-const FILE_HEADER_SIZE = 6
-const SUB_BLOCK_SIZE = 12
+export const FILE_HEADER_SIZE = 6
+export const SUB_BLOCK_SIZE = 12
 
 export interface SubBlock {
   /** The checksum of the file's name in upper case, signed. The blocks are sorted by it. */
