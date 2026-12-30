@@ -17,9 +17,10 @@
 */
 
 // Translated to TypeScript and changed: TAB.CPP and its header.
+// Draw_It only clears the flags that ask for drawing. src/browser/draw/tab.ts draws the bar at the top.
 
 import {
-  CreditClass, SidebarClass, Untranslated, type Ref,
+  CreditClass, G, Hires_Retrieve, KN_LMOUSE, KN_NONE, MOUSE_NORMAL, Map, Queue_Options, SidebarClass, Special, Untranslated, type Ref,
 } from './all.ts'
 
 export class TabClass extends SidebarClass {
@@ -29,48 +30,92 @@ export class TabClass extends SidebarClass {
   Tab_Height: number = 0
   static TabShape: Uint8Array | null = null
 
-  // tab.cpp:62
   Construct_Tab(): void {
-    throw new Untranslated('TabClass::TabClass')
+    this.Construct_Sidebar()
+    this.Credits.Construct_Credit()
+    this.IsToRedraw_Tab = false
   }
 
-  // tab.cpp:183
-  override AI(input: Ref<number>, x: number, y: number): void {
-    throw new Untranslated('TabClass::AI')
-  }
-
-  // tab.cpp:87
   override Draw_It(complete: boolean = false): void {
-    throw new Untranslated('TabClass::Draw_It') // drawing
+    super.Draw_It(complete)
+
+    this.Credits.Graphic_Logic(complete || this.IsToRedraw_Tab)
+    this.IsToRedraw_Tab = false
   }
 
-  // tab.cpp:251
-  override One_Time(): void {
-    throw new Untranslated('TabClass::One_Time')
-  }
-
-  // tab.cpp:130
   static Draw_Credits_Tab(): void {
     throw new Untranslated('TabClass::Draw_Credits_Tab') // drawing
   }
 
-  // tab.cpp:151
   static Hilite_Tab(tab: number): void {
     throw new Untranslated('TabClass::Hilite_Tab') // drawing
   }
 
-  // tab.h:56
-  Redraw_Tab(): void {
-    throw new Untranslated('TabClass::Redraw_Tab')
+  override AI(input: Ref<number>, x: number, y: number): void {
+    if (y >= 0 && y < this.Tab_Height && x < G.ScreenWidth - 1 && x > 0) {
+      let ok = false
+      const width = G.ScreenWidth
+
+      /*
+      **	If the mouse is at the top of the screen, then the tab bars only work
+      **	in certain areas. If the special scroll modification is not active, then
+      **	the tabs never work when the mouse is at the top of the screen.
+      */
+      if (y > 0 || (Special.IsScrollMod && ((x > 3 && x < this.Eva_Width) || (x < width - 3 && x > width - this.Eva_Width)))) {
+        ok = true
+      }
+
+      if (ok) {
+        if (input.Value === KN_LMOUSE) {
+          let sel = -1
+          if (x < this.Eva_Width) sel = 0
+          if (x > width - this.Eva_Width) sel = 1
+          if (sel >= 0) {
+            this.Set_Active(sel)
+            input.Value = KN_NONE
+          }
+        }
+
+        this.Override_Mouse_Shape(MOUSE_NORMAL, false)
+      }
+    }
+
+    this.Credits.AI()
+
+    super.AI(input, x, y)
   }
 
-  // tab.h:63
-  Get_Tab_Height(): number {
-    throw new Untranslated('TabClass::Get_Tab_Height')
-  }
-
-  // tab.cpp:235
+  /** 0 opens the options, 1 shows or hides the sidebar. */
   Set_Active(select: number): void {
-    throw new Untranslated('TabClass::Set_Active')
+    switch (select) {
+      case 0:
+        Queue_Options()
+        break
+
+      case 1:
+        Map.Activate(-1)
+        break
+
+      default:
+        break
+    }
+  }
+
+  override One_Time(): void {
+    const factor = G.ScreenWidth === 320 ? 1 : 2
+    this.Eva_Width = 80 * factor
+    this.Tab_Height = 8 * factor
+
+    super.One_Time()
+    TabClass.TabShape = Hires_Retrieve('TABS.SHP')
+  }
+
+  Redraw_Tab(): void {
+    this.IsToRedraw_Tab = true
+    this.Flag_To_Redraw(false)
+  }
+
+  Get_Tab_Height(): number {
+    return this.Tab_Height
   }
 }
