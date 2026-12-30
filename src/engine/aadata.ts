@@ -19,8 +19,19 @@
 // Translated to TypeScript and changed: AADATA.CPP and its header.
 
 import {
-  TechnoTypeClass, Untranslated, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
+  RTTI_AIRCRAFTTYPE, MISSION_HUNT, MISSION_DECONSTRUCTION, MPH_MEDIUM_FAST, MPH_FAST, AIRCRAFT_TRANSPORT, AIRCRAFT_A10, AIRCRAFT_HELICOPTER,
+  AIRCRAFT_CARGO, AIRCRAFT_ORCA, AIRCRAFT_COUNT, AIRCRAFT_NONE, AIRCRAFT_FIRST, WEAPON_NONE, WEAPON_CHAIN_GUN, WEAPON_DRAGON, WEAPON_NAPALM,
+  ARMOR_ALUMINUM, ARMOR_STEEL, AircraftTypeClass_REPAIR_PERCENT, AircraftTypeClass_REPAIR_STEP, TXT_TRANS, TXT_A10, TXT_C17, TXT_HELI, TXT_ORCA,
+  MAP_CELL_W, REFRESH_EOL, HOUSEF_GOOD, HOUSEF_BAD, HOUSEF_JP, HOUSEF_MULTI1, HOUSEF_MULTI2, HOUSEF_MULTI3, HOUSEF_MULTI4, HOUSEF_MULTI5,
+  HOUSEF_MULTI6, STRUCTF_NONE, STRUCTF_HELIPAD,
+  AircraftClass, Buildings, Fixed_To_Cardinal, G, TechnoTypeClass, Theaters, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
+import { MixFileClass } from '../formats/mixfile.ts'
+
+const _occupy: readonly number[] = [0, REFRESH_EOL]
+const _overlap: readonly number[] = [
+  -(MAP_CELL_W - 1), -MAP_CELL_W, -(MAP_CELL_W + 1), -1, 1, MAP_CELL_W - 1, MAP_CELL_W, MAP_CELL_W + 1, REFRESH_EOL,
+]
 
 export class AircraftTypeClass extends TechnoTypeClass {
   IsFixedWing: boolean = false
@@ -32,7 +43,8 @@ export class AircraftTypeClass extends TechnoTypeClass {
   Mission: number = 0 // MissionType, 1 byte
   static LRotorData: Uint8Array | null = null
   static RRotorData: Uint8Array | null = null
-  static Pointers: (AircraftTypeClass | null)[] = Array.from({ length: 5 }, () => null)
+  /** By AircraftType. */
+  static Pointers: readonly AircraftTypeClass[] = []
 
   constructor(airtype: number, name: number, ininame: string, level: number, pre: number, is_leader: boolean, is_twoshooter: boolean, is_transporter: boolean, is_fixedwing: boolean, is_rotorequipped: boolean, is_rotorcustom: boolean, is_landable: boolean, is_crushable: boolean, is_stealthy: boolean, is_selectable: boolean, is_legal_target: boolean, is_insignificant: boolean, is_immune: boolean, is_theater: boolean, is_repairable: boolean, is_buildable: boolean, is_crew: boolean, ammo: number, strength: number, sightrange: number, cost: number, scenario: number, risk: number, reward: number, ownable: number, primary: number, secondary: number, armor: number, maxspeed: number, rot: number, deforder: number) {
     super(name, ininame, level, pre, is_leader, false, false, is_transporter, false, is_crushable, is_stealthy, is_selectable, is_legal_target, is_insignificant, is_immune, is_theater, is_twoshooter, false, is_repairable, is_buildable, is_crew, ammo, strength, maxspeed, sightrange, cost, scenario, risk, reward, ownable, primary, secondary, armor)
@@ -45,78 +57,187 @@ export class AircraftTypeClass extends TechnoTypeClass {
     this.Mission = deforder
   }
 
-  // aadata.cpp:798
   override What_Am_I(): number {
-    throw new Untranslated('AircraftTypeClass::What_Am_I')
+    return RTTI_AIRCRAFTTYPE
   }
 
-  // aadata.cpp:409
   static From_Name(name: string | null): number {
-    throw new Untranslated('AircraftTypeClass::From_Name')
+    if (name !== null) {
+      for (let classid = AIRCRAFT_FIRST; classid < AIRCRAFT_COUNT; classid++) {
+        if (AircraftTypeClass.Pointers[classid]!.IniName.toLowerCase() === name.toLowerCase()) {
+          return classid
+        }
+      }
+    }
+    return AIRCRAFT_NONE
   }
 
-  // type.h:1752
   static As_Reference(a: number): AircraftTypeClass {
-    throw new Untranslated('AircraftTypeClass::As_Reference')
+    return AircraftTypeClass.Pointers[a]!
   }
 
-  // aadata.cpp:744
   static Init(theater: number): void {
-    throw new Untranslated('AircraftTypeClass::Init')
+    if (theater !== G.LastTheater) {
+      if (G.ScreenWidth !== 320) {
+        for (let index = AIRCRAFT_FIRST; index < AIRCRAFT_COUNT; index++) {
+          const uclass = AircraftTypeClass.As_Reference(index)
+
+          uclass.CameoData = null
+
+          const cameo_ptr = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}ICNH.${Theaters[theater]!.Suffix}`)
+          if (cameo_ptr !== null) {
+            uclass.CameoData = cameo_ptr
+          }
+        }
+      }
+    }
   }
 
-  // aadata.cpp:437
   static override One_Time(): void {
-    throw new Untranslated('AircraftTypeClass::One_Time')
+    for (let index = AIRCRAFT_FIRST; index < AIRCRAFT_COUNT; index++) {
+      const uclass = AircraftTypeClass.As_Reference(index)
+
+      /*
+      **	Fetch the supporting data files for the unit.
+      */
+      uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName}${G.ScreenWidth !== 320 ? 'ICNH' : 'ICON'}.SHP`)
+
+      /*
+      **	Generic shape for all houses load method.
+      */
+      uclass.ImageData = MixFileClass.Retrieve(`${uclass.IniName}.SHP`)
+    }
+
+    AircraftTypeClass.LRotorData = MixFileClass.Retrieve('LROTOR.SHP')
+    AircraftTypeClass.RRotorData = MixFileClass.Retrieve('RROTOR.SHP')
   }
 
-  // type.h:1755
-  static Prep_For_Add(): void {
-    throw new Untranslated('AircraftTypeClass::Prep_For_Add')
-  }
-
-  // aadata.cpp:651
   override Repair_Cost(): number {
-    throw new Untranslated('AircraftTypeClass::Repair_Cost')
+    return Fixed_To_Cardinal((this.Cost / ((this.MaxStrength / AircraftTypeClass_REPAIR_STEP) | 0)) | 0, AircraftTypeClass_REPAIR_PERCENT)
   }
 
-  // aadata.cpp:671
   override Repair_Step(): number {
-    throw new Untranslated('AircraftTypeClass::Repair_Step')
+    return AircraftTypeClass_REPAIR_STEP
   }
 
-  // aadata.cpp:791
   override Dimensions(width: Ref<number>, height: Ref<number>): void {
-    throw new Untranslated('AircraftTypeClass::Dimensions')
+    width.Value = 21
+    height.Value = 20
   }
 
-  // aadata.cpp:720
-  override Create_And_Place(arg0: number, arg1: number): boolean {
-    throw new Untranslated('AircraftTypeClass::Create_And_Place')
+  override Create_And_Place(_cell: number, _house: number): boolean {
+    return false
   }
 
-  // aadata.cpp:485
   override Create_One_Of(house: HouseClass | null): ObjectClass | null {
-    throw new Untranslated('AircraftTypeClass::Create_One_Of')
+    return AircraftClass.New(this.Type, house!.Class.House)
   }
 
-  // aadata.cpp:564
-  override Occupy_List(placement: boolean = false): readonly number[] | null {
-    throw new Untranslated('AircraftTypeClass::Occupy_List')
+  override Occupy_List(_placement: boolean = false): readonly number[] {
+    return _occupy
   }
 
-  // aadata.cpp:585
-  override Overlap_List(): readonly number[] | null {
-    throw new Untranslated('AircraftTypeClass::Overlap_List')
+  override Overlap_List(): readonly number[] {
+    return _overlap
   }
 
-  // aadata.cpp:615
-  override Who_Can_Build_Me(intheory: boolean, legal: boolean, house: number): BuildingClass | null {
-    throw new Untranslated('AircraftTypeClass::Who_Can_Build_Me')
+  override Who_Can_Build_Me(_intheory: boolean, legal: boolean, house: number): BuildingClass | null {
+    let anybuilding: BuildingClass | null = null
+    for (let index = 0; index < Buildings.Count(); index++) {
+      const building = Buildings.Ptr(index)
+
+      if (building !== null &&
+          !building.IsInLimbo &&
+          building.House.Class.House === house &&
+          building.Mission !== MISSION_DECONSTRUCTION &&
+          ((1 << building.ActLike) & this.Ownable) !== 0 &&
+          (!legal || building.House.Can_Build_Aircrafttype_Housestype(this.Type, building.ActLike)) &&
+          building.Class.ToBuild === RTTI_AIRCRAFTTYPE) {
+        if (building.IsLeader) return building
+        anybuilding = building
+      }
+    }
+    return anybuilding
   }
 
-  // aadata.cpp:692
   override Max_Pips(): number {
-    throw new Untranslated('AircraftTypeClass::Max_Pips')
+    if (this.IsTransporter) {
+      return this.Max_Passengers()
+    } else {
+      if (this.Primary !== WEAPON_NONE) {
+        return 5
+      }
+    }
+    return 0
   }
 }
+
+/*
+**	The rows:
+**	  type, name, INI name, build level, building prerequisite;
+**	  leader, two shots in quick succession, transporter, fixed wing, rotor, custom rotor for each facing, can land on clear terrain;
+**	  crushable, invisible on radar, selectable, legal target, insignificant, immune, theater specific graphic;
+**	  repairable, buildable, crew;
+**	  ammo, strength, sight range, cost, scenario, risk, reward;
+**	  who can own it;
+**	  primary and secondary weapon, armor, maximum speed, rate of turn, default mission.
+*/
+
+// A-10 attack plane
+const AttackPlane = new AircraftTypeClass(
+  AIRCRAFT_A10, TXT_A10, 'A10', 99, STRUCTF_NONE,
+  false, false, false, true, false, false, false,
+  false, true, false, true, false, false, false,
+  false, false, true,
+  3, 60, 0, 800, 0, 10, 1,
+  HOUSEF_MULTI1 | HOUSEF_MULTI2 | HOUSEF_MULTI3 | HOUSEF_MULTI4 | HOUSEF_MULTI5 | HOUSEF_MULTI6 | HOUSEF_JP | HOUSEF_GOOD | HOUSEF_BAD,
+  WEAPON_NAPALM, WEAPON_NONE, ARMOR_ALUMINUM, MPH_FAST, 5, MISSION_HUNT,
+)
+
+// Transport helicopter.
+const TransportHeli = new AircraftTypeClass(
+  AIRCRAFT_TRANSPORT, TXT_TRANS, 'TRAN', 6, STRUCTF_HELIPAD,
+  false, false, true, false, true, true, true,
+  false, true, true, true, false, false, false,
+  false, true, true,
+  0, 90, 0, 1500, 98, 10, 80,
+  HOUSEF_MULTI1 | HOUSEF_MULTI2 | HOUSEF_MULTI3 | HOUSEF_MULTI4 | HOUSEF_MULTI5 | HOUSEF_MULTI6 | HOUSEF_JP | HOUSEF_BAD | HOUSEF_GOOD,
+  WEAPON_NONE, WEAPON_NONE, ARMOR_ALUMINUM, MPH_MEDIUM_FAST, 5, MISSION_HUNT,
+)
+
+// Apache attach helicopter.
+const AttackHeli = new AircraftTypeClass(
+  AIRCRAFT_HELICOPTER, TXT_HELI, 'HELI', 6, STRUCTF_HELIPAD,
+  true, true, false, false, true, false, false,
+  false, true, true, true, false, false, false,
+  false, true, true,
+  15, 125, 0, 1200, 10, 10, 80,
+  HOUSEF_MULTI1 | HOUSEF_MULTI2 | HOUSEF_MULTI3 | HOUSEF_MULTI4 | HOUSEF_MULTI5 | HOUSEF_MULTI6 | HOUSEF_JP | HOUSEF_BAD,
+  WEAPON_CHAIN_GUN, WEAPON_NONE, ARMOR_STEEL, MPH_FAST, 4, MISSION_HUNT,
+)
+
+// Orca attack helicopter.
+const OrcaHeli = new AircraftTypeClass(
+  AIRCRAFT_ORCA, TXT_ORCA, 'ORCA', 6, STRUCTF_HELIPAD,
+  true, true, false, false, false, false, false,
+  false, true, true, true, false, false, false,
+  false, true, true,
+  6, 125, 0, 1200, 10, 10, 80,
+  HOUSEF_MULTI1 | HOUSEF_MULTI2 | HOUSEF_MULTI3 | HOUSEF_MULTI4 | HOUSEF_MULTI5 | HOUSEF_MULTI6 | HOUSEF_JP | HOUSEF_GOOD,
+  WEAPON_DRAGON, WEAPON_NONE, ARMOR_STEEL, MPH_FAST, 4, MISSION_HUNT,
+)
+
+// C-17 transport plane.
+const CargoPlane = new AircraftTypeClass(
+  AIRCRAFT_CARGO, TXT_C17, 'C17', 99, STRUCTF_NONE,
+  false, false, true, true, false, false, false,
+  false, true, false, false, false, false, false,
+  false, false, true,
+  0, 25, 0, 800, 0, 10, 1,
+  HOUSEF_MULTI1 | HOUSEF_MULTI2 | HOUSEF_MULTI3 | HOUSEF_MULTI4 | HOUSEF_MULTI5 | HOUSEF_MULTI6 | HOUSEF_JP | HOUSEF_GOOD | HOUSEF_BAD,
+  WEAPON_NONE, WEAPON_NONE, ARMOR_ALUMINUM, MPH_FAST, 5, MISSION_HUNT,
+)
+
+AircraftTypeClass.Pointers = [
+  TransportHeli, AttackPlane, AttackHeli, CargoPlane, OrcaHeli,
+]
