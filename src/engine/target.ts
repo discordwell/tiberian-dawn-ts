@@ -53,7 +53,7 @@ export const Build_Target = (kind: KindType, value: number): TARGET => ((kind <<
 /** C++ `As_Target(CELL)`. A cell below 0 or above 4095 runs into the kind, so cell -1 is a target of no kind. */
 export const As_Target_Cell = (cell: CELL): TARGET => ((KIND_CELL << TARGET_MANTISSA) | cell) & 0xFFFF
 
-// These give the object also when it is no longer active. Only As_Object, and As_Techno through it, look at IsActive.
+// All of these give the object also when it is deleted, as long as its place has not been given out again. Whoever calls them has to look at IsActive.
 export const As_Trigger = (target: TARGET): TriggerClass | null => (Is_Target_Trigger(target) ? Triggers.Raw_Ptr(Target_Value(target)) : null)
 export const As_Team = (target: TARGET): TeamClass | null => (Is_Target_Team(target) ? Teams.Raw_Ptr(Target_Value(target)) : null)
 export const As_TeamType = (target: TARGET): TeamTypeClass | null => (Is_Target_TeamType(target) ? TeamTypes.Raw_Ptr(Target_Value(target)) : null)
@@ -107,17 +107,6 @@ export function As_Object(target: TARGET): ObjectClass | null {
       break
   }
 
-  /*
-  **	Special check to ensure that a target value that references an
-  **	invalid object will not be converted back into an object pointer.
-  **	This condition is rare, but could occur in a network game if the
-  **	object it refers to is destroyed between the time an event message
-  **	is sent and when it is received.
-  */
-  if (object !== null && !object.IsActive) {
-    object = null
-  }
-
   return object
 }
 
@@ -144,6 +133,14 @@ export function As_Coord(target: TARGET): COORDINATE {
     */
     const obj = As_Object(target)
     if (obj) {
+      /*
+      **	If the object is dead then return 0. This is a kludge to fix the problem of team
+      **	target objects being assigned after the object is already destroyed.
+      */
+      if (!obj.IsActive) {
+        return 0
+      }
+
       return obj.Target_Coord()
     }
   }
