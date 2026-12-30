@@ -17,103 +17,153 @@
 */
 
 // Translated to TypeScript and changed: GSCREEN.CPP and its header.
+// Left out: the pages in memory (HidPage, ShadowPage and which of them is the logic page). They belong to the drawing.
 
 import {
-  THEATER_NONE, Untranslated, type GadgetClass, type Ref,
+  Keyboard, THEATER_NONE, Untranslated, type GadgetClass, type Ref,
 } from './all.ts'
 
 export class GScreenClass {
+  /** The buttons that take part in the input. All of the derived classes attach theirs to this list. */
   static Buttons: GadgetClass | null = null
+
+  /** The whole screen has been damaged, or was never drawn: all of it is drawn again. */
   IsToRedraw: boolean = false
+
+  /** Only some part has to be drawn again. Draw_It is called for that too, and each class finds out what of its own has changed. */
   IsToUpdate: boolean = false
 
-  // gscreen.cpp:74
   Construct_GScreen(): void {
-    throw new Untranslated('GScreenClass::GScreenClass')
+    this.IsToUpdate = true
+    this.IsToRedraw = true
   }
 
-  // gscreen.cpp:105
   One_Time(): void {
-    throw new Untranslated('GScreenClass::One_Time')
+    GScreenClass.Buttons = null
   }
 
-  // gscreen.cpp:139
   Init(theater: number = THEATER_NONE): void {
-    throw new Untranslated('GScreenClass::Init')
+    this.Init_Clear()
+    this.Init_IO()
+    this.Init_Theater(theater)
   }
 
-  // gscreen.cpp:166
   Init_Clear(): void {
-    throw new Untranslated('GScreenClass::Init_Clear')
+    this.IsToRedraw = true
   }
 
-  // gscreen.cpp:219
+  Init_Theater(_theater: number): void {}
+
   Init_IO(): void {
-    throw new Untranslated('GScreenClass::Init_IO')
+    /*
+    ** Reset the button list.  This means that any other elements of the map that need
+    ** buttons must attach them after this routine is called!
+    */
+    GScreenClass.Buttons = null
   }
 
-  // gscreen.cpp:199
-  Init_Theater(theater: number): void {
-    throw new Untranslated('GScreenClass::Init_Theater')
-  }
-
-  // gscreen.cpp:276
-  Input(key: Ref<number>, x: Ref<number>, y: Ref<number>): void {
-    throw new Untranslated('GScreenClass::Input')
-  }
-
-  // gscreen.h:64
-  AI(arg0: Ref<number>, arg1: number, arg2: number): void {
-    throw new Untranslated('GScreenClass::AI')
-  }
-
-  // gscreen.cpp:325
-  Add_A_Button(gadget: GadgetClass): void {
-    throw new Untranslated('GScreenClass::Add_A_Button')
-  }
-
-  // gscreen.cpp:366
-  Remove_A_Button(gadget: GadgetClass): void {
-    throw new Untranslated('GScreenClass::Remove_A_Button')
-  }
-
-  // gscreen.cpp:250
+  /** Flags that something has changed, or with `complete` that the whole screen has to be drawn again. Render does it. */
   Flag_To_Redraw(complete: boolean = false): void {
-    throw new Untranslated('GScreenClass::Flag_To_Redraw')
+    this.IsToUpdate = true
+    if (complete) {
+      this.IsToRedraw = true
+    }
   }
 
-  // gscreen.cpp:390
+  /** The player's keys and clicks go through here, once in every tick. */
+  Input(key: Ref<number>, x: Ref<number>, y: Ref<number>): void {
+    key.Value = Keyboard.Check()
+
+    x.Value = Keyboard.Mouse_X()
+    y.Value = Keyboard.Mouse_Y()
+
+    if (GScreenClass.Buttons !== null) {
+      /*
+      ** If any buttons need redrawing, they will do so in the Input routine, and
+      ** they should draw themselves to the HidPage.  So, flag ourselves for a Blit
+      ** to show the newly drawn buttons.
+      */
+      if (GScreenClass.Buttons.Is_List_To_Redraw()) {
+        this.Flag_To_Redraw(false)
+      }
+
+      key.Value = GScreenClass.Buttons.Input()
+    } else {
+      if (key.Value !== 0) {
+        key.Value = Keyboard.Get()
+      }
+    }
+    this.AI(key, x.Value, y.Value)
+  }
+
+  AI(_key: Ref<number>, _x: number, _y: number): void {}
+
+  Add_A_Button(gadget: GadgetClass): void {
+    /*
+    **	If this gadget is already in the list, remove it before adding it in:
+    **	- If 1st gadget in list, use Remove_A_Button to remove it, to reset the
+    **	  value of 'Buttons' appropriately
+    **	- Otherwise, just call the Remove function for that gadget to remove it
+    **	  from any list it may be in
+    */
+    if (GScreenClass.Buttons === gadget) {
+      this.Remove_A_Button(gadget)
+    } else {
+      gadget.Remove()
+    }
+
+    /*
+    **	Now add the gadget to our list:
+    **	- If there are not buttons, start the list with this one
+    **	- Otherwise, add it to the tail of the existing list
+    */
+    if (GScreenClass.Buttons !== null) {
+      gadget.Add_Tail(GScreenClass.Buttons)
+    } else {
+      GScreenClass.Buttons = gadget
+    }
+  }
+
+  /** The gadget must be in the list, or the new list is wrong. */
+  Remove_A_Button(gadget: GadgetClass): void {
+    GScreenClass.Buttons = gadget.Remove()
+  }
+
+  /**
+   * What drawing changes in the game, and no picture: Draw_It of the classes of the map clears what it has drawn, and the view moves to where it was sent.
+   * src/browser/draw/gscreen.ts puts the whole function in its place, with the messages between Draw_All and Blit_Display.
+   */
   Render(): void {
-    throw new Untranslated('GScreenClass::Render')
+    if (this.IsToUpdate || this.IsToRedraw) {
+      this.Draw_It(this.IsToRedraw)
+
+      if (GScreenClass.Buttons !== null) GScreenClass.Buttons.Draw_All(false)
+
+      this.IsToUpdate = false
+      this.IsToRedraw = false
+    }
   }
 
-  // gscreen.h:83
-  Draw_It(arg0: boolean = false): void {
-    throw new Untranslated('GScreenClass::Draw_It') // drawing
-  }
+  Draw_It(_complete: boolean = false): void {}
 
-  // gscreen.cpp:494
   static Blit_Display(): void {
     throw new Untranslated('GScreenClass::Blit_Display') // drawing
   }
 
-  // gscreen.h:93
-  Set_Default_Mouse(mouse: number, wwsmall: boolean): void {
+  // These four have no body in the C++ either. MouseClass has them.
+  Set_Default_Mouse(_mouse: number, _wwsmall: boolean): void {
     throw new Error('GScreenClass::Set_Default_Mouse is pure virtual')
   }
 
-  // gscreen.h:94
-  Override_Mouse_Shape(mouse: number, wwsmall: boolean): boolean {
+  Override_Mouse_Shape(_mouse: number, _wwsmall: boolean): boolean {
     throw new Error('GScreenClass::Override_Mouse_Shape is pure virtual')
   }
 
-  // gscreen.h:95
   Revert_Mouse_Shape(): void {
     throw new Error('GScreenClass::Revert_Mouse_Shape is pure virtual')
   }
 
-  // gscreen.h:96
-  Mouse_Small(wwsmall: boolean): void {
+  Mouse_Small(_wwsmall: boolean): void {
     throw new Error('GScreenClass::Mouse_Small is pure virtual')
   }
 }
