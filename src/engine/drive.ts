@@ -342,7 +342,9 @@ export class DriveClass extends FootClass {
           this.Mark(MARK_CHANGE)
         }
         if (!this.IsRotating) {
-          this.Per_Cell_Process(true)
+          // It can have become a building in FootClass's part of this function, and then has only the functions of FootClass.
+          if (this.IsActive) this.Per_Cell_Process(true)
+          else super.Per_Cell_Process(true)
           if (!this.IsActive) return
         }
       } else {
