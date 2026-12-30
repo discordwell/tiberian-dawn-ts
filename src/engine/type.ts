@@ -18,6 +18,7 @@
 
 // Translated to TypeScript and changed: TYPE.CPP and its header.
 
+import { MixFileClass } from '../formats/mixfile.ts'
 import {
   G, GAME_NORMAL, HOUSEF_GOOD, HOUSE_NONE, REFRESH_EOL, RTTI_ABSTRACTTYPE, RTTI_BUILDINGTYPE, RTTI_UNITTYPE, Special, Untranslated, WEAPON_NONE, Weapons, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
@@ -102,8 +103,8 @@ export class ObjectTypeClass extends AbstractTypeClass {
   }
 
   static One_Time(): void {
-    ObjectTypeClass.SelectShapes = Retrieve('SELECT.SHP')
-    ObjectTypeClass.PipShapes = Hires_Retrieve('PIPS.SHP')
+    ObjectTypeClass.SelectShapes = MixFileClass.Retrieve('SELECT.SHP')
+    ObjectTypeClass.PipShapes = MixFileClass.Retrieve(G.ScreenWidth !== 320 ? 'HPIPS.SHP' : 'PIPS.SHP')
   }
 
   Max_Pips(): number {
