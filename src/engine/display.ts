@@ -1119,11 +1119,15 @@ export class DisplayClass extends MapClass {
       }
 
       /*
-      **	The objects are drawn here, layer by layer. ObjectClass::Render takes the mark off each, but an animation that waits for its start keeps it.
+      **	The objects are drawn here, layer by layer. ObjectClass::Render takes the mark off each. AnimClass::Render sets it first, but not while the animation
+      **	waits for its start.
       */
       for (let layer = LAYER_GROUND; layer < LAYER_COUNT; layer++) {
         for (const object of DisplayClass.Layer[layer]!.Objects) {
-          if (object.What_Am_I() === RTTI_ANIM && (object as AnimClass).Delay) continue
+          if (object.What_Am_I() === RTTI_ANIM) {
+            if ((object as AnimClass).Delay) continue
+            object.IsToDisplay = true
+          }
           if (G.Debug_Unshroud || (object.IsDown && !object.IsInLimbo)) {
             object.IsToDisplay = false
           }
