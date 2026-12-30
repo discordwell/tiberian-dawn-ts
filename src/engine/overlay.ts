@@ -162,7 +162,7 @@ export class OverlayClass extends ObjectClass {
               /*
               **	Don't show the squish unless the gross flag is active.
               */
-              // This is what the C++ says. It never places a squish, and with the gross flag it places no overlay at all.
+              // The C++ does something else, and that stays: a squish is never placed, and with the gross flag nothing is.
               if (!Special.IsGross && this.Class.Type !== OVERLAY_SQUISH) {
                 cellptr.Overlay = this.Class.Type
                 cellptr.OverlayData = 0
