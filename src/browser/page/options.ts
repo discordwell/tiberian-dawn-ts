@@ -65,21 +65,15 @@ function Sound_Controls(): HTMLElement[] {
   ]
 }
 
-/** The speed is a rule of the game, so it changes by an order. The file gets the new one at once, as in GAMEDLG.CPP. */
-async function Set_Speed(speed: number, folder: PlayerFolder): Promise<void> {
-  const old = Options.GameSpeed
-  if (speed !== old) OutList.Add(EventClass_Int(EventClass_GAMESPEED, speed))
-  Options.GameSpeed = speed
-  await Save_Settings(folder)
-  Options.GameSpeed = old
-}
-
 const SETTINGS = 'CONQUER.INI'
 
-/** Writes the settings, with what the file held before. */
-function Save_Settings(folder: PlayerFolder): Promise<void> {
+/** Writes the settings, with what the file held before. The game itself gets the new speed by an order, as in GAMEDLG.CPP. */
+function Save_Settings(folder: PlayerFolder, speed: number): Promise<void> {
   const file = Load_Alloc_Data(SETTINGS)
+  const old = Options.GameSpeed
+  Options.GameSpeed = speed
   let ini = Options.Save_Settings(file === null ? '' : String.fromCharCode(...file))
+  Options.GameSpeed = old
   // The original writes these two in another unit than it reads them, so that they would be nearer to the middle at each start.
   ini = WWWritePrivateProfileInt('Options', 'Brightness', Options.Get_Brightness(), ini)
   ini = WWWritePrivateProfileInt('Options', 'Contrast', Options.Get_Contrast(), ini)
@@ -146,14 +140,20 @@ async function Options_Dialog(folder: PlayerFolder, movies: MoviesClass): Promis
     ...(mission ? [{ Value: 'briefing', Label: 'Briefing' }, { Value: 'restart', Label: 'Restart' }] as const : [{ Value: 'resign', Label: 'Give up' }] as const),
     { Value: 'quit', Label: 'Leave' },
   ]
+  // The speed is a rule of the game, so it changes by an order, and that is carried out when the game goes on.
+  let speed = Options.GameSpeed
   for (;;) {
-    const speed = Slider(SPEEDS - Options.GameSpeed, SPEEDS)
+    const speeds = Slider(SPEEDS - speed, SPEEDS)
     const scrolling = Slider(SCROLLS - Options.ScrollRate, SCROLLS)
     const answer = await Ask('Options', [
-      Labelled('Speed', speed), Labelled('Scrolling', scrolling), Full_Screen_Control(), ...Sound_Controls(), ...Visual_Controls(), Comfort_Controls(),
+      Labelled('Speed', speeds), Labelled('Scrolling', scrolling), Full_Screen_Control(), ...Sound_Controls(), ...Visual_Controls(), Comfort_Controls(),
     ], answers)
     Options.ScrollRate = SCROLLS - scrolling.valueAsNumber
-    await Set_Speed(SPEEDS - speed.valueAsNumber, folder)
+    if (SPEEDS - speeds.valueAsNumber !== speed) {
+      speed = SPEEDS - speeds.valueAsNumber
+      OutList.Add(EventClass_Int(EventClass_GAMESPEED, speed))
+    }
+    await Save_Settings(folder, speed)
     if (answer === 'resume') return
     if (answer === 'briefing') {
       const film = [G.BriefMovie, G.ActionMovie].find((name) => movies.Has(name))
