@@ -682,7 +682,7 @@ export class TextButtonClass extends ToggleClass {
   Set_Text_Char(text: string | null, resize = false): void {
     this.String = text
     this.Flag_To_Redraw()
-    if (resize && this.String) {
+    if (resize && this.String !== null) {
       this.Fit_Text(true, true)
     }
   }
