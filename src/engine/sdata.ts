@@ -19,17 +19,28 @@
 // Translated to TypeScript and changed: SDATA.CPP and its header.
 
 import {
-  ARMOR_NONE, HOUSE_NONE, ObjectTypeClass, Untranslated, type HouseClass, type ObjectClass,
+  G, ObjectTypeClass, Untranslated, Theaters, Cell_Coord, SmudgeClass,
+  ARMOR_NONE, HOUSE_NONE, MAP_CELL_W, REFRESH_EOL, RTTI_SMUDGETYPE, SMUDGE_BIB1, SMUDGE_BIB2, SMUDGE_BIB3, SMUDGE_COUNT, SMUDGE_CRATER1,
+  SMUDGE_CRATER2, SMUDGE_CRATER3, SMUDGE_CRATER4, SMUDGE_CRATER5, SMUDGE_CRATER6, SMUDGE_FIRST, SMUDGE_NONE, SMUDGE_SCORCH1, SMUDGE_SCORCH2,
+  SMUDGE_SCORCH3, SMUDGE_SCORCH4, SMUDGE_SCORCH5, SMUDGE_SCORCH6, TXT_BIB, TXT_CRATER, TXT_SCORCH,
+  type HouseClass, type ObjectClass,
 } from './all.ts'
+import { MixFileClass } from '../formats/mixfile.ts'
+
+/** One list for all types: the next call of Occupy_List writes over it. */
+const _occupy: number[] = new Array(4 * 4).fill(0)
 
 export class SmudgeTypeClass extends ObjectTypeClass {
   Type: number = 0 // SmudgeType, 1 byte
   FullName: number = 0
+  /** In cells. */
   Width: number = 0
   Height: number = 0
+  /** Whether a second crater can make it a bigger one. */
   IsCrater: boolean = false
+  /** Whether it is the piece of road in front of a building. */
   IsBib: boolean = false
-  static Pointers: (SmudgeTypeClass | null)[] = Array.from({ length: 15 }, () => null)
+  static Pointers: readonly SmudgeTypeClass[] = []
 
   constructor(smudge: number, ininame: string, fullname: number, width: number, height: number, isbib: boolean, iscrater: boolean) {
     super(false, false, false, true, false, false, true, true, fullname, ininame, ARMOR_NONE, 0)
@@ -40,54 +51,62 @@ export class SmudgeTypeClass extends ObjectTypeClass {
     this.Type = smudge
   }
 
-  // type.h:1949
   override What_Am_I(): number {
-    throw new Untranslated('SmudgeTypeClass::What_Am_I')
+    return RTTI_SMUDGETYPE
   }
 
-  // sdata.cpp:245
   static From_Name(name: string | null): number {
-    throw new Untranslated('SmudgeTypeClass::From_Name')
+    if (name !== null) {
+      for (let index = SMUDGE_FIRST; index < SMUDGE_COUNT; index++) {
+        if (SmudgeTypeClass.As_Reference(index).IniName.toLowerCase() === name.toLowerCase()) {
+          return index
+        }
+      }
+    }
+    return SMUDGE_NONE
   }
 
-  // type.h:1952
   static As_Reference(type: number): SmudgeTypeClass {
-    throw new Untranslated('SmudgeTypeClass::As_Reference')
+    return SmudgeTypeClass.Pointers[type]!
   }
 
-  // sdata.cpp:305
   static Init(theater: number): void {
-    throw new Untranslated('SmudgeTypeClass::Init')
+    if (theater !== G.LastTheater) {
+      for (let index = SMUDGE_FIRST; index < SMUDGE_COUNT; index++) {
+        const smudge = SmudgeTypeClass.As_Reference(index)
+
+        smudge.ImageData = MixFileClass.Retrieve(`${smudge.IniName}.${Theaters[theater]!.Suffix}`)
+      }
+    }
   }
 
-  // sdata.cpp:470
-  static override One_Time(): void {
-    throw new Untranslated('SmudgeTypeClass::One_Time')
-  }
+  static override One_Time(): void {}
 
-  // type.h:1955
-  static Prep_For_Add(): void {
-    throw new Untranslated('SmudgeTypeClass::Prep_For_Add')
-  }
-
-  // sdata.cpp:398
   override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
-    throw new Untranslated('SmudgeTypeClass::Create_And_Place')
+    if (SmudgeClass.New(this.Type, Cell_Coord(cell)) !== null) {
+      return true
+    }
+    return false
   }
 
-  // sdata.cpp:425
   override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
-    throw new Untranslated('SmudgeTypeClass::Create_One_Of')
+    return SmudgeClass.New(this.Type, -1)
   }
 
-  // sdata.cpp:275
   override Occupy_List(placement: boolean = false): readonly number[] | null {
-    throw new Untranslated('SmudgeTypeClass::Occupy_List')
+    let ptr = 0
+
+    for (let x = 0; x < this.Width; x++) {
+      for (let y = 0; y < this.Height; y++) {
+        _occupy[ptr++] = x + y * MAP_CELL_W
+      }
+    }
+    _occupy[ptr] = REFRESH_EOL
+    return _occupy
   }
 
-  // type.h:1960
   override Overlap_List(): readonly number[] | null {
-    throw new Untranslated('SmudgeTypeClass::Overlap_List')
+    return this.Occupy_List()
   }
 
   // sdata.cpp:446
@@ -95,3 +114,25 @@ export class SmudgeTypeClass extends ObjectTypeClass {
     throw new Untranslated('SmudgeTypeClass::Draw_It') // drawing
   }
 }
+
+// smudge, ininame, fullname, width, height, isbib, iscrater
+const Crater1 = new SmudgeTypeClass(SMUDGE_CRATER1, 'CR1', TXT_CRATER, 1, 1, false, true)
+const Crater2 = new SmudgeTypeClass(SMUDGE_CRATER2, 'CR2', TXT_CRATER, 1, 1, false, true)
+const Crater3 = new SmudgeTypeClass(SMUDGE_CRATER3, 'CR3', TXT_CRATER, 1, 1, false, true)
+const Crater4 = new SmudgeTypeClass(SMUDGE_CRATER4, 'CR4', TXT_CRATER, 1, 1, false, true)
+const Crater5 = new SmudgeTypeClass(SMUDGE_CRATER5, 'CR5', TXT_CRATER, 1, 1, false, true)
+const Crater6 = new SmudgeTypeClass(SMUDGE_CRATER6, 'CR6', TXT_CRATER, 1, 1, false, true)
+const Scorch1 = new SmudgeTypeClass(SMUDGE_SCORCH1, 'SC1', TXT_SCORCH, 1, 1, false, false)
+const Scorch2 = new SmudgeTypeClass(SMUDGE_SCORCH2, 'SC2', TXT_SCORCH, 1, 1, false, false)
+const Scorch3 = new SmudgeTypeClass(SMUDGE_SCORCH3, 'SC3', TXT_SCORCH, 1, 1, false, false)
+const Scorch4 = new SmudgeTypeClass(SMUDGE_SCORCH4, 'SC4', TXT_SCORCH, 1, 1, false, false)
+const Scorch5 = new SmudgeTypeClass(SMUDGE_SCORCH5, 'SC5', TXT_SCORCH, 1, 1, false, false)
+const Scorch6 = new SmudgeTypeClass(SMUDGE_SCORCH6, 'SC6', TXT_SCORCH, 1, 1, false, false)
+const Bibx1 = new SmudgeTypeClass(SMUDGE_BIB1, 'BIB1', TXT_BIB, 4, 2, true, false)
+const Bibx2 = new SmudgeTypeClass(SMUDGE_BIB2, 'BIB2', TXT_BIB, 3, 2, true, false)
+const Bibx3 = new SmudgeTypeClass(SMUDGE_BIB3, 'BIB3', TXT_BIB, 2, 2, true, false)
+
+/** By SmudgeType. */
+SmudgeTypeClass.Pointers = [
+  Crater1, Crater2, Crater3, Crater4, Crater5, Crater6, Scorch1, Scorch2, Scorch3, Scorch4, Scorch5, Scorch6, Bibx1, Bibx2, Bibx3,
+]
