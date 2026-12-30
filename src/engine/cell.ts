@@ -22,13 +22,13 @@ import {
   ANIM_ATOM_BLAST, ANIM_CRATE_DEVIATOR, ANIM_CRATE_DOLLAR, ANIM_CRATE_EARTH, ANIM_CRATE_EMPULSE, ANIM_CRATE_INVUN, ANIM_CRATE_MISSILE, ANIM_CRATE_STEALTH, ANIM_FBALL1, ANIM_ION_CANNON,
   ANIM_NAPALM3, AdjacentCell, AnimClass, As_Target_Cell, BuildingTypeClass, C_DOWN_LEFT, C_DOWN_RIGHT, C_LEFT, C_LEFT_DOWN, C_LEFT_UP, C_LEFT_UPDOWN, C_NONE, C_RIGHT, C_RIGHT_DOWN,
   C_RIGHT_UP, C_RIGHT_UPDOWN, C_UPDOWN_LEFT, C_UPDOWN_RIGHT, C_UP_LEFT, C_UP_RIGHT, CellTriggers, Cell_Coord, Coord_Add, Coord_Mid, Coord_Scatter, Coord_X, Coord_Y, CrateTimer, DisplayClass,
-  Distance, Explosion_Damage, FACING_COUNT, FACING_E, FACING_FIRST, FACING_N, FACING_NE, FACING_NONE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, G, GAME_INTERNET, GAME_NORMAL,
+  Distance, Explosion_Damage, FACING_COUNT, FACING_E, FACING_FIRST, FACING_N, FACING_NE, FACING_NONE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, FootClass, G, GAME_INTERNET, GAME_NORMAL,
   Ground, HOUSE_BAD, HOUSE_COUNT, HOUSE_FIRST, HOUSE_JP, HOUSE_NONE, HouseClass, INFANTRY_E1, INFANTRY_E2, INFANTRY_E3, INFANTRY_E4, INFANTRY_E5, INFANTRY_E7, INFANTRY_RAMBO,
   InfantryTypeClass, LAND_CLEAR, LAND_TIBERIUM, LAYER_GROUND, Logic, MAP_CELL_TOTAL, MARK_CHANGE, Map, OVERLAY_BARBWIRE_WALL, OVERLAY_BRICK_WALL, OVERLAY_CONCRETE, OVERLAY_CYCLONE_WALL,
   OVERLAY_NONE, OVERLAY_SANDBAG_WALL, OVERLAY_STEEL_CRATE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, ObjectClass, OverlayTypeClass, Pixel_To_Lepton, RTTI_AIRCRAFT, RTTI_BUILDING, RTTI_INFANTRY,
   RTTI_SPECIAL, RTTI_TERRAIN, RTTI_UNIT, Random_Pick, SMUDGE_NONE, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, STRUCTF_CONST, STRUCTF_REFINERY, STRUCT_POWER, STRUCT_REFINERY,
   SmudgeTypeClass, Special, StoppingCoordAbs, TBLACK, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, UNITF_HARVESTER, UNITF_MCV, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MCV,
-  UNIT_VICE, UnitClass, UnitTypeClass, UnitTypeClass_TIBERIUM_STEP, Untranslated, WARHEAD_FIRE, WARHEAD_HE, XY_Coord, type BuildingClass, type FootClass, type InfantryClass,
+  UNIT_VICE, UnitClass, UnitTypeClass, UnitTypeClass_TIBERIUM_STEP, Untranslated, WARHEAD_FIRE, WARHEAD_HE, XY_Coord, type BuildingClass, type InfantryClass,
   type TechnoClass, type TerrainClass, type TriggerClass,
 } from './all.ts'
 
@@ -197,10 +197,10 @@ export class CellClass {
 
     while (object !== null) {
       /*
-      **	EA's release does not ask for IsActive. There the destructors have taken the kind of a dead unit,
-      **	aircraft or soldier away (it is RTTI_OBJECT), so that it is not found either.
+      **	A deleted soldier, vehicle or aircraft has lost its kind in the original, and is not found.
+      **	A deleted building or tree still has its own.
       */
-      if (object.IsActive && object.What_Am_I() === rtti) {
+      if (object.What_Am_I() === rtti && (object.IsActive || !(object instanceof FootClass))) {
         return object
       }
       object = object.Next
@@ -844,9 +844,9 @@ export class CellClass {
     let object = this.Cell_Occupier()
     while (object !== null) {
       /*
-      **	Special check to make sure that friendly units never scatter.
+      **	Special check to make sure that friendly units never scatter. A deleted object does nothing.
       */
-      if (Special.IsScatter || (object.Is_Techno() && !(object as TechnoClass).House.IsHuman)) {
+      if (object.IsActive && (Special.IsScatter || (object.Is_Techno() && !(object as TechnoClass).House.IsHuman))) {
         object.Scatter(threat, forced)
       }
       object = object.Next
