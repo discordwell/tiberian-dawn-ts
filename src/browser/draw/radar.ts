@@ -249,8 +249,8 @@ RadarClass.prototype.Plot_Radar_Pixel = function (this: RadarClass, cell: number
 
   /*
   ** If we are zoomed in then calculate the pixel based off of the portion
-  ** of the map the radar is viewing. On a small map RadarX and RadarY can lie
-  ** beside it, below 0.
+  ** of the map the radar is viewing. Its corner has no sign, but can lie below 0
+  ** on a map that is smaller than the zoomed radar.
   */
   const { ZoomFactor } = this
   const x = this.RadX + this.RadOffX + this.BaseX + ((Cell_X(cell) - this.RadarX) | 0) * ZoomFactor
