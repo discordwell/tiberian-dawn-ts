@@ -10,15 +10,18 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import * as td from '../../src/engine/all.ts'
-import { Give_Order, Main_Loop, Open_Folder, Start_Mission } from '../../src/engine/index.ts'
 import { parseOrders } from '../format.ts'
 import { parseRun } from '../options.ts'
+import type { Engine } from '../port.ts'
 import { impossible } from '../possible.ts'
 import { Hands, type Mine } from './hands.ts'
 import { look } from './look.ts'
 import { nameOf, Player } from './player.ts'
 import { RandomPlayer } from './random.ts'
 import { WildPlayer } from './wild.ts'
+
+const index: string = '../../src/engine/index.ts'
+const { Give_Order, Main_Loop, Open_Folder, Start_Mission } = (await import(index)) as Engine
 
 const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, nothing: Player }
 
@@ -36,7 +39,7 @@ const given = parseOrders(text).filter((order) => order.tick < after)
 const written = text.split('\n').filter((line) => /^\d/.test(line))
 
 const { G } = td
-const hands = new Hands()
+const hands = new Hands(Give_Order)
 let left_out = 0
 let player = new Player(hands, 0)
 const names = (list: readonly Mine[]) => {

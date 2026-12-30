@@ -28,11 +28,37 @@ node judge/run.ts SCG01EA --ticks 500     # one
 node judge/run.ts SCB01EA --orders orders.txt
 node judge/run.ts --port gcc              # the original against another build of itself
 node judge/run.ts SCB01EA --port native --fault "77 draw"    # one random number too many, or "77 UNIT 0": one point of health less
+node judge/run.ts --player 7 --ticks 12000                # orders by chance: the player with seed 7 plays each mission in the port, then both get his orders
+node judge/run.ts --player 7 --plan wild --keep ../plays  # he does what players rarely do, and looks for what stops the game. His orders stay in this folder
+node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
 node judge/detail.ts SCB01EA 77           # what the original does in tick 77, function by function
 node judge/detail.ts SCB01EA 77 UNIT 1    # and only to this vehicle
 ```
 
 A run that crashes, stops early or cannot load is reported as `FAILED`, never as an agreement.
+
+## Players
+
+`plays/generate.ts` lets a player play a mission in the port and writes his orders into a file, which then runs in both. The players only do what a person can do in the original: they click
+on what the pointer finds (`mouse.ts`), use keys and the sidebar, and ask `possible.ts` before each order. Under the shroud they find nobody, only ground. How fast a hand is does not count.
+
+```sh
+node judge/plays/generate.ts SCG01EA -plan wild -player 7 -ticks 9000 -watch 1000 -out play.txt    # says every 1000 ticks how it goes
+node judge/plays/generate.ts SCG01EA -play play.txt -plan nothing -ticks 3000 -look all -out part.txt    # the map as text in tick 3000, and who is on it
+node judge/run.ts SCG01EA --orders play.txt --ticks 9000
+```
+
+| File | What |
+|---|---|
+| `mouse.ts` | Whom the player can select, and what a click on the field or on the radar map finds and orders |
+| `possible.ts` | Why nobody could give an order now. `port.ts -impossible FILE` asks it about each order of a play |
+| `plays/hands.ts` | The mouse and the keys of a player. Everything he does becomes a line of the file of orders |
+| `plays/player.ts` | What each player sees |
+| `plays/random.ts` | Does by chance whatever a player can do |
+| `plays/wild.ts` | Does what players rarely do, often several things to one object in one tick |
+| `plays/look.ts` | Shows the map as text |
+
+Not looked at: where the view stands. The original places reinforcements that come from the visible edge of the map by it, so here they always come as if the player had never scrolled.
 
 ## What both show
 

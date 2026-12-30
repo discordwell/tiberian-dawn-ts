@@ -2,7 +2,6 @@
 // (../mouse.ts) or an order of the sidebar or a key, and is written down as the lines of a file of orders.
 
 import * as td from '../../src/engine/all.ts'
-import { Give_Order } from '../../src/engine/index.ts'
 import { clicks, clicksOn, press, selectable, type Click } from '../mouse.ts'
 import { holding, impossible } from '../possible.ts'
 
@@ -43,6 +42,12 @@ export class Hands {
   readonly lines: string[] = []
   /** Whether a click to move also shows its mark on the ground. It is an animation of the game and takes a place in its heap. */
   marks = true
+  private readonly order: (type: string, values: readonly number[]) => void
+
+  /** `order` is Give_Order of src/engine/index.ts. */
+  constructor(order: (type: string, values: readonly number[]) => void) {
+    this.order = order
+  }
 
   /** Orders that still fit into this tick. */
   get room(): number {
@@ -60,7 +65,7 @@ export class Hands {
     if (impossible(type, values) !== null) return false
     const targets = /^(MEGAMISSION|IDLE|SCATTER|PRIMARY|REPAIR|SELL|SELECT)$/.test(type)
     this.write(`${type} ${values.map((value, i) => (targets && i !== 1 ? word(value) : value)).join(' ')}`.trim())
-    Give_Order(type, values)
+    this.order(type, values)
     return true
   }
 
