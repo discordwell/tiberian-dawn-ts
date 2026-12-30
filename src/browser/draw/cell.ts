@@ -19,24 +19,11 @@
 // Translated to TypeScript and changed: the drawing half of CELL.CPP.
 
 import {
-  CELL_BLIT_ONLY, CELL_DRAW_ONLY, CELL_PIXEL_H, CELL_PIXEL_W, CellClass, Frame, Ground, HouseClass, ICON_PIXEL_H, ICON_PIXEL_W, Map, OVERLAY_NONE,
-  OverlayTypeClass, SMUDGE_NONE, SmudgeTypeClass, TBLACK, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, WINDOW_TACTICAL,
+  CELL_BLIT_ONLY, CELL_DRAW_ONLY, CELL_PIXEL_H, CELL_PIXEL_W, CellClass, Frame, HouseClass, ICON_PIXEL_H, ICON_PIXEL_W, Map, OVERLAY_NONE,
+  OverlayTypeClass, SMUDGE_NONE, SmudgeTypeClass, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, WINDOW_TACTICAL,
 } from '../../engine/all.ts'
 import { TransIconset } from './display.ts'
 import { CC_Draw_Shape, LogicPage, Retrieve, SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_WIN_REL, UnitShadow } from './shared.ts'
-
-/** The color of the cell on the radar. */
-CellClass.prototype.Cell_Color = function (this: CellClass, override = false): number {
-  const object = this.Cell_Building()
-  if (object) {
-    return object.House!.Class!.Color
-  }
-
-  if (override) {
-    return TBLACK
-  }
-  return Ground[this.Land_Type()]!.Color
-}
 
 /** Draws the ground of a cell and what lies on it, but no objects. x and y count from the corner of the view. */
 CellClass.prototype.Draw_It = function (this: CellClass, x: number, y: number, draw_type = 0): void {
