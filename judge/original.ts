@@ -13,6 +13,7 @@ export const DATA = (process.env.TD_DATA ?? 'data').split(':').map((folder) => r
 /** What to run for a name: a variant of the original, the port, or any other command line. */
 export function program(name: string): string[] {
   if (name === 'port') return [process.execPath, resolve(import.meta.dirname, 'port.ts')]
+  if (name === 'player') return [process.execPath, resolve(import.meta.dirname, 'plays', 'generate.ts')]
   if (name.includes(' ') || name.includes('/')) return name.split(' ')
   const folder = join(BUILD, name)
   if (!existsSync(join(folder, 'td'))) throw new Error(`${folder}/td is missing: build it with tools/original/build.sh, and set TD_ORIGINAL`)

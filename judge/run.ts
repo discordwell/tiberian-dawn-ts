@@ -3,9 +3,12 @@
 //   node judge/run.ts                          every mission in the data
 //   node judge/run.ts SCG01EA SCB03EA          these
 //   node judge/run.ts judge/orders/SCG01EA-won.txt    a whole play: the first line of the file says which run it is and how it ends
-//   node judge/run.ts --plays                  every whole play in judge/orders whose mission is in the data
+//   node judge/run.ts --plays                  every whole play in judge/orders whose mission is in the data, and whether a person could have given its orders
 //     --ticks 5000 --seed 1 --difficulty 1     0 easy, 1 normal, 2 hard
 //     --orders file                            the orders of the player, for one mission (see parseOrders in format.ts)
+//     --player 7                               orders by chance: a player with this seed plays each mission in the port (judge/plays/random.ts)
+//     --plan wild                              and what the player is after: see judge/plays/generate.ts
+//     --keep folder                            where the orders of --player stay
 //     --port port                              what is judged: port, native64, gcc, pattern, sanitize, native, or a command line that takes the options of
 //                                              judge.cpp and writes a record
 //     --fault "77 draw"                        a fault to plant in what is judged (the original takes it, so with --port native): one draw too many,
@@ -30,6 +33,9 @@ const { values, positionals } = parseArgs({
     difficulty: { type: 'string', default: '1' },
     orders: { type: 'string' },
     plays: { type: 'boolean', default: false },
+    player: { type: 'string' },
+    plan: { type: 'string', default: 'chance' },
+    keep: { type: 'string' },
     port: { type: 'string', default: 'port' },
     fault: { type: 'string' },
     out: { type: 'string' },
@@ -56,6 +62,8 @@ export interface Results {
   ticks: string
   seed: string
   difficulty: string
+  /** The seed of the player who gave the orders, if there was one. */
+  player?: string
   missions: Record<string, MissionResult>
 }
 
@@ -70,6 +78,8 @@ if (!(jobs >= 1)) throw new Error(`--jobs ${values.jobs} is no number of jobs`)
 const folder = mkdtempSync(join(tmpdir(), `judge-run-${process.pid}-`))
 process.env.TMPDIR = folder // the runs make their folders in it, so that those of a run that crashed go with it
 const results: Record<string, MissionResult> = {}
+/** The plays that hold an order which no person could have given: see possible.ts. */
+const dishonest: string[] = []
 const started = performance.now()
 
 function plays(): string[] {
@@ -94,12 +104,23 @@ async function judge(name: string): Promise<void> {
 
 /** With `end`, the run has to be won or lost in its last tick. */
 async function judgeRun(name: string, mission: string, options: string[], end?: string): Promise<void> {
+  let trouble = ''
+  if (values.player) {
+    const file = resolve(values.keep ?? folder, `${mission}-${values.seed}-${values.plan}-${values.player}.txt`)
+    mkdirSync(dirname(file), { recursive: true })
+    const { error } = await run(program('player'), [mission, ...options, '-player', values.player, '-plan', values.plan, '-out', file])
+    if (error) trouble = `the port under a player: ${error}`
+    else if (!/^\d/m.test(bytes(file).toString())) trouble = 'the player gave no order'
+    options.push('-orders', file)
+  }
   const [ours, theirs] = [join(folder, `${name}.original`), join(folder, `${name}.port`)]
   const fault = values.fault ? ['-fault', ...values.fault.split(' ')] : []
+  // Those of a player who does things by chance are asked for as he gives them
+  const looked = end && values.port === 'port' ? join(folder, `${name}.impossible`) : null
   const longest = Math.max(600, Number(options[options.indexOf('-ticks') + 1]) / 100)
   const [outcome, outcomeToo] = await Promise.all([
     run(original, [mission, ...options, '-record', ours], longest),
-    run(port, [mission, ...options, ...fault, '-record', theirs], longest),
+    run(port, [mission, ...options, ...fault, ...(looked ? ['-impossible', looked] : []), '-record', theirs], longest),
   ])
   const record = bytes(ours)
   const result = compare(record, bytes(theirs))
@@ -108,12 +129,17 @@ async function judgeRun(name: string, mission: string, options: string[], end?: 
     if (!record.toString('latin1', last).includes(`\nevent ${end}\n`)) result.failure = `it is not ${end} in its last tick`
   }
   // A run that crashed is no agreement, whatever it wrote before
-  const error = outcome.error ? `the original: ${outcome.error}` : outcomeToo.error ? `the port: ${outcomeToo.error}` : ''
+  const error = trouble ? trouble : outcome.error ? `the original: ${outcome.error}` : outcomeToo.error ? `the port: ${outcomeToo.error}` : ''
   if (error && result.tick === null) result.failure = [error, result.failure].filter(Boolean).join('; ')
   rmSync(ours, { force: true })
   rmSync(theirs, { force: true })
 
   const lines = [report(name, result)]
+  const never = looked ? bytes(looked).toString().split('\n').filter(Boolean) : []
+  if (never.length > 0) {
+    dishonest.push(name)
+    lines.push(`    ${never.length} orders that nobody could give, the first in tick ${never[0]}`)
+  }
   const first = result.differences[0]
   let writer: string | undefined
   if (first && result.tick !== null && result.tick >= 0) {
@@ -173,13 +199,13 @@ const all = Object.values(results)
 const whole = all.filter((result) => result.field === null && result.failure === null).length
 console.log(
   `${whole} of ${names.length} ${names.every((name) => name.endsWith('.txt')) ? 'plays agree to their last tick' : `missions agree for all ${values.ticks} ticks`}, ${all.filter((result) => result.failure).length} failed, ` +
-    `${((performance.now() - started) / 1000).toFixed(0)} s`,
+    `${dishonest.length > 0 ? `${dishonest.length} hold orders that nobody could give (${dishonest.sort().join(' ')}), ` : ''}${((performance.now() - started) / 1000).toFixed(0)} s`,
 )
 if (values.out) {
   const sorted = Object.fromEntries(Object.keys(results).sort().map((name) => [name, results[name]!]))
   mkdirSync(dirname(resolve(values.out)), { recursive: true })
-  const { ticks, seed, difficulty } = values
-  const file: Results = { date: new Date().toISOString().slice(0, 10), ticks, seed, difficulty, missions: sorted }
+  const { ticks, seed, difficulty, player } = values
+  const file: Results = { date: new Date().toISOString().slice(0, 10), ticks, seed, difficulty, ...(player && { player }), missions: sorted }
   writeFileSync(values.out, `${JSON.stringify(file, null, 1)}\n`)
 }
-process.exitCode = names.length > 0 && whole === names.length ? 0 : 1
+process.exitCode = names.length > 0 && whole === names.length && dishonest.length === 0 ? 0 : 1

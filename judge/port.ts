@@ -1,8 +1,10 @@
 // Plays a mission in the port and writes its record. It is the other side of tools/original/judge.cpp and takes the same options:
 //
 //   node judge/port.ts SCG01EA -seed 1 -difficulty 1 -ticks 5000 [-orders file] -data folder -record file
+//
+// With -impossible FILE it writes there which orders no person could have given: see possible.ts.
 
-import { closeSync, openSync, writeSync } from 'node:fs'
+import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs'
 import { MAP_CELL_TOTAL, TARGET_MANTISSA } from '../src/engine/defines.ts'
 import { FIELDS, KINDS, RecordWriter, type Kind } from './format.ts'
 import { parseRun } from './options.ts'
@@ -73,8 +75,8 @@ export interface Engine {
   readonly Templates: Heap
 }
 
-const { run, data, rest } = parseRun(process.argv.slice(2), 'record')
-const { record = '/dev/null' } = rest
+const { run, data, rest } = parseRun(process.argv.slice(2), 'record', 'impossible')
+const { record = '/dev/null', impossible: report } = rest
 
 const index: string = '../src/engine/index.ts'
 const td = (await import(index)) as Engine
@@ -226,11 +228,18 @@ td.Open_Folder(data)
 td.Start_Mission(run.mission, run.seed, run.difficulty)
 const sprung = () => td.Sprung.splice(0).map((name) => `spring ${name}`)
 write(-1, sprung())
+const { impossible } = report === undefined ? {} : await import('./possible.ts')
+const never: string[] = []
 let next = 0
 for (let tick = 0; tick < run.ticks; tick++) {
   td.Main_Loop(
     () => {
-      for (; run.orders[next]?.tick === tick; next++) td.Give_Order(run.orders[next]!.type, run.orders[next]!.values)
+      for (; run.orders[next]?.tick === tick; next++) {
+        const { type, values } = run.orders[next]!
+        const why = impossible?.(type, values)
+        if (why) never.push(`${tick} ${type} ${values.join(' ')}: ${why}\n`)
+        td.Give_Order(type, values)
+      }
     },
     () => {
       const events = sprung()
@@ -247,3 +256,4 @@ for (let tick = 0; tick < run.ticks; tick++) {
 writer.end(run.ticks - 1)
 writeSync(file, text)
 closeSync(file)
+if (report !== undefined) writeFileSync(report, never.join(''))

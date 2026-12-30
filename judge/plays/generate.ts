@@ -1,0 +1,87 @@
+// Lets a player play a mission in the port and writes down his orders. It takes the options of judge/port.ts, and
+//
+//   node judge/plays/generate.ts SCG01EA -ticks 10000 -player 7 -out orders.txt
+//
+//   -plan chance|wild        what he is after (chance)
+//   -player n                his seed. -seed is the one of the game
+//   -watch n                 says every n ticks how it goes
+//   -play FILE -after n      gives the orders of this play again for the first n ticks, but none that no person could give. Then the player takes over
+//   -look "x y x y"          shows this part of the map at the end, or all of it with "all". -plan nothing leaves the orders of the file alone
+
+import { readFileSync, writeFileSync } from 'node:fs'
+import * as td from '../../src/engine/all.ts'
+import { Give_Order, Main_Loop, Open_Folder, Start_Mission } from '../../src/engine/index.ts'
+import { parseOrders } from '../format.ts'
+import { parseRun } from '../options.ts'
+import { impossible } from '../possible.ts'
+import { Hands, type Mine } from './hands.ts'
+import { look } from './look.ts'
+import { nameOf, Player } from './player.ts'
+import { RandomPlayer } from './random.ts'
+import { WildPlayer } from './wild.ts'
+
+const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, nothing: Player }
+
+const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'look')
+const { player: seed = '1', plan = 'chance', watch, out, look: box } = rest
+const Plan = PLANS[plan]
+if (out === undefined || Plan === undefined) throw new Error('where shall the orders go (-out), and which plan is it?')
+Open_Folder(data)
+Start_Mission(run.mission, run.seed, run.difficulty)
+
+const text = rest.play === undefined ? '' : readFileSync(rest.play, 'utf8')
+if (text !== '' && !text.startsWith(`# ${run.mission} -seed ${run.seed} -difficulty ${run.difficulty} `)) throw new Error(`that is another game: ${text.split('\n', 1)[0]}`)
+const after = Number(rest.after ?? (text === '' ? 0 : run.ticks))
+const given = parseOrders(text).filter((order) => order.tick < after)
+const written = text.split('\n').filter((line) => /^\d/.test(line))
+
+const { G } = td
+const hands = new Hands()
+let left_out = 0
+let player = new Player(hands, 0)
+const names = (list: readonly Mine[]) => {
+  const count = new Map<string, number>()
+  for (const object of list) count.set(nameOf(object), (count.get(nameOf(object)) ?? 0) + 1)
+  return [...count].map(([name, number]) => (number > 1 ? `${number} ${name}` : name)).join(' ')
+}
+let failure: unknown = null
+let end = ''
+let tick = 0
+try {
+  for (; tick < run.ticks && end === ''; tick++) {
+    if (tick === after) player = new Plan(hands, Number(seed), run.mission)
+    if (watch !== undefined && tick % Number(watch) === 0) {
+      console.log(`${tick}: money ${player.house.Available_Money()} power ${player.house.Power}/${player.house.Drain} men ${names(player.men)} base ${names(player.buildings)}`)
+      console.log(`    against ${names(player.foes)}`)
+    }
+    Main_Loop(
+      () => {
+        for (; given[0]?.tick === tick; given.shift()) {
+          const line = written.shift()!
+          if (impossible(given[0].type, given[0].values) !== null) {
+            left_out++
+            continue
+          }
+          hands.lines.push(line)
+          Give_Order(given[0].type, given[0].values)
+        }
+        player.think()
+      },
+      () => {
+        if (!['chance', 'wild'].includes(plan)) end = G.PlayerWins ? 'won' : G.PlayerLoses ? 'lost' : ''
+        G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
+      },
+    )
+  }
+} catch (error) {
+  // The orders up to here still lead both sides to the place
+  failure = error
+}
+const line = `${run.mission} -seed ${run.seed} -difficulty ${run.difficulty} -ticks ${tick}${end && ` ${end}`}`
+writeFileSync(out, [`# ${line}`, ...hands.lines, ''].join('\n'))
+console.log(line, `${hands.lines.length} orders${left_out ? `, ${left_out} left out that nobody could give` : ''}`)
+if (box !== undefined) look(player, box === 'all' ? [] : box.split(' ').map(Number))
+if (failure !== null) {
+  console.error(`the port stopped at tick ${td.Frame}:`, failure)
+  process.exitCode = 1
+}
