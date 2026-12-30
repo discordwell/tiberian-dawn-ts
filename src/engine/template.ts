@@ -19,13 +19,28 @@
 // Translated to TypeScript and changed: TEMPLATE.CPP and its header.
 
 import {
-  ObjectClass, Templates, Untranslated, type ObjectTypeClass, type TemplateTypeClass,
+  KIND_TEMPLATE, MAP_CELL_W, MARK_DOWN, MARK_UP, RTTI_TEMPLATE, SHAPE_BUFFER_SIZE, TEMPLATE_CLEAR1, TEMPLATE_NONE,
+  Build_Target, Cell_Coord, Coord_Cell, G, Map, ObjectClass, Templates, TemplateTypeClass, Untranslated, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
+  type ObjectTypeClass,
 } from './all.ts'
+import { Get_Icon_Set_Map } from '../formats/iconset.ts'
 
+export const TemplateStatics = {
+  /** Set while a template that went onto the map is deleted, so that this does not lift it from the map again. */
+  noup: false,
+}
+
+/**
+ * Template objects function congruously to carpet on a floor. They have no depth, but merely control the icon to be rendered
+ * as the cell's bottom most layer.
+ */
 export class TemplateClass extends ObjectClass {
   Class: TemplateTypeClass = null!
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Templates.Avail() first. */
+  /**
+   * C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Templates.Avail() first.
+   * A template that went onto the map has been deleted again, and is returned all the same.
+   */
   static New(type: number, pos: number = -1): TemplateClass | null {
     const object = Templates.Allocate()
     if (object === null) return null
@@ -34,14 +49,17 @@ export class TemplateClass extends ObjectClass {
     return object
   }
 
-  // template.cpp:405
   Construct_Template(type: number, pos: number = -1): void {
-    throw new Untranslated('TemplateClass::TemplateClass')
+    this.Construct_Object()
+    this.Class = TemplateTypeClass.As_Reference(type)
+    if (pos !== -1) {
+      this.Unlimbo(Cell_Coord(pos))
+    }
   }
 
-  // template.h:61
   Destruct_Template(): void {
-    throw new Untranslated('TemplateClass::~TemplateClass')
+    if (G.GameActive) this.Limbo()
+    this.Destruct_Object()
   }
 
   /** C++ delete. */
@@ -51,48 +69,106 @@ export class TemplateClass extends ObjectClass {
     Templates.Free(this)
   }
 
-  // template.h:63
   override What_Am_I(): number {
-    throw new Untranslated('TemplateClass::What_Am_I')
+    return RTTI_TEMPLATE
   }
 
-  // template.cpp:239
   static override Init(): void {
-    throw new Untranslated('TemplateClass::Init')
+    Templates.Free_All()
   }
 
-  // template.h:70
   override Class_Of(): ObjectTypeClass {
-    throw new Untranslated('TemplateClass::Class_Of')
+    return this.Class
   }
 
-  // template.h:71
-  Icon_Number(cell: number): number {
-    throw new Untranslated('TemplateClass::Icon_Number')
-  }
-
-  // template.h:81
   override Draw_It(arg0: number, arg1: number, arg2: number): void {
     throw new Untranslated('TemplateClass::Draw_It') // drawing
   }
 
-  // template.cpp:268
   override Mark(mark: number): boolean {
-    throw new Untranslated('TemplateClass::Mark')
+    const iset = this.Class.Get_Image_Data()
+    if (iset !== null && super.Mark(mark)) {
+      const map = Get_Icon_Set_Map(iset)
+
+      for (let y = 0; y < this.Class.Height; y++) {
+        for (let x = 0; x < this.Class.Width; x++) {
+          const cell = ((Coord_Cell(this.Coord) + y * MAP_CELL_W + x) << 16) >> 16
+          if (Map.In_Radar(cell)) {
+            const cellptr = Map.Cell(cell)
+            const number = y * this.Class.Width + x
+
+            /*
+            **	Determine if this logical icon actually maps to a real icon. If no real
+            **	icon is associated with this logical position, then don't do any action
+            **	since none is required.
+            */
+            const real = map[number] !== 0xFF
+
+            if (real) {
+              /*
+              **	Lift the terrain object from the map.
+              */
+              if (mark === MARK_UP && !TemplateStatics.noup) {
+                if (cellptr.TType === this.Class.Type && cellptr.TIcon === number) {
+                  cellptr.TType = TEMPLATE_NONE
+                  cellptr.TIcon = 0
+                }
+              }
+
+              /*
+              **	Place the terrain object down.
+              */
+              if (mark === MARK_DOWN) {
+                if (this.Class.Type === TEMPLATE_CLEAR1) {
+                  cellptr.TType = TEMPLATE_NONE
+                  cellptr.TIcon = 0
+                } else {
+                  cellptr.TType = this.Class.Type
+                  cellptr.TIcon = number & 0xFF
+                }
+              }
+
+              cellptr.Redraw_Objects()
+              cellptr.Recalc_Attributes()
+            }
+          }
+        }
+      }
+
+      /*
+      **	When marking this template down onto the map, the map template numbers are update
+      **	but the template is removed from existence. Make sure that the deletion of the
+      **	template object doesn't also lift the template numbers up from the map.
+      */
+      if (mark === MARK_DOWN) {
+        TemplateStatics.noup = true
+        this.Delete()
+        TemplateStatics.noup = false
+      }
+      return true
+    }
+    return false
   }
 
-  // template.cpp:217
   override As_Target(): number {
-    throw new Untranslated('TemplateClass::As_Target')
+    return Build_Target(KIND_TEMPLATE, Templates.ID(this))
   }
 
-  // template.cpp:108
-  static Read_INI(buffer: string | null): void {
-    throw new Untranslated('TemplateClass::Read_INI')
+  static Read_INI(buffer: string): void {
+    const len = buffer.length + 2
+    let buf = ''
+
+    for (const entry of WWGetPrivateProfileEntries(TemplateClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
+      const cell = (atoi(entry) << 16) >> 16
+      buf = WWGetPrivateProfileString(TemplateClass.INI_Name(), entry, null, 127, buffer) ?? buf
+      const temp = TemplateTypeClass.From_Name(/[^,\r\n]+/.exec(buf)?.[0] ?? null)
+      if (temp !== TEMPLATE_NONE) {
+        TemplateClass.New(temp, cell)
+      }
+    }
   }
 
-  // template.h:98
-  static INI_Name(): string | null {
-    throw new Untranslated('TemplateClass::INI_Name')
+  static INI_Name(): string {
+    return 'TEMPLATE'
   }
 }
