@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: TYPE.CPP and its header.
 
 import {
-  WEAPON_NONE, Weapons, HOUSE_NONE, Untranslated, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
+  G, GAME_NORMAL, HOUSEF_GOOD, HOUSE_NONE, RTTI_BUILDINGTYPE, RTTI_UNITTYPE, Special, Untranslated, WEAPON_NONE, Weapons, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 
 export class AbstractTypeClass {
@@ -181,7 +181,7 @@ export class TechnoTypeClass extends ObjectTypeClass {
 
   constructor(name: number, ininame: string, level: number, pre: number, is_leader: boolean, is_scanner: boolean, is_nominal: boolean, is_transporter: boolean, is_flammable: boolean, is_crushable: boolean, is_stealthy: boolean, is_selectable: boolean, is_legal_target: boolean, is_insignificant: boolean, is_immune: boolean, is_theater: boolean, is_twoshooter: boolean, is_turret_equipped: boolean, is_repairable: boolean, is_buildable: boolean, is_crew: boolean, ammo: number, strength: number, maxspeed: number, sightrange: number, cost: number, scenario: number, risk: number, reward: number, ownable: number, primary: number, secondary: number, armor: number) {
     super(true, is_flammable, is_crushable, is_stealthy, is_selectable, is_legal_target, is_insignificant, is_immune, name, ininame, armor, strength)
-    this.Level = level
+    this.Level = level & 0xFF
     this.Pre = pre
     this.MaxAmmo = ammo
     this.MaxSpeed = maxspeed
@@ -199,9 +199,9 @@ export class TechnoTypeClass extends ObjectTypeClass {
     this.IsRepairable = is_repairable
     this.IsTurretEquipped = is_turret_equipped
     this.IsNominal = is_nominal
-    this.Ownable = ownable
+    this.Ownable = ownable & 0xFFFF
     this.Reward = reward
-    this.Scenario = scenario
+    this.Scenario = scenario & 0xFF
     this.SightRange = sightrange
     /*
     **	The table's risk is not used: it follows from the primary weapon.
@@ -212,43 +212,67 @@ export class TechnoTypeClass extends ObjectTypeClass {
     }
   }
 
-  // techno.cpp:247
+  /** What the object costs without what comes with it for free: a refinery without its harvester. */
   Raw_Cost(): number {
-    throw new Untranslated('TechnoTypeClass::Raw_Cost')
+    return this.Cost
   }
 
-  // techno.cpp:2627
   Max_Passengers(): number {
-    throw new Untranslated('TechnoTypeClass::Max_Passengers')
+    if (this.IsTransporter) {
+      return 5
+    }
+    return 0
   }
 
-  // techno.cpp:376
+  /** What one step of a repair costs. */
   Repair_Cost(): number {
-    throw new Untranslated('TechnoTypeClass::Repair_Cost')
+    return 0
   }
 
-  // techno.cpp:398
+  /** The strength that one step of a repair gives back. */
   Repair_Step(): number {
-    throw new Untranslated('TechnoTypeClass::Repair_Step')
+    return 0
   }
 
-  // techno.cpp:354
+  /** The picture of the sidebar, or null for what cannot be built. */
   override Get_Cameo_Data(): Uint8Array | null {
-    throw new Untranslated('TechnoTypeClass::Get_Cameo_Data')
+    return this.CameoData
   }
 
-  // techno.cpp:332
   override Cost_Of(): number {
-    throw new Untranslated('TechnoTypeClass::Cost_Of')
+    return this.Cost
   }
 
-  // techno.cpp:290
+  /** In ticks. It follows from the cost. */
   override Time_To_Build(house: number): number {
-    throw new Untranslated('TechnoTypeClass::Time_To_Build')
+    let cost = this.Raw_Cost()
+
+    /*
+    **	For computer controlled buildings, slow down production on
+    **	cheaper buildings.
+    */
+    if (
+      !Special.IsDifficult &&
+      G.GameToPlay === GAME_NORMAL &&
+      this.What_Am_I() === RTTI_BUILDINGTYPE &&
+      G.PlayerPtr!.Class.House !== house
+    ) {
+      cost = ((cost + (Special.IsEasy ? 4000 : 2000)) / 2) | 0
+    }
+
+    /*
+    **	Fudge factor, so that Nod builds a bit faster if the object must be delivered to
+    **	an airfield.
+    */
+    if (this.What_Am_I() === RTTI_UNITTYPE && !(this.Ownable & HOUSEF_GOOD)) {
+      return cost - ((cost / 4) | 0)
+    }
+
+    return cost
   }
 
-  // techno.cpp:268
+  /** The houses that may own this type, one bit for each. */
   override Get_Ownable(): number {
-    throw new Untranslated('TechnoTypeClass::Get_Ownable')
+    return this.Ownable
   }
 }
