@@ -39,21 +39,6 @@ static void Fail(char const *why, char const *what)
 	exit(3);
 }
 
-// Nobody is there. The window gets its focus, and the pointer stands on the middle of the map. With somebody at the mouse the clock does not go on each time
-// the game asks for events, but only when it waits for it, or in Picture_Wait().
-static int Nobody(SDL_Event *event)
-{
-	static int _asked = 0;
-	if (++_asked > 2) return(0);
-	event->type = _asked == 1 ? SDL_WINDOWEVENT : SDL_MOUSEMOTION;
-	if (_asked == 1) event->window.event = SDL_WINDOWEVENT_FOCUS_GAINED;
-	else {
-		event->motion.x = 240;
-		event->motion.y = 200;
-	}
-	return(1);
-}
-
 void Picture_Command_Line(int &argc, char *argv[])
 {
 	int kept = 1;
@@ -70,7 +55,6 @@ void Picture_Command_Line(int &argc, char *argv[])
 	}
 	argc = kept;
 	if (Every < 1) Fail("-every", "is a number from 1 on");
-	Stub_Player().Next = Nobody;
 }
 
 void Picture_Write(void)
@@ -89,12 +73,6 @@ void Picture_Write(void)
 	fwrite(CurrentPalette, 768, 1, Pages);
 	fwrite(_page, sizeof(_page), 1, Pages);
 	fflush(Pages);
-}
-
-void Picture_Wait(void)
-{
-	for (int step = 0; step < Options.GameSpeed || step < 1; step++) Stub_Tick();
-	Stub_Player().waits = 0;
 }
 
 

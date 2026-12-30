@@ -11,6 +11,19 @@ index 7e3cdd9..5cf5502 100644
  }
  #endif
 \ No newline at end of file
+diff --git a/SDLLIB/keyboard.cpp b/SDLLIB/keyboard.cpp
+index 331f47d..e84134d 100644
+--- a/SDLLIB/keyboard.cpp
++++ b/SDLLIB/keyboard.cpp
+@@ -118,7 +118,7 @@ int WWKeyboardClass::Down(int key)
+             case KN_LSHIFT:
+                 return keymod & KMOD_SHIFT;
+             case KN_LCTRL:
+-                return keymod & KMOD_SHIFT;
++                return keymod & KMOD_CTRL;	// the port to SDL asked for the shift key
+             case KN_LALT:
+                 return keymod & KMOD_ALT;
+         }
 diff --git a/SDLLIB/misc.cpp b/SDLLIB/misc.cpp
 index b8cfd77..3528a94 100644
 --- a/SDLLIB/misc.cpp
@@ -406,7 +419,7 @@ index 0156d1c..7cdc3e0 100644
  		}
  	}
 diff --git a/TD/conquer.cpp b/TD/conquer.cpp
-index 3a4c1d1..d2eb35d 100644
+index 3a4c1d1..c53a68d 100644
 --- a/TD/conquer.cpp
 +++ b/TD/conquer.cpp
 @@ -74,6 +74,7 @@
@@ -417,15 +430,27 @@ index 3a4c1d1..d2eb35d 100644
  
  #define SHAPE_TRANS		0x40
  
-@@ -1427,6 +1428,7 @@ static void Sync_Delay(void)
+@@ -1427,9 +1428,11 @@ static void Sync_Delay(void)
  	**	This accumulates into a running histogram of performance.
  	*/
  	SpareTicks += FrameTimer.Time();
-+	FrameTimer.Set(0);		// no waiting here
++	if (!Judge_Waits()) FrameTimer.Set(0);
  	while (FrameTimer.Time()) {
  		Color_Cycle();
  		Call_Back();
-@@ -1536,6 +1538,8 @@ bool Main_Loop()
++		Judge_Step();
+ 
+ 		if (SpecialDialog == SDLG_NONE) {
+ 			WWMouse->Erase_Mouse(&HidPage, TRUE);
+@@ -1440,6 +1443,7 @@ static void Sync_Delay(void)
+ 			if (input) {
+ 				Keyboard_Process(input);
+ 			}
++			Judge_Input();
+ 			Map.Render();
+ 		}
+ 	}
+@@ -1536,6 +1540,8 @@ bool Main_Loop()
  		FrameTimer.Set(Options.GameSpeed);
  	}
  
@@ -434,7 +459,15 @@ index 3a4c1d1..d2eb35d 100644
  	/*
  	**	Update the display, unless we're inside a dialog.
  	*/
-@@ -1600,6 +1604,8 @@ bool Main_Loop()
+@@ -1547,6 +1553,7 @@ bool Main_Loop()
+ 			if (input) {
+ 				Keyboard_Process(input);
+ 			}
++			Judge_Input();
+ //			HidPage.Lock();
+ 			Map.Render();
+ //			HidPage.Unlock();
+@@ -1600,6 +1607,8 @@ bool Main_Loop()
  	*/
  	Queue_AI();
  
@@ -443,7 +476,7 @@ index 3a4c1d1..d2eb35d 100644
  // Heap_Dump_Check( "After Queue_AI" );
  
  	/*
-@@ -2318,6 +2324,8 @@ extern void Suspend_Audio_Thread(void);
+@@ -2318,6 +2327,8 @@ extern void Suspend_Audio_Thread(void);
  extern void Resume_Audio_Thread(void);
  void Play_Movie(char const * name, ThemeType theme, bool clrscrn)
  {

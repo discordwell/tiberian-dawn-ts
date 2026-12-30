@@ -86,7 +86,7 @@ index e34fb65..d41bc77 100644
  {
      printf("%s\n", __func__);
 diff --git a/SDLLIB/misc.cpp b/SDLLIB/misc.cpp
-index 838e762..8c63dc1 100644
+index 3528a94..df630e6 100644
 --- a/SDLLIB/misc.cpp
 +++ b/SDLLIB/misc.cpp
 @@ -31,12 +31,15 @@ void Wait_Blit(void)
@@ -105,7 +105,7 @@ index 838e762..8c63dc1 100644
  void *Build_Fading_Table(void const *palette, void *dest, long int color, long int frac)
  {
      unsigned matchvalue;
-@@ -168,6 +171,8 @@ int Confine_Rect(int *x, int *y, int dw, int dh, int width, int height)
+@@ -162,6 +165,8 @@ int Confine_Rect(int *x, int *y, int dw, int dh, int width, int height)
      return ret;
  }
  
@@ -157,7 +157,7 @@ index a052f40..94a2769 100644
  if(EMSCRIPTEN)
  	set_target_properties(tdsdl PROPERTIES
 diff --git a/TD/conquer.cpp b/TD/conquer.cpp
-index d2eb35d..f3acf69 100644
+index c53a68d..8507bb9 100644
 --- a/TD/conquer.cpp
 +++ b/TD/conquer.cpp
 @@ -75,6 +75,7 @@
@@ -168,15 +168,7 @@ index d2eb35d..f3acf69 100644
  
  #define SHAPE_TRANS		0x40
  
-@@ -1429,6 +1430,7 @@ static void Sync_Delay(void)
- 	*/
- 	SpareTicks += FrameTimer.Time();
- 	FrameTimer.Set(0);		// no waiting here
-+	Picture_Wait();
- 	while (FrameTimer.Time()) {
- 		Color_Cycle();
- 		Call_Back();
-@@ -1557,6 +1559,8 @@ bool Main_Loop()
+@@ -1560,6 +1561,8 @@ bool Main_Loop()
  		}
  	}
  
@@ -186,10 +178,10 @@ index d2eb35d..f3acf69 100644
  	** Save map's position & selected objects, if we're recording the game.
  	*/
 diff --git a/TD/externs.h b/TD/externs.h
-index 194a2bd..05048b8 100644
+index aae2b21..15bdf58 100644
 --- a/TD/externs.h
 +++ b/TD/externs.h
-@@ -381,7 +381,7 @@ extern int In_Debugger;
+@@ -388,7 +388,7 @@ extern int In_Debugger;
  extern WWMouseClass	*WWMouse;
  extern HANDLE hInstance;
  extern int AllDone;
@@ -198,7 +190,7 @@ index 194a2bd..05048b8 100644
  extern int Get_CD_Index (int cd_drive, int timeout);
  void Memory_Error_Handler(void);
  extern bool GameStatisticsPacketSent;
-@@ -392,7 +392,7 @@ extern void *PacketLater;
+@@ -399,7 +399,7 @@ extern void *PacketLater;
  void Load_Title_Screen(char const *name, GraphicViewPortClass *video_page, unsigned char *palette);
  
  extern "C"{
@@ -208,7 +200,7 @@ index 194a2bd..05048b8 100644
  
  extern void Reset_Theater_Shapes(void);
 diff --git a/TD/globals.cpp b/TD/globals.cpp
-index 296bf67..b6256ba 100644
+index a54417d..48deab1 100644
 --- a/TD/globals.cpp
 +++ b/TD/globals.cpp
 @@ -1033,7 +1033,7 @@ HANDLE hInstance;

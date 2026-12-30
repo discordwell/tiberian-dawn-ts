@@ -31,6 +31,7 @@ node judge/run.ts --out judge/results/port.json && node judge/table.ts    # the 
 node judge/run.ts SCB01EA --port native --fault "77 draw"    # one random number too many, or "77 UNIT 0": one point of health less
 node judge/run.ts --player 7 --ticks 12000                # orders by chance: the player with seed 7 plays each mission in the port, then both get his orders
 node judge/run.ts --player 7 --plan wild --keep ../plays  # he does what players rarely do, and looks for what stops the game. His orders stay in this folder
+node judge/run.ts --clicker 7 --ticks 2000                # a player with mouse and keyboard: what each click orders, selects and scrolls has to be the same too
 node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
 node judge/detail.ts SCB01EA 77           # what the original does in tick 77, function by function
 node judge/detail.ts SCB01EA 77 UNIT 1    # and only to this vehicle
@@ -58,8 +59,11 @@ node judge/run.ts SCG01EA --orders play.txt --ticks 9000
 | `plays/random.ts` | Does by chance whatever a player can do |
 | `plays/wild.ts` | Does what players rarely do, often several things to one object in one tick |
 | `plays/look.ts` | Shows the map as text |
+| `plays/clicker.ts` | Moves the mouse, clicks and presses keys by chance, mostly where something is: units, sidebar, radar, the edge of the screen. `-clicks` plays the file in both |
+| `clicks-port.ts` | What `port.ts` loads for `-clicks` |
 
-Not looked at: where the view stands. The original places reinforcements that come from the visible edge of the map by it, so here they always come as if the player had never scrolled.
+A file of orders does not say where the view stands. The original places reinforcements that come from the visible edge of the map by it, so with orders they always come as if the player
+had never scrolled. With `--clicker` he does.
 
 ## What both show
 
@@ -70,6 +74,7 @@ git clone https://github.com/electronicarts/CnC_Tiberian_Dawn ../release
 tools/original/build.sh ../original-source build/original picture ../release
 node judge/picture.ts                                    # every mission, the first 1000 ticks
 node judge/picture.ts SCG01EA --ticks 5000 --save ../pages
+node judge/picture.ts --player 7 --clicker 7             # with orders and clicks by chance
 node judge/picture.ts --port picture                     # the original against itself
 ```
 
@@ -84,10 +89,12 @@ The variant `picture` plays the same game: `node judge/run.ts --port picture` ho
   lines, rectangles, copies, scaling, icons, text, the frames of shapes, the tables for fading, and the doubling of pictures.
 - Unpacked frames are kept, as on any PC with more than 16 MB.
 - Palettes fade as in the library (`WIN32LIB/PALETTE/PALETTE.CPP`).
-- Nobody waits in it for the clock. Each tick lasts as many sixtieths of a second as the player's setting for the speed says, 4 if nobody changed it, and the colors that move go by that.
 - A cloaked unit shows what lies beside it or on the line below. On the last line of the screen the original reads behind its page. Here that is always black.
 
-The page is taken when `Map.Render` is done. The pointer is not in it, since the port to SDL gives it to the system.
+`picture.ts` always gives both sides somebody at the mouse, even if he does nothing. Then a tick lasts as many sixtieths of a second as the player's setting for the speed says, 4 if nobody
+changed it, and the original goes on asking for clicks and drawing in each of them. The colors that move, the texts that go away and the help beside the pointer go by that clock.
+
+The page is taken once in each tick, when `Map.Render` is done. The pointer is not in it, since the port to SDL gives it to the system.
 
 `src/browser` has the same drawing in TypeScript. This holds each of its functions against the assembly, with calls and pages made by chance:
 
@@ -114,6 +121,7 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - **`Base_Is_Attacked`** compares with the number behind the end of a list of 6. For vehicles that is the loop's own counter. For soldiers it is chance, and here the comparison fails.
 - **Waypoints that are none.** The teams of `SCG07EA` and `SCB04EA` go to the waypoints -14 to -16. In the program they are the ends of the lists of triggers in front, 10, 0 and 0. The plane that
   brings a vehicle takes the number of the airstrip for a waypoint, and finds the table of colours of the last film. Without films that is 0.
+- **The control key.** The port to SDL asked for the shift key in its place, so nobody could force a shot.
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
 - The byte in front of an empty path is 0. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 

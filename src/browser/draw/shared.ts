@@ -24,7 +24,7 @@
 import {
   BLACK, BLUE, BOXSTYLE_GREEN_BORDER, BOXSTYLE_GREEN_BOX, CC_GREEN_BKGD, DKGREY, Frame, GScreenClass, LTBLUE, LTCYAN, LTGREY, TBLACK, TPF_3POINT, TPF_6POINT, TPF_6PT_GRAD, TPF_8POINT,
   TPF_BRIGHT_COLOR, TPF_CENTER, TPF_DROPSHADOW, TPF_FULLSHADOW, TPF_GREEN12, TPF_GREEN12_GRAD, TPF_LED, TPF_LIGHTSHADOW, TPF_MAP, TPF_MEDIUM_COLOR, TPF_NOSHADOW, TPF_RIGHT,
-  TPF_USE_GRAD_PAL, TPF_VCR, TXT_NONE, WHITE, WINDOW_MAIN, Text_String,
+  TPF_USE_GRAD_PAL, TPF_VCR, TXT_NONE, WHITE, WINDOW_MAIN, Load_Alloc_Data, Text_String,
 } from '../../engine/all.ts'
 import { Build_Frame, Get_Build_Frame_Height, Get_Build_Frame_Width } from '../../formats/keyframe.ts'
 import { MixFileClass } from '../../formats/mixfile.ts'
@@ -81,17 +81,18 @@ export const Retrieve = (name: string): Uint8Array | null => MixFileClass.Retrie
 export const Hires_Retrieve = (name: string): Uint8Array | null => Retrieve(`H${name}`)
 
 function Init_Fonts(): void {
-  Green12FontPtr = Retrieve('12GREEN.FNT')
-  Green12GradFontPtr = Retrieve('12GRNGRD.FNT')
-  MapFontPtr = Retrieve('8FAT.FNT')
+  // Some of them lie in UPDATE.MIX, which is not cached, so Retrieve does not find them
+  Green12FontPtr = Load_Alloc_Data('12GREEN.FNT')
+  Green12GradFontPtr = Load_Alloc_Data('12GRNGRD.FNT')
+  MapFontPtr = Load_Alloc_Data('8FAT.FNT')
   Font8Ptr = Retrieve('8POINT.FNT')
   Set_Font(Font8Ptr)
   Font3Ptr = Retrieve('3POINT.FNT')
-  Font6Ptr = Retrieve('6POINT.FNT')
-  ScoreFontPtr = Retrieve('12GRNGRD.FNT')
+  Font6Ptr = Load_Alloc_Data('6POINT.FNT')
+  ScoreFontPtr = Load_Alloc_Data('12GRNGRD.FNT')
   FontLEDPtr = Retrieve('LED.FNT')
   VCRFontPtr = Retrieve('VCR.FNT')
-  GradFont6Ptr = Retrieve('GRAD6FNT.FNT')
+  GradFont6Ptr = Load_Alloc_Data('GRAD6FNT.FNT')
 }
 
 // Init_Game does this before Map.One_Time. The classes of the map come behind this one, and may use the fonts.

@@ -8,7 +8,10 @@
 //     --orders file                            the orders of the player, for one mission (see parseOrders in format.ts)
 //     --player 7                               orders by chance: a player with this seed plays each mission in the port (judge/plays/random.ts)
 //     --plan wild                              and what the player is after: see judge/plays/generate.ts
-//     --keep folder                            where the orders of --player stay
+//     --clicks file                            the player's mouse and keyboard, for one mission: see -clicks in tools/original/judge.cpp. The two must also order,
+//                                              select and scroll the same
+//     --clicker 7                              clicks by chance: a player with this seed (judge/plays/clicker.ts)
+//     --keep folder                            where the orders of --player and the clicks of --clicker stay
 //     --port port                              what is judged: port, native64, gcc, pattern, sanitize, native, or a command line that takes the options of
 //                                              judge.cpp and writes a record
 //     --fault "77 draw"                        a fault to plant in what is judged (the original takes it, so with --port native): one draw too many,
@@ -35,6 +38,8 @@ const { values, positionals } = parseArgs({
     plays: { type: 'boolean', default: false },
     player: { type: 'string' },
     plan: { type: 'string', default: 'chance' },
+    clicks: { type: 'string' },
+    clicker: { type: 'string' },
     keep: { type: 'string' },
     port: { type: 'string', default: 'port' },
     fault: { type: 'string' },
@@ -82,6 +87,14 @@ const results: Record<string, MissionResult> = {}
 const dishonest: string[] = []
 const started = performance.now()
 
+/** Where what came of the clicks differs, or empty. */
+function apart(files: readonly [string, string]): string {
+  const [original, port] = files.map((file) => bytes(file).toString().split('\n')) as [string[], string[]]
+  if (original.length < 3) return 'no click did anything'
+  const at = original.findIndex((line, index) => line !== port[index])
+  return at === -1 && original.length === port.length ? '' : `a click does something else: ${original[at] ?? 'nothing'} in the original, ${port[at] ?? 'nothing'} in the port`
+}
+
 function plays(): string[] {
   const folder = join(import.meta.dirname, 'orders')
   const whole = readdirSync(folder).sort().map((name) => join(folder, name)).filter((path) => playOf(path)?.[3])
@@ -105,22 +118,26 @@ async function judge(name: string): Promise<void> {
 /** With `end`, the run has to be won or lost in its last tick. */
 async function judgeRun(name: string, mission: string, options: string[], end?: string): Promise<void> {
   let trouble = ''
-  if (values.player) {
-    const file = resolve(values.keep ?? folder, `${mission}-${values.seed}-${values.plan}-${values.player}.txt`)
+  const byChance = async (who: string, name: string, args: string[]): Promise<string> => {
+    const file = resolve(values.keep ?? folder, `${mission}-${values.seed}-${name}.txt`)
     mkdirSync(dirname(file), { recursive: true })
-    const { error } = await run(program('player'), [mission, ...options, '-player', values.player, '-plan', values.plan, '-out', file])
-    if (error) trouble = `the port under a player: ${error}`
-    else if (!/^\d/m.test(bytes(file).toString())) trouble = 'the player gave no order'
-    options.push('-orders', file)
+    const { error } = await run(program(who), [mission, ...options, ...args, '-out', file])
+    if (error) trouble = `the port under a ${who}: ${error}`
+    else if (!/^\d/m.test(bytes(file).toString())) trouble = `the ${who} did nothing`
+    return file
   }
+  if (values.player) options.push('-orders', await byChance('player', `${values.plan}-${values.player}`, ['-player', values.player, '-plan', values.plan]))
+  if (values.clicker) options.push('-clicks', await byChance('clicker', `clicks-${values.clicker}`, ['-player', values.clicker]))
+  else if (values.clicks) options.push('-clicks', resolve(values.clicks))
+  const given = options.includes('-clicks') ? ([join(folder, `${name}.given`), join(folder, `${name}.given.port`)] as const) : null
   const [ours, theirs] = [join(folder, `${name}.original`), join(folder, `${name}.port`)]
   const fault = values.fault ? ['-fault', ...values.fault.split(' ')] : []
   // Those of a player who does things by chance are asked for as he gives them
   const looked = end && values.port === 'port' ? join(folder, `${name}.impossible`) : null
   const longest = Math.max(600, Number(options[options.indexOf('-ticks') + 1]) / 100)
   const [outcome, outcomeToo] = await Promise.all([
-    run(original, [mission, ...options, '-record', ours], longest),
-    run(port, [mission, ...options, ...fault, ...(looked ? ['-impossible', looked] : []), '-record', theirs], longest),
+    run(original, [mission, ...options, ...(given ? ['-given', given[0]] : []), '-record', ours], longest),
+    run(port, [mission, ...options, ...fault, ...(given ? ['-given', given[1]] : []), ...(looked ? ['-impossible', looked] : []), '-record', theirs], longest),
   ])
   const record = bytes(ours)
   const result = compare(record, bytes(theirs))
@@ -129,7 +146,7 @@ async function judgeRun(name: string, mission: string, options: string[], end?: 
     if (!record.toString('latin1', last).includes(`\nevent ${end}\n`)) result.failure = `it is not ${end} in its last tick`
   }
   // A run that crashed is no agreement, whatever it wrote before
-  const error = trouble ? trouble : outcome.error ? `the original: ${outcome.error}` : outcomeToo.error ? `the port: ${outcomeToo.error}` : ''
+  const error = trouble ? trouble : outcome.error ? `the original: ${outcome.error}` : outcomeToo.error ? `the port: ${outcomeToo.error}` : given ? apart(given) : ''
   if (error && result.tick === null) result.failure = [error, result.failure].filter(Boolean).join('; ')
   rmSync(ours, { force: true })
   rmSync(theirs, { force: true })

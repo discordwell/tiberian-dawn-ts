@@ -3,6 +3,7 @@
 //   node judge/port.ts SCG01EA -seed 1 -difficulty 1 -ticks 5000 [-orders file] -data folder -record file
 //
 // With -impossible FILE it writes there which orders no person could have given: see possible.ts.
+// With -clicks it is played with mouse and keyboard: see clicks-port.ts. With -pages, -every or -pixel it also draws: see picture-port.ts.
 
 import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs'
 import { MAP_CELL_TOTAL, SDLG_NONE, TARGET_MANTISSA } from '../src/engine/defines.ts'
@@ -75,8 +76,8 @@ export interface Engine {
   readonly Templates: Heap
 }
 
-const { run, data, rest } = parseRun(process.argv.slice(2), 'record', 'impossible')
-const { record = '/dev/null', impossible: report } = rest
+const { run, data, rest } = parseRun(process.argv.slice(2), 'record', 'impossible', 'clicks', 'given', 'pages', 'every', 'pixel')
+const { record = '/dev/null', impossible: report, clicks, given, ...show } = rest
 
 const index: string = '../src/engine/index.ts'
 const td = (await import(index)) as Engine
@@ -224,8 +225,12 @@ function write(tick: number, events: string[]): void {
   text = ''
 }
 
+// The drawing is loaded only when somebody wants to see it
+const shown = Object.keys(show).length > 0 ? new (await import('./picture-port.ts')).Shown(show) : undefined
 td.Open_Folder(data)
 td.Start_Mission(run.mission, run.seed, run.difficulty)
+shown?.start()
+const player = clicks === undefined ? undefined : new (await import('./clicks-port.ts')).Clicks(clicks, given)
 const sprung = () => td.Sprung.splice(0).map((name) => `spring ${name}`)
 write(-1, sprung())
 const { impossible } = report === undefined ? {} : await import('./possible.ts')
@@ -234,6 +239,8 @@ let next = 0
 for (let tick = 0; tick < run.ticks; tick++) {
   td.Main_Loop(
     () => {
+      player?.begin()
+      shown?.begin(tick)
       for (; run.orders[next]?.tick === tick; next++) {
         const { type, values } = run.orders[next]!
         const why = impossible?.(type, values)
@@ -242,6 +249,9 @@ for (let tick = 0; tick < run.ticks; tick++) {
       }
     },
     () => {
+      player?.tick()
+      shown?.behind()
+      td.G.SpecialDialog = 0 // the options, which nobody can close
       const events = sprung()
       if (td.G.PlayerWins) events.push('won')
       if (td.G.PlayerLoses) events.push('lost')
@@ -252,8 +262,10 @@ for (let tick = 0; tick < run.ticks; tick++) {
       td.G.SpecialDialog = SDLG_NONE // the options, which nobody can close
     },
   )
+  if (tick + 1 < run.ticks) player?.wait(() => shown?.cycle())
   if (!td.G.GameActive) throw new Error(`the game was left in tick ${tick}`)
 }
+player?.end()
 writer.end(run.ticks - 1)
 writeSync(file, text)
 closeSync(file)
