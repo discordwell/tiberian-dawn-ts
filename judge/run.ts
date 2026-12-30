@@ -67,7 +67,8 @@ const [original, port] = [program('native'), program(values.port)]
 const names = positionals.length > 0 ? [...new Set(positionals)] : values.plays ? plays() : missions()
 const jobs = Number(values.jobs)
 if (!(jobs >= 1)) throw new Error(`--jobs ${values.jobs} is no number of jobs`)
-const folder = mkdtempSync(join(tmpdir(), 'judge-'))
+const folder = mkdtempSync(join(tmpdir(), `judge-run-${process.pid}-`))
+process.env.TMPDIR = folder // the runs make their folders in it, so that those of a run that crashed go with it
 const results: Record<string, MissionResult> = {}
 const started = performance.now()
 

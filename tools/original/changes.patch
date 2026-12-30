@@ -12,7 +12,7 @@ index 7e3cdd9..5cf5502 100644
  #endif
 \ No newline at end of file
 diff --git a/SDLLIB/misc.cpp b/SDLLIB/misc.cpp
-index b8cfd77..838e762 100644
+index b8cfd77..3528a94 100644
 --- a/SDLLIB/misc.cpp
 +++ b/SDLLIB/misc.cpp
 @@ -1,10 +1,10 @@
@@ -36,18 +36,61 @@ index b8cfd77..838e762 100644
  }
  
  void (*Misc_Focus_Loss_Function)(void);
-@@ -168,18 +168,31 @@ int Confine_Rect(int *x, int *y, int dw, int dh, int width, int height)
+@@ -131,55 +131,62 @@ void *Build_Fading_Table(void const *palette, void *dest, long int color, long i
+ }
+ 
+ 
++// What CLIPRECT.ASM does (C&C95.EXE at 4D3AC3h): a rectangle that touches the left or upper edge counts as shifted, and one
++// that is larger than the space ends at its right or lower edge and starts below 0.
+ int Confine_Rect(int *x, int *y, int dw, int dh, int width, int height)
+ {
+     int ret = 0;
+ 
+-    if(*x < 0)
++    if(*x <= 0)
+     {
+         *x = 0;
+         ret = 1;
+     }
+     else if(*x + dw > width)
+     {
+-        *x -= (*x + dw) - width;
+-
+-        if(*x < 0)
+-            *x = 0;
+-
++        *x = width - dw;
+         ret = 1;
+     }
+ 
+-    if(*y < 0)
++    if(*y <= 0)
+     {
+         *y = 0;
+         ret = 1;
+     }
+     else if(*y + dh > height)
+     {
+-        *y -= (*y + dh) - height;
+-
+-        if(*y < 0)
+-            *y = 0;
+-
++        *y = height - dh;
+         ret = 1;
+     }
+ 
      return ret;
  }
  
 -// these are used by TD
 -static std::minstd_rand IRandomEngine; // use something simple like rand()
 +// These are used by TD. They are those of WIN32LIB/MISC (IRANDOM.CPP and RANDOM.ASM) again: the port to SDL had others, which play another game.
- 
--static int Get_Random_Mask(unsigned int maxval)
++
 +// rand() of the C library that the original was built with. It has a name of its own here, so that nothing else moves it.
 +uint32_t RandNext = 1;
-+
+ 
+-static int Get_Random_Mask(unsigned int maxval)
 +static int Watcom_Rand()
  {
 -    // original asm did something using bsr but I can't be bothered
@@ -78,7 +121,7 @@ index b8cfd77..838e762 100644
  }
  
  int IRandom(int minval, int maxval)
-@@ -195,36 +208,37 @@ int IRandom(int minval, int maxval)
+@@ -195,36 +202,37 @@ int IRandom(int minval, int maxval)
  
  	mask = Get_Random_Mask(maxval - minval);
  
@@ -153,6 +196,215 @@ index 78cd053..a052f40 100644
  if(EMSCRIPTEN)
  	set_target_properties(tdsdl PROPERTIES
  		SUFFIX ".html"
+diff --git a/TD/aircraft.cpp b/TD/aircraft.cpp
+index 5a78c69..4741ff0 100644
+--- a/TD/aircraft.cpp
++++ b/TD/aircraft.cpp
+@@ -197,6 +197,7 @@ void * AircraftClass::operator new(size_t) throw()
+ void AircraftClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) DeadFootClass(NoInitClass());	// see DeadFootClass
+ 		((AircraftClass *)ptr)->IsActive = false;
+ 	}
+ 	Aircraft.Free((AircraftClass *)ptr);
+diff --git a/TD/anim.cpp b/TD/anim.cpp
+index e2ba533..39b3aec 100644
+--- a/TD/anim.cpp
++++ b/TD/anim.cpp
+@@ -56,6 +56,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include	"function.h"
++#include	"judge.h"
+ 
+ 
+ /*
+@@ -149,7 +150,7 @@ void Shorten_Attached_Anims(ObjectClass * obj)
+ COORDINATE AnimClass::Sort_Y(void) const
+ {
+ 	Validate();
+-	if (Object && Object->IsActive) {
++	if (Object) {
+ 		return(Coord_Add(Object->Sort_Y(), 0x00010000L));
+ 	}
+ 	if (*this == ANIM_MOVE_FLASH) {
+@@ -502,6 +503,7 @@ void *AnimClass::operator new(size_t) throw()
+ void AnimClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) AnimClass(NoInitClass());	// see DeadFootClass
+ 		((AnimClass *)ptr)->IsActive = false;
+ 	}
+ 	Anims.Free((AnimClass *)ptr);
+@@ -1069,12 +1071,12 @@ void AnimClass::Middle(void)
+ 		case ANIM_NAPALM1:
+ 		case ANIM_NAPALM2:
+ 		case ANIM_NAPALM3:
+-			new AnimClass(ANIM_FIRE_SMALL, Map.Closest_Free_Spot(Coord_Scatter(Center_Coord(), 0x0040), true), 0, ((Random_Pick(0, 1) == 1) ? 1 : 2));
++			New_Anim(ANIM_FIRE_SMALL, Map.Closest_Free_Spot(Coord_Scatter(Center_Coord(), 0x0040), true), 0, ((Random_Pick(0, 1) == 1) ? 1 : 2));
+ 			if (Random_Pick(0, 1) == 1) {
+-				new AnimClass(ANIM_FIRE_SMALL, Map.Closest_Free_Spot(Coord_Scatter(Center_Coord(), 0x00A0), true), 0, ((Random_Pick(0, 1) == 1) ? 1 : 2));
++				New_Anim(ANIM_FIRE_SMALL, Map.Closest_Free_Spot(Coord_Scatter(Center_Coord(), 0x00A0), true), 0, ((Random_Pick(0, 1) == 1) ? 1 : 2));
+ 			}
+ 			if (Random_Pick(0, 1) == 1) {
+-				new AnimClass(ANIM_FIRE_MED, Map.Closest_Free_Spot(Coord_Scatter(Center_Coord(), 0x0070), true), 0, ((Random_Pick(0, 1) == 1) ? 1 : 2));
++				New_Anim(ANIM_FIRE_MED, Map.Closest_Free_Spot(Coord_Scatter(Center_Coord(), 0x0070), true), 0, ((Random_Pick(0, 1) == 1) ? 1 : 2));
+ 			}
+ 			break;
+ 
+diff --git a/TD/building.cpp b/TD/building.cpp
+index 4ae1df2..5234c83 100644
+--- a/TD/building.cpp
++++ b/TD/building.cpp
+@@ -98,6 +98,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include	"function.h"
++#include	"judge.h"
+ 
+ 
+ enum SAMState {
+@@ -951,9 +952,6 @@ void BuildingClass::AI(void)
+ 	*/
+ 	TechnoClass::AI();
+ 
+-	if(!IsActive)
+-		return;
+-
+ 	/*
+ 	**	If now is a good time to act on a new mission, then do so. This occurs here because
+ 	**	some AI event may have requested a mission change (usually from another mission
+@@ -1314,8 +1312,8 @@ bool BuildingClass::Unlimbo(COORDINATE coord, DirType dir)
+ 		**	Ensure that the owning house knows about the
+ 		**	new object.
+ 		*/
+-		House->BScan |= (1L << Class->Type);
+-		House->ActiveBScan |= (1L << Class->Type);
++		House->BScan |= (1L << (Class->Type & 31));	// there are more than 32 types, and the processor of then takes the lowest 5 bits
++		House->ActiveBScan |= (1L << (Class->Type & 31));
+ 
+ 		/*
+ 		**	Update the total factory type, assuming this building has a factory.
+@@ -1448,13 +1446,13 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadType wa
+ 					*/
+ 					new SmudgeClass(Random_Pick(SMUDGE_CRATER1, SMUDGE_CRATER6), Cell_Coord(cell));
+ 					if (Random_Pick(0, 1) == 0) {
+-						new AnimClass(ANIM_FIRE_SMALL, Coord_Scatter(Cell_Coord(cell), 0x0080), Random_Pick(0, 7), Random_Pick(1, 3));
++						New_Anim(ANIM_FIRE_SMALL, Coord_Scatter(Cell_Coord(cell), 0x0080), Random_Pick(0, 7), Random_Pick(1, 3));
+ 						if (Random_Pick(0, 1) == 0) {
+-							new AnimClass(ANIM_FIRE_MED, Coord_Scatter(Cell_Coord(cell), 0x0040), Random_Pick(0, 7), Random_Pick(1, 3));
++							New_Anim(ANIM_FIRE_MED, Coord_Scatter(Cell_Coord(cell), 0x0040), Random_Pick(0, 7), Random_Pick(1, 3));
+ 						}
+ 					}
+ 					//Start_Profiler();
+-					new AnimClass(ANIM_FBALL1, Coord_Scatter(Cell_Coord(cell), 0x0040), Random_Pick(0,3));
++					New_Anim(ANIM_FBALL1, Coord_Scatter(Cell_Coord(cell), 0x0040), Random_Pick(0,3), 1);
+ 				}
+ 
+ 				shakes = Class->Cost_Of() / 400;
+@@ -1507,13 +1505,13 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadType wa
+ 							case 2:
+ 							case 3:
+ 							case 4:
+-								anim = new AnimClass(ANIM_ON_FIRE_SMALL, Coord_Scatter(Cell_Coord(cell), 0x0060), 0, Random_Pick(1, 3));
++								anim = New_Anim(ANIM_ON_FIRE_SMALL, Coord_Scatter(Cell_Coord(cell), 0x0060), 0, Random_Pick(1, 3));
+ 								break;
+ 
+ 							case 5:
+ 							case 6:
+ 							case 7:
+-								anim = new AnimClass(ANIM_ON_FIRE_MED, Coord_Scatter(Cell_Coord(cell), 0x0060), 0, Random_Pick(1, 3));
++								anim = New_Anim(ANIM_ON_FIRE_MED, Coord_Scatter(Cell_Coord(cell), 0x0060), 0, Random_Pick(1, 3));
+ 								break;
+ 
+ 							case 8:
+@@ -1529,7 +1527,7 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadType wa
+ 						}
+ 					} else {
+ 						if (Random_Pick(0, 1) == 0) {
+-							anim = new AnimClass(ANIM_FIRE_SMALL, Coord_Scatter(Cell_Coord(cell), 0x0060), Random_Pick(0, 7), Random_Pick(1, 3));
++							anim = New_Anim(ANIM_FIRE_SMALL, Coord_Scatter(Cell_Coord(cell), 0x0060), Random_Pick(0, 7), Random_Pick(1, 3));
+ 						}
+ 					}
+ 
+@@ -1662,6 +1660,7 @@ void * BuildingClass::operator new(size_t ) throw()
+ void BuildingClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) BuildingClass(NoInitClass());	// see DeadFootClass
+ 		((BuildingClass *)ptr)->IsActive = false;
+ 	}
+ 	Buildings.Free((BuildingClass *)ptr);
+@@ -1860,7 +1859,7 @@ void BuildingClass::Drop_Debris(TARGET source)
+ 			case 0:
+ 			case 1:
+ 			case 2:
+-				new AnimClass(ANIM_SMOKE_M, Coord_Scatter(Cell_Coord(newcell), 0x0050, false), Random_Pick(0, 5), Random_Pick(1, 2));
++				New_Anim(ANIM_SMOKE_M, Coord_Scatter(Cell_Coord(newcell), 0x0050, false), Random_Pick(0, 5), Random_Pick(1, 2));
+ 				break;
+ 
+ 			default:
+@@ -1873,7 +1872,7 @@ void BuildingClass::Drop_Debris(TARGET source)
+ 		if (Random_Pick(0, 3) == 0) {
+ 			new SmudgeClass(Random_Pick(SMUDGE_SCORCH1, SMUDGE_SCORCH6), Cell_Coord(newcell));
+ 		} else {
+-			new SmudgeClass(Random_Pick(SMUDGE_CRATER1, SMUDGE_CRATER6), Coord_Scatter(Cell_Coord(newcell), 0x0080, false));
++			New_Smudge(Random_Pick(SMUDGE_CRATER1, SMUDGE_CRATER6), Coord_Scatter(Cell_Coord(newcell), 0x0080, false));
+ 		}
+ 	}
+ }
+diff --git a/TD/bullet.cpp b/TD/bullet.cpp
+index 948aa31..2a3b326 100644
+--- a/TD/bullet.cpp
++++ b/TD/bullet.cpp
+@@ -164,6 +164,7 @@ void * BulletClass::operator new(size_t ) throw()
+ void BulletClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) BulletClass(NoInitClass());	// see DeadFootClass
+ 		((BulletClass *)ptr)->IsActive = false;
+ 	}
+ 	Bullets.Free((BulletClass *)ptr);
+diff --git a/TD/cell.cpp b/TD/cell.cpp
+index 0156d1c..7cdc3e0 100644
+--- a/TD/cell.cpp
++++ b/TD/cell.cpp
+@@ -247,7 +247,7 @@ ObjectClass * CellClass::Cell_Find_Object(RTTIType rtti) const
+ 	ObjectClass * object = Cell_Occupier();
+ 
+ 	while (object) {
+-		if (object->IsActive && object->What_Am_I() == rtti) {
++		if (object->What_Am_I() == rtti) {
+ 			return(object);
+ 		}
+ 		object = object->Next;
+@@ -386,11 +386,8 @@ void CellClass::Redraw_Objects(bool forced)
+ 		*/
+ 		if (Cell_Occupier()) {
+ 			ObjectClass * optr = Cell_Occupier();
+-			while (optr && optr->IsActive) {
++			while (optr) {
+ 				optr->Mark(MARK_CHANGE);
+-				if (optr->Next != NULL && !optr->Next->IsActive) {
+-					optr->Next = NULL;
+-				}
+ 				optr = optr->Next;
+ 			}
+ 		}
+@@ -400,11 +397,7 @@ void CellClass::Redraw_Objects(bool forced)
+ 		*/
+ 		for (int index = 0; index < sizeof(Overlapper)/sizeof(Overlapper[0]); index++) {
+ 			if (Overlapper[index]) {
+-				if (!Overlapper[index]->IsActive) {
+-					Overlapper[index] = NULL;
+-				} else {
+-					Overlapper[index]->Mark(MARK_CHANGE);
+-				}
++				Overlapper[index]->Mark(MARK_CHANGE);
+ 			}
+ 		}
+ 	}
 diff --git a/TD/conquer.cpp b/TD/conquer.cpp
 index 3a4c1d1..d2eb35d 100644
 --- a/TD/conquer.cpp
@@ -213,6 +465,100 @@ index 6a1699c..d22b6c3 100644
  
  	return (cardinal << 8) / base;
  }
+diff --git a/TD/crew.h b/TD/crew.h
+index 0b9bac8..56ca4e0 100644
+--- a/TD/crew.h
++++ b/TD/crew.h
+@@ -56,6 +56,7 @@ class CrewClass
+ 		**	Constructors, Destructors, and overloaded operators.
+ 		*/
+ 		CrewClass(void) {Kills = 0;};
++		CrewClass(NoInitClass const & ) {};
+ 
+ 		int Made_A_Kill(void) {Kills++;return(Kills);};
+ 
+diff --git a/TD/display.cpp b/TD/display.cpp
+index a08bb4e..b5fca70 100644
+--- a/TD/display.cpp
++++ b/TD/display.cpp
+@@ -79,6 +79,7 @@
+  *   DisplayClass::Prev_Object -- Searches for the previous object on the map.                 *
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ #include	"function.h"
++#include	"judge.h"
+ 
+ /*
+ **	These layer control elements are used to group the displayable objects
+@@ -1483,9 +1484,12 @@ int DisplayClass::Cell_Shadow(CELL cell)
+ 	**	problem of accessing cells off the top or bottom of the map and into
+ 	**	who-knows-what memory.
+ 	*/
+-	if ((unsigned)(Cell_Y(cell)-1) >= MAP_CELL_H-2) return(-2);
++	// As in the first release: row 63 goes through (C&C95.EXE at 4322D4h: cmp eax,3Eh; jbe). What it reads
++	// behind the last cell, or before the first, counts as not mapped here.
++	if ((unsigned)(Cell_Y(cell)-1) > MAP_CELL_H-2) return(-2);
+ 
+-	bool rightedge = Cell_X(cell) == MAP_CELL_W - 1;
++	CellClass const * const first = &(*this)[0];
++	#define	MAPPED(ptr)	((ptr) >= first && (ptr) < first + Size && (ptr)->IsMapped)
+ 
+ 	cellptr = &(*this)[cell];
+ 	if (!cellptr->IsMapped) {
+@@ -1496,13 +1500,13 @@ int DisplayClass::Cell_Shadow(CELL cell)
+ 		*/
+ 		index = 0;
+ 		cellptr--;
+-		if (cellptr->IsMapped) index |= 0x08;
++		if (MAPPED(cellptr)) index |= 0x08;
+ 		cellptr += MAP_CELL_W+1;
+-		if (cellptr->IsMapped) index |= 0x04;
++		if (MAPPED(cellptr)) index |= 0x04;
+ 		cellptr -= MAP_CELL_W-1;
+-		if (cellptr->IsMapped) index |= 0x02;
++		if (MAPPED(cellptr)) index |= 0x02;
+ 		cellptr -= MAP_CELL_W+1;
+-		if (cellptr->IsMapped) index |= 0x01;
++		if (MAPPED(cellptr)) index |= 0x01;
+ 		value = CardShadow[index];
+ 
+ 		/*
+@@ -1512,13 +1516,13 @@ int DisplayClass::Cell_Shadow(CELL cell)
+ 		if (value == -2) {
+ 			index = 0;
+ 			cellptr--;
+-			if (cellptr->IsMapped) index |= 0x08;
++			if (MAPPED(cellptr)) index |= 0x08;
+ 			cellptr += MAP_CELL_W*2;
+-			if (cellptr->IsMapped) index |= 0x04;
++			if (MAPPED(cellptr)) index |= 0x04;
+ 			cellptr += 2;
+-			if (!rightedge && cellptr->IsMapped) index |= 0x02;
++			if (MAPPED(cellptr)) index |= 0x02;
+ 			cellptr -= MAP_CELL_W*2;
+-			if (cellptr->IsMapped) index |= 0x01;
++			if (MAPPED(cellptr)) index |= 0x01;
+ 			value = DiagShadow[index];
+ 		}
+ 
+@@ -2482,7 +2486,7 @@ CELL DisplayClass::Calculated_Cell(SourceType dir, HousesType house)
+ 			**	by the current tactical map position.
+ 			*/
+ 			case SOURCE_VISIBLE:
+-				cell = XY_Cell(Coord_XCell(TacticalCoord)+Random_Pick(0, Lepton_To_Cell(TacLeptonWidth)-1), Coord_YCell(TacticalCoord)+Random_Pick(0, Lepton_To_Cell(TacLeptonHeight)-1));
++				cell = XY_Cell_Last_First(Coord_XCell(TacticalCoord)+Random_Pick(0, Lepton_To_Cell(TacLeptonWidth)-1), Coord_YCell(TacticalCoord)+Random_Pick(0, Lepton_To_Cell(TacLeptonHeight)-1));
+ 				if (house == PlayerPtr->Class->House && !In_Radar(cell)) {
+ 					cell = 0;
+ 				}
+@@ -2539,7 +2543,8 @@ CELL DisplayClass::Calculated_Cell(SourceType dir, HousesType house)
+ 				**	units.
+ 				*/
+ 				int counter2 = 0;
+-				for (int index = 1; index < counter-1; index++) {
++				// With a sign, as the first release's compiler made it: no beach cell at all gives 0, not a loop through all memory.
++				for (int index = 1; index < (int)counter-1; index++) {
+ 					if (Cell_X(cells[index-1])+1 == Cell_X(cells[index]) && Cell_X(cells[index+1])-1 == Cell_X(cells[index])) {
+ 						alternate[counter2++] = cells[index];
+ 					}
 diff --git a/TD/face.cpp b/TD/face.cpp
 index 30441f0..b96bcbb 100644
 --- a/TD/face.cpp
@@ -312,6 +658,117 @@ index 30441f0..b96bcbb 100644
 +	if (adder) frac = adder - 1 - frac;
 +	return(DirType((composite + frac) & 0x00FF));
  }
+diff --git a/TD/findpath.cpp b/TD/findpath.cpp
+index ec7a10c..ab44756 100644
+--- a/TD/findpath.cpp
++++ b/TD/findpath.cpp
+@@ -541,8 +541,10 @@ PathType * FootClass::Find_Path(CELL dest, FacingType *final_moves, int maxlen,
+ 	int					len;										// Length of detour command list.
+ 	int					unit_threat;							// Calculated unit threat rating
+ 	int					cost;										// Cost to enter the square
+-	FacingType			moves_left[MAX_MLIST_SIZE+2], 	// Counterclockwise move list.
+-							moves_right[MAX_MLIST_SIZE+2];	// Clockwise move list.
++	// Unravel_Loop can read the byte in front of a list. In the original program it is 0 for the left one.
++	struct {FacingType Front, List[MAX_MLIST_SIZE+2];} left_moves = {FACING_N}, right_moves = {FACING_N};
++	#define moves_left left_moves.List 		// Counterclockwise move list.
++	#define moves_right right_moves.List	// Clockwise move list.
+ 	PathType				pleft,pright;							// Path control structures.
+ 	PathType				*which;									// Which path to actually use.
+ 	int					threat;
+diff --git a/TD/foot.cpp b/TD/foot.cpp
+index afdb152..df005db 100644
+--- a/TD/foot.cpp
++++ b/TD/foot.cpp
+@@ -1168,7 +1168,7 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadType warhea
+ 			**	it try to do so. This prevents it from just sitting there and taking damage.
+ 			*/
+ 			if (
+-				source && source->IsActive &&
++				source &&
+ 				!House->Is_Ally(source) &&
+ 				Techno_Type_Class()->Primary != WEAPON_NONE &&
+ 				(source->What_Am_I() != RTTI_AIRCRAFT || BulletTypeClass::As_Reference(Weapons[Techno_Type_Class()->Primary].Fires).IsAntiAircraft) &&
+diff --git a/TD/foot.h b/TD/foot.h
+index 86c0c41..4aecc58 100644
+--- a/TD/foot.h
++++ b/TD/foot.h
+@@ -309,4 +309,21 @@ class FootClass :	public TechnoClass
+ 		COORDINATE HeadToCoord;
+ };
+ 
++/****************************************************************************
++**	What Watcom's build leaves of a deleted object. The game still asks deleted objects now and then, and there they answer:
++**	Watcom left out every destructor that does nothing, so a building, animation, bullet and so on keeps its own functions, and
++**	a soldier, vehicle or aircraft those of FootClass, which has a destructor. (Today the last one is that of AbstractClass, and
++**	what it lacks is a call into nowhere.) The deletes put these tables of functions back.
++*/
++class DeadFootClass : public FootClass
++{
++	public:
++		DeadFootClass(NoInitClass const & x) : FootClass(x) {};
++		static void * operator new(size_t, void * ptr) throw() {return(ptr);};
++		static void operator delete(void *) {};		// deleted a second time: only ~FootClass, as there
++
++		// The one function that FootClass lacks. The original ends here with "pure virtual function called".
++		virtual ObjectTypeClass const & Class_Of(void) const {fputs("a deleted object was asked for its class\n", stderr); abort();};
++};
++
+ #endif
+diff --git a/TD/house.cpp b/TD/house.cpp
+index 2ed6443..c5260d4 100644
+--- a/TD/house.cpp
++++ b/TD/house.cpp
+@@ -100,6 +100,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include	"function.h"
++#include	"judge.h"
+ 
+ 
+ /***********************************************************************************************
+@@ -946,7 +947,7 @@ void HouseClass::AI(void)
+ 				}
+ 
+ 				if (obj) {
+-					cell = XY_Cell (Map.MapCellX + Random_Pick(0, Map.MapCellWidth - 1),
++					cell = XY_Cell_Last_First(Map.MapCellX + Random_Pick(0, Map.MapCellWidth - 1),
+ 						Map.MapCellY + Random_Pick(0, Map.MapCellHeight - 1));
+ 					if (!Scan_Place_Object(obj, cell)) {
+ 						delete obj;
+@@ -3134,7 +3135,7 @@ void HouseClass::Detach(TARGET, bool )
+ bool HouseClass::Does_Enemy_Building_Exist(StructType btype) const
+ {
+ 	Validate();
+-	int bflag = 1L << btype;
++	int bflag = 1L << (btype & 31);
+ 	for (HousesType index = HOUSE_FIRST; index < HOUSE_COUNT; index++) {
+ 		HouseClass * house = HouseClass::As_Pointer(index);
+ 
+diff --git a/TD/house.h b/TD/house.h
+index 531e46c..62e190a 100644
+--- a/TD/house.h
++++ b/TD/house.h
+@@ -378,7 +378,7 @@ class HouseClass {
+ 		static void operator delete(void *ptr);
+ 		HouseClass(void) : Class(0) {};
+ 		HouseClass(HousesType house);
+-		HouseClass(NoInitClass const & x) : Class(Class), FreeHarvester(x), IonCannon(x), AirStrike(x), NukeStrike(x), AlertTime(x), BorrowedTime(x), DamageTime(x), TeamTime(x), TriggerTime(x), SpeakAttackDelay(x), SpeakPowerDelay(x), SpeakMoneyDelay(x), SpeakMaxedDelay(x) {};
++		HouseClass(NoInitClass const & x) : Class(Class), FreeHarvester(x), IonCannon(x), AirStrike(x), NukeStrike(x), AlertTime(x), BorrowedTime(x), BlitzTime(x), DamageTime(x), TeamTime(x), TriggerTime(x), SpeakAttackDelay(x), SpeakPowerDelay(x), SpeakMoneyDelay(x), SpeakMaxedDelay(x) {};
+ 		~HouseClass(void);
+ 		operator HousesType(void) const;
+ 
+diff --git a/TD/infantry.cpp b/TD/infantry.cpp
+index a8cb230..c1ccc7a 100644
+--- a/TD/infantry.cpp
++++ b/TD/infantry.cpp
+@@ -344,6 +344,7 @@ void * InfantryClass::operator new(size_t) throw()
+ void InfantryClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) DeadFootClass(NoInitClass());	// see DeadFootClass
+ 		((InfantryClass *)ptr)->IsActive = false;
+ 	}
+ 	Infantry.Free((InfantryClass *)ptr);
 diff --git a/TD/init.cpp b/TD/init.cpp
 index 2d1d2e3..af5e7f9 100644
 --- a/TD/init.cpp
@@ -343,6 +800,33 @@ index 2d1d2e3..af5e7f9 100644
  		}
  
  		/*
+diff --git a/TD/jshell.h b/TD/jshell.h
+index 32bcbd8..0ba6835 100644
+--- a/TD/jshell.h
++++ b/TD/jshell.h
+@@ -214,6 +214,7 @@ inline int First_False_Bit(void const * array)
+ #ifdef PORTABLE
+ inline int Bound(int original, int minval, int maxval)
+ {
++	if (minval > maxval) {int swap = minval; minval = maxval; maxval = swap;}	// as the assembly below does
+ 	if (original < minval) return(minval);
+ 	if (original > maxval) return(maxval);
+ 	return(original);
+diff --git a/TD/logic.cpp b/TD/logic.cpp
+index b846751..ab774a8 100644
+--- a/TD/logic.cpp
++++ b/TD/logic.cpp
+@@ -236,8 +236,8 @@ void LogicClass::AI(void)
+ 	for (index = 0; index < Buildings.Count(); index++) {
+ 		BuildingClass const * building = Buildings.Ptr(index);
+ 		if (building->IsLocked && (GameToPlay != GAME_NORMAL || !building->House->IsHuman || building->IsDiscoveredByPlayer)) {
+-			building->House->NewBScan |= (1L << building->Class->Type);
+-			if (!building->IsInLimbo) building->House->NewActiveBScan |= (1L << building->Class->Type);
++			building->House->NewBScan |= (1L << (building->Class->Type & 31));
++			if (!building->IsInLimbo) building->House->NewActiveBScan |= (1L << (building->Class->Type & 31));
+ 		}
+ 	}
+ 
 diff --git a/TD/msgbox.cpp b/TD/msgbox.cpp
 index 98134b9..8c0bec0 100644
 --- a/TD/msgbox.cpp
@@ -364,6 +848,31 @@ index 98134b9..8c0bec0 100644
  #define BUFFSIZE (511)
  //#define BUFFSIZE (255)
  	char buffer[BUFFSIZE];
+diff --git a/TD/overlay.cpp b/TD/overlay.cpp
+index aeb7e4f..ff759ce 100644
+--- a/TD/overlay.cpp
++++ b/TD/overlay.cpp
+@@ -159,6 +159,7 @@ void * OverlayClass::operator new(size_t ) throw()
+ void OverlayClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) OverlayClass(NoInitClass());	// see DeadFootClass
+ 		((OverlayClass *)ptr)->IsActive = false;
+ 	}
+ 	Overlays.Free((OverlayClass *)ptr);
+diff --git a/TD/radar.cpp b/TD/radar.cpp
+index ed5c78b..db8bcb1 100644
+--- a/TD/radar.cpp
++++ b/TD/radar.cpp
+@@ -513,7 +513,7 @@ void RadarClass::Render_Terrain(CELL cell, int x, int y, int size)
+ 	*/
+ 	for (lp = 0; lp < 3; lp ++) {
+ 		obj = Map[cell].Overlapper[lp];
+-		if (obj && obj->IsActive && obj->What_Am_I() == RTTI_TERRAIN)
++		if (obj && obj->What_Am_I() == RTTI_TERRAIN)
+ 			list[listidx++] = (TerrainClass *)obj;
+ 	}
+ 
 diff --git a/TD/rand.cpp b/TD/rand.cpp
 index ffb0e87..caec0d2 100644
 --- a/TD/rand.cpp
@@ -384,6 +893,19 @@ index ffb0e87..caec0d2 100644
  	return(_randvals[SimRandIndex]);
  }
  
+diff --git a/TD/region.h b/TD/region.h
+index dee57d8..e54af60 100644
+--- a/TD/region.h
++++ b/TD/region.h
+@@ -41,7 +41,7 @@
+ 
+ class RegionClass {
+ 	public:
+-		RegionClass(void) {Threat = 0;};
++		RegionClass(void) {};		// a house starts as zeros, and a loaded one keeps its threats
+ 		~RegionClass(void) {};
+ 		int operator != (RegionClass const & region) {return memcmp(this, &region, sizeof(RegionClass));};
+ 		int operator == (RegionClass const & region) {return !memcmp(this, &region, sizeof(RegionClass));};
 diff --git a/TD/scenario.cpp b/TD/scenario.cpp
 index 683ab80..0674da2 100644
 --- a/TD/scenario.cpp
@@ -398,9 +920,10 @@ index 683ab80..0674da2 100644
  #ifdef JAPANESE
  		char fname[14];
 diff --git a/TD/sdlstub.cpp b/TD/sdlstub.cpp
+index 78818fe..86b23b6 100644
 --- a/TD/sdlstub.cpp
 +++ b/TD/sdlstub.cpp
-@@ -120,6 +120,8 @@
+@@ -120,6 +120,8 @@ extern "C" long Calculate_CRC(void *buffer, long length)
  // based on Shake_The_Screen in RA's conquer.cpp
  void Shake_Screen(int shakes)
  {
@@ -409,6 +932,44 @@ diff --git a/TD/sdlstub.cpp b/TD/sdlstub.cpp
  	shakes += shakes;
  
  	Hide_Mouse();
+diff --git a/TD/sidebar.cpp b/TD/sidebar.cpp
+index b64b637..48e2f0c 100644
+--- a/TD/sidebar.cpp
++++ b/TD/sidebar.cpp
+@@ -2084,7 +2084,7 @@ bool SidebarClass::StripClass::Recalc(void)
+ 			**	Removes this entry from the list.
+ 			*/
+ 			if (BuildableCount > 1 && index < BuildableCount-1) {
+-				memcpy(&Buildables[index], &Buildables[index+1], sizeof(Buildables[0])*((BuildableCount-index)-1));
++				memmove(&Buildables[index], &Buildables[index+1], sizeof(Buildables[0])*((BuildableCount-index)-1));
+ 			}
+ 			TopIndex = 0;
+ 			IsToRedraw = true;
+diff --git a/TD/sidebar.h b/TD/sidebar.h
+index be7c1a8..44b6627 100644
+--- a/TD/sidebar.h
++++ b/TD/sidebar.h
+@@ -163,7 +163,7 @@ class SidebarClass: public PowerClass
+ 				int ButtonSpacingOffset;
+ 
+ 
+-				StripClass(void) {}
++				StripClass(void) : StageClass(NoInitClass()) {}	// keeps what was loaded
+ 				StripClass(InitClass const &);
+ 
+ 				bool  Add(RTTIType type, int ID);
+diff --git a/TD/smudge.cpp b/TD/smudge.cpp
+index ba5cb41..b0bc756 100644
+--- a/TD/smudge.cpp
++++ b/TD/smudge.cpp
+@@ -131,6 +131,7 @@ void * SmudgeClass::operator new(size_t ) throw()
+ void SmudgeClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) SmudgeClass(NoInitClass());	// see DeadFootClass
+ 		((SmudgeClass *)ptr)->IsActive = false;
+ 	}
+ 	Smudges.Free((SmudgeClass *)ptr);
 diff --git a/TD/startup.cpp b/TD/startup.cpp
 index 87354cc..a8896a1 100644
 --- a/TD/startup.cpp
@@ -446,6 +1007,107 @@ index 87354cc..a8896a1 100644
  			if ((stricmp(tempbuff, "No") == 0) || SpawnedFromWChat) {
  				Special.IsFromInstall = false;
  			}else{
+diff --git a/TD/target.cpp b/TD/target.cpp
+index 46f202f..87525d6 100644
+--- a/TD/target.cpp
++++ b/TD/target.cpp
+@@ -260,7 +260,7 @@ ObjectClass * As_Object(TARGET target)
+ 		default:
+ 			break;
+ 	}
+-
++#if (0)	// as in the original
+ 	/*
+ 	**	Special check to ensure that a target value that references an
+ 	**	invalid object will not be converted back into an object pointer.
+@@ -271,6 +271,7 @@ ObjectClass * As_Object(TARGET target)
+ 	if (object != NULL && !object->IsActive) {
+ 		object = NULL;
+ 	}
++#endif	//(0)
+ 
+ 	return(object);
+ }
+@@ -445,6 +446,7 @@ COORDINATE As_Coord(TARGET target)
+ 				return(0x00000000L);
+ 			}
+ #endif
++			if (!obj->IsActive) return(0x00000000L);
+ 			return(obj->Target_Coord());
+ 		}
+ 	}
+diff --git a/TD/team.cpp b/TD/team.cpp
+index 4743f91..898fc03 100644
+--- a/TD/team.cpp
++++ b/TD/team.cpp
+@@ -148,6 +148,7 @@ void * TeamClass::operator new (size_t) throw()
+ void TeamClass::operator delete(void * ptr)
+ {
+ 	if (ptr) {
++		new(ptr) TeamClass(NoInitClass());	// see DeadFootClass
+ 		((TeamClass *)ptr)->IsActive = false;
+ 	}
+ 	Teams.Free((TeamClass *)ptr);
+diff --git a/TD/techno.cpp b/TD/techno.cpp
+index 4916a77..82a61dc 100644
+--- a/TD/techno.cpp
++++ b/TD/techno.cpp
+@@ -1591,9 +1591,6 @@ void TechnoClass::AI(void)
+ 	RadioClass::AI();
+ 	DoorClass::AI();
+ 
+-	if(!IsActive)
+-		return;
+-
+ 	/*
+ 	** Handle decision to re-cloak here. Process the cloaking/decloaking operation.
+ 	*/
+@@ -3909,7 +3906,7 @@ BuildingClass * TechnoClass::Find_Docking_Bay(StructType b, bool friendly) const
+ 	**	type in thi house's inventory. If not, then don't bother to scan
+ 	**	for one.
+ 	*/
+-	if (House->BScan & (1L << b)) {
++	if (House->BScan & (1L << (b & 31))) {
+ 		int bestval = -1;
+ 
+ 		/*
+diff --git a/TD/techno.h b/TD/techno.h
+index e75cdc3..e2c3d18 100644
+--- a/TD/techno.h
++++ b/TD/techno.h
+@@ -194,7 +194,7 @@ class TechnoClass :	public RadioClass,
+ 		*/
+ 		TechnoClass(void);
+ 		TechnoClass(HousesType house);
+-		TechnoClass(NoInitClass const & x) : RadioClass(x), FlasherClass(x), StageClass(x), CargoClass(x), DoorClass(x), CloakingDevice(x), PrimaryFacing(x) {};
++		TechnoClass(NoInitClass const & x) : RadioClass(x), FlasherClass(x), StageClass(x), CargoClass(x), DoorClass(x), CrewClass(x), CloakingDevice(x), PrimaryFacing(x) {};
+ 		virtual ~TechnoClass(void) {};
+ 
+ 		/*
+diff --git a/TD/template.cpp b/TD/template.cpp
+index 1e7062d..09a2fda 100644
+--- a/TD/template.cpp
++++ b/TD/template.cpp
+@@ -380,6 +380,7 @@ void * TemplateClass::operator new(size_t ) throw()
+ void TemplateClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) TemplateClass(NoInitClass());	// see DeadFootClass
+ 		((TemplateClass *)ptr)->IsActive = false;
+ 	}
+ 	Templates.Free((TemplateClass *)ptr);
+diff --git a/TD/terrain.cpp b/TD/terrain.cpp
+index 0790ad1..a2f323f 100644
+--- a/TD/terrain.cpp
++++ b/TD/terrain.cpp
+@@ -258,6 +258,7 @@ void * TerrainClass::operator new(size_t) throw()
+ void TerrainClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) TerrainClass(NoInitClass());	// see DeadFootClass
+ 		((TerrainClass *)ptr)->IsActive = false;
+ 	}
+ 	Terrains.Free((TerrainClass *)ptr);
 diff --git a/TD/trigger.cpp b/TD/trigger.cpp
 index 2eb1488..0d75449 100644
 --- a/TD/trigger.cpp
@@ -482,3 +1144,25 @@ index 2eb1488..0d75449 100644
  	bool success = true;
  	TriggerClass * trig = NULL;
  	switch (Action) {
+diff --git a/TD/unit.cpp b/TD/unit.cpp
+index 1adf1bf..1269aee 100644
+--- a/TD/unit.cpp
++++ b/TD/unit.cpp
+@@ -389,9 +389,6 @@ void UnitClass::AI(void)
+ 
+ 	TarComClass::AI();
+ 
+-	if(!IsActive)
+-		return;
+-
+ 	/*
+ 	**	Delete this unit if it finds itself off the edge of the map and it is in
+ 	**	guard or other static mission mode.
+@@ -1056,6 +1053,7 @@ void * UnitClass::operator new(size_t) throw()
+ void UnitClass::operator delete(void *ptr)
+ {
+ 	if (ptr) {
++		new(ptr) DeadFootClass(NoInitClass());	// see DeadFootClass
+ 		((UnitClass *)ptr)->IsActive = false;
+ 	}
+ 	Units.Free((UnitClass *)ptr);

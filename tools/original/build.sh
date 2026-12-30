@@ -86,9 +86,9 @@ case $variant in
 	native|picture) compiler=clang; flags="$native -m32" ;;
 	detail)   compiler=clang; flags="$native -m32 -finline-hint-functions -finstrument-functions-after-inlining" ;;
 	native64) compiler=clang; flags="$native" ;;
-	gcc)      compiler=gcc; flags="$native -m32" ;;
+	gcc)      compiler=gcc; flags="$native -m32 -fno-lifetime-dse" ;;	# an object keeps what was in its memory before its constructor
 	pattern)  compiler=clang; flags="${native/=zero/=pattern} -m32" ;;
-	sanitize) compiler=clang; flags="$native -m32 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize=alignment,shift,vptr,function" ;;
+	sanitize) compiler=clang; flags="$native -m32 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize=alignment,shift-base,vptr,function" ;;
 	*) echo "unknown variant $variant" >&2; exit 1 ;;
 esac
 cxx=${compiler/clang/clang++}; cxx=${cxx/gcc/g++}

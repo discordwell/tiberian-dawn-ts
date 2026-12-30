@@ -15,4 +15,13 @@ void Judge_Draw(int generator, long state);			// each step of a generator: 0 IRa
 void Judge_Pick(int minval, int maxval, int result);	// IRandom(): what came of its steps
 void Judge_Spring(TriggerClass const *trigger);		// TriggerClass::Spring(): before its action
 
+// C++ leaves open which argument of a call is evaluated first. The compiler of the original took the last one first, as its program shows, and as gcc does.
+// clang takes the first one. It matters where two arguments of one call draw a random number. In those 13 calls the order is spelled out here, so that
+// every compiler builds the same game. As with a plain "new", no argument is evaluated when the heap is full.
+#define New_Anim(type, coord, delay, loop) \
+	(Anims.Avail() ? ({ int _loop = loop; int _delay = delay; COORDINATE _coord = coord; new AnimClass(type, _coord, _delay, _loop); }) : (AnimClass *)NULL)
+#define New_Smudge(type, coord) \
+	(Smudges.Avail() ? ({ COORDINATE _coord = coord; SmudgeType _type = type; new SmudgeClass(_type, _coord); }) : (SmudgeClass *)NULL)
+#define XY_Cell_Last_First(x, y) ({ int _y = y; int _x = x; XY_Cell(_x, _y); })
+
 #endif
