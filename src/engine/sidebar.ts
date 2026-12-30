@@ -25,9 +25,9 @@ import {
   RTTI_INFANTRYTYPE, RTTI_NONE, RTTI_SPECIAL, RTTI_UNIT, RTTI_UNITTYPE, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, SidebarClass_COLUMNS, SidebarClass_SIDEBARWIDTH,
   StripClass_BUTTON_DOWN, StripClass_BUTTON_SELECT, StripClass_BUTTON_UP, StripClass_BUTTON_WIDTH, StripClass_MAX_BUILDABLES, StripClass_MAX_VISIBLE, StripClass_OBJECT_HEIGHT,
   StripClass_OBJECT_WIDTH, StripClass_SCROLL_RATE, StripClass_STRIP_WIDTH, THEATER_NONE, TXT_AIR_STRIKE, TXT_ION_CANNON, TXT_NONE, TXT_NUKE_STRIKE, VOX_BUILDING, VOX_CANCELED,
-  VOX_CONSTRUCTION, VOX_NEW_CONSTRUCT, VOX_NO_FACTORY, VOX_SELECT_TARGET, VOX_SUSPENDED, VOX_UNIT_READY, WINDOWHEIGHT, WINDOWWIDTH, WINDOWX, WINDOWY, WINDOW_SIDEBAR,
-  BuildType, ControlClass, Coord_Cell, EventClass_Rtti_Int, Factories, Fading_Table_Name, Fetch_Techno_Type, GadgetClass, Get_Resolution_Factor, Hires_Retrieve, Load_Alloc_Data, Map,
-  OutList, PowerClass, RadarClass, Retrieve, ShapeButtonClass, Speak, StageClass, Theaters, Unselect_All, WindowList, type BuildingClass, type FactoryClass, type ObjectTypeClass, type Ref,
+  VOX_CONSTRUCTION, VOX_NEW_CONSTRUCT, VOX_NO_FACTORY, VOX_SELECT_TARGET, VOX_SUSPENDED, VOX_UNIT_READY,
+  BuildType, ControlClass, Coord_Cell, EventClass_Rtti_Int, Factories, Fetch_Techno_Type, GadgetClass, Get_Resolution_Factor, Hires_Retrieve, Map,
+  OutList, PowerClass, RadarClass, Retrieve, ShapeButtonClass, Speak, StageClass, Theaters, Unselect_All, type BuildingClass, type FactoryClass, type ObjectTypeClass, type Ref,
 } from './all.ts'
 
 // ButtonNumberType. The buttons of the side strips have their own numbers.
@@ -348,9 +348,6 @@ export class StripClass {
   static DownButton: ShapeButtonClass[] = Array.from({ length: SidebarClass_COLUMNS }, () => new ShapeButtonClass())
   static SelectButton: SelectClass[][] = Array.from({ length: SidebarClass_COLUMNS }, () => Array.from({ length: StripClass_MAX_VISIBLE }, () => new SelectClass()))
 
-  /** The colours through which the clock shows the picture under it. */
-  static ClockTranslucentTable = new Uint8Array(512)
-
   /** Flasher and Scroller are not set here, as in the original. */
   Construct_Strip(): void {
     this.IsScrollingDown = false
@@ -438,6 +435,7 @@ export class StripClass {
     }
   }
 
+  /** The original also reads ClockTranslucentTable here. src/browser/remap.ts does that. */
   Init_Theater(theater: number): void {
     for (let lp = 0; lp < 3; lp++) {
       const cameo_ptr = Retrieve(`${_file[lp]!}${Get_Resolution_Factor() ? 'ICNH' : 'ICON'}.${Theaters[theater]!.Suffix}`)
@@ -446,10 +444,6 @@ export class StripClass {
       }
     }
 
-    const table = Load_Alloc_Data(Fading_Table_Name('CLOCK', theater))
-    if (table) {
-      StripClass.ClockTranslucentTable.set(table.subarray(0, StripClass.ClockTranslucentTable.length))
-    }
     StripClass.LastTheater = theater
   }
 
@@ -828,6 +822,7 @@ export class SidebarClass extends PowerClass {
     this.Column[1]!.Construct_Strip()
   }
 
+  /** The original also sets up WINDOW_SIDEBAR here, which cuts off the strips at the top and the bottom when they are drawn. src/browser/draw/sidebar.ts does that. */
   override One_Time(): void {
     super.One_Time()
 
@@ -851,17 +846,6 @@ export class SidebarClass extends PowerClass {
     Background.Y = this.SideY
     Background.Width = this.SideWidth - 1
     Background.Height = this.SideHeight - 1
-
-    /*
-    **	This sets up the clipping window. This window is used by the shape drawing
-    **	code so that as the sidebar buildable buttons scroll, they get properly
-    **	clipped at the top and bottom edges.
-    */
-    const window = WindowList[WINDOW_SIDEBAR]!
-    window[WINDOWX] = (this.SideX + this.PowWidth) >> 3
-    window[WINDOWY] = this.SideY + 1 + this.TopHeight
-    window[WINDOWWIDTH] = this.SideWidth >> 3
-    window[WINDOWHEIGHT] = this.MaxVisible * (StripClass_OBJECT_HEIGHT * factor) - 1
 
     /*
     **	Set up the coordinates for the sidebar strips. These coordinates are for
