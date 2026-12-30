@@ -195,7 +195,7 @@ export class UnitClass extends TarComClass {
     return Build_Target(KIND_UNIT, Units.ID(this))
   }
 
-  /** The place in the order from back to front. The logic goes through the ground layer in this order too. */
+  /** The place in the order from back to front. */
   override Sort_Y(): number {
     if (this.IsTethered && this.Class.Type === UNIT_HOVER) {
       return Coord_Add(this.Coord, 0xFF800000)
@@ -302,7 +302,8 @@ export class UnitClass extends TarComClass {
     if (this.Class.IsAnimating) {
       if (this.Stage.Fetch_Rate() === 0) this.Stage.Set_Rate(2)
       this.Stage.Graphic_Logic()
-      if (this.Stage.Fetch_Stage() >= Get_Build_Frame_Count(this.Class.Get_Image_Data()!) - 1) {
+      const image = this.Class.Get_Image_Data()
+      if (this.Stage.Fetch_Stage() >= (image === null ? 0 : Get_Build_Frame_Count(image)) - 1) {
         this.Stage.Set_Stage(0)
       }
     }
