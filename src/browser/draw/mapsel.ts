@@ -20,7 +20,7 @@
 // follows from it, is in the engine's mapsel.ts.
 
 import {
-  BLACK, Choose_Country, Country_Choices, Country_Row, FADE_PALETTE_MEDIUM, G, Get_Mouse_X, Get_Mouse_Y, HOUSE_GOOD, IRandom, KN_LMOUSE, Keyboard, Options, RESFACTOR, Stop_Speaking, TBLACK,
+  BLACK, Choose_Country, Country_Choices, Country_Row, FADE_PALETTE_MEDIUM, G, Get_Mouse_X, Get_Mouse_Y, HOUSE_GOOD, IRandom, KN_LMOUSE, Keyboard, Load_Alloc_Data, Options, RESFACTOR, Stop_Speaking, TBLACK,
   THEME_MAP1, THEME_NONE, TXT_ANALYZING, TXT_ENHANCING_IMAGE, TXT_ENHANCING_IMAGE_DATA, TXT_ESTABLISHING_TRADITIONAL_BOUNDARIES, TXT_FOR_VISUAL_REFERENCE, TXT_ISOLATING_OPERATIONAL_THEATER,
   TXT_MAP_A00, TXT_MAP_ARMY0, TXT_MAP_C00, TXT_MAP_CLICK2, TXT_MAP_COUNTRYNAME0, TXT_MAP_GDI, TXT_MAP_GDISTAT0, TXT_MAP_GDISTAT2, TXT_MAP_GDISTAT3, TXT_MAP_GDISTAT5, TXT_MAP_GDP00, TXT_MAP_GOVT0,
   TXT_MAP_LOCATE, TXT_MAP_MILITARY0, TXT_MAP_NEXT_MISSION, TXT_MAP_NOD, TXT_MAP_NODSTAT0, TXT_MAP_NODSTAT1, TXT_MAP_NODSTAT2, TXT_MAP_NODSTAT3, TXT_MAP_NODSTAT4, TXT_MAP_P01, TXT_MAP_PC00,
@@ -166,7 +166,7 @@ function Erase(left: number, top: number, right: number, bottom: number, behind 
  * Lets the player choose where the next mission is, and sets ScenDir and ScenVar. The caller goes on with it once in every sixtieth of a second. A step
  * yields true while the player has the pointer.
  */
-export function* Map_Selection(play: PlaySample): Generator<boolean | void, void> {
+export function* Map_Selection(play: PlaySample): Screen {
   const is_gdi = G.PlayerPtr!.Class.House === HOUSE_GOOD
   const lastscenario = G.Scenario === (is_gdi ? 14 : 12)
   let attackxcoord = 0
@@ -196,15 +196,15 @@ export function* Map_Selection(play: PlaySample): Generator<boolean | void, void
   /*
   ** Now start the process where we fade the gray earth in.
   */
-  const greyearth = Open_Animation(Retrieve('GREYERTH.WSA')!, localpalette)
-  const greyearth2 = Open_Animation(Retrieve('E-BWTOCL.WSA')!, grey2palette)
+  const greyearth = Open_Animation(Load_Alloc_Data('GREYERTH.WSA')!, localpalette)
+  const greyearth2 = Open_Animation(Load_Alloc_Data('E-BWTOCL.WSA')!, grey2palette)
 
   /*
   ** Load the spinning-globe anim
   */
-  const anim = Open_Animation(Retrieve(is_gdi ? 'HEARTH_E.WSA' : 'HEARTH_A.WSA')!, Palette)
+  const anim = Open_Animation(Load_Alloc_Data(is_gdi ? 'HEARTH_E.WSA' : 'HEARTH_A.WSA')!, Palette)
   const map = is_gdi ? (lastscenario ? 'HBOSNIA.WSA' : 'EUROPE.WSA') : lastscenario ? 'HSAFRICA.WSA' : 'AFRICA.WSA'
-  const progress = Open_Animation(Retrieve(map)!, progresspalette)
+  const progress = Open_Animation(Load_Alloc_Data(map)!, progresspalette)
 
   SysMemPage.Clear()
   PseudoSeenBuff.Clear()
@@ -528,14 +528,14 @@ export function* Map_Selection(play: PlaySample): Generator<boolean | void, void
     ** Now clear the palette of all but the country's colors, and fade
     ** the palette down
     */
-    localpalette.set(Retrieve('DARK_E.PAL')!)
+    localpalette.set(Load_Alloc_Data('DARK_E.PAL')!)
     Take_Colors(localpalette, 'MAP_LOC2.PAL')
     Interpolate_2X_Scale(PseudoSeenBuff, SeenBuff, 'MAP_LOC2.PAL')
     yield* Fade_To(localpalette, FADE_PALETTE_MEDIUM)
 
     yield* Print_Statistics(color & 0x7F, x, y)
   } else {
-    localpalette.set(Retrieve(is_gdi ? 'DARK_B.PAL' : 'DARK_SA.PAL')!)
+    localpalette.set(Load_Alloc_Data(is_gdi ? 'DARK_B.PAL' : 'DARK_SA.PAL')!)
     Take_Colors(localpalette, 'MAP_LOC3.PAL')
     Interpolate_2X_Scale(PseudoSeenBuff, SeenBuff, 'MAP_LOC3.PAL')
     Set_Palette(localpalette)
@@ -587,7 +587,7 @@ function* Print_Statistics(country: number, xpos: number, ypos: number): Screen 
   ypos += 16
   for (const [title, value] of lines) {
     Alloc_Object(new ScorePrintClass(title, xpos, ypos, _greenpal))
-    yield* Call_Back_Delay(Text_String(title + 3).length) // The C++ means the length of the title less 3, and takes that of the third title after it.
+    yield* Call_Back_Delay(Text_String(title + 3).length) // The C++ adds the 3 to the number of the text and not to its place: so it is the length of another text.
     Alloc_Object(new ScorePrintClass(value, xpos + 6 * Text_String(title).length, ypos, _greenpal))
     ypos += 8
   }

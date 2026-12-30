@@ -18,12 +18,12 @@
 
 // Translated to TypeScript and changed: ENDING.CPP, what comes after the last mission of each campaign.
 
-import { FADE_PALETTE_MEDIUM, G, KN_LMOUSE, KN_RLSE_BIT, Keyboard, RESFACTOR, TIMER_SECOND, TXT_SEL_TARGET } from '../../engine/all.ts'
+import { FADE_PALETTE_MEDIUM, G, KN_LMOUSE, KN_RLSE_BIT, Keyboard, Load_Alloc_Data, RESFACTOR, TIMER_SECOND, TXT_SEL_TARGET } from '../../engine/all.ts'
 import { Interpolate_2X_Scale, Load_Picture, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
 import type { ScreenStage } from './intro.ts'
 import { Alloc_Object, BlitList, Call_Back_Delay, Fade_To, PseudoSeenBuff, ScoreObjs, ScorePrintClass, TextPrintBuffer, type Screen } from './score.ts'
 import {
-  BlackPalette, Font, HidPage, Increase_Palette_Luminance, Palette, Retrieve, ScoreFontPtr, SeenBuff, Set_Font, Set_Palette, SysMemPage,
+  BlackPalette, Font, HidPage, Increase_Palette_Luminance, Palette, ScoreFontPtr, SeenBuff, Set_Font, Set_Palette, SysMemPage,
 } from './shared.ts'
 
 const _tanpal = [0x0, 0xED, 0xED, 0x2C, 0x2C, 0xFB, 0xFB, 0xFD, 0xFD, 0x0, 0x0, 0x0, 0x0, 0x0, 0x52, 0x0]
@@ -51,7 +51,7 @@ export function* Nod_Ending(stage: ScreenStage): Screen {
   HidPage.Clear()
   PseudoSeenBuff.Clear()
 
-  const localpal = Retrieve('SATSEL.PAL')!.slice()
+  const localpal = Uint8Array.from(Load_Alloc_Data('SATSEL.PAL')!)
   Load_Picture('SATSEL.CPS', SysMemPage)
   SysMemPage.Blit(PseudoSeenBuff)
 

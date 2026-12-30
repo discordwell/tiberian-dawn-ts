@@ -22,9 +22,10 @@
 //
 // The original writes a table that it had to compute to the disk. The discs have the tables of all the game's pictures, so here nothing is written.
 
-import { Create_Palette_Interpolation_Table as Create_Table, Interpolate_2X_Scale as Interpolate } from '../blit.ts'
+import { Load_Alloc_Data } from '../../engine/all.ts'
 import { LCW_Uncompress } from '../../formats/lcw.ts'
-import { Palette, Retrieve, type GraphicBufferClass, type GraphicViewPortClass } from './shared.ts'
+import { Create_Palette_Interpolation_Table as Create_Table, Interpolate_2X_Scale as Interpolate } from '../blit.ts'
+import { Palette, type GraphicBufferClass, type GraphicViewPortClass } from './shared.ts'
 
 /** The colors that the next table is made for. */
 let InterpolationPalette: Uint8Array = Palette
@@ -40,7 +41,7 @@ export function Set_Interpolation_Palette(palette: Uint8Array): void {
 
 /** Takes the table from a file of the game. Without the file it stays as it was, and is made when a picture needs it. */
 export function Read_Interpolation_Palette(palette_file_name: string): void {
-  const table = Retrieve(palette_file_name)
+  const table = Load_Alloc_Data(palette_file_name)
   if (table === null) return
   PaletteInterpolationTable = table
   InterpolationPaletteChanged = false
@@ -61,7 +62,7 @@ export function Interpolate_2X_Scale(source: GraphicViewPortClass, dest: Graphic
  * end. They are written over just when the last of them is needed, so that one stays, 0x80: a dot in the lower right corner of the page.
  */
 export function Load_Picture(name: string, page: GraphicBufferClass, palette?: Uint8Array): void {
-  const file = Retrieve(name)!
+  const file = Load_Alloc_Data(name)!
   const data = 10 + (file[8] | (file[9] << 8))
   palette?.set(file.subarray(10, data))
   const { Buffer } = page
