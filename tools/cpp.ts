@@ -126,6 +126,8 @@ function parse(unit: Unit, root: string, tree: Node): Facts {
       }
       case 'BinaryOperator': {
         const x = evaluate(a), y = evaluate(b)
+        // The mission belongs to GDI, Nod or the dinosaurs.
+        if (/^[!=]=$/.test(node.opcode ?? '') && /"ScenPlayer"/.test(JSON.stringify(a)) && /"SCEN_PLAYER_(2PLAYER|MPLAYER)"/.test(JSON.stringify(b))) return { value: node.opcode === '==' ? 0 : 1, why: 'multi' }
         if (node.opcode === '&&') return x && !x.value ? x : y && !y.value ? y : x && y ? { value: 1, why: worse(x.why, y.why) } : undefined
         if (node.opcode === '||') return x?.value ? x : y?.value ? y : x && y ? { value: 0, why: x.why === 'multi' || y.why === 'multi' ? 'multi' : 'never' } : undefined
         if (!x || !y) return undefined
@@ -264,7 +266,7 @@ function parse(unit: Unit, root: string, tree: Node): Facts {
         const full = local ? `${scope.fn!.key}/${node.name}` : cls ? `${cls}::${node.name}` : node.storageClass === 'static' ? `${node.name}@${here.file}` : node.name!
         const [type, array] = arrayOf(node.type!.qualType)
         const whole = node.init ? text(from, to) : ''
-        const init = !node.init ? '' : node.init === 'c' ? whole.slice(whole.indexOf('=') + 1).trim() : whole.slice(whole.indexOf(node.name!) + node.name!.length).trim()
+        const init = !node.init ? '' : node.init === 'c' ? whole.slice(whole.indexOf('=') + 1).trim() : whole.slice(whole.indexOf(node.name!) + node.name!.length).replace(/^(\s*\[[^\]]*\])+/, '').trim()
         if (!local) variables.set(node.id, full)
         if (!local && scope.cls && ours(here.file)) {
           facts.classes[scope.cls]?.fields.push({ name: node.name!, type, bits: '', array, static: true, access: scope.access, init, made: '', line: here.line })

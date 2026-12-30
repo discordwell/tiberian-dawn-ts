@@ -469,7 +469,7 @@ function document(graph: Graph, root: string): string[] {
 const source = process.argv[2]
 const option = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined)
 if (!source) throw new Error('usage: node tools/source-map.ts <folder of the original C++> [--tables folder]')
-const sdl = option('--sdl') ?? new URL('original/sdl', import.meta.url).pathname
+const sdl = resolve(option('--sdl') ?? new URL('original/sdl', import.meta.url).pathname)
 const root = resolve(source)
 const graph = new Graph(await readAll(root, sdl), destinations())
 if (option('--tables')) tables(graph, option('--tables')!)

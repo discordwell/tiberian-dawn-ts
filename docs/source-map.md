@@ -1,6 +1,115 @@
 # Map of the C++
 
-## Draws
+What each file of the original holds, in which order a tick calls it, and where a straightforward translation goes wrong. The source is the folder `TD` of the commit named in `tools/original/build.sh`.
+
+`tools/source-map.ts` reads the C++ with clang and fills in everything that can be derived: lines, functions, classes, who uses whom, the draws of random numbers. The rest was written by hand after reading the code. To run it again:
+
+    node tools/source-map.ts <folder of the original C++>
+
+It takes about a minute. It keeps what is written by hand and names every file that is missing from the table. With `--tables <folder>` it writes tables instead: every function, field and variable, which overload each call takes, and which lines the preprocessor removes.
+
+"The release" is the source that Electronic Arts published. "The game's program" is C&C95.EXE from the discs, read as machine code where a question was open.
+
+## Traps
+
+@@TRAPS@@
+
+## One tick
+
+`Main_Loop` in `conquer.cpp`, for one player. What only draws, plays sound or keeps the time is in italics.
+
+1. *Mouse, focus, big shape buffer, next song.* `FrameTimer` is set from `Options.GameSpeed`; it only decides how long the tick is shown.
+2. `Map.Input`. Steps 2 to 4 are left out while a recording is played back, a dialog is open (`SpecialDialog`) or the window is not in front (`GameInFocus`):
+   1. `Buttons->Input()`: a click runs the `Action` of a button. Clicks on the map and the sidebar add events to `OutList`.
+   2. `Map.AI`, from the outermost class inwards: `MouseClass`, `ScrollClass` (scrolls), `HelpClass`, `TabClass` (`Credits.AI`), `SidebarClass`, `PowerClass`, `RadarClass`, `DisplayClass`. `SidebarClass::AI` calls `Column[0].AI` and `Column[1].AI`, which add a `PLACE` event for each finished object that is not a building.
+3. `Keyboard_Process`: orders by key also go to `OutList`. Teams by number are the exception: they write to the objects at once.
+4. *`Map.Render`.* It clears `IsToDisplay` of what it draws.
+5. `Do_Record_Playback`, when recording or playing back.
+6. `Map.Layer[LAYER_GROUND].Sort()`: one bubble step over the whole list, from the front.
+7. `Logic.AI()`, below.
+8. *Messages run out.*
+9. `Queue_AI`, for one player `Queue_AI_Normal`: `OutList` moves to `DoList`; `Execute_DoList` runs `EventClass::Execute` for each event whose frame has come, in the order they were given; `Clean_DoList` removes them from the front. So an order given in step 2 or 3 takes effect in the same tick, after the logic.
+10. `Score.ElapsedTime` grows by 4. *`Call_Back`: sound, speech, music.*
+11. `EndCountDown` goes down by one.
+12. `PlayerWins`, then `PlayerLoses`, then `PlayerRestarts` lead to `Do_Win`, `Do_Lose`, `Do_Restart`. They read the next mission right here.
+13. `Frame++`, also after a mission has ended. Red Alert leaves the tick before that; this game does not.
+14. *`Sync_Delay` waits for `FrameTimer`.* While it waits it calls `Map.Input`, `Keyboard_Process` and `Map.Render` again, any number of times. Events from here carry the new frame number and run in step 9 of the next tick.
+
+### Logic.AI
+
+`LogicClass::AI` in `logic.cpp`:
+
+1. A new crate, only with several players.
+2. `Teams`: `TeamClass::AI` of each.
+3. Every object in `Logic`: `obj->AI()`. Objects are in the order in which they were placed on the map; one placed during the loop is at the end and still gets its turn in this tick. If `Logic[index]` is another object afterwards, the index goes back by one.
+4. The scans: `Units`, `Infantry`, `Aircraft`, `Buildings`, in the order of creation, set the bit of their type in `NewUScan`, `NewIScan` and so on of their house. Not those that are not `IsLocked`, and not those of a person that `IsDiscoveredByPlayer` does not name.
+5. `Map.Logic`: 30 cells per tick for growth and spread of tiberium. When the scan has reached the end of the map, one cell grows and one spreads, two of each with `Special.IsTFast`.
+6. `Factories`: `FactoryClass::AI` of each: next stage, and its share of the money. A person's factory takes as many steps per tick as there are buildings of its kind.
+7. `HouseClass::AI` of each active house from `HOUSE_FIRST` to the last.
+
+### An object's turn
+
+Aircraft, buildings, infantry, vehicles, projectiles, animations and terrain are in `Logic`, those whose type has `IsSentient`. Overlays, smudges and templates are not: they pass into the cells when they are placed.
+
+The common part, called by the heirs in the place marked with its name:
+
+- **`TechnoClass::AI`**: `MissionClass::AI` (called as `RadioClass::AI`); `DoorClass::AI`; stop if no longer active; cloaking (draws); `Arm` goes down by one; next animation stage, except for buildings; flashing.
+- **`MissionClass::AI`**: if `Timer` is at 0 and there is strength left, the function of the current mission. What it returns becomes the new `Timer`. `ObjectClass::AI` does nothing.
+- **`FootClass::AI`** is `TechnoClass::AI`.
+- **`DriveClass::AI`**: `FootClass::AI`; then on a track `While_Moving`, and at its end `Start_Of_Move` and `While_Moving` again; otherwise turning, or `Start_Of_Move` and `While_Moving`, or `Stop_Driver`.
+- **`TurretClass::AI`**: `DriveClass::AI`; the dish of a radar vehicle turns by 8; a turret turns towards its goal, or back to the front.
+- **`TarComClass::AI`**: `TurretClass::AI`; `Can_Fire` with the first weapon and, if that cannot, with the second; `Fire_At`, or turning to the target, or `Do_Uncloak`; then the turret, or the body of a tracked vehicle, turns to the target.
+
+| Class | Order |
+|---|---|
+| `UnitClass` | `Commence` · `TarComClass::AI` · gone if on guard outside the map without a team · reload of the SSM launcher · repair of the mammoth tank and of the visceroid, every 16th frame · closing the door · `Commence` · end of recoil · stage of an animated picture · steps of a dinosaur · `Do_Shimmer` |
+| `InfantryClass` | `FootClass::AI` · end of firing · gone if on guard outside the map without a team · `Commence` · fear, `Do_Action` · `Scatter` of the timid · gesture (draws) · `Can_Fire` and the firing action · `Fire_At` at the frame of the shot · next action, or gone when a death has ended · path and movement |
+| `AircraftClass` | `Commence` · `FootClass::AI` · `Commence` · turning · `Physics` · sight once per second for the player · landing and taking off, change of layer · gone at the edge of the map when retreating |
+| `BuildingClass` | `Graphic_Logic` and the stage · `Commence` · `TechnoClass::AI` · `Commence` · change of animation · power after damage · at strength 0 `Limbo`, `Drop_Debris` and gone, when `CountDown` is over · charging of the obelisk · repair, every 15th frame · leaving the factory · repair, sale (draws) and production of the computer · sabotage · turning |
+| `BulletClass` | arc and drop · aims anew on odd frames · smoke · turning · `Physics` · at the edge gone, on target damage, explosion and gone |
+| `AnimClass` | gone if marked · nothing in its first tick · delay · next stage: damage to what it is attached to, `Middle` at the biggest frame, loop, next animation, or gone |
+| `TerrainClass` | next stage, gone when crumbled · blossom tree: opens (draws), sheds spores (asks `Random`) |
+
+### A team's turn
+
+`TeamClass::AI`: waits while suspended; counts its strength if altered, and ends when nobody is left, for the player or after it has been complete once; falls back to a safe building when it became too weak; starts to move when full or forced (draws one number for the gesture, whether or not it has infantry); `Calc_Center`; `Recruit` for each member type; ends when it is empty; next mission of the list, or its end; then the function of the current mission, `Coordinate_Attack`, `Coordinate_Move`, `Coordinate_Unload` or `Coordinate_Regroup`; at last the end of the time for this mission.
+
+### A house's turn
+
+`HouseClass::AI`:
+
+1. The scans of this tick become `BScan`, `ActiveBScan` and so on, and the new ones are cleared. So everything that asks for them during `Logic.AI` sees the last tick, plus what was placed since.
+2. Win and loss of a mission, when `BorrowedTime` is over; `Blowup_All`.
+3. Automatic teams, when `IsAlerted` and `AlertTime` is over (draws).
+4. When `TeamTime` is over: one team that `Suggested_New_Team` names; the flag's home and visitors with several players (draws).
+5. When `DamageTime` is over: the free harvester, damage from lack of power.
+6. *Warnings by voice.* The flag.
+7. Ion cannon, nuclear strike, air strike: each is removed, charged, used by the computer, or given.
+8. `MPlayer_Defeated`, with several players.
+9. `HouseTriggers`, all events of each trigger in a fixed order. `EVENT_TIME` counts only when `TriggerTime` is over, every 90 ticks.
+10. *Radar on or off.*
+11. For the player: `Map.Recalc`, `Update_Specials` and `Update_Buildables`, when `IsRecalcNeeded`.
+
+The computer's production is not here but in `BuildingClass::AI`, through `HouseClass::Suggest_New_Object` (draws).
+
+### Start of a mission
+
+`Start_Scenario` calls `Read_Scenario`, then the films. `Read_Scenario` calls `Clear_Scenario`, `Read_Scenario_Ini` and `Fill_In_Data`. The order gives every object its number and its place in `Logic`. `ScenarioInit` is 2 meanwhile:
+
+1. `Clear_Scenario`, a second time.
+2. `[Basic]`: films, `BuildLevel` (the number of the mission up to 15, then from the file; 98 with dinosaurs), music.
+3. `TeamTypeClass::Read_INI`, `HouseClass::Read_INI`, the player and the money carried over.
+4. `TriggerClass`, `Map`, then the ground from the BIN file, `TerrainClass`, `UnitClass`, `InfantryClass`, `BuildingClass`, `Base`, `OverlayClass`, `SmudgeClass`, each with `Read_INI`.
+5. The briefing, from the mission or from MISSION.INI. `Map.Overpass`.
+6. Several players only: `Assign_Houses` in place of the player in step 3 (draws), `Remove_AI_Players` or `MPlayerBlitz` (draws), `Create_Units` (draws), crates (draw), `Map.Compute_Start_Pos`.
+7. `Fill_In_Data`: `Update_Buildables` of every building.
+
+All three generators are set in `Select_Game`, from `Seed`, and not again between the missions of a campaign. `Set_Scenario_Name` draws there for a mission of which the direction or the variant is open.
+
+## Draws of the random number
+
+Each of these moves the game's generator on. "When" says from where the function can be reached: from the logic of a tick, from an order, from the start of a mission. It follows virtual calls to all heirs, so it can name too much. It stops at clicks, menus, films and the end of a mission. "Several players" marks what happens only when `GameToPlay` is not `GAME_NORMAL`.
+
 <!-- derived:draws -->
 142 calls in 53 functions.
 
@@ -37,15 +146,15 @@
 | `InfantryClass::Receive_Message` | infantry | tick, order, start | 2710 `Random_Pick(0, (int)(sizeof(Infantry_Kick_Damage) / sizeof(Infantry_Kick_Damage[0])))`<br>2718 `Random_Pick(0, (int)(sizeof(Infantry_Punch_Damage) / sizeof(Infantry_Punch_Damage[0])))` |
 | `InfantryClass::Made_A_Kill` | infantry | tick, order, start | 3079 `Random_Pick(0, 5)` |
 | `Set_Scenario_Name` | ini | neither | 135 `Random_Pick(0, 1)`<br>157 `Random_Pick(0, i-1)` |
-| `Read_Scenario_Ini` | ini | start | 533 `IRandom (0,1)`<br>546 `IRandom (rndmin,rndmax)` |
+| `Read_Scenario_Ini` | ini | start | 533 `IRandom (0,1)` (several players)<br>546 `IRandom (rndmin,rndmax)` (several players) |
 | `Assign_Houses` | ini | start (several players) | 756 `Random_Pick(0, MPlayerMax-1)`<br>809 `IRandom(0, 1)`<br>811 `Random_Pick(REMAP_FIRST, REMAP_LAST)` |
-| `Create_Units` | ini | start | 1085 `IRandom(0,MPlayerMax - 1)`<br>1099 `IRandom(0,MAP_CELL_TOTAL - 1)` |
-| `Scan_Place_Object` | ini | tick (several players), start | 1324 `IRandom (FACING_N, FACING_NW)` |
-| `Sort_Cells` | ini | start | 1407 `Random_Pick(0,numcells - 1)` |
-| `Clip_Scatter` | ini | tick (several players), start | 1539 `IRandom(0,maxdist)`<br>1540 `IRandom(0,1)`<br>1555 `IRandom(0,maxdist)`<br>1556 `IRandom(0,1)` |
+| `Create_Units` | ini | start (several players) | 1085 `IRandom(0,MPlayerMax - 1)`<br>1099 `IRandom(0,MAP_CELL_TOTAL - 1)` |
+| `Scan_Place_Object` | ini | tick (several players), start (several players) | 1324 `IRandom (FACING_N, FACING_NW)` |
+| `Sort_Cells` | ini | start (several players) | 1407 `Random_Pick(0,numcells - 1)` |
+| `Clip_Scatter` | ini | tick (several players), start (several players) | 1539 `IRandom(0,maxdist)`<br>1540 `IRandom(0,1)`<br>1555 `IRandom(0,maxdist)`<br>1556 `IRandom(0,1)` |
 | `LogicClass::AI` | logic | tick | 179 `Random_Pick(7, 15)` (several players) |
 | `MapClass::Logic` | map | tick | 810 `Random_Pick(0, TiberiumGrowthCount-1)`<br>828 `Random_Pick(0, TiberiumSpreadCount-1)`<br>848 `Random_Pick(0, TiberiumGrowthCount-1)`<br>862 `Random_Pick(0, TiberiumSpreadCount-1)`<br>868 `Random_Pick(FACING_N, FACING_NW)`<br>884 `Random_Pick(OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12)` |
-| `MapClass::Place_Random_Crate` | map | tick (several players), start | 963 `Random_Pick(0, MapCellWidth-1)`<br>964 `Random_Pick(0, MapCellHeight-1)` |
+| `MapClass::Place_Random_Crate` | map | tick (several players), start (several players) | 963 `Random_Pick(0, MapCellWidth-1)`<br>964 `Random_Pick(0, MapCellHeight-1)` |
 | `Bit_It_In_Scale` | mapsel | neither | 1374 `IRandom(0,w-1)`<br>1381 `IRandom(0,h-1)` |
 | `Computer_Message` | mplayer | neither | 1115 `IRandom(0,3)`<br>1119 `IRandom(0,2)`<br>1133 `IRandom(0,12)` |
 | `Compute_Game_CRC` | queue | neither | 3371 `IRandom(0, INT_MAX)` |
@@ -60,6 +169,45 @@
 | `UnitClass::Scatter` | unit | tick, order, start | 3062 `Random_Pick(1, 4)`<br>3069 `Random_Pick(0, 2)` |
 | `UnitClass::Crew_Type` | unit | tick | 4025 `Random_Pick(0, 1)` |
 <!-- end -->
+
+`Coord_Scatter` draws a direction for its caller. It is called by:
+
+<!-- derived:scatter -->
+`AnimClass::Middle` 1072, `AnimClass::Middle` 1074, `AnimClass::Middle` 1077, `BuildingClass::Take_Damage` 1451, `BuildingClass::Take_Damage` 1453, `BuildingClass::Take_Damage` 1457, `BuildingClass::Take_Damage` 1510, `BuildingClass::Take_Damage` 1516, `BuildingClass::Take_Damage` 1520, `BuildingClass::Take_Damage` 1532, `BuildingClass::Drop_Debris` 1863, `BuildingClass::Drop_Debris` 1876, `BulletClass::AI` 465, `BulletClass::Unlimbo` 677, `CellClass::Goodie_Check` 2150, `DisplayClass::Calculated_Cell` 2470.
+<!-- end -->
+
+### Two draws in one call
+
+The game's program takes the last argument first. In `XY_Cell(x + draw, y + draw)`, a function without a body of its own, it is the same: first the draw for `y`.
+
+<!-- derived:operands -->
+| Place | Function | Draws, from left to right |
+|---|---|---|
+| anim.cpp:1072 | `AnimClass::Middle` | `Coord_Scatter`, then `Random_Picky` |
+| anim.cpp:1074 | `AnimClass::Middle` | `Coord_Scatter`, then `Random_Picky` |
+| anim.cpp:1077 | `AnimClass::Middle` | `Coord_Scatter`, then `Random_Picky` |
+| building.cpp:1451 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky`, then `Random_Picky` |
+| building.cpp:1453 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky`, then `Random_Picky` |
+| building.cpp:1457 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky` |
+| building.cpp:1510 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky` |
+| building.cpp:1516 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky` |
+| building.cpp:1532 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky`, then `Random_Picky` |
+| building.cpp:1863 | `BuildingClass::Drop_Debris` | `Coord_Scatter`, then `Random_Picky`, then `Random_Picky` |
+| building.cpp:1876 | `BuildingClass::Drop_Debris` | `Random_Picky`, then `Coord_Scatter` |
+| display.cpp:2485 | `DisplayClass::Calculated_Cell` | `Random_Picky`, then `Random_Picky` |
+| house.cpp:949 | `HouseClass::AI` | `Random_Picky`, then `Random_Picky` |
+<!-- end -->
+
+### Draws that a full heap leaves out
+
+<!-- derived:unmade -->
+`AnimClass::Middle` 978, 991, 1072, 1074, 1077, 1083; `BuildingClass::Fire_At` 819; `BuildingClass::Take_Damage` 1449, 1451, 1453, 1457, 1510, 1516, 1520, 1532; `BuildingClass::Drop_Debris` 1863, 1874, 1876; `HouseClass::AI` 939; `MapClass::Logic` 884; `UnitClass::Take_Damage` 951.
+<!-- end -->
+
+### The other generators
+
+`Sim_Random_Pick`, `Sim_IRandom` and `Sim_Random` go through a table of 256 numbers with `SimRandIndex`. They serve voices, music and shaking and do not touch the game. `Random` works on `RandNumb`: the blossom trees ask it, and the score screen.
+
 <!-- derived:other-draws -->
 29 calls in 19 functions.
 
@@ -85,29 +233,29 @@
 | `UnitClass::Response_Move` | unit | neither | 3258 `Sim_Random_Pick(0, (int)(sizeof(_response) / sizeof(_response[0]))-1)` |
 | `UnitClass::Response_Attack` | unit | neither | 3294 `Sim_Random_Pick(0, (int)(sizeof(_response) / sizeof(_response[0]))-1)` |
 <!-- end -->
-<!-- derived:scatter -->
-`AnimClass::Middle` 1072, `AnimClass::Middle` 1074, `AnimClass::Middle` 1077, `BuildingClass::Take_Damage` 1451, `BuildingClass::Take_Damage` 1453, `BuildingClass::Take_Damage` 1457, `BuildingClass::Take_Damage` 1510, `BuildingClass::Take_Damage` 1516, `BuildingClass::Take_Damage` 1520, `BuildingClass::Take_Damage` 1532, `BuildingClass::Drop_Debris` 1863, `BuildingClass::Drop_Debris` 1876, `BulletClass::AI` 465, `BulletClass::Unlimbo` 677, `CellClass::Goodie_Check` 2150, `DisplayClass::Calculated_Cell` 2470.
-<!-- end -->
-<!-- derived:operands -->
-| Place | Function | Draws, from left to right |
+
+## Not an override
+
+A function that has the name of a virtual one of its base class, but other parameters. It hides that one and does not replace it: a call through the base goes past it.
+
+<!-- derived:hidden -->
+| Function | The virtual one that it does not override | Declared |
 |---|---|---|
-| anim.cpp:1072 | `AnimClass::Middle` | `Coord_Scatter`, then `Random_Picky` |
-| anim.cpp:1074 | `AnimClass::Middle` | `Coord_Scatter`, then `Random_Picky` |
-| anim.cpp:1077 | `AnimClass::Middle` | `Coord_Scatter`, then `Random_Picky` |
-| building.cpp:1451 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky`, then `Random_Picky` |
-| building.cpp:1453 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky`, then `Random_Picky` |
-| building.cpp:1457 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky` |
-| building.cpp:1510 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky` |
-| building.cpp:1516 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky` |
-| building.cpp:1532 | `BuildingClass::Take_Damage` | `Coord_Scatter`, then `Random_Picky`, then `Random_Picky` |
-| building.cpp:1863 | `BuildingClass::Drop_Debris` | `Coord_Scatter`, then `Random_Picky`, then `Random_Picky` |
-| building.cpp:1876 | `BuildingClass::Drop_Debris` | `Random_Picky`, then `Coord_Scatter` |
-| display.cpp:2485 | `DisplayClass::Calculated_Cell` | `Random_Picky`, then `Random_Picky` |
-| house.cpp:949 | `HouseClass::AI` | `Random_Picky`, then `Random_Picky` |
+| `AnimClass::Occupy_List( const)` | `ObjectClass::Occupy_List(bool const)` | anim.h 76 |
+| `BulletClass::Occupy_List( const)` | `ObjectClass::Occupy_List(bool const)` | bullet.h 95 |
+| `ColorListClass::Add_Item(char *, char)` | `ListClass::Add_Item(char *)` | colrlist.h 65 |
+| `ColorListClass::Add_Item(int, char)` | `ListClass::Add_Item(char *)` | colrlist.h 66 |
+| `TFixedHeapClass::Free(T *)` | `FixedHeapClass::Free(void *)` | heap.h 128 |
+| `TFixedIHeapClass::Free(T *)` | `FixedIHeapClass::Free(void *)` | heap.h 179 |
+| `TechnoClass::In_Range(ObjectClass *, int const)` | `ObjectClass::In_Range(COORDINATE, int const)` | techno.h 247 |
+| `TechnoClass::In_Range(TARGET, int const)` | `ObjectClass::In_Range(COORDINATE, int const)` | techno.h 246 |
+| `TurretClass::Ok_To_Move(DirType)` | `DriveClass::Ok_To_Move(DirType const)` | turret.h 80 |
 <!-- end -->
-<!-- derived:unmade -->
-`AnimClass::Middle` 978, 991, 1072, 1074, 1077, 1083; `BuildingClass::Fire_At` 819; `BuildingClass::Take_Damage` 1449, 1451, 1453, 1457, 1510, 1516, 1520, 1532; `BuildingClass::Drop_Debris` 1863, 1874, 1876; `HouseClass::AI` 939; `MapClass::Logic` 884; `UnitClass::Take_Damage` 951.
-<!-- end -->
+
+## What the engine asks of the other side
+
+Functions of files that go to the browser side or are dropped, and that a tick, an order or the start of a mission reaches. Some need an answer that the game depends on; the others can be empty.
+
 <!-- derived:asked -->
 | Function | In | Asked by |
 |---|---|---|
@@ -193,106 +341,15 @@
 | `UnitTrackerClass::UnitTrackerClass` | utracker (dropped) | HouseClass::HouseClass |
 | `UnitTrackerClass::~UnitTrackerClass` | utracker (dropped) | HouseClass::~HouseClass |
 <!-- end -->
-<!-- derived:hidden -->
-| Function | The virtual one that it does not override | Declared |
-|---|---|---|
-| `AnimClass::Occupy_List( const)` | `ObjectClass::Occupy_List(bool const)` | anim.h 76 |
-| `BulletClass::Occupy_List( const)` | `ObjectClass::Occupy_List(bool const)` | bullet.h 95 |
-| `ColorListClass::Add_Item(char *, char)` | `ListClass::Add_Item(char *)` | colrlist.h 65 |
-| `ColorListClass::Add_Item(int, char)` | `ListClass::Add_Item(char *)` | colrlist.h 66 |
-| `TFixedHeapClass::Free(T *)` | `FixedHeapClass::Free(void *)` | heap.h 128 |
-| `TFixedIHeapClass::Free(T *)` | `FixedIHeapClass::Free(void *)` | heap.h 179 |
-| `TechnoClass::In_Range(ObjectClass *, int const)` | `ObjectClass::In_Range(COORDINATE, int const)` | techno.h 247 |
-| `TechnoClass::In_Range(TARGET, int const)` | `ObjectClass::In_Range(COORDINATE, int const)` | techno.h 246 |
-| `TurretClass::Ok_To_Move(DirType)` | `DriveClass::Ok_To_Move(DirType const)` | turret.h 80 |
-<!-- end -->
+
+## Files
+
+"Goes to": `engine` runs without a browser; `browser` draws, plays and asks; `both` is split; `formats` reads the files of the game; `dropped` is not translated: network, modem, editor, debugging and the operating system. "Lines" counts lines of code, without comments. "Needs" and "Needed by" count uses, the most used first.
+
+Needed by more than a third of all, and left out of "Needs":
+
 <!-- derived:everywhere -->
 function, globals, jshell, object, type.
-<!-- end -->
-<!-- derived:classes -->
-```
-AbstractClass  (abstract.h)
-  ObjectClass  (object.h)
-    AnimClass + StageClass  (anim.h)
-    BulletClass + FlyClass + FuseClass  (bullet.h)
-    MissionClass  (mission.h)
-      RadioClass  (radio.h)
-        TechnoClass + FlasherClass + StageClass + CargoClass + DoorClass + CrewClass  (techno.h)
-          BuildingClass  (building.h)
-          FootClass  (foot.h)
-            AircraftClass + FlyClass  (aircraft.h)
-            DriveClass  (drive.h)
-              TurretClass  (turret.h)
-                TarComClass  (tarcom.h)
-                  UnitClass  (unit.h)
-            InfantryClass  (infantry.h)
-    OverlayClass  (overlay.h)
-    SmudgeClass  (smudge.h)
-    TemplateClass  (template.h)
-    TerrainClass + StageClass  (terrain.h)
-  TeamClass  (team.h)
-AbstractTypeClass  (type.h)
-  ObjectTypeClass  (type.h)
-    AnimTypeClass  (type.h)
-    BulletTypeClass  (type.h)
-    OverlayTypeClass  (type.h)
-    SmudgeTypeClass  (type.h)
-    TechnoTypeClass  (type.h)
-      AircraftTypeClass  (type.h)
-      BuildingTypeClass  (type.h)
-      InfantryTypeClass  (type.h)
-      UnitTypeClass  (type.h)
-    TemplateTypeClass  (type.h)
-    TerrainTypeClass  (type.h)
-  TeamTypeClass  (teamtype.h)
-BufferClass  (SDLLIB/include/buffer.h)
-CargoClass  (cargo.h)
-CrewClass  (crew.h)
-DoorClass  (door.h)
-FixedHeapClass  (heap.h)
-  FixedIHeapClass  (heap.h)
-    TFixedIHeapClass  (heap.h)
-  TFixedHeapClass  (heap.h)
-FlasherClass  (flasher.h)
-FlyClass  (fly.h)
-FuseClass  (fuse.h)
-GraphicViewPortClass  (SDLLIB/include/gbuffer.h)
-  GraphicBufferClass + BufferClass  (SDLLIB/include/gbuffer.h)
-LayerClass  (layer.h)
-  LogicClass  (logic.h)
-LinkClass  (link.h)
-  GadgetClass  (gadget.h)
-    ControlClass  (control.h)
-      EditClass  (edit.h)
-      GaugeClass  (gauge.h)
-        SliderClass  (slider.h)
-        TriColorGaugeClass  (gauge.h)
-      ListClass  (list.h)
-        CheckListClass  (cheklist.h)
-        ColorListClass  (colrlist.h)
-        EListClass  (expand.cpp)
-        MusicListClass  (sounddlg.cpp)
-      ToggleClass  (toggle.h)
-        CheckBoxClass  (checkbox.h)
-        ShapeButtonClass  (shapebtn.h)
-        TextButtonClass  (textbtn.h)
-    TextLabelClass  (txtlabel.h)
-  MixFileClass  (mixfile.h)
-OptionsClass  (options.h)
-  GameOptionsClass  (goptions.h)
-ScoreAnimClass  (score.h)
-  MultiStagePrintClass  (score.h)
-  ScoreCredsClass  (score.h)
-  ScorePrintClass  (score.h)
-  ScoreScaleClass  (score.h)
-  ScoreTimeClass  (score.h)
-StageClass  (stage.h)
-  FactoryClass  (factory.h)
-TimerClass  (SDLLIB/include/timer.h)
-  CountDownTimerClass  (SDLLIB/include/timer.h)
-```
-
-Without a base and without heirs: AUDHeaderType, BaseClass, BaseNodeClass, BitmapClass, BooleanVectorClass, BoxStyleType, CCMessageBox, CellClass, ChannelState, CompHeaderType, ConfirmationClass, CreditClass, DoInfoStruct, DoStruct, DynamicVectorClass, EventClass, FacingClass, Fame, FileEntryClass, GameControlsClass, GlobalPacketType, GroundType, HouseClass, HouseTypeClass, IControl_Type, IControl_Type_Old, InfantryAnim, InitClass, KeyFrameHeaderType, Keyboard, LoadOptionsClass, MPlayerScoreType, MessageListClass, NewConfigType, NoInitClass, NodeNameTag, PathType, QueueClass, RegionClass, ScoreClass, SerialPacketType, SerialSettingsType, ShapeBlock_Type, ShapeHeaderType, Shape_Type, SoundControlsClass, SpecialClass, SuperClass, SurfaceMonitorClass, SysAnimHeaderType, TCountDownTimerClass, TLucentType, TPoint2D, TeamMissionTag, TheaterDataType, ThemeClass, TrapObjectType, TriggerClass, VectorClass, VisualControlsClass, WSA_FileHeaderType, WWKeyboardClass, WWMouseClass, WarheadTypeClass, WeaponTypeClass, WinTimerClass, countrylist, gdistats, nodstats, tIconSetType, tShapeHeaderType.
 <!-- end -->
 
 <!-- derived:files -->
@@ -499,8 +556,95 @@ Without a base and without heirs: AUDHeaderType, BaseClass, BaseNodeClass, Bitma
 | `SDLLIB/window` | Windows of text | browser | 52 | 4 | SDLLIB/drawbuff | SDLLIB/drawbuff_sdl, display, SDLLIB/keyboard |
 | `SDLLIB/wsa` | Animations in WSA files | formats | 685 | 9 | ccfile, SDLLIB/gbuffer, RA/lcwuncmp, SDLLIB/wwstd | mapsel, score, intro, keyframe |
 | `SDLLIB/ww_win` | Windows of text | browser | 37 | 0 | - | - |
-| `SDLLIB/wwlib32` | Includes the rest | dropped | | | | |
 | `SDLLIB/wwstd` | Colours and types | both | 70 | 8 | - | score, display, foot, radar, house, drive, queue, audio +32 |
 | `WINVQ` | Player of films | formats | 6483 | 63 | RA/lcwuncmp, nondosstub, SDLLIB/drawbuff, SDLLIB/font | intro, init, conquer |
 | `port` | C library functions that Watcom had | dropped | 139 | 8 | - | init, mplayer, bdata, conquer, aadata, idata, udata, odata +17 |
+<!-- end -->
+
+## Classes
+
+<!-- derived:classes -->
+```
+AbstractClass  (abstract.h)
+  ObjectClass  (object.h)
+    AnimClass + StageClass  (anim.h)
+    BulletClass + FlyClass + FuseClass  (bullet.h)
+    MissionClass  (mission.h)
+      RadioClass  (radio.h)
+        TechnoClass + FlasherClass + StageClass + CargoClass + DoorClass + CrewClass  (techno.h)
+          BuildingClass  (building.h)
+          FootClass  (foot.h)
+            AircraftClass + FlyClass  (aircraft.h)
+            DriveClass  (drive.h)
+              TurretClass  (turret.h)
+                TarComClass  (tarcom.h)
+                  UnitClass  (unit.h)
+            InfantryClass  (infantry.h)
+    OverlayClass  (overlay.h)
+    SmudgeClass  (smudge.h)
+    TemplateClass  (template.h)
+    TerrainClass + StageClass  (terrain.h)
+  TeamClass  (team.h)
+AbstractTypeClass  (type.h)
+  ObjectTypeClass  (type.h)
+    AnimTypeClass  (type.h)
+    BulletTypeClass  (type.h)
+    OverlayTypeClass  (type.h)
+    SmudgeTypeClass  (type.h)
+    TechnoTypeClass  (type.h)
+      AircraftTypeClass  (type.h)
+      BuildingTypeClass  (type.h)
+      InfantryTypeClass  (type.h)
+      UnitTypeClass  (type.h)
+    TemplateTypeClass  (type.h)
+    TerrainTypeClass  (type.h)
+  TeamTypeClass  (teamtype.h)
+BufferClass  (SDLLIB/include/buffer.h)
+CargoClass  (cargo.h)
+CrewClass  (crew.h)
+DoorClass  (door.h)
+FixedHeapClass  (heap.h)
+  FixedIHeapClass  (heap.h)
+    TFixedIHeapClass  (heap.h)
+  TFixedHeapClass  (heap.h)
+FlasherClass  (flasher.h)
+FlyClass  (fly.h)
+FuseClass  (fuse.h)
+GraphicViewPortClass  (SDLLIB/include/gbuffer.h)
+  GraphicBufferClass + BufferClass  (SDLLIB/include/gbuffer.h)
+LayerClass  (layer.h)
+  LogicClass  (logic.h)
+LinkClass  (link.h)
+  GadgetClass  (gadget.h)
+    ControlClass  (control.h)
+      EditClass  (edit.h)
+      GaugeClass  (gauge.h)
+        SliderClass  (slider.h)
+        TriColorGaugeClass  (gauge.h)
+      ListClass  (list.h)
+        CheckListClass  (cheklist.h)
+        ColorListClass  (colrlist.h)
+        EListClass  (expand.cpp)
+        MusicListClass  (sounddlg.cpp)
+      ToggleClass  (toggle.h)
+        CheckBoxClass  (checkbox.h)
+        ShapeButtonClass  (shapebtn.h)
+        TextButtonClass  (textbtn.h)
+    TextLabelClass  (txtlabel.h)
+  MixFileClass  (mixfile.h)
+OptionsClass  (options.h)
+  GameOptionsClass  (goptions.h)
+ScoreAnimClass  (score.h)
+  MultiStagePrintClass  (score.h)
+  ScoreCredsClass  (score.h)
+  ScorePrintClass  (score.h)
+  ScoreScaleClass  (score.h)
+  ScoreTimeClass  (score.h)
+StageClass  (stage.h)
+  FactoryClass  (factory.h)
+TimerClass  (SDLLIB/include/timer.h)
+  CountDownTimerClass  (SDLLIB/include/timer.h)
+```
+
+Without a base and without heirs: AUDHeaderType, BaseClass, BaseNodeClass, BitmapClass, BooleanVectorClass, BoxStyleType, CCMessageBox, CellClass, ChannelState, CompHeaderType, ConfirmationClass, CreditClass, DoInfoStruct, DoStruct, DynamicVectorClass, EventClass, FacingClass, Fame, FileEntryClass, GameControlsClass, GlobalPacketType, GroundType, HouseClass, HouseTypeClass, IControl_Type, IControl_Type_Old, InfantryAnim, InitClass, KeyFrameHeaderType, Keyboard, LoadOptionsClass, MPlayerScoreType, MessageListClass, NewConfigType, NoInitClass, NodeNameTag, PathType, QueueClass, RegionClass, ScoreClass, SerialPacketType, SerialSettingsType, ShapeBlock_Type, ShapeHeaderType, Shape_Type, SoundControlsClass, SpecialClass, SuperClass, SurfaceMonitorClass, SysAnimHeaderType, TCountDownTimerClass, TLucentType, TPoint2D, TeamMissionTag, TheaterDataType, ThemeClass, TrapObjectType, TriggerClass, VectorClass, VisualControlsClass, WSA_FileHeaderType, WWKeyboardClass, WWMouseClass, WarheadTypeClass, WeaponTypeClass, WinTimerClass, countrylist, gdistats, nodstats, tIconSetType, tShapeHeaderType.
 <!-- end -->
