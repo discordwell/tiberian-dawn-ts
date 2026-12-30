@@ -19,11 +19,14 @@
 // Translated to TypeScript and changed: TYPE.CPP and its header.
 
 import {
-  G, GAME_NORMAL, HOUSEF_GOOD, HOUSE_NONE, RTTI_BUILDINGTYPE, RTTI_UNITTYPE, Special, Untranslated, WEAPON_NONE, Weapons, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
+  G, GAME_NORMAL, HOUSEF_GOOD, HOUSE_NONE, REFRESH_EOL, RTTI_ABSTRACTTYPE, RTTI_BUILDINGTYPE, RTTI_UNITTYPE, Special, Untranslated, WEAPON_NONE, Weapons, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 
+/** What all types of objects have in common. */
 export class AbstractTypeClass {
-  IniName: string = '' // char[9]
+  /** The name in the INI files, at most 8 characters. */
+  IniName: string = ''
+  /** The number of the name's text. */
   Name: number = 0
 
   constructor(name: number = 0, ini: string = '') {
@@ -31,43 +34,53 @@ export class AbstractTypeClass {
     this.IniName = ini.slice(0, 8)
   }
 
-  // abstract.cpp:106
   What_Am_I(): number {
-    throw new Untranslated('AbstractTypeClass::What_Am_I')
+    return RTTI_ABSTRACTTYPE
   }
 
-  // abstract.cpp:107
   Coord_Fixup(coord: number): number {
-    throw new Untranslated('AbstractTypeClass::Coord_Fixup')
+    return coord
   }
 
-  // abstract.cpp:108
   Full_Name(): number {
-    throw new Untranslated('AbstractTypeClass::Full_Name')
+    return this.Name
   }
 
-  // type.h:250
   Set_Name(buf: string | null): void {
-    throw new Untranslated('AbstractTypeClass::Set_Name')
+    this.IniName = buf!.slice(0, 8)
   }
 
-  // abstract.cpp:109
   Get_Ownable(): number {
-    throw new Untranslated('AbstractTypeClass::Get_Ownable')
+    return 0xFFFF
   }
 }
 
+/** ObjectTypeClass::Occupy_List: only its own cell. */
+const Own_Cell: readonly number[] = [0, REFRESH_EOL]
+/** ObjectTypeClass::Overlap_List. */
+const No_Cell: readonly number[] = [REFRESH_EOL]
+
+/** What all objects that can be on the map have in common, one for each kind. */
 export class ObjectTypeClass extends AbstractTypeClass {
+  /** A heavy vehicle can drive over it and destroys it. */
   IsCrushable: boolean = false
+  /** Not on the radar. */
   IsStealthy: boolean = false
   IsSelectable: boolean = false
+  /** An attack or a move can aim at it. */
   IsLegalTarget: boolean = false
+  /** Nobody announces that it was destroyed. */
   IsInsignificant: boolean = false
+  /** Not damaged by combat, such as rocks. */
   IsImmune: boolean = false
+  /** Can catch fire from weapons with flames, such as trees. */
   IsFlammable: boolean = false
+  /** Has an AI that runs in each tick. */
   IsSentient: boolean = false
-  Armor: number = 0 // ArmorType, 1 byte
-  MaxStrength: number = 0 // 16 bits, no sign
+  /** An ArmorType of 1 byte. */
+  Armor: number = 0
+  /** 16 bits, without a sign. */
+  MaxStrength: number = 0
   ImageData: Uint8Array | null = null
   RadarIcon: Uint8Array | null = null
   static SelectShapes: Uint8Array | null = null
@@ -88,69 +101,60 @@ export class ObjectTypeClass extends AbstractTypeClass {
     this.ImageData = null
   }
 
-  // object.cpp:979
   static One_Time(): void {
-    throw new Untranslated('ObjectTypeClass::One_Time')
+    ObjectTypeClass.SelectShapes = Retrieve('SELECT.SHP')
+    ObjectTypeClass.PipShapes = Hires_Retrieve('PIPS.SHP')
   }
 
-  // object.cpp:161
   Max_Pips(): number {
-    throw new Untranslated('ObjectTypeClass::Max_Pips')
+    return 0
   }
 
-  // object.cpp:185
   Dimensions(width: Ref<number>, height: Ref<number>): void {
-    throw new Untranslated('ObjectTypeClass::Dimensions')
+    width.Value = 10
+    height.Value = 10
   }
 
-  // type.h:362
-  Create_And_Place(arg0: number, arg1: number = HOUSE_NONE): boolean {
+  Create_And_Place(_cell: number, _house: number = HOUSE_NONE): boolean {
     throw new Error('ObjectTypeClass::Create_And_Place is pure virtual')
   }
 
-  // object.cpp:208
   Cost_Of(): number {
-    throw new Untranslated('ObjectTypeClass::Cost_Of')
+    return 0
   }
 
-  // object.cpp:229
-  Time_To_Build(house: number): number {
-    throw new Untranslated('ObjectTypeClass::Time_To_Build')
+  Time_To_Build(_house: number): number {
+    return 0
   }
 
-  // type.h:365
-  Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
+  Create_One_Of(_house: HouseClass | null): ObjectClass | null {
     throw new Error('ObjectTypeClass::Create_One_Of is pure virtual')
   }
 
-  // object.cpp:933
-  Occupy_List(placement: boolean = false): readonly number[] | null {
-    throw new Untranslated('ObjectTypeClass::Occupy_List')
+  /** The cells that the object stands on, as offsets from its own. REFRESH_EOL ends the list. */
+  Occupy_List(_placement: boolean = false): readonly number[] | null {
+    return Own_Cell
   }
 
-  // object.cpp:957
+  /** The cells that its picture covers besides. */
   Overlap_List(): readonly number[] | null {
-    throw new Untranslated('ObjectTypeClass::Overlap_List')
+    return No_Cell
   }
 
-  // object.cpp:249
-  Who_Can_Build_Me(arg0: boolean, arg1: boolean, arg2: number): BuildingClass | null {
-    throw new Untranslated('ObjectTypeClass::Who_Can_Build_Me')
+  Who_Can_Build_Me(_intheory: boolean, _legal: boolean, _house: number): BuildingClass | null {
+    return null
   }
 
-  // object.cpp:271
   Get_Cameo_Data(): Uint8Array | null {
-    throw new Untranslated('ObjectTypeClass::Get_Cameo_Data')
+    return null
   }
 
-  // type.h:370
   Get_Image_Data(): Uint8Array | null {
-    throw new Untranslated('ObjectTypeClass::Get_Image_Data')
+    return this.ImageData
   }
 
-  // type.h:371
   Get_Radar_Data(): Uint8Array | null {
-    throw new Untranslated('ObjectTypeClass::Get_Radar_Data')
+    return this.RadarIcon
   }
 }
 

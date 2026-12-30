@@ -19,56 +19,169 @@
 // Translated to TypeScript and changed: RADIO.CPP and its header.
 
 import {
-  MissionClass, Untranslated, type Ref, type TechnoClass,
+  G, MissionClass, RADIO_HELLO, RADIO_NEGATIVE, RADIO_OVER_OUT, RADIO_ROGER, RADIO_STATIC, type Ref, type TechnoClass,
 } from './all.ts'
 
+/** The global LParam, as the parameter of a message whose sender names none. The answer to one message can stay there until the next. */
+const LParam: Ref<number> = {
+  get Value() {
+    return G.LParam
+  },
+  set Value(value) {
+    G.LParam = value
+  },
+}
+
+/**
+ * Keeps the radio contact alive and brings messages to the receiving radio. Radio contact is primarily used when one object is in "command"
+ * of another.
+ */
 export class RadioClass extends MissionClass {
-  LastMessage: number = 0 // RadioMessageType, 1 byte
+  /** The last message received, a RadioMessageType of 1 byte. */
+  LastMessage: number = 0
+  /** The object that radio communication has been established with. It is required that the receiving radio is also tuned to this one. */
   Radio: RadioClass | null = null
-  static Messages: (string | null)[] = Array.from({ length: 33 }, () => null)
 
-  // radio.h:82
+  /** The messages in words. */
+  static readonly Messages: readonly string[] = [
+    'hisssss',
+    'Roger.',
+    'Come in.',
+    'Over and out.',
+    'Requesting transport.',
+    'Attach to transport.',
+    "I've got a delivery for you.",
+    "I'm performing load/unload maneuver. Be careful.",
+    "I'm clear.",
+    'You are clear to unload. Driving away now.',
+    'Am unable to comply.',
+    "I'm starting construction now... act busy.",
+    "I've finished construction. You are free.",
+    'We bumped, redraw yourself please.',
+    "I'm trying to load up now.",
+    'May I become a passenger?',
+    'Are you ready to receive shipment?',
+    'Are you trying to become a passenger?',
+    'Move to location X.',
+    'Do you need to move?',
+    'All right already. Now what?',
+    "I'm a passenger now.",
+    'Backup into refinery now.',
+    'Run away!',
+    'Tether established.',
+    'Tether broken.',
+    'Repair one step.',
+    'Are you prepared to fight?',
+    'Attack this target please.',
+    'Reload one step.',
+    'Take this kick! You... You...',
+    'Take this punch! You... You...',
+    'Fancy a little fisticuffs, eh?',
+  ]
+
   Construct_Radio(): void {
-    throw new Untranslated('RadioClass::RadioClass')
+    this.Construct_Mission()
+    this.Radio = null
+    this.LastMessage = RADIO_STATIC
   }
 
-  // radio.h:84
   Destruct_Radio(): void {
-    throw new Untranslated('RadioClass::~RadioClass')
+    this.Destruct_Mission()
   }
 
-  // radio.h:89
   In_Radio_Contact(): boolean {
-    throw new Untranslated('RadioClass::In_Radio_Contact')
+    return this.Radio !== null
   }
 
-  // radio.h:90
   Radio_Off(): void {
-    throw new Untranslated('RadioClass::Radio_Off')
+    this.Radio = null
   }
 
-  // radio.h:91
   Contact_With_Whom(): TechnoClass | null {
-    throw new Untranslated('RadioClass::Contact_With_Whom')
+    return this.Radio as TechnoClass | null
   }
 
-  // radio.cpp:135
+  /** Returns the answer to a message that another object sent. */
   override Receive_Message(from: RadioClass | null, message: number, param: Ref<number>): number {
-    throw new Untranslated('RadioClass::Receive_Message')
+    /*
+    **	Keep a record of the last message received by this radio.
+    */
+    this.LastMessage = message
+
+    /*
+    **	When this message is received, it means that the other object
+    **	has already turned its radio off. Turn this radio off as well.
+    **	This only applies if the message is coming from the object that
+    **	has an established conversation with this object.
+    */
+    if (from === this.Radio && message === RADIO_OVER_OUT) {
+      super.Receive_Message(from, message, param)
+      this.Radio_Off()
+      return RADIO_ROGER
+    }
+
+    /*
+    **	The "hello" message is an attempt to establish contact. If this radio
+    **	is already in an established conversation with another object, then
+    **	return with "negative". If all is well, return with "roger".
+    */
+    if (message === RADIO_HELLO && this.Strength !== 0) {
+      if (this.Radio === from || this.Radio === null) {
+        this.Radio = from
+        return RADIO_ROGER
+      }
+      return RADIO_NEGATIVE
+    }
+
+    return super.Receive_Message(from, message, param)
   }
 
-  // radio.cpp:191
-  Transmit_Message_Radiomessagetype_Long_Radio(message: number, param: Ref<number> = { Value: 0 }, to: RadioClass | null = null): number {
-    throw new Untranslated('RadioClass::Transmit_Message')
+  /** Sends a message to `to`, or to the object that this one is in contact with, and returns the answer. */
+  Transmit_Message_Radiomessagetype_Long_Radio(message: number, param: Ref<number> = LParam, to: RadioClass | null = null): number {
+    if (to === null) {
+      to = this.Contact_With_Whom()
+    }
+
+    /*
+    **	If there is no target for the radio message, then always return static.
+    */
+    if (to === null) return RADIO_STATIC
+
+    /*
+    **	Handle some special case processing that occurs when certain messages
+    **	are transmitted.
+    */
+    if (to === this.Radio && message === RADIO_OVER_OUT) {
+      this.Radio = null
+    }
+
+    /*
+    **	If this object is not in radio contact but the message
+    **	indicates that radio contact should be established, then
+    **	try to do so. If the other party agrees then contact
+    **	is established.
+    */
+    if (message === RADIO_HELLO) {
+      this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_OVER_OUT)
+      if (to.Receive_Message(this, message, param) === RADIO_ROGER) {
+        this.Radio = to
+        return RADIO_ROGER
+      }
+      return RADIO_NEGATIVE
+    }
+
+    return to.Receive_Message(this, message, param)
   }
 
-  // radio.cpp:252
   Transmit_Message_Radiomessagetype_Radio(message: number, to: RadioClass | null): number {
-    throw new Untranslated('RadioClass::Transmit_Message')
+    return this.Transmit_Message_Radiomessagetype_Long_Radio(message, LParam, to)
   }
 
-  // radio.cpp:243
+  /** An object that leaves the map always breaks radio contact. */
   override Limbo(): boolean {
-    throw new Untranslated('RadioClass::Limbo')
+    if (!this.IsInLimbo) {
+      this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_OVER_OUT)
+    }
+    return super.Limbo()
   }
 }

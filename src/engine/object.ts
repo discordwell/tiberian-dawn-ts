@@ -16,315 +16,590 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: OBJECT.CPP and its header.
+// Translated to TypeScript and changed: OBJECT.CPP and its header. ObjectTypeClass of OBJECT.CPP is in type.ts.
 
 import {
-  AbstractClass, DIR_N, Untranslated, type BuildingClass, type HouseClass, type ObjectTypeClass, type RadioClass, type Ref, type TechnoClass, type TriggerClass,
+  AbstractClass, Adjacent_Coord, Aircraft, Anims, Buildings, Bullets, Cardinal_To_Fixed, Coord_Cell, CurrentObject, G, Houses, Infantry, Logic, Map, Modify_Damage,
+  Target_Legal, Teams, Units, Unselect_All,
+  ACTION_NONE, DIR_N, EVENT_ATTACKED, FACING_NONE, GAME_NORMAL, HOUSE_NONE, LAYER_GROUND, LAYER_NONE, MARK_CHANGE, MARK_DOWN, MARK_OVERLAP_DOWN, MARK_OVERLAP_UP,
+  MARK_UP, MISSION_NONE, MOVE_OK, RADIO_REDRAW, RADIO_ROGER, RADIO_STATIC, RESULT_DESTROYED, RESULT_HALF, RESULT_LIGHT, RESULT_MAJOR, RESULT_NONE, RTTI_OBJECT,
+  TARGET_NONE, WINDOW_TACTICAL,
+  type BuildingClass, type HouseClass, type ObjectTypeClass, type RadioClass, type Ref, type TechnoClass, type TechnoTypeClass, type TriggerClass,
 } from './all.ts'
 
+/** Every object that can be on the map. */
 export class ObjectClass extends AbstractClass {
+  /** Placed down on the map. */
   IsDown: boolean = false
+  /** On the list of objects that an explosion is about to damage, so that it comes on it only once. */
   IsToDamage: boolean = false
+  /** To be drawn. */
   IsToDisplay: boolean = false
+  /** Not on the map at the moment, such as a passenger. */
   IsInLimbo: boolean = false
   IsSelected: boolean = false
   IsAnimAttached: boolean = false
+  /** The next object in the same cell. */
   Next: ObjectClass | null = null
   Trigger: TriggerClass | null = null
-  Strength: number = 0 // 16 bits, with a sign
+  /** 16 bits, with a sign. */
+  Strength: number = 0
 
-  // object.cpp:295
   Construct_Object(): void {
-    throw new Untranslated('ObjectClass::ObjectClass')
+    this.Construct_Abstract()
+    this.Coord = 0xFFFFFFFF | 0 // Some bogus illegal value.
+    this.Next = null
+    this.Trigger = null
+    this.IsToDamage = false
+    this.IsToDisplay = false // Redraw is presumed unnecessary.
+    this.IsInLimbo = true // Always presumed to start in limbo state.
+    this.IsSelected = false
+    this.IsDown = false
+    this.IsAnimAttached = false
+    this.Strength = 255 // nominal strength value
   }
 
-  // object.h:133
   Destruct_Object(): void {
-    throw new Untranslated('ObjectClass::~ObjectClass')
+    this.Destruct_Abstract()
   }
 
-  // object.cpp:326
   What_Am_I(): number {
-    throw new Untranslated('ObjectClass::What_Am_I')
+    return RTTI_OBJECT
   }
 
-  // object.cpp:1475
   static Init(): void {
-    throw new Untranslated('ObjectClass::Init')
+    CurrentObject.length = 0
   }
 
-  // object.cpp:350
-  What_Action_Object(arg0: ObjectClass | null): number {
-    throw new Untranslated('ObjectClass::What_Action')
+  What_Action_Object(_object: ObjectClass | null): number {
+    return ACTION_NONE
   }
 
-  // object.cpp:375
-  What_Action_Cell(arg0: number): number {
-    throw new Untranslated('ObjectClass::What_Action')
+  What_Action_Cell(_cell: number): number {
+    return ACTION_NONE
   }
 
-  // object.cpp:396
   In_Which_Layer(): number {
-    throw new Untranslated('ObjectClass::In_Which_Layer')
+    return LAYER_GROUND
   }
 
-  // object.cpp:93
   Is_Infantry(): boolean {
-    throw new Untranslated('ObjectClass::Is_Infantry')
+    return false
   }
 
-  // object.cpp:419
   Is_Techno(): boolean {
-    throw new Untranslated('ObjectClass::Is_Techno')
+    return false
   }
 
-  // object.cpp:440
   Get_Ownable(): number {
-    throw new Untranslated('ObjectClass::Get_Ownable')
+    return 0xFF
   }
 
-  // object.h:152
   Class_Of(): ObjectTypeClass {
     throw new Error('ObjectClass::Class_Of is pure virtual')
   }
 
-  // object.cpp:1506
   Full_Name(): number {
-    throw new Untranslated('ObjectClass::Full_Name')
+    return this.Class_Of().Full_Name()
   }
 
-  // object.cpp:461
   Can_Repair(): boolean {
-    throw new Untranslated('ObjectClass::Can_Repair')
+    return false
   }
 
-  // object.cpp:482
   Can_Demolish(): boolean {
-    throw new Untranslated('ObjectClass::Can_Demolish')
+    return false
   }
 
-  // object.cpp:504
   Can_Player_Fire(): boolean {
-    throw new Untranslated('ObjectClass::Can_Player_Fire')
+    return false
   }
 
-  // object.cpp:526
   Can_Player_Move(): boolean {
-    throw new Untranslated('ObjectClass::Can_Player_Move')
+    return false
   }
 
-  // object.cpp:555
   Docking_Coord(): number {
-    throw new Untranslated('ObjectClass::Docking_Coord')
+    return this.Center_Coord()
   }
 
-  // object.cpp:548
   override Target_Coord(): number {
-    throw new Untranslated('ObjectClass::Target_Coord')
+    return this.Center_Coord()
   }
 
-  // object.cpp:553
   override Center_Coord(): number {
-    throw new Untranslated('ObjectClass::Center_Coord')
+    return this.Coord
   }
 
-  // object.cpp:554
   Render_Coord(): number {
-    throw new Untranslated('ObjectClass::Render_Coord')
+    return this.Center_Coord()
   }
 
-  // object.cpp:556
   Sort_Y(): number {
-    throw new Untranslated('ObjectClass::Sort_Y')
+    return this.Coord
   }
 
-  // object.cpp:557
-  Fire_Coord(arg0: number): number {
-    throw new Untranslated('ObjectClass::Fire_Coord')
+  Fire_Coord(_which: number): number {
+    return this.Coord
   }
 
-  // object.cpp:1046
+  /** Takes the object off the map and out of the game's lists, but keeps it. */
   Limbo(): boolean {
-    throw new Untranslated('ObjectClass::Limbo')
+    if (G.GameActive && !this.IsInLimbo) {
+      this.Unselect()
+      this.Detach_All()
+      this.Mark(MARK_UP)
+
+      /*
+      **	Remove the object from the appropriate display list.
+      */
+      Map.Remove(this, this.In_Which_Layer())
+
+      /*
+      **	Remove the object from the logic processing list.
+      */
+      if (this.Class_Of().IsSentient) {
+        Logic.Delete(this)
+      }
+
+      this.Hidden()
+      this.IsInLimbo = true
+      this.IsToDisplay = false
+      return true
+    }
+    return false
   }
 
-  // object.cpp:1094
-  Unlimbo(coord: number, facing: number = DIR_N): boolean {
-    throw new Untranslated('ObjectClass::Unlimbo')
+  Unlimbo(coord: number, _facing: number = DIR_N): boolean {
+    if (G.GameActive && this.IsInLimbo && !this.IsDown) {
+      if (G.ScenarioInit || this.Can_Enter_Cell(Coord_Cell(coord), FACING_NONE) === MOVE_OK) {
+        this.IsInLimbo = false
+        this.IsToDisplay = false
+        this.Coord = this.Class_Of().Coord_Fixup(coord)
+
+        if (this.Mark(MARK_DOWN)) {
+          if (this.IsActive) {
+            /*
+            **	Add the object to the appropriate map layer. This layer is used
+            **	for rendering purposes.
+            */
+            if (this.In_Which_Layer() !== LAYER_NONE) {
+              Map.Submit(this, this.In_Which_Layer())
+            }
+
+            if (this.Class_Of().IsSentient) {
+              Logic.Submit(this)
+            }
+          }
+          return true
+        }
+      }
+    }
+    return false
   }
 
-  // object.h:175
-  Detach(arg0: number, arg1: boolean): void {
-    throw new Untranslated('ObjectClass::Detach')
-  }
+  Detach(_target: number, _all: boolean): void {}
 
-  // object.cpp:1143
+  /** Removes the object from the selection, the map and all that aim at it. With `all` false the player's own objects stay selected. */
   Detach_All(all: boolean = true): void {
-    throw new Untranslated('ObjectClass::Detach_All')
+    /*
+    **	Unselect this object if it was selected.
+    */
+    if (all || this.Owner() !== G.PlayerPtr!.Class.House) {
+      this.Unselect()
+    }
+
+    Map.Detach(this)
+
+    /*
+    **	Remove from targeting computers.
+    */
+    ObjectClass.Detach_This_From_All(this.As_Target(), all)
   }
 
-  // object.cpp:1177
   static Detach_This_From_All(target: number, all: boolean = true): void {
-    throw new Untranslated('ObjectClass::Detach_This_From_All')
+    if (Target_Legal(target)) {
+      // A Detach can take objects off these lists, so the numbers are counted anew each time.
+      for (let index = 0; index < Houses.Count(); index++) {
+        Houses.Ptr(index).Detach(target, all)
+      }
+      for (let index = 0; index < Teams.Count(); index++) {
+        Teams.Ptr(index).Detach(target, all)
+      }
+      for (let index = 0; index < Units.Count(); index++) {
+        Units.Ptr(index).Detach(target, all)
+      }
+      for (let index = 0; index < Infantry.Count(); index++) {
+        Infantry.Ptr(index).Detach(target, all)
+      }
+      for (let index = 0; index < Aircraft.Count(); index++) {
+        Aircraft.Ptr(index).Detach(target, all)
+      }
+      for (let index = 0; index < Buildings.Count(); index++) {
+        Buildings.Ptr(index).Detach(target, all)
+      }
+      for (let index = 0; index < Bullets.Count(); index++) {
+        Bullets.Ptr(index).Detach(target, all)
+      }
+      for (let index = 0; index < Anims.Count(); index++) {
+        Anims.Ptr(index).Detach(target, all)
+      }
+    }
   }
 
-  // object.cpp:558
-  Record_The_Kill(arg0: TechnoClass | null): void {
-    throw new Untranslated('ObjectClass::Record_The_Kill')
+  Record_The_Kill(_source: TechnoClass | null): void {}
+
+  Do_Shimmer(): void {}
+
+  Exit_Object(_object: TechnoClass | null): number {
+    return 0
   }
 
-  // object.cpp:559
-  Do_Shimmer(): void {
-    throw new Untranslated('ObjectClass::Do_Shimmer')
-  }
-
-  // object.cpp:560
-  Exit_Object(arg0: TechnoClass | null): number {
-    throw new Untranslated('ObjectClass::Exit_Object')
-  }
-
-  // object.cpp:824
+  /**
+   * Draws the object if it has to be drawn and is in view. Debug_Unshroud is also set for a player who has lost against others. The path of a
+   * selected object, which only a switch for debugging shows, is left out.
+   */
   Render(forced: boolean): boolean {
-    throw new Untranslated('ObjectClass::Render')
+    const x = { Value: 0 }
+    const y = { Value: 0 }
+    const coord = this.Render_Coord()
+
+    if (G.Debug_Unshroud || ((forced || this.IsToDisplay) && this.IsDown && !this.IsInLimbo)) {
+      this.IsToDisplay = false
+
+      if (Map.Coord_To_Pixel(coord, x, y)) {
+        /*
+        **	Draw the object itself
+        */
+        this.Draw_It(x.Value, y.Value, WINDOW_TACTICAL)
+
+        return true
+      }
+    }
+    return false
   }
 
-  // object.cpp:1502
   Occupy_List_Bool(placement: boolean = false): readonly number[] | null {
-    throw new Untranslated('ObjectClass::Occupy_List')
+    return this.Class_Of().Occupy_List(placement)
   }
 
-  // object.cpp:1503
   Overlap_List(): readonly number[] | null {
-    throw new Untranslated('ObjectClass::Overlap_List')
+    return this.Class_Of().Overlap_List()
   }
 
-  // object.cpp:1505
+  /** In 256ths of the full strength. */
   Health_Ratio(): number {
-    throw new Untranslated('ObjectClass::Health_Ratio')
+    return Cardinal_To_Fixed(this.Class_Of().MaxStrength, this.Strength)
   }
 
-  // object.h:190
-  Draw_It(x: number, y: number, arg2: number): void {
+  Draw_It(_x: number, _y: number, _window: number): void {
     throw new Error('ObjectClass::Draw_It is pure virtual')
   }
 
-  // object.cpp:561
-  Hidden(): void {
-    throw new Untranslated('ObjectClass::Hidden')
-  }
+  Hidden(): void {}
 
-  // object.cpp:562
-  Look(arg0: boolean = false): void {
-    throw new Untranslated('ObjectClass::Look')
-  }
+  Look(_incremental: boolean = false): void {}
 
-  // object.cpp:1378
+  /** Puts the object down on the map, lifts it up, or has it drawn again. Returns whether that changed anything. */
   Mark(mark: number): boolean {
-    throw new Untranslated('ObjectClass::Mark')
+    if (!this.IsInLimbo && this.IsActive) {
+      /*
+      **	A mark for change is always successful UNLESS the object
+      **	is not placed down or has already been flagged as changed
+      **	this game frame.
+      */
+      if (mark === MARK_CHANGE) {
+        if (this.IsToDisplay) return false
+        if (this.IsDown) {
+          this.Mark_For_Redraw()
+          return true
+        }
+        return false
+      }
+
+      /*
+      ** Handle adding or removing the object in the cells' overlap lists
+      */
+      if (mark === MARK_OVERLAP_UP) {
+        if (this.IsDown) {
+          Map.Overlap_Up(Coord_Cell(this.Coord), this)
+          this.Mark_For_Redraw()
+          return true
+        }
+      }
+      if (mark === MARK_OVERLAP_DOWN) {
+        if (this.IsDown) {
+          Map.Overlap_Down(Coord_Cell(this.Coord), this)
+          this.Mark_For_Redraw()
+          return true
+        }
+      }
+
+      /*
+      ** It is important to know whether the object is a techno class
+      ** or not to see if we have to adjust the regional threat ratings
+      */
+      let tech: TechnoClass | null
+      let threat = 0
+      let house: number = HOUSE_NONE
+      let cell = 0
+      if (this.Is_Techno()) {
+        tech = this as unknown as TechnoClass
+        threat = tech.Risk()
+        house = tech.Owner()
+        cell = Coord_Cell(this.Coord)
+      } else {
+        tech = null
+      }
+
+      /*
+      **	Marking down is only successful if the object isn't already
+      **	placed down.
+      */
+      if (mark === MARK_DOWN && !this.IsDown) {
+        if (tech && G.GameToPlay === GAME_NORMAL) {
+          Map.Cell(cell).Adjust_Threat(house, threat)
+        }
+        this.IsDown = true
+        this.Mark_For_Redraw()
+        return true
+      }
+
+      /*
+      **	Lifting up is only successful if the object isn't already
+      **	lifted up from the map.
+      */
+      if (mark === MARK_UP && this.IsDown) {
+        if (tech && G.GameToPlay === GAME_NORMAL) {
+          Map.Cell(cell).Adjust_Threat(house, -threat)
+        }
+        this.IsDown = false
+        return true
+      }
+    }
+    return false
   }
 
-  // object.cpp:1015
   Mark_For_Redraw(): void {
-    throw new Untranslated('ObjectClass::Mark_For_Redraw')
+    if (!this.IsToDisplay) {
+      this.IsToDisplay = true
+
+      /*
+      **	This tells the map rendering logic to "go through the motions" and call the
+      **	rendering function. In the rendering function, it will sort out what gets
+      **	rendered and what doesn't.
+      */
+      Map.Flag_To_Redraw(false)
+    }
   }
 
-  // object.cpp:563
-  Active_Click_With_Actiontype_Object(arg0: number, arg1: ObjectClass | null): void {
-    throw new Untranslated('ObjectClass::Active_Click_With')
-  }
+  Active_Click_With_Actiontype_Object(_action: number, _object: ObjectClass | null): void {}
 
-  // object.cpp:564
-  Active_Click_With_Actiontype_Cell(arg0: number, arg1: number): void {
-    throw new Untranslated('ObjectClass::Active_Click_With')
-  }
+  Active_Click_With_Actiontype_Cell(_action: number, _cell: number): void {}
 
-  // object.cpp:565
-  Clicked_As_Target(arg0: number = 7): void {
-    throw new Untranslated('ObjectClass::Clicked_As_Target')
-  }
+  Clicked_As_Target(_count: number = 7): void {}
 
-  // object.cpp:768
   Select(): boolean {
-    throw new Untranslated('ObjectClass::Select')
+    if (this.IsSelected || !this.Class_Of().IsSelectable) return false
+
+    if (this.Can_Player_Move() && this.Is_Techno() && (this as unknown as TechnoClass).IsALoaner) return false
+
+    /*
+    **	Don't allow selection of object when in building placement mode.
+    */
+    if (Map.PendingObject) return false
+
+    /*
+    **	If selecting an object of a different house than the player's, make sure that
+    **	the entire selection list is cleared.
+    */
+    if (CurrentObject.length > 0) {
+      if (this.Owner() !== CurrentObject[0]!.Owner() || CurrentObject[0]!.Owner() !== G.PlayerPtr!.Class.House) {
+        Unselect_All()
+      }
+    }
+    if ((this.Class_Of() as TechnoTypeClass).IsLeader) {
+      CurrentObject.unshift(this)
+    } else {
+      CurrentObject.push(this)
+    }
+
+    if (this.In_Which_Layer() === LAYER_GROUND) {
+      this.Mark(MARK_OVERLAP_UP)
+    }
+
+    this.IsSelected = true
+
+    if (this.In_Which_Layer() === LAYER_GROUND) {
+      this.Mark(MARK_OVERLAP_DOWN)
+    }
+    return true
   }
 
-  // object.cpp:732
   Unselect(): void {
-    throw new Untranslated('ObjectClass::Unselect')
+    if (this.IsSelected) {
+      const index = CurrentObject.indexOf(this)
+      if (index !== -1) CurrentObject.splice(index, 1)
+
+      if (this.In_Which_Layer() === LAYER_GROUND) {
+        this.Mark(MARK_OVERLAP_UP)
+      }
+
+      this.IsSelected = false
+
+      if (this.In_Which_Layer() === LAYER_GROUND) {
+        this.Mark(MARK_OVERLAP_DOWN)
+      }
+    }
   }
 
-  // object.cpp:566
-  In_Range_Coordinate_Int(arg0: number, arg1: number = 0): boolean {
-    throw new Untranslated('ObjectClass::In_Range')
+  In_Range_Coordinate_Int(_coord: number, _which: number = 0): boolean {
+    return false
   }
 
-  // object.cpp:567
-  Weapon_Range(arg0: number = 0): number {
-    throw new Untranslated('ObjectClass::Weapon_Range')
+  Weapon_Range(_which: number = 0): number {
+    return 0
   }
 
-  // object.cpp:1274
+  /** Takes damage off the strength. `damage` becomes what was really taken. Returns a ResultType. */
   Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null = null): number {
-    throw new Untranslated('ObjectClass::Take_Damage')
+    let result = RESULT_NONE
+    const oldstrength = this.Strength
+
+    if (oldstrength && damage.Value && !this.Class_Of().IsImmune) {
+      const maxstrength = this.Class_Of().MaxStrength
+
+      /*
+      **	Modify damage based on the warhead type and the armor of the object. This results
+      **	in a reduced damage value, but never below 1 damage point.
+      */
+      damage.Value = Modify_Damage(damage.Value, warhead, this.Class_Of().Armor, distance)
+      if (!damage.Value) return RESULT_NONE
+
+      /*
+      **	At this point, we KNOW that at least light damage has occurred.
+      */
+      result = RESULT_LIGHT
+
+      /*
+      **	A non-fatal blow has occurred. Check to see if the object transitioned to below
+      **	half strength or if it is now down to one hit point.
+      */
+      if (oldstrength > damage.Value) {
+        if (oldstrength >= maxstrength >> 1 && oldstrength - damage.Value < maxstrength >> 1) {
+          result = RESULT_HALF
+        }
+      } else {
+        /*
+        **	When an object is damaged to destruction, it will instead stop at one
+        **	damage point. This will prolong the damage state as well as
+        **	give greater satisfaction when it is finally destroyed.
+        */
+        damage.Value = oldstrength
+      }
+
+      /*
+      **	Apply the damage to the object.
+      */
+      this.Strength = ((oldstrength - damage.Value) << 16) >> 16
+
+      /*
+      **	Check to see if the object is majorly damaged or destroyed.
+      */
+      switch (this.Strength) {
+        case 0:
+          this.Record_The_Kill(source)
+          result = RESULT_DESTROYED
+          this.Detach_All()
+          break
+
+        case 1:
+          result = RESULT_MAJOR
+          break
+
+        default:
+          break
+      }
+
+      /*
+      **	Handle any trigger event associated with this object.
+      */
+      if (source && this.Trigger && result !== RESULT_DESTROYED) {
+        this.Trigger.Spring_Eventtype_Object(EVENT_ATTACKED, this)
+      }
+
+      /*
+      **	If any damage was assessed and this object is selected, then flag
+      **	the object to be redrawn so that the health bar will be updated.
+      */
+      if (result !== RESULT_NONE && this.IsSelected) {
+        this.Mark(MARK_CHANGE)
+      }
+    }
+
+    /*
+    **	Return with the result of the damage taken.
+    */
+    return result
   }
 
-  // object.cpp:568
   As_Target(): number {
-    throw new Untranslated('ObjectClass::As_Target')
+    return TARGET_NONE
   }
 
-  // object.cpp:569
-  Scatter(arg0: number, arg1: boolean = false): void {
-    throw new Untranslated('ObjectClass::Scatter')
-  }
+  Scatter(_threat: number, _forced: boolean = false): void {}
 
-  // object.cpp:570
   Catch_Fire(): boolean {
-    throw new Untranslated('ObjectClass::Catch_Fire')
+    return false
   }
 
-  // object.cpp:588
-  Fire_Out(): void {
-    throw new Untranslated('ObjectClass::Fire_Out')
-  }
+  Fire_Out(): void {}
 
-  // object.cpp:612
   Value(): number {
-    throw new Untranslated('ObjectClass::Value')
+    return 0
   }
 
-  // object.cpp:634
   Get_Mission(): number {
-    throw new Untranslated('ObjectClass::Get_Mission')
+    return MISSION_NONE
   }
 
-  // object.cpp:1504
   Who_Can_Build_Me(intheory: boolean, legal: boolean): BuildingClass | null {
-    throw new Untranslated('ObjectClass::Who_Can_Build_Me')
+    return this.Class_Of().Who_Can_Build_Me(intheory, legal, this.Owner())
   }
 
-  // object.cpp:1227
-  Receive_Message(from: RadioClass | null, message: number, param: Ref<number>): number {
-    throw new Untranslated('ObjectClass::Receive_Message')
+  Receive_Message(_from: RadioClass | null, message: number, _param: Ref<number>): number {
+    switch (message) {
+      /*
+      **	This message serves as a rendering convenience. It lets the system
+      **	know that there might be a visual conflict and the unit in radio
+      **	contact should be redrawn. This typically occurs when a vehicle
+      **	is being unloaded from a hover lander.
+      */
+      case RADIO_REDRAW:
+        this.Mark(MARK_CHANGE)
+        return RADIO_ROGER
+
+      default:
+        break
+    }
+    return RADIO_STATIC
   }
 
-  // object.cpp:1496
   Revealed(house: HouseClass | null): boolean {
-    throw new Untranslated('ObjectClass::Revealed')
+    return house !== null
   }
 
-  // object.cpp:659
-  Repair(arg0: number): void {
-    throw new Untranslated('ObjectClass::Repair')
-  }
+  Repair(_control: number): void {}
 
-  // object.cpp:683
-  Sell_Back(arg0: number): void {
-    throw new Untranslated('ObjectClass::Sell_Back')
-  }
+  Sell_Back(_control: number): void {}
 
-  // object.cpp:704
+  /** Moves the object by force into the cell beside it, if it can enter that. */
   Move(facing: number): void {
-    throw new Untranslated('ObjectClass::Move')
+    this.Mark(MARK_UP)
+    const coord = Adjacent_Coord(this.Coord, facing)
+    if (this.Can_Enter_Cell(Coord_Cell(coord)) === MOVE_OK) {
+      this.Coord = coord
+    }
+    this.Mark(MARK_DOWN)
   }
 }

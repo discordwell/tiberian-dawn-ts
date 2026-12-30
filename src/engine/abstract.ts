@@ -16,93 +16,97 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: ABSTRACT.CPP and its header.
+// Translated to TypeScript and changed: ABSTRACT.CPP and its header. AbstractTypeClass of ABSTRACT.CPP is in type.ts.
 
 import {
-  FACING_NONE, Untranslated, type Direction_Cell, type Distance_Cell,
+  As_Building, As_Coord, Coord_Cell, Direction, Direction_Cell, Distance, Distance_Cell, FACING_NONE, HOUSE_NONE, MOVE_OK,
 } from './all.ts'
 
+/** The base class of all objects that can be on the map. */
 export class AbstractClass {
-  Coord: number = 0 // COORDINATE
+  /** A COORDINATE. For vehicles this is the center point, for buildings the upper left corner. */
+  Coord: number = 0
+  /** Its place in the heap is in use. */
   IsActive: boolean = false
 
-  // abstract.h:69
   Construct_Abstract(): void {
-    throw new Untranslated('AbstractClass::AbstractClass')
+    this.Coord = 0
   }
 
-  // abstract.h:71
-  Destruct_Abstract(): void {
-    throw new Untranslated('AbstractClass::~AbstractClass')
-  }
+  Destruct_Abstract(): void {}
 
   /** C++ delete, which is virtual. */
   Delete(): void {
     throw new Error('delete of an abstract object')
   }
 
-  // abstract.h:76
   Owner(): number {
-    throw new Untranslated('AbstractClass::Owner')
+    return HOUSE_NONE
   }
 
-  // abstract.h:81
   Center_Coord(): number {
-    throw new Untranslated('AbstractClass::Center_Coord')
+    return this.Coord
   }
 
-  // abstract.h:82
   Target_Coord(): number {
-    throw new Untranslated('AbstractClass::Target_Coord')
+    return this.Coord
   }
 
-  // abstract.h:88
   Direction_Abstract(object: AbstractClass | null): number {
-    throw new Untranslated('AbstractClass::Direction')
+    return Direction(this.Center_Coord(), object!.Target_Coord())
   }
 
-  // abstract.h:89
   Direction_Coordinate(coord: number): number {
-    throw new Untranslated('AbstractClass::Direction')
+    return Direction(this.Center_Coord(), coord)
   }
 
-  // abstract.h:90
   Direction_Target(target: number): number {
-    throw new Untranslated('AbstractClass::Direction')
+    return Direction(this.Center_Coord(), As_Coord(target))
   }
 
-  // abstract.h:91
   Direction_Cell(cell: number): number {
-    throw new Untranslated('AbstractClass::Direction')
+    return Direction_Cell(Coord_Cell(this.Center_Coord()), cell)
   }
 
-  // abstract.cpp:58
+  /** In leptons. Typically used for the range of weapons. */
   Distance_Target(target: number): number {
-    throw new Untranslated('AbstractClass::Distance')
+    /*
+    **	Should subtract a fudge-factor distance for building targets.
+    */
+    const obj = As_Building(target)
+    let dist = this.Distance_Coordinate(As_Coord(target))
+
+    /*
+    ** If the object is a building the adjust it by the average radius
+    ** of the object.
+    */
+    if (obj) {
+      dist -= (obj.Class.Width() + obj.Class.Height()) * (0x100 / 4)
+      if (dist < 0) dist = 0
+    }
+
+    /*
+    ** Return the distance to the target
+    */
+    return dist
   }
 
-  // abstract.h:93
   Distance_Coordinate(coord: number): number {
-    throw new Untranslated('AbstractClass::Distance')
+    return Distance(this.Center_Coord(), coord)
   }
 
-  // abstract.h:94
+  /** In cells, not in leptons. */
   Distance_Cell(cell: number): number {
-    throw new Untranslated('AbstractClass::Distance')
+    return Distance_Cell(Coord_Cell(this.Center_Coord()), cell)
   }
 
-  // abstract.h:95
   Distance_Abstract(object: AbstractClass | null): number {
-    throw new Untranslated('AbstractClass::Distance')
+    return Distance(this.Center_Coord(), object!.Target_Coord())
   }
 
-  // abstract.h:100
-  Can_Enter_Cell(arg0: number, arg1: number = FACING_NONE): number {
-    throw new Untranslated('AbstractClass::Can_Enter_Cell')
+  Can_Enter_Cell(_cell: number, _facing: number = FACING_NONE): number {
+    return MOVE_OK
   }
 
-  // abstract.h:105
-  AI(): void {
-    throw new Untranslated('AbstractClass::AI')
-  }
+  AI(): void {}
 }
