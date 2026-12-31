@@ -105,6 +105,7 @@ export class AnimTypeClass extends ObjectTypeClass {
     return false
   }
 
+  // Never: only the editor asked for this
   override Create_One_Of(_house: HouseClass | null): ObjectClass | null {
     return null
   }

@@ -122,7 +122,7 @@ export class PowerClass extends RadarClass {
     PowerButton.Width = this.PowWidth - 1
     PowerButton.Height = this.PowHeight
 
-    PowerClass.PowerShape = Retrieve(factor ? 'HPOWER.SHP' : 'POWER.SHP')
+    PowerClass.PowerShape = Retrieve(factor ? 'HPOWER.SHP' : 'POWER.SHP') // Never: the screen has 640 pixels
     PowerClass.PowerBarShape = Hires_Retrieve('PWRBAR.SHP')
   }
 

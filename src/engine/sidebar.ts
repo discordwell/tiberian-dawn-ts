@@ -588,6 +588,7 @@ export class StripClass {
     **	and provides the visual feedback of a recognized and legal selection.
     */
     if (this.Flasher !== -1) {
+      // Never: nothing in the sidebar flashes: only the editor started it
       if (this.Stage.Graphic_Logic()) {
         redraw = true
         if (this.Stage.Fetch_Stage() >= 7) {

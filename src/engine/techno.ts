@@ -1562,6 +1562,7 @@ export class TechnoClass extends RadioClass {
     **	perform the special qualification check now.
     */
     if (method & THREAT_TIBERIUM) {
+      // Never: nobody looks for Tiberium in this way
       switch (otype) {
         case RTTI_UNIT:
           if (!(tclass as UnitTypeClass).IsToHarvest) return false

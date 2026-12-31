@@ -683,12 +683,13 @@ static bool Select(std::vector<std::string> const &w)
 static void Click(COORDINATE coord, int keys)
 {
 	if (!CurrentObject.Count()) return;
+	int const held = Stub_Player().mods;
 	Stub_Player().mods = (keys & 1 ? KMOD_CTRL : 0) | (keys & 2 ? KMOD_ALT : 0) | (keys & 4 ? KMOD_SHIFT : 0);
 	CELL cell = Coord_Cell(coord);
 	ObjectClass *object = Map[cell].IsVisible ? Map.Close_Object(coord) : NULL;
 	ActionType action = object ? CurrentObject[0]->What_Action(object) : CurrentObject[0]->What_Action(cell);
 	Map.Mouse_Left_Release(cell, 0, 0, object, action);
-	Stub_Player().mods = 0;
+	Stub_Player().mods = held;
 }
 
 static void Read_Orders(char const *name)
@@ -916,7 +917,10 @@ void Judge_Input(void)
 
 void Judge_Orders(void)
 {
-	if (Judge_Waits()) Judge_Step();
+	if (Judge_Waits()) {
+		Judge_Step();
+		_Kbd->Check();					// where the pointer is counts for the order CLICK
+	}
 	if (!Hand.empty()) Stop_Hand();
 	if (Frame >= Ticks) {				// NEXT in the last tick only shows what comes between the missions
 		fprintf(Record, "end %d\n", Ticks - 1);

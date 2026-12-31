@@ -243,8 +243,8 @@ export class TeamTypeClass extends AbstractTypeClass {
    *       RecruitPriority,MaxAllowed,InitNum,Mission,Class:Num,Class:Num,...
    */
   private static Read_Old_INI(buffer: string): void {
+    // Never: no mission of the discs has teams in the old format
     for (const name of WWGetPrivateProfileEntries('Teams', SHAPE_BUFFER_SIZE - (buffer.length + 2), buffer)) {
-      // Never: no mission of the discs has teams in the old format
       const team = TeamTypeClass.New()!
       team.Set_Name(name)
 

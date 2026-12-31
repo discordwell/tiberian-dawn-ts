@@ -91,6 +91,7 @@ export class SmudgeTypeClass extends ObjectTypeClass {
     return false
   }
 
+  // Never: only the editor asked for this
   override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
     return SmudgeClass.New(this.Type, -1)
   }

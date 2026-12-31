@@ -334,7 +334,7 @@ index e2ba533..39b3aec 100644
  			break;
  
 diff --git a/TD/building.cpp b/TD/building.cpp
-index 4ae1df2..fe3fcad 100644
+index 4ae1df2..ab684fb 100644
 --- a/TD/building.cpp
 +++ b/TD/building.cpp
 @@ -98,6 +98,7 @@
@@ -345,6 +345,15 @@ index 4ae1df2..fe3fcad 100644
  
  
  enum SAMState {
+@@ -813,7 +814,7 @@ BulletClass * BuildingClass::Fire_At(TARGET target, int which)
+ 						LogicPage->Draw_Line(x+1, y, x1, y1, 0x7D);
+ 						LogicPage->Draw_Line(x-1, y, x1, y1, 0x7D);
+ 						LogicPage->Draw_Line(x, y, x1, y1, 0x7F);
+-						Delay(1);	// Make sure line is visible briefly
++						if (!Judge_Waits()) Delay(1);	// Make sure line is visible briefly
+ 						Map.Flag_To_Redraw(true);
+ 					}
+ 					new SmudgeClass(Random_Pick(SMUDGE_SCORCH1, SMUDGE_SCORCH6), As_Coord(target) );
 @@ -951,9 +952,6 @@ void BuildingClass::AI(void)
  	*/
  	TechnoClass::AI();
@@ -520,7 +529,7 @@ index 0156d1c..2674ec3 100644
  						UnitType utype = Random_Pick(UNIT_FIRST, (UnitType)(UNIT_COUNT-1));
  						if (utype != UNIT_MCV || MPlayerBases) {
 diff --git a/TD/conquer.cpp b/TD/conquer.cpp
-index 3a4c1d1..c53a68d 100644
+index 3a4c1d1..355036b 100644
 --- a/TD/conquer.cpp
 +++ b/TD/conquer.cpp
 @@ -74,6 +74,7 @@
@@ -531,7 +540,17 @@ index 3a4c1d1..c53a68d 100644
  
  #define SHAPE_TRANS		0x40
  
-@@ -1427,9 +1428,11 @@ static void Sync_Delay(void)
+@@ -641,7 +642,8 @@ void Keyboard_Process(KeyNumType &input)
+ 		case VK_8:
+ 		case VK_9:
+ 		case VK_0:
+-			Handle_Team(KN_To_VK(plain) - VK_1, action);
++			// In the numbers of Windows the key 0 comes before the 1
++			Handle_Team(KN_To_VK(plain) == VK_0 ? -1 : KN_To_VK(plain) - VK_1, action);
+ 			break;
+ 
+ 		/*
+@@ -1427,9 +1429,11 @@ static void Sync_Delay(void)
  	**	This accumulates into a running histogram of performance.
  	*/
  	SpareTicks += FrameTimer.Time();
@@ -543,7 +562,7 @@ index 3a4c1d1..c53a68d 100644
  
  		if (SpecialDialog == SDLG_NONE) {
  			WWMouse->Erase_Mouse(&HidPage, TRUE);
-@@ -1440,6 +1443,7 @@ static void Sync_Delay(void)
+@@ -1440,6 +1444,7 @@ static void Sync_Delay(void)
  			if (input) {
  				Keyboard_Process(input);
  			}
@@ -551,7 +570,7 @@ index 3a4c1d1..c53a68d 100644
  			Map.Render();
  		}
  	}
-@@ -1536,6 +1540,8 @@ bool Main_Loop()
+@@ -1536,6 +1541,8 @@ bool Main_Loop()
  		FrameTimer.Set(Options.GameSpeed);
  	}
  
@@ -560,7 +579,7 @@ index 3a4c1d1..c53a68d 100644
  	/*
  	**	Update the display, unless we're inside a dialog.
  	*/
-@@ -1547,6 +1553,7 @@ bool Main_Loop()
+@@ -1547,6 +1554,7 @@ bool Main_Loop()
  			if (input) {
  				Keyboard_Process(input);
  			}
@@ -568,7 +587,7 @@ index 3a4c1d1..c53a68d 100644
  //			HidPage.Lock();
  			Map.Render();
  //			HidPage.Unlock();
-@@ -1600,6 +1607,8 @@ bool Main_Loop()
+@@ -1600,6 +1608,8 @@ bool Main_Loop()
  	*/
  	Queue_AI();
  
@@ -577,7 +596,7 @@ index 3a4c1d1..c53a68d 100644
  // Heap_Dump_Check( "After Queue_AI" );
  
  	/*
-@@ -2318,6 +2327,8 @@ extern void Suspend_Audio_Thread(void);
+@@ -2318,6 +2328,8 @@ extern void Suspend_Audio_Thread(void);
  extern void Resume_Audio_Thread(void);
  void Play_Movie(char const * name, ThemeType theme, bool clrscrn)
  {

@@ -1753,6 +1753,7 @@ export class HouseClass {
           }
 
           const counter = new Int32Array(UNIT_COUNT)
+          // Never: in a skirmish the computer has no factories
           if (G.GameToPlay !== GAME_NORMAL) {
             for (let index = UNIT_FIRST; index < UNIT_COUNT; index++) {
               if (this.Can_Build_Unittype_Housestype(index, this.Class.House) && UnitTypeClass.As_Reference(index).Level <= G.BuildLevel >>> 0) {
@@ -1853,6 +1854,7 @@ export class HouseClass {
       case RTTI_INFANTRYTYPE:
         if (this.CurUnits >>> 0 < this.MaxUnit >>> 0) {
           const counter = new Int32Array(INFANTRY_COUNT)
+          // Never: in a skirmish the computer has no factories
           if (G.GameToPlay !== GAME_NORMAL) {
             for (let index = INFANTRY_FIRST; index < INFANTRY_COUNT; index++) {
               if (this.Can_Build_Infantrytype_Housestype(index, this.Class.House) && InfantryTypeClass.As_Reference(index).Level <= G.BuildLevel >>> 0) {
@@ -2359,6 +2361,7 @@ export class HouseClass {
       /*
       **	If it wasn't me, find out who was defeated
       */
+      // Never: a skirmish has one person
       if (this.IsHuman) {
         let txt = sprintf(Text_String(TXT_PLAYER_DEFEATED), Text_String(TXT_UNKNOWN))
         let id = 0

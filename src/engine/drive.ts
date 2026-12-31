@@ -725,7 +725,7 @@ export class DriveClass extends FootClass {
             this.TryTryAgain--
           } else {
             this.Assign_Destination(TARGET_NONE)
-            if (this.IsNewNavCom) Sound_Effect_Voctype_Coordinate_Int(VOC_SCOLD)
+            if (this.IsNewNavCom) Sound_Effect_Voctype_Coordinate_Int(VOC_SCOLD) // Never: nobody sets it, in the original neither
             this.IsNewNavCom = false
           }
         }
@@ -793,7 +793,7 @@ export class DriveClass extends FootClass {
       if (cando === MOVE_DESTROYABLE) {
         this.Attack_Blockage(destcell)
       } else {
-        if (this.IsNewNavCom) Sound_Effect_Voctype_Coordinate_Int(VOC_SCOLD)
+        if (this.IsNewNavCom) Sound_Effect_Voctype_Coordinate_Int(VOC_SCOLD) // Never: nobody sets it, in the original neither
       }
       this.IsNewNavCom = false
       this.TrackNumber = -1

@@ -89,7 +89,7 @@ function buttons(): Place[] {
 
 const KEYS = [
   td.KN_S, td.KN_G, td.KN_X, td.KN_N, td.KN_H, td.KN_HOME, td.KN_R, td.KN_A, td.KN_ESC, td.KN_SPACE, td.KN_1, td.KN_2, td.KN_3, td.KN_F7, td.KN_F8, td.KN_F9, td.KN_F10, td.KN_TAB, td.KN_UP,
-  td.KN_DOWN,
+  td.KN_DOWN, td.KN_0,
 ]
 /** Shift, control, alt, or the last two together, but mostly none. */
 const held = (percent: number): readonly number[] => (dice.chance(percent) ? dice.pick([[td.KN_LCTRL], [td.KN_LALT], [td.KN_LSHIFT], [td.KN_LCTRL, td.KN_LALT]]) : [])
@@ -111,7 +111,9 @@ const ACTS: readonly Act[] = [
     const [x, y] = field()
     plan.push(move(x, y), press(KN_LMOUSE, true))
     wait(2)
-    plan.push(move(x + dice.below(300) - 150, y + dice.below(200) - 100))
+    // The frame follows the pointer, also beyond the edge of the field
+    for (let i = dice.pick([1, 1, 2, 3]); i > 0; i--) plan.push(move(x + dice.below(300) - 150, y + dice.below(200) - 100))
+    if (dice.chance(10)) plan.push(dice.pick([move(WIDTH - 40, y), move(x, 6)]))
     wait(dice.below(8))
     plan.push(press(KN_LMOUSE, false))
   }],

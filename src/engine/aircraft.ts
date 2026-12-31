@@ -132,6 +132,7 @@ export class AircraftClass extends FootClass {
     ** automatically, not bought.
     */
     if (classid !== AIRCRAFT_CARGO && G.GameToPlay === GAME_INTERNET) {
+      // Never: only games over the internet count this
       this.House.AircraftTotals!.Increment_Unit_Total(classid)
     }
   }
@@ -815,7 +816,7 @@ export class AircraftClass extends FootClass {
       /*
       **	Play the sound effect associated with this weapon.
       */
-      const weapon = which === 0 ? Weapons[this.Class.Primary]! : Weapons[this.Class.Secondary]!
+      const weapon = which === 0 ? Weapons[this.Class.Primary]! : Weapons[this.Class.Secondary]! // Never: no aircraft has a second weapon
       Sound_Effect_Voctype_Coordinate_Int(weapon.Sound, this.Coord)
 
       /*

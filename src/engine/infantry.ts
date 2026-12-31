@@ -525,7 +525,7 @@ export class InfantryClass extends FootClass {
         }
       }
 
-      const weapon = which === 0 ? Weapons[this.Class.Primary]! : Weapons[this.Class.Secondary]!
+      const weapon = which === 0 ? Weapons[this.Class.Primary]! : Weapons[this.Class.Secondary]! // Never: no soldier has a second weapon
       Sound_Effect_Voctype_Coordinate_Int(weapon.Sound, this.Coord)
     }
     return bullet
@@ -1096,7 +1096,7 @@ export class InfantryClass extends FootClass {
                 if (this.TryTryAgain) {
                   this.TryTryAgain--
                 } else {
-                  if (this.IsNewNavCom) Sound_Effect_Voctype_Coordinate_Int(VOC_SCOLD)
+                  if (this.IsNewNavCom) Sound_Effect_Voctype_Coordinate_Int(VOC_SCOLD) // Never: nobody sets it, in the original neither
                   this.IsNewNavCom = false
                 }
               }
@@ -1136,7 +1136,7 @@ export class InfantryClass extends FootClass {
 
             this.Path[0] = FACING_NONE
             this.Stop_Driver()
-            if (this.IsNewNavCom) Sound_Effect_Voctype_Coordinate_Int(VOC_SCOLD)
+            if (this.IsNewNavCom) Sound_Effect_Voctype_Coordinate_Int(VOC_SCOLD) // Never: nobody sets it, in the original neither
             this.IsNewNavCom = false
           } else {
             if (this.Start_Driver(acoord)) {

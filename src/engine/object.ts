@@ -76,6 +76,7 @@ export class ObjectClass extends AbstractClass {
     return ACTION_NONE
   }
 
+  // Never: each kind that can be asked has its own
   What_Action_Cell(_cell: number): number {
     return ACTION_NONE
   }
@@ -118,6 +119,7 @@ export class ObjectClass extends AbstractClass {
     return false
   }
 
+  // Never: each kind that can be asked has its own
   Can_Player_Move(): boolean {
     return false
   }
@@ -143,6 +145,7 @@ export class ObjectClass extends AbstractClass {
     return this.Coord
   }
 
+  // Never: each kind that can be asked has its own
   Fire_Coord(_which: number): number {
     return this.Coord
   }
@@ -256,6 +259,7 @@ export class ObjectClass extends AbstractClass {
   // Never: each kind that can be asked has its own
   Do_Shimmer(): void {}
 
+  // Never: each kind that can be asked has its own
   Exit_Object(_object: TechnoClass | null): number {
     return 0
   }
@@ -401,8 +405,10 @@ export class ObjectClass extends AbstractClass {
   // Never: each kind that can be asked has its own
   Active_Click_With_Actiontype_Object(_action: number, _object: ObjectClass | null): void {}
 
+  // Never: each kind that can be asked has its own
   Active_Click_With_Actiontype_Cell(_action: number, _cell: number): void {}
 
+  // Never: each kind that can be asked has its own
   Clicked_As_Target(_count: number = 7): void {}
 
   Select(): boolean {
@@ -464,6 +470,7 @@ export class ObjectClass extends AbstractClass {
     return false
   }
 
+  // Never: each kind that can be asked has its own
   Weapon_Range(_which: number = 0): number {
     return 0
   }
@@ -557,6 +564,7 @@ export class ObjectClass extends AbstractClass {
   // Never: each kind that can be asked has its own
   Scatter(_threat: number, _forced: boolean = false): void {}
 
+  // Never: each kind that can be asked has its own
   Catch_Fire(): boolean {
     return false
   }
@@ -601,6 +609,7 @@ export class ObjectClass extends AbstractClass {
   // Never: each kind that can be asked has its own
   Repair(_control: number): void {}
 
+  // Never: each kind that can be asked has its own
   Sell_Back(_control: number): void {}
 
   /** Moves the object by force into the cell beside it, if it can enter that. */

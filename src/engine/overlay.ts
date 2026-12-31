@@ -174,13 +174,13 @@ export class OverlayClass extends ObjectClass {
                 cellptr.OverlayData = 1
                 cellptr.Tiberium_Adjust()
               } else {
+                // Never: nothing lays concrete
                 if (this.Class.Type === OVERLAY_CONCRETE) {
                   let newcell: number
 
                   /*
                   **	Smudges go away when concrete is laid down.
                   */
-                  // Never: nothing lays concrete
                   cellptr.Smudge = SMUDGE_NONE
                   cellptr.SmudgeData = 0
                   cellptr.Concrete_Calc()

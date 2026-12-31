@@ -368,6 +368,7 @@ export function Read_Scenario_Ini(root: string, fresh: boolean = true): boolean 
     **	(Must be done after all objects are read in from the INI)
     */
     if (!G.MPlayerGhosts) {
+      // Never: in a skirmish the computers play along
       Remove_AI_Players()
     } else {
       /*

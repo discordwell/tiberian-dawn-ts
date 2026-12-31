@@ -243,6 +243,7 @@ puts these right. Where it says "the program", the instructions of the game's ow
   punctuation. In the program that is 0 and nothing happens. Here it was the end of a network address, and at the next time that counted as a word and drew numbers.
 - Palettes fade as in the library (`WIN32LIB/PALETTE/PALETTE.CPP`), which decides how long that takes. `LCW_Uncompress` writes a long run no further than it goes, as `LCWUNCMP.ASM` does.
 - Who typed the first letter of his name while the lines of the best scores were still being written waited for ever, and so did Nod's ending on a machine without a sound card. Both are put right.
+- **The key 0** has the number before the 1 on Windows, so the program asks for the group -1, which nobody is in: the key only drops what is selected. The port to SDL has other numbers, and there it is a tenth group.
 - **The control key.** The port to SDL asked for the shift key in its place, so nobody could force a shot.
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
 - **What lies beside two tables.** A plane that brings a vehicle and is sent to hunt fires a weapon that it does not have, and a passenger who finds no free cell around his helicopter takes the ninth of eight directions.

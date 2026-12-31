@@ -688,6 +688,7 @@ export class FootClass extends TechnoClass {
         }
         break
 
+      // Never: the pointer gives no order then
       case ACTION_NOMOVE:
       case ACTION_MOVE:
         if (this.Can_Player_Move()) {

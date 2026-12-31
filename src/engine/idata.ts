@@ -170,7 +170,7 @@ export class InfantryTypeClass extends TechnoTypeClass {
       /*
       **	The small build image icon sized shapes are always generic.
       */
-      uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}${G.ScreenWidth === 320 ? 'ICON' : 'ICNH'}.SHP`)
+      uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}${G.ScreenWidth === 320 ? 'ICON' : 'ICNH'}.SHP`) // Never: the screen has 640 pixels
     }
   }
 

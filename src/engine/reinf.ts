@@ -412,6 +412,7 @@ export function Create_Special_Reinforcement(house: HouseClass | null, type: Tec
       **	reinforcement will arrive at is completely covered with water, then add
       **	a hover lander for transport.
       */
+      // Never: only a plane is asked for in this way
       if (another === null && (type.What_Am_I() === RTTI_UNITTYPE || type.What_Am_I() === RTTI_INFANTRYTYPE)) {
         /*
         **	Hover lander reinforcements can only arrive from the south. Yes, this is an
@@ -450,6 +451,7 @@ export function Create_Special_Reinforcement(house: HouseClass | null, type: Tec
       **	we must assign something. If not, the reinforcement will just sit at the edge
       **	of the map.
       */
+      // Never: only a plane is asked for in this way
       if (another === null && mission === TMISSION_NONE) {
         mission = TMISSION_MOVECELL
         argument = Map.Calculated_Cell(SOURCE_AIR, house.Class.House)
@@ -467,6 +469,7 @@ export function Create_Special_Reinforcement(house: HouseClass | null, type: Tec
       team.MissionCount = 1
       if (mission === TMISSION_NONE) {
         // With a hover lander the first mission of the list stays as it is.
+        // Never: only a plane is asked for in this way
         if (another !== null && (another.What_Am_I() !== RTTI_UNITTYPE || (another as UnitTypeClass).Type !== UNIT_HOVER)) {
           team.MissionList[0]!.Mission = TMISSION_UNLOAD
           team.MissionList[0]!.Argument = WAYPT_REINF

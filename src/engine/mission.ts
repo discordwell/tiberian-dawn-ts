@@ -165,6 +165,7 @@ export class MissionClass extends ObjectClass {
       case MISSION_RETURN:
         return this.Mission_Return()
 
+      // Never: nobody gives this mission
       case MISSION_STOP:
         return this.Mission_Stop()
 

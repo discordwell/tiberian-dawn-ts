@@ -497,7 +497,7 @@ export class BuildingClass extends TechnoClass {
 
   /** Fires the weapon at the target. The building must have rotated into position before. Returns the projectile just launched. */
   override Fire_At(target: number, which: number = 0): BulletClass | null {
-    const weapon = Weapons[which === 0 ? this.Class.Primary : this.Class.Secondary]!
+    const weapon = Weapons[which === 0 ? this.Class.Primary : this.Class.Secondary]! // Never: no building has a second weapon
 
     const bullet = super.Fire_At(target, which)
     if (bullet !== null) {

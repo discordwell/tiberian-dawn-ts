@@ -88,7 +88,7 @@ export class FactoryClass {
   }
 
   AI(): void {
-    if (!this.IsSuspended && (this.Object !== null || this.SpecialItem)) {
+    if (!this.IsSuspended && (this.Object !== null || this.SpecialItem)) { // Never: special weapons are not produced
       let stages = 1
 
       /*
@@ -241,7 +241,7 @@ export class FactoryClass {
   }
 
   Start(): boolean {
-    if ((this.Object !== null || this.SpecialItem) && this.IsSuspended && !this.Has_Completed()) {
+    if ((this.Object !== null || this.SpecialItem) && this.IsSuspended && !this.Has_Completed()) { // Never: special weapons are not produced
       if (this.House.Available_Money() >= this.Cost_Per_Tick()) {
         let time: number
 

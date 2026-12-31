@@ -49,6 +49,7 @@ export class AbstractClass {
     return this.Coord
   }
 
+  // Never: whoever has a place has a function of its own
   Target_Coord(): number {
     return this.Coord
   }

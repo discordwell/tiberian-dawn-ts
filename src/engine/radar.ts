@@ -257,7 +257,7 @@ export class RadarClass extends DisplayClass {
   }
 
   override One_Time(): void {
-    const factor = G.ScreenWidth === 320 ? 0 : 1
+    const factor = G.ScreenWidth === 320 ? 0 : 1 // Never: the screen has 640 pixels
     this.RadWidth = 80 << factor
     this.RadHeight = 70 << factor
     this.RadX = G.ScreenWidth - this.RadWidth
@@ -270,9 +270,13 @@ export class RadarClass extends DisplayClass {
       this.RadIWidth = 128
       this.RadIHeight = 128
     } else {
+      // Never: the screen has 640 pixels
       this.RadOffX = 4 << factor
+      // Never: the screen has 640 pixels
       this.RadOffY = 1 << factor
+      // Never: the screen has 640 pixels
       this.RadIWidth = 72 << factor
+      // Never: the screen has 640 pixels
       this.RadIHeight = 69 << factor
     }
 

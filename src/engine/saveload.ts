@@ -147,6 +147,7 @@ function Find(value: unknown, path: string): [path: string, value: unknown][] {
 const Keys_Of = (object: object, path: string): string[] =>
   Object.keys(object).filter((key) => !(`${path}.${key}` in LEFT_OUT) && (typeof object !== 'function' || typeof (object as unknown as Fields)[key] !== 'function'))
 
+// Page: test/engine/saveload.test.ts
 class Writer {
   readonly Classes: SavedGame['Classes'] = {}
   readonly Files: SavedGame['Files'] = {}
@@ -304,6 +305,7 @@ function Fits(now: unknown, then: unknown): boolean {
   return !ArrayBuffer.isView(now) || then === null || now.constructor === (then as object).constructor
 }
 
+// Page: test/engine/saveload.test.ts
 class Reader {
   /** What did not fit, by class and field. */
   readonly Odd = new Set<string>()
@@ -404,6 +406,7 @@ class Reader {
 const Mix_File = (name: string): MixFileClass | undefined => MixFileClass.MixList.find(({ Filename }) => Filename === name)
 
 /** What is always there under this name. In another version of the program the first name that leads to it may have been another one. */
+// Page: test/engine/saveload.test.ts
 function Resolve(path: string): object | undefined {
   const known = At.get(path)
   if (known !== undefined) return known
@@ -413,6 +416,7 @@ function Resolve(path: string): object | undefined {
 }
 
 /** In what a saved game has other fields than this program. */
+// Page: test/engine/saveload.test.ts
 function Differences(game: SavedGame): string[] {
   const Odd = (name: string, now: readonly string[], then: readonly string[]): string[] =>
     [...now.filter((field) => !then.includes(field)), ...then.filter((field) => !now.includes(field))].map((field) => `${name}.${field}`)
@@ -432,6 +436,7 @@ function Differences(game: SavedGame): string[] {
 }
 
 /** Puts a saved game over what is there. */
+// Page: test/engine/saveload.test.ts
 function Put(game: SavedGame, keep_end: boolean): Reader {
   const reader = new Reader(game.Classes, keep_end)
   for (const [path, content] of game.Fixed) reader.Fixed(path, content)
@@ -459,6 +464,7 @@ function Put(game: SavedGame, keep_end: boolean): Reader {
  * A game of another version of the program fits when `fresh` is given: what Save_Game wrote in this program before the first game. What this program does not
  * have falls away, and what the saved game lacks is taken from there. Returns the names of these fields.
  */
+// Page: test/engine/saveload.test.ts
 export function Load_Game(text: string, fresh?: string): string[] {
   if (Exports === null) throw new Error('Init_Game has not run')
   const game = JSON.parse(text) as SavedGame
