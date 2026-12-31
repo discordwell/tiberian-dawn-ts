@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   EventClass_Anim, EventClass_Int, EventClass_Int_Cell, EventClass_Mission, EventClass_Rtti_Cell, EventClass_Rtti_Int, EventClass_Special, EventClass_Target,
-  EventClass_Type, G, Handle_Team, Init_Game, As_Object, Keyboard, Main_Game, OutList, SAMPLE_NONE, STRUCT_WEAP, Special, SpecialClass, Unselect_All, type EventClass, type FolderType,
+  EventClass_Type, Choose_Skirmish, G, Handle_Team, Init_Game, As_Object, Keyboard, Main_Game, MPlayerFilenum, OutList, SAMPLE_NONE, STRUCT_WEAP, Special, SpecialClass, Unselect_All, type EventClass, type FolderType,
 } from './all.ts'
 import * as defines from './defines.ts'
 
@@ -40,8 +40,11 @@ export function Open_Folder(data: string): void {
   Folder = Read_Folder(data)
 }
 
-/** Loads a mission, up to its first tick. The difficulty is 0 for easy, 1 for normal and 2 for hard. */
-export function Start_Mission(name: string, seed: number, difficulty: number): void {
+/**
+ * Loads a mission, up to its first tick. The difficulty is 0 for easy, 1 for normal and 2 for hard. With `skirmish` it is a map for several players, and these are
+ * the settings of the battle on it, in the order of SKIRMISH in judge/format.ts.
+ */
+export function Start_Mission(name: string, seed: number, difficulty: number, skirmish?: readonly number[]): void {
   if (Folder === null) throw new Error('no folder with the data is open')
   G.SampleType = SAMPLE_NONE
   if (!Init_Game(Folder)) throw new Error('CCLOCAL.MIX or CONQUER.MIX is missing')
@@ -49,7 +52,12 @@ export function Start_Mission(name: string, seed: number, difficulty: number): v
   Keyboard.MouseX = 240
   Keyboard.MouseY = 200
   G.CustomSeed = seed
-  if (!Main_Game(name, difficulty)) throw new Error(`the mission ${name} does not load`)
+  if (skirmish) {
+    const [Side, Color, Credits, Bases, Tiberium, Crates, Units, Level, Computers] = skirmish as readonly number[] & { length: 9 }
+    Choose_Skirmish({ Map: MPlayerFilenum.indexOf(Number(name.slice(3, 5))), Name: 'Player', Side: Side!, Color: Color!, Credits: Credits!, Bases: Bases === 1, Tiberium: Tiberium === 1,
+      Crates: Crates === 1, Units: Units!, Level: Level!, Computers: Computers! })
+  }
+  if (!Main_Game(skirmish ? null : name, difficulty)) throw new Error(`the mission ${name} does not load`)
   // Here judge.cpp leaves the original in another state than its menus and its command line do: nothing was won yet, and the hard game keeps the health bars.
   G.SabotagedType = STRUCT_WEAP
   Special.IsHealthBar = true

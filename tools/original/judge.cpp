@@ -36,6 +36,7 @@ extern "C" long RandNumb;
 extern int SimRandIndex;
 
 static char const *Mission = "SCG01EA";
+static char const *Skirmish;				// side, colour, credits, bases, tiberium, crates, units, level, computers, as the dialog of a new network game leaves them
 static int Level = 1;						// 0 easy, 1 normal, 2 hard
 static int Ticks = 5000;
 static int DetailTick = -2, DetailLast = -2;
@@ -305,7 +306,8 @@ template<class R> static void Read(MouseClass *o, R &row)
 	FIELD("PlayerPtr", PlayerPtr); FIELD("GameSpeed", Options.GameSpeed); FIELD("Special", *(uint32_t const *)&Special); FIELD("BuildLevel", BuildLevel);
 	FIELD("ScenarioInit", ScenarioInit); FIELD("EndCountDown", EndCountDown); FIELD("CrateCount", CrateCount); FIELD("CrateTimer", CrateTimer);
 	FIELD("CrateMaker", CrateMaker); FIELD("SabotagedType", SabotagedType);
-	FIELD("MPlayerBlitz", MPlayerBlitz); FIELD("Overlays", Overlays.Count()); FIELD("Smudges", Smudges.Count()); FIELD("Templates", Templates.Count());
+	FIELD("MPlayerBlitz", MPlayerBlitz); FIELD("MPlayerCount", MPlayerCount); FIELD("MPlayerMaxAhead", MPlayerMaxAhead); FIELD("MPlayerObiWan", MPlayerObiWan);
+	FIELD("Wins", MPlayerScore[0].Wins); FIELD("Kills", MPlayerScore[0].Kills[0]); FIELD("Overlays", Overlays.Count()); FIELD("Smudges", Smudges.Count()); FIELD("Templates", Templates.Count());
 	GET(TotalValue); GET(TiberiumScan); GET(IsForwardScan); FIELD("TiberiumGrowth", Hash(o->TiberiumGrowth, o->TiberiumGrowthCount)); GET(TiberiumGrowthCount);
 	FIELD("TiberiumSpread", Hash(o->TiberiumSpread, o->TiberiumSpreadCount)); GET(TiberiumSpreadCount); GET(TacticalCoord);
 	FIELD("NKilled", Score.NKilled); FIELD("GKilled", Score.GKilled); FIELD("CKilled", Score.CKilled); FIELD("NBKilled", Score.NBKilled);
@@ -457,6 +459,7 @@ static void Write_Tick(int tick)
 static void Write_Start(void)
 {
 	fprintf(Record, "record 1\nmission %s\nseed %d\ndifficulty %d\nticks %d\norders %d\n", Mission, CustomSeed, Level, Ticks, (int)Orders.size());
+	if (Skirmish) fprintf(Record, "skirmish %s\n", Skirmish);
 	for (KindInfo &kind : Kinds) {
 		fprintf(Record, "fields %s", kind.Name);
 		for (std::string const &field : kind.Field) fprintf(Record, " %s", field.c_str());
@@ -971,6 +974,33 @@ static void Write_Playback(void)
 	ScenVar = SCEN_VAR_NONE;					// the game draws it, and with it a random number
 }
 
+/*
+**	A network game of one person against houses that the computer plays, as Net_New_Dialog() leaves it behind with -HANSOLO on the command line, and as the menu
+**	goes on. There is no network: Ipx was never started, so it has no connections, sends nothing and never waits.
+*/
+static void Set_Skirmish(void)
+{
+	int side, colour, computers;
+	if (sscanf(Skirmish, "%d %d %d %d %d %d %d %d %d", &side, &colour, &MPlayerCredits, &MPlayerBases, &MPlayerTiberium, &MPlayerGoodies, &MPlayerUnitCount,
+		&BuildLevel, &computers) != 9) Fail("a skirmish takes nine numbers", Skirmish);
+	if (ScenPlayer != SCEN_PLAYER_MPLAYER) Fail("a skirmish needs a map for several players", Mission);
+	if (computers < 1 || computers > 5) Fail("a skirmish has 1 to 5 computers", Skirmish);
+	MPlayerMax = computers + 1;			// 4, or 6 with the line Players in CONQUER.INI. Every house without a person is the computer's
+	MPlayerGhosts = 1;
+	Special.IsCaptureTheFlag = 0;
+	Special.IsTGrowth = Special.IsTSpread = MPlayerTiberium;
+	strcpy(MPlayerName, "Player");
+	MPlayerHouse = (HousesType)side;
+	MPlayerPrefColor = MPlayerColorIdx = colour;
+	MPlayerCount = 1;
+	MPlayerLocalID = MPlayerID[0] = Build_MPlayerID(MPlayerColorIdx, MPlayerHouse);
+	strcpy(MPlayerNames[0], MPlayerName);
+	MPlayerMaxAhead = MAX(Ipx.Global_Response_Time() / 8, 2);
+	MetaPacket = new char[sizeof(EventClass) * MAX_EVENTS];		// Init_Network()
+	ScenVar = SCEN_VAR_NONE;				// the game draws it
+	GameToPlay = GAME_IPX;
+}
+
 // As the game's command line does: the pictures of the dinosaurs are loaded only when it is known by then
 void Judge_Init_Game(void)
 {
@@ -997,6 +1027,7 @@ void Judge_Select_Game(void)
 	// The game takes them from its command line only
 	Special.IsEasy = Level == 0;
 	Special.IsDifficult = Level == 2;
+	if (Skirmish) Set_Skirmish();
 }
 
 // The game reads its data from the folder that it runs in, and writes some files there. So each run gets a folder of its own, with links to the data.
@@ -1025,6 +1056,7 @@ static void Make_Folder(char const *data)
 
 // td list
 // td <mission> [-seed n] [-difficulty 0..2] [-ticks n] [-orders file] [-data folder:folder] -record file
+//    [-skirmish "side colour credits bases tiberium crates units level computers"]    with a map in place of the mission
 //    [-clicks file] [-given file]                                 mouse and keys, and the file for the orders that come of them
 //    [-playback file]                                             the game in this recording, with its own mission, seed and orders
 //    [-detail tick file | -detail first-last file] [-cell id]    the log of these ticks, and the cell to watch in it
@@ -1043,6 +1075,7 @@ void Judge_Command_Line(int argc, char *argv[])
 		else if (option == "-difficulty") Level = atoi(value);
 		else if (option == "-ticks") Ticks = atoi(value);
 		else if (option == "-orders") Read_Orders(value);
+		else if (option == "-skirmish") Skirmish = value;
 		else if (option == "-clicks") Read_Clicks(value);
 		else if (option == "-given") {
 			Given = fopen(value, "w");

@@ -6,6 +6,7 @@
 //   difficulty 1              0 easy, 1 normal, 2 hard
 //   ticks 5000
 //   orders 0                  how many orders the run was given
+//   skirmish 0 1 3000 ...     only in a skirmish: its settings, see SKIRMISH
 //   fields UNIT Class Coord   for each kind, the fields that the writer knows. Only fields that both know are compared
 //   tick -1 1234 95 1 0       the state after loading: tick, state of rand(), how many steps it made since the last tick, RandNumb, SimRandIndex
 //   tick 0 5678 2 1 0         the state in Main_Loop after Queue_AI(), before Frame goes on
@@ -46,7 +47,7 @@ const SUPER = (weapon: string) => ['IsPresent', 'IsOneTime', 'IsReady', 'IsSuspe
 export const FIELDS = {
   GAME: [
     'PlayerPtr', 'GameSpeed', 'Special', 'BuildLevel', 'ScenarioInit', 'EndCountDown', 'CrateCount', 'CrateTimer', 'CrateMaker',
-    'SabotagedType', 'MPlayerBlitz', 'Overlays', 'Smudges', 'Templates', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
+    'SabotagedType', 'MPlayerBlitz', 'MPlayerCount', 'MPlayerMaxAhead', 'MPlayerObiWan', 'Wins', 'Kills', 'Overlays', 'Smudges', 'Templates', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
     'TiberiumGrowth', 'TiberiumGrowthCount', 'TiberiumSpread', 'TiberiumSpreadCount', 'TacticalCoord', 'NKilled', 'GKilled', 'CKilled', 'NBKilled',
     'GBKilled', 'CBKilled', 'NHarvested', 'GHarvested', 'CHarvested',
   ],
@@ -114,7 +115,12 @@ export interface Run {
   difficulty: number
   ticks: number
   orders: Order[]
+  /** The mission is a map for several players, and these are the settings of the skirmish on it: one number for each name in SKIRMISH. */
+  skirmish?: readonly number[]
 }
+
+/** The settings of a skirmish, in the order in which the command line has them. */
+export const SKIRMISH = ['Side', 'Color', 'Credits', 'Bases', 'Tiberium', 'Crates', 'Units', 'Level', 'Computers'] as const
 
 /**
  * One order of the player: the values of an EventClass, given to OutList at the start of the tick. SELECT, UNSELECT and TEAM take effect at once.
@@ -194,6 +200,7 @@ export class RecordWriter {
     this.out = out
     this.fields = fields
     out(`record 1\nmission ${run.mission}\nseed ${run.seed}\ndifficulty ${run.difficulty}\nticks ${run.ticks}\norders ${run.orders.length}\n`)
+    if (run.skirmish) out(`skirmish ${run.skirmish.join(' ')}\n`)
     for (const kind of KINDS) if (fields[kind]) out(`${['fields', kind, ...fields[kind]].join(' ')}\n`)
   }
 

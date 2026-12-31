@@ -8,6 +8,8 @@
 //     --orders file                            the orders of the player, for one mission (see parseOrders in format.ts)
 //     --player 7                               orders by chance: a player with this seed plays each mission in the port (judge/plays/random.ts)
 //     --plan wild                              and what the player is after: see judge/plays/generate.ts
+//     --skirmish "0 1 3000 1 0 0 6 7 3"         skirmishes: the missions are maps for several players, SCM01EA and so on, all if none is named (settings: see
+//                                              SKIRMISH in format.ts), or "random": other settings for each map and seed. In a play its first line has them
 //     --clicks file                            the player's mouse and keyboard, for one mission: see -clicks in tools/original/judge.cpp. The two must also order,
 //                                              select and scroll the same
 //     --clicker 7                              clicks by chance: a player with this seed (judge/plays/clicker.ts)
@@ -26,6 +28,7 @@ import { availableParallelism, tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { compare, report, writtenBy, type Difference } from './compare.ts'
+import { randomSettings } from './options.ts'
 import { log, missions, program, run, type Entry } from './original.ts'
 
 const { values, positionals } = parseArgs({
@@ -38,6 +41,7 @@ const { values, positionals } = parseArgs({
     plays: { type: 'boolean', default: false },
     player: { type: 'string' },
     plan: { type: 'string', default: 'chance' },
+    skirmish: { type: 'string' },
     clicks: { type: 'string' },
     clicker: { type: 'string' },
     keep: { type: 'string' },
@@ -77,7 +81,7 @@ const PLAY = /^# (\w+) (.*-ticks \d+)(?: (won|lost))?$/
 
 const always = ['-ticks', values.ticks, '-seed', values.seed, '-difficulty', values.difficulty]
 const [original, port] = [program('native'), program(values.port)]
-const names = positionals.length > 0 ? [...new Set(positionals)] : values.plays ? plays() : missions()
+const names = positionals.length > 0 ? [...new Set(positionals)] : values.plays ? plays() : missions(values.skirmish ? 'map' : 'mission')
 const jobs = Number(values.jobs)
 if (!(jobs >= 1)) throw new Error(`--jobs ${values.jobs} is no number of jobs`)
 const folder = mkdtempSync(join(tmpdir(), `judge-run-${process.pid}-`))
@@ -98,7 +102,7 @@ function apart(files: readonly [string, string]): string {
 function plays(): string[] {
   const folder = join(import.meta.dirname, 'orders')
   const whole = readdirSync(folder).sort().map((name) => join(folder, name)).filter((path) => playOf(path)?.[3])
-  const data = missions()
+  const data = [...missions('mission'), ...missions('map')]
   const absent = whole.filter((path) => !data.includes(playOf(path)![1]!))
   if (absent.length > 0) console.log(`not judged, since the data has no such mission: ${absent.map((path) => basename(path, '.txt')).join(' ')}`)
   return whole.filter((path) => !absent.includes(path))
@@ -109,10 +113,13 @@ function playOf(path: string): RegExpExecArray | null {
 }
 
 async function judge(name: string): Promise<void> {
-  if (!name.endsWith('.txt')) return judgeRun(name, name, [...always, ...(values.orders ? ['-orders', resolve(values.orders)] : [])])
+  if (!name.endsWith('.txt')) {
+    const settings = values.skirmish === 'random' ? randomSettings(name, Number(values.seed)) : values.skirmish
+    return judgeRun(name, name, [...always, ...(settings ? ['-skirmish', settings] : []), ...(values.orders ? ['-orders', resolve(values.orders)] : [])])
+  }
   const [, mission, options, end] = playOf(name) ?? []
   if (mission === undefined) throw new Error(`${name} does not begin with the line of a play`)
-  return judgeRun(basename(name, '.txt'), mission, [...options!.split(' '), '-orders', resolve(name)], end)
+  return judgeRun(basename(name, '.txt'), mission, [...options!.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), '-orders', resolve(name)], end)
 }
 
 /** With `end`, the run has to be won or lost in its last tick. */

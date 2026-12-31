@@ -32,12 +32,26 @@ node judge/run.ts SCB01EA --port native --fault "77 draw"    # one random number
 node judge/run.ts --player 7 --ticks 12000                # orders by chance: the player with seed 7 plays each mission in the port, then both get his orders
 node judge/run.ts --player 7 --plan wild --keep ../plays  # he does what players rarely do, and looks for what stops the game. His orders stay in this folder
 node judge/run.ts --clicker 7 --ticks 2000                # a player with mouse and keyboard: what each click orders, selects and scrolls has to be the same too
+node judge/run.ts --skirmish random --seed 4 --player 7                    # a skirmish on each map for several players, with other settings for each map and seed
+node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3"                 # GDI in red, 3000 credits, bases, no growth of Tiberium, crates, 6 units, level 7, against 3 computers
 node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
 node judge/detail.ts SCB01EA 77           # what the original does in tick 77, function by function
 node judge/detail.ts SCB01EA 77 UNIT 1    # and only to this vehicle
 ```
 
 A run that crashes, stops early or cannot load is reported as `FAILED`, never as an agreement.
+
+## Skirmish
+
+The original has no battle against the computer in its menu. Its network game lets the computer play the houses that nobody has (`MPlayerGhosts`), and with `-HANSOLO` on the command line of a
+test version one person could start it alone. `--skirmish` starts that game. `judge.cpp` leaves behind what the dialog of a new network game and the menu do, and nothing else is changed:
+`Queue_AI_Multiplayer` runs as it is. The network was never started, so it has no connections: every wait ends at once and no packet goes out. What the network does to the rules stays. An
+order is carried out two ticks after it was given (`MPlayerMaxAhead`, 2 at least), none is in the first tick, and the checksum that machines compare takes a random number in every tick.
+
+The original's dialog only says whether the computer plays along. Then it has all the houses that are left: 3, or 5 with a line in `CONQUER.INI`. `--skirmish` sets that number (`MPlayerMax`), from 1 to 5.
+
+A random number too many, planted with `--fault "300 draw"`, often changes nothing in a skirmish, not even the state of the generator: trees and hunting units draw until a number fits, and
+the extra draw takes one that would have been thrown away. So use many seeds.
 
 ## Players
 

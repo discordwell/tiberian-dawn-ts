@@ -13,7 +13,7 @@ if (rest.out === undefined) throw new Error('where shall the clicks go (-out)?')
 const index: string = '../../src/engine/index.ts'
 const { Main_Loop, Open_Folder, Start_Mission } = (await import(index)) as Engine
 Open_Folder(data)
-Start_Mission(run.mission, run.seed, run.difficulty)
+Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
 
 const dice = new Dice(Number(rest.player ?? 1))
 const lines: string[] = []

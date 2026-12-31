@@ -36,7 +36,7 @@ const Plan = PLANS[plan]
 if (out === undefined || Plan === undefined) throw new Error('where shall the orders go (-out), and which plan is it?')
 if (script !== undefined) SCRIPTS[run.mission] = (await import(resolve(script))).default
 Open_Folder(data)
-Start_Mission(run.mission, run.seed, run.difficulty)
+Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
 
 const text = rest.play === undefined ? '' : readFileSync(rest.play, 'utf8')
 if (text !== '' && !text.startsWith(`# ${run.mission} -seed ${run.seed} -difficulty ${run.difficulty} `)) throw new Error(`that is another game: ${text.split('\n', 1)[0]}`)
@@ -86,7 +86,8 @@ try {
   // The orders up to here still lead both sides to the place
   failure = error
 }
-const line = `${run.mission} -seed ${run.seed} -difficulty ${run.difficulty} -ticks ${tick}${end && ` ${end}`}`
+const skirmish = run.skirmish ? ` -skirmish "${run.skirmish.join(' ')}"` : ''
+const line = `${run.mission} -seed ${run.seed} -difficulty ${run.difficulty}${skirmish} -ticks ${tick}${end && ` ${end}`}`
 writeFileSync(out, [`# ${line}`, ...hands.lines, ''].join('\n'))
 console.log(line, `${hands.lines.length} orders${left_out ? `, ${left_out} left out that nobody could give` : ''}`)
 if (box === 'all') rules()

@@ -1,6 +1,6 @@
 // Plays a mission in the port and writes its record. It is the other side of tools/original/judge.cpp and takes the same options:
 //
-//   node judge/port.ts SCG01EA -seed 1 -difficulty 1 -ticks 5000 [-orders file] -data folder -record file
+//   node judge/port.ts SCG01EA -seed 1 -difficulty 1 -ticks 5000 [-orders file] [-skirmish "nine numbers"] -data folder -record file
 //
 // With -impossible FILE it writes there which orders no person could have given: see possible.ts.
 // With -clicks it is played with mouse and keyboard: see clicks-port.ts. With -pages, -every or -pixel it also draws: see picture-port.ts.
@@ -29,8 +29,11 @@ interface Strip {
 export interface Engine {
   /** Reads the MIX files of the folder with the game's data, or of several with `:` between them. */
   Open_Folder(data: string): void
-  /** Select_Game() without its menu, and without its draw for the variation, since the name holds it. The mission is loaded and stands before its first Main_Loop(). */
-  Start_Mission(name: string, seed: number, difficulty: number): void
+  /**
+   * Select_Game() without its menu, and without its draw for the variation, since the name holds it. The mission is loaded and stands before its first Main_Loop().
+   * With `skirmish` the name is that of a map for several players, and these are the settings that SKIRMISH in format.ts lists.
+   */
+  Start_Mission(name: string, seed: number, difficulty: number, skirmish?: readonly number[]): void
   /** Main_Loop(). It calls `input` where the original reads its input, and `judge` after Queue_AI(). */
   Main_Loop(input: () => void, judge: () => void): void
   /** OutList.Add(EventClass(...)), with the values in the order that parseOrders() lists, or SELECT, UNSELECT, TEAM and WIN at once. */
@@ -43,8 +46,9 @@ export interface Engine {
   readonly RandomState: { Next: number; Draws: number; RandNumb: number; SimRandIndex: number }
   readonly G: {
     PlayerPtr: object | null; PlayerWins: boolean; PlayerLoses: boolean; PlayerRestarts: boolean; GameActive: boolean; BuildLevel: number; ScenarioInit: number; EndCountDown: number
-    CrateCount: number; CrateMaker: boolean; SabotagedType: number; MPlayerBlitz: number; SpecialDialog: number
+    CrateCount: number; CrateMaker: boolean; SabotagedType: number; MPlayerBlitz: number; MPlayerCount: number; MPlayerMaxAhead: number; MPlayerObiWan: number; SpecialDialog: number
   }
+  readonly MPlayerScore: readonly { readonly Wins: number; readonly Kills: ArrayLike<number> }[]
   readonly Options: { GameSpeed: number }
   readonly Special: object
   readonly CrateTimer: { Time(): number }
@@ -166,9 +170,11 @@ const readers = new Map(KINDS.map((kind) => [kind, reader(kind)]))
 const inUse = (heap: Heap) => heap.ActivePointers.length
 function game(): Record<(typeof FIELDS.GAME)[number], number | boolean> {
   const { G, Options, Special, Score, Map } = td
+  const { Wins, Kills } = td.MPlayerScore[0]!
   return {
     PlayerPtr: value(G.PlayerPtr), GameSpeed: Options.GameSpeed, BuildLevel: G.BuildLevel, ScenarioInit: G.ScenarioInit, EndCountDown: G.EndCountDown, SabotagedType: G.SabotagedType,
-    MPlayerBlitz: G.MPlayerBlitz, Special: Object.values(Special).reduce<number>((bits, flag, i) => bits | (Number(flag) << i), 0),
+    MPlayerBlitz: G.MPlayerBlitz, MPlayerCount: G.MPlayerCount, MPlayerMaxAhead: G.MPlayerMaxAhead, MPlayerObiWan: G.MPlayerObiWan, Wins, Kills: Kills[0]!,
+    Special: Object.values(Special).reduce<number>((bits, flag, i) => bits | (Number(flag) << i), 0),
     CrateCount: G.CrateCount, CrateTimer: value(td.CrateTimer), CrateMaker: G.CrateMaker, Overlays: inUse(td.Overlays), Smudges: inUse(td.Smudges), Templates: inUse(td.Templates),
     TotalValue: Map.TotalValue, TiberiumScan: Map.TiberiumScan, IsForwardScan: Map.IsForwardScan, TiberiumGrowth: hash(Map.TiberiumGrowth, Map.TiberiumGrowthCount),
     TiberiumGrowthCount: Map.TiberiumGrowthCount, TiberiumSpread: hash(Map.TiberiumSpread, Map.TiberiumSpreadCount), TiberiumSpreadCount: Map.TiberiumSpreadCount, TacticalCoord: Map.TacticalCoord,
@@ -228,7 +234,7 @@ function write(tick: number, events: string[]): void {
 // The drawing is loaded only when somebody wants to see it
 const shown = Object.keys(show).length > 0 ? new (await import('./picture-port.ts')).Shown(show) : undefined
 td.Open_Folder(data)
-td.Start_Mission(run.mission, run.seed, run.difficulty)
+td.Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
 shown?.start()
 const player = clicks === undefined ? undefined : new (await import('./clicks-port.ts')).Clicks(clicks, given)
 const sprung = () => td.Sprung.splice(0).map((name) => `spring ${name}`)

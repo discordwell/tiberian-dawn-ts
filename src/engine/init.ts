@@ -23,7 +23,7 @@ import { MixFileClass } from '../formats/mixfile.ts'
 import {
   AIRCRAFT_MAX, ANIM_MAX, Aircraft, AircraftTypeClass, AnimTypeClass, Anims, BUILDING_MAX, BULLET_MAX, Base, BuildingTypeClass, Buildings, BulletTypeClass, Bullets, Call_Back, CreditDisplay,
   DoList, FACTORY_MAX, Factories, G, GAME_IPX, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HOUSE_MAX, HOUSE_NONE, HouseClass, HouseTypeClass, Houses, INFANTRY_MAX, Infantry, InfantryTypeClass,
-  Keyboard, Language, Language_Name, MAX_MULTI_GAMES, MOUSE_NORMAL, MPlayerFilenum, MPlayerID, MPlayerNames, MPlayerScenarios, MPlayerScore, Map, Messages, OVERLAY_MAX, ObjectTypeClass, Options,
+  Keyboard, Language, Language_Name, MAX_MULTI_GAMES, MOUSE_NORMAL, MPLAYER_NAME_MAX, MPlayerFilenum, MPlayerID, MPlayerNames, MPlayerScenarios, MPlayerScore, Map, Messages, OVERLAY_MAX, ObjectTypeClass, Options,
   OutList, OverlayTypeClass, Overlays, RandomState, Read_Profile, Remember_Start, SCEN_DIR_EAST, SCEN_DIR_WEST, SCEN_PLAYER_GDI, SCEN_PLAYER_JP, SCEN_PLAYER_MPLAYER, SCEN_PLAYER_NOD, SCEN_VAR_A,
   SCEN_VAR_LOSE, SCEN_VAR_NONE, SHAPE_BUFFER_SIZE, SMUDGE_MAX, STRUCT_NONE, Set_Frame, Set_Scenario_Name, SmudgeTypeClass, Smudges, Special, Start_Scenario, TEAMTYPE_MAX, TEAM_MAX,
   TEMPLATE_MAX, TERRAIN_MAX, THEATER_NONE, TRIGGER_MAX, TeamTypes, Teams, TemplateTypeClass, Templates, TerrainTypeClass, Terrains, Theme, ThemeClass, Triggers, UNIT_MAX, UnitTypeClass, Units,
@@ -248,12 +248,50 @@ export function Init_Game(folder: FolderType): boolean {
   return true
 }
 
+/** What a player chooses before a skirmish. The dialog of the original for a new network game asks for the same, but for the number of computers. */
+export interface SkirmishType {
+  /** The place of the map in MPlayerScenarios. */
+  Map: number
+  Name: string
+  /** HOUSE_GOOD or HOUSE_BAD. */
+  Side: number
+  /** 0 to MAX_MPLAYER_COLORS - 1. */
+  Color: number
+  /** 0 to 9999. */
+  Credits: number
+  Bases: boolean
+  /** Whether it grows and spreads. What lies on the map is there without it too. */
+  Tiberium: boolean
+  Crates: boolean
+  /** MPlayerCountMin to MPlayerCountMax, which depend on Bases. */
+  Units: number
+  /** 1 to MPLAYER_BUILD_LEVEL_MAX. */
+  Level: number
+  /** 1 to 5. The original has 3, or 5 with a line in CONQUER.INI. */
+  Computers: number
+}
+
+/** Leaves the choice of the player in the globals, as Net_New_Dialog of NETDLG.CPP does. Then Select_Game(null) starts the skirmish. */
+export function Choose_Skirmish(choice: SkirmishType): void {
+  G.ScenarioIdx = choice.Map
+  G.MPlayerName = choice.Name.slice(0, MPLAYER_NAME_MAX - 1)
+  G.MPlayerHouse = choice.Side
+  G.MPlayerColorIdx = G.MPlayerPrefColor = choice.Color
+  G.MPlayerCredits = choice.Credits
+  G.MPlayerBases = Number(choice.Bases)
+  G.MPlayerTiberium = Number(choice.Tiberium)
+  G.MPlayerGoodies = Number(choice.Crates)
+  G.MPlayerUnitCount = choice.Units
+  G.BuildLevel = choice.Level
+  G.MPlayerGhosts = 1
+  G.MPlayerMax = choice.Computers + 1 // Each house without a person is the computer's.
+}
+
 /**
  * Starts a mission, or a game between several houses, without the menus in which the original asks for it. False when it cannot be read.
  *
- * `name` is the file of a mission, as in SCG01EA.INI. It is null for a game between several houses, one of them the player's and the others the computer's.
- * Then the menu has put the player's choice into G: ScenarioIdx, the place of the map in MPlayerScenarios, BuildLevel, and MPlayerName, House, ColorIdx, Bases,
- * Credits, Tiberium, Goodies, UnitCount and Ghosts, all with MPlayer in front.
+ * `name` is the file of a mission, as in SCG01EA.INI. It is null for a skirmish, a game between several houses, one of them the player's and the others the
+ * computer's. Its settings are those of Choose_Skirmish.
  * `difficulty` is 0 for easy, 1 for normal and 2 for hard. Before, G.CustomSeed gets the seed of the random numbers.
  */
 export function Select_Game(name: string | null, difficulty: number): boolean {
