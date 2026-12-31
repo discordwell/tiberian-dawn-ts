@@ -36,11 +36,6 @@ export class TurretClass extends DriveClass {
     this.Reload.Set(0)
   }
 
-  Construct_Turret_Void(): void {
-    this.Construct_Drive_Void()
-    this.Reload.Set(0)
-  }
-
   Destruct_Turret(): void {
     this.Destruct_Drive()
   }
@@ -143,21 +138,6 @@ export class TurretClass extends DriveClass {
       return FIRE_FACING
     }
     return fire
-  }
-
-  /** Whether the vehicle can start: some have to turn the turret to the front first. Nothing calls it. */
-  override Ok_To_Move(dir: number): boolean {
-    if (this.Class.IsLockTurret) {
-      if (this.IsRotating) {
-        return false
-      } else {
-        if (this.SecondaryFacing.Difference(dir)) {
-          this.SecondaryFacing.Set_Desired(dir)
-          return false
-        }
-      }
-    }
-    return true
   }
 
   /** Turns the turret or the radar dish. */

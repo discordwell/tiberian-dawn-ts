@@ -20,7 +20,7 @@
 
 import {
   ObjectTypeClass, Theaters, TemplateClass,
-  ARMOR_NONE, HOUSE_NONE, LAND_BEACH, LAND_CLEAR, LAND_ROCK, LAND_WATER, MAP_CELL_W, REFRESH_EOL, RTTI_TEMPLATETYPE, TEMPLATE_BOULDER1,
+  ARMOR_NONE, LAND_BEACH, LAND_CLEAR, LAND_ROCK, LAND_WATER, MAP_CELL_W, REFRESH_EOL, RTTI_TEMPLATETYPE, TEMPLATE_BOULDER1,
   TEMPLATE_BOULDER2, TEMPLATE_BOULDER3, TEMPLATE_BOULDER4, TEMPLATE_BOULDER5, TEMPLATE_BOULDER6, TEMPLATE_BRIDGE1, TEMPLATE_BRIDGE1D,
   TEMPLATE_BRIDGE2, TEMPLATE_BRIDGE2D, TEMPLATE_BRIDGE3, TEMPLATE_BRIDGE3D, TEMPLATE_BRIDGE4, TEMPLATE_BRIDGE4D, TEMPLATE_BRUSH1, TEMPLATE_BRUSH2,
   TEMPLATE_BRUSH3, TEMPLATE_BRUSH4, TEMPLATE_BRUSH5, TEMPLATE_BRUSH6, TEMPLATE_BRUSH7, TEMPLATE_BRUSH8, TEMPLATE_BRUSH9, TEMPLATE_BRUSH10,
@@ -65,7 +65,6 @@ export class TemplateTypeClass extends ObjectTypeClass {
   Theater: number = 0 // 8 bits, no sign
   /** The ground of all icons but those in AltIcons. */
   Land: number = 0 // LandType, 1 byte
-  FullName: number = 0
   /** In icons. */
   Width: number = 0 // 8 bits, no sign
   Height: number = 0 // 8 bits, no sign
@@ -119,13 +118,6 @@ export class TemplateTypeClass extends ObjectTypeClass {
 
   override Coord_Fixup(coord: number): number {
     return coord & 0xFF00FF00
-  }
-
-  override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
-    if (TemplateClass.New(this.Type, cell) !== null) {
-      return true
-    }
-    return false
   }
 
   override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {

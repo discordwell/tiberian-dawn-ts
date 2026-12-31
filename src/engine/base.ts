@@ -27,8 +27,6 @@ import {
 export class BaseNodeClass {
   Type: number = 0 // StructType, 1 byte
   Coord: number = 0 // COORDINATE
-
-  Construct_BaseNode(): void {}
 }
 
 /** The pre-built base of the computer in a mission: what it builds, and builds again, in this order. */
@@ -114,28 +112,10 @@ export class BaseClass {
         it.Coord === node.Coord &&
         it.What_Am_I() === RTTI_BUILDING &&
         (it as BuildingClass).Class.Type === node.Type) {
-
         return it as BuildingClass
       }
     }
 
-    return null
-  }
-
-  Is_Node(obj: BuildingClass | null): boolean {
-    if (this.Get_Node_Building(obj) !== null) {
-      return true
-    } else {
-      return false
-    }
-  }
-
-  Get_Node_Building(obj: BuildingClass | null): BaseNodeClass | null {
-    for (let i = 0; i < this.Nodes.length; i++) {
-      if (obj!.Class.Type === this.Nodes[i]!.Type && obj!.Coord === this.Nodes[i]!.Coord) {
-        return this.Nodes[i]!
-      }
-    }
     return null
   }
 

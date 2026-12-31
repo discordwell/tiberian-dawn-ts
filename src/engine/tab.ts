@@ -110,11 +110,6 @@ export class TabClass extends SidebarClass {
     TabClass.TabShape = Hires_Retrieve('TABS.SHP')
   }
 
-  Redraw_Tab(): void {
-    this.IsToRedraw_Tab = true
-    this.Flag_To_Redraw(false)
-  }
-
   Get_Tab_Height(): number {
     return this.Tab_Height
   }

@@ -19,8 +19,8 @@
 // Translated to TypeScript and changed: TEAMTYPE.CPP and its header.
 
 import {
-  AIRCRAFT_NONE, AbstractTypeClass, AircraftTypeClass, Build_Target, G, HOUSE_NONE, HouseClass, HouseTypeClass, INFANTRY_NONE, InfantryTypeClass, KIND_TEAMTYPE, RTTI_INFANTRYTYPE,
-  RTTI_UNITTYPE, SHAPE_BUFFER_SIZE, TMISSION_COUNT, TMISSION_FIRST, TMISSION_NONE, TeamClass, TeamMissionStruct, TeamTypes, Teams, Triggers, UNIT_NONE, UnitTypeClass,
+  AIRCRAFT_NONE, AbstractTypeClass, AircraftTypeClass, G, HOUSE_NONE, HouseClass, HouseTypeClass, INFANTRY_NONE, InfantryTypeClass, RTTI_INFANTRYTYPE,
+  RTTI_UNITTYPE, SHAPE_BUFFER_SIZE, TMISSION_COUNT, TMISSION_FIRST, TMISSION_NONE, TeamClass, TeamMissionStruct, TeamTypes, Teams, UNIT_NONE, UnitTypeClass,
   WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
   type TechnoTypeClass,
 } from './all.ts'
@@ -304,24 +304,6 @@ export class TeamTypeClass extends AbstractTypeClass {
     return null
   }
 
-  // Never: only the editor took a team away
-  Remove(): void {
-    /*
-    **	Remove all trigger references to this team.
-    */
-    for (let i = 0; i < Triggers.Count(); i++) {
-      const trigger = Triggers.Ptr(i)
-      if (trigger.Team === this) {
-        trigger.Team = null
-      }
-    }
-
-    /*
-    **	Delete myself.
-    */
-    this.Delete()
-  }
-
   /** A new team of this type without members, or null if there are as many as are allowed. */
   Create_One_Of(): TeamClass | null {
     if (G.ScenarioInit || TeamClass.Number[TeamTypes.ID(this)]! < this.MaxAllowed) {
@@ -338,14 +320,6 @@ export class TeamTypeClass extends AbstractTypeClass {
         team.Delete()
         index--
       }
-    }
-  }
-
-  static Name_From_Mission(order: number): string {
-    if (order <= TMISSION_NONE || order >= TMISSION_COUNT) {
-      return 'None'
-    } else {
-      return TeamTypeClass.TMissions[order]!
     }
   }
 
@@ -415,10 +389,5 @@ export class TeamTypeClass extends AbstractTypeClass {
     }
 
     return best
-  }
-
-  // Never: nobody aims at a type of team
-  As_Target(): number {
-    return Build_Target(KIND_TEAMTYPE, TeamTypes.ID(this))
   }
 }

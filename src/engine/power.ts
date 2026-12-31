@@ -59,8 +59,6 @@ export class PowerClass extends RadarClass {
   PowLineWidth: number = 0
   IsToRedraw_Power: boolean = false
   static PowerButton = new PowerButtonClass()
-  /** Nothing uses this one. */
-  IsActive: boolean = false
   RecordedDrain: number = 0
   RecordedPower: number = 0
   DesiredDrainHeight: number = 0

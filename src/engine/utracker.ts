@@ -35,19 +35,7 @@ export class UnitTrackerClass {
     this.UnitTotals[unit_type]!++
   }
 
-  Decrement_Unit_Total(unit_type: number): void {
-    this.UnitTotals[unit_type]!--
-  }
-
   Clear_Unit_Total(): void {
     this.UnitTotals.fill(0)
-  }
-
-  Get_All_Totals(): Int32Array {
-    return this.UnitTotals
-  }
-
-  Get_Unit_Count(): number {
-    return this.UnitCount
   }
 }

@@ -25,10 +25,6 @@ import {
 
 /** A vehicle that aims and fires at its target. */
 export class TarComClass extends TurretClass {
-  Construct_TarCom_Void(): void {
-    this.Construct_Turret_Void()
-  }
-
   Construct_TarCom(classid: number, house: number): void {
     this.Construct_Turret(classid, house)
   }

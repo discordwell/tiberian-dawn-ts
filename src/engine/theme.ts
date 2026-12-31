@@ -142,14 +142,6 @@ export class ThemeClass {
     return G.SampleType ? this.Player : null
   }
 
-  /** Fetches the base filename for the theme specified. */
-  Base_Name(theme: number): string {
-    if (theme !== THEME_NONE) {
-      return ThemeClass._themes[theme].Name
-    }
-    return 'No theme'
-  }
-
   /** The name of the song as the player reads it. */
   Full_Name(theme: number): string | null {
     if (theme !== THEME_NONE) {

@@ -25,10 +25,10 @@ import {
   Distance, Explosion_Damage, FACING_COUNT, FACING_E, FACING_FIRST, FACING_N, FACING_NE, FACING_NONE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, G, GAME_INTERNET, GAME_NORMAL,
   Ground, HOUSE_BAD, HOUSE_COUNT, HOUSE_FIRST, HOUSE_JP, HOUSE_NEUTRAL, HOUSE_NONE, HouseClass, INFANTRY_E1, INFANTRY_E2, INFANTRY_E3, INFANTRY_E4, INFANTRY_E5, INFANTRY_E7, INFANTRY_RAMBO,
   InfantryTypeClass, LAND_CLEAR, LAND_TIBERIUM, LAYER_GROUND, Logic, MAP_CELL_TOTAL, MARK_CHANGE, Map, OVERLAY_BARBWIRE_WALL, OVERLAY_BRICK_WALL, OVERLAY_CONCRETE, OVERLAY_CYCLONE_WALL,
-  OVERLAY_NONE, OVERLAY_SANDBAG_WALL, OVERLAY_STEEL_CRATE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, ObjectClass, OverlayTypeClass, Pixel_To_Lepton, RTTI_AIRCRAFT, RTTI_BUILDING, RTTI_INFANTRY,
+  OVERLAY_NONE, OVERLAY_SANDBAG_WALL, OVERLAY_STEEL_CRATE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, ObjectClass, OverlayTypeClass, Pixel_To_Lepton, RTTI_AIRCRAFT, RTTI_BUILDING,
   RTTI_SPECIAL, RTTI_TERRAIN, RTTI_UNIT, Random_Pick, SMUDGE_NONE, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, STRUCTF_CONST, STRUCTF_REFINERY, STRUCT_POWER, STRUCT_REFINERY,
   SmudgeTypeClass, Special, StoppingCoordAbs, TBLACK, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, UNITF_HARVESTER, UNITF_MCV, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MCV,
-  UNIT_VICE, UnitClass, UnitTypeClass, UnitTypeClass_TIBERIUM_STEP, Untranslated, WARHEAD_FIRE, WARHEAD_HE, XY_Coord, type BuildingClass, type FootClass, type InfantryClass,
+  UNIT_VICE, UnitClass, UnitTypeClass, UnitTypeClass_TIBERIUM_STEP, Untranslated, WARHEAD_FIRE, WARHEAD_HE, XY_Coord, type BuildingClass, type FootClass,
   type TechnoClass, type TerrainClass, type TriggerClass,
 } from './all.ts'
 
@@ -133,10 +133,6 @@ export class CellClass {
 
   Is_Spot_Free(spot_index: number): boolean {
     return !(this.Flag & (1 << spot_index))
-  }
-
-  Free_Spot(): number {
-    return this.Closest_Free_Spot(this.Cell_Coord())
   }
 
   As_Target(): number {
@@ -465,10 +461,6 @@ export class CellClass {
 
   Cell_Unit(): UnitClass | null {
     return this.Cell_Find_Object(RTTI_UNIT) as UnitClass | null
-  }
-
-  Cell_Infantry(): InfantryClass | null {
-    return this.Cell_Find_Object(RTTI_INFANTRY) as InfantryClass | null
   }
 
   Draw_It(x: number, y: number, draw_type: number = 0): void {
@@ -1280,22 +1272,5 @@ export class CellClass {
     }
 
     return ptr
-  }
-
-  /** Is there anything in this cell that a saved game has to hold? */
-  Should_Save(): boolean {
-    return (
-      this.Smudge !== SMUDGE_NONE ||
-      this.TType !== TEMPLATE_NONE ||
-      this.Overlay !== OVERLAY_NONE ||
-      this.IsMapped ||
-      this.IsVisible ||
-      this.IsTrigger ||
-      this.Flag !== 0 ||
-      this.OccupierPtr !== null ||
-      this.Overlapper[0] !== null ||
-      this.Overlapper[1] !== null ||
-      this.Overlapper[2] !== null
-    )
   }
 }

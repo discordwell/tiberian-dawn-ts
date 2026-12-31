@@ -72,7 +72,3 @@ export function Stop_Speaking(): void {
   if (G.SampleType !== SAMPLE_NONE) SoundQueue.push({ What: 'Stop_Speaking' })
 }
 
-/** The engine never waits for a voice: loops such as the one in EventClass::Execute would not end. Whoever shows the end of a mission waits. */
-export function Is_Speaking(): boolean {
-  return false
-}

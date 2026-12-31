@@ -19,18 +19,18 @@
 // Translated to TypeScript and changed: AIRCRAFT.CPP and its header.
 
 import {
-  ACTION_ATTACK, ACTION_ENTER, ACTION_MOVE, ACTION_NOMOVE, ACTION_NONE, ACTION_SELF, AIRCRAFT_A10, AIRCRAFT_CARGO, AIRCRAFT_NONE, AIRCRAFT_TRANSPORT, ANIM_FBALL1,
+  ACTION_ATTACK, ACTION_ENTER, ACTION_MOVE, ACTION_NOMOVE, ACTION_NONE, ACTION_SELF, AIRCRAFT_A10, AIRCRAFT_CARGO, AIRCRAFT_TRANSPORT, ANIM_FBALL1,
   Adjacent_Cell, Aircraft, AircraftClass_FLIGHT_LEVEL as FLIGHT_LEVEL, AircraftTypeClass, AnimClass, As_Building, As_Cell, As_Coord, As_Movement_Coord, As_Target_Cell, As_Techno,
   Bound, Build_Target, Buildings, CLOAKED, Cardinal_To_Fixed, Cell_Coord, Coord_Add, Coord_Cell, Coord_Move, Coord_Snap, DIR_MAX, DIR_N, DIR_NE, Direction, FACING_COUNT,
   FACING_E, FACING_N, FACING_NE, FACING_NONE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, FIRE_CLOAKED, FIRE_OK, FIRE_REARM, FacingClass, Facing_Dir,
-  Fixed_To_Cardinal, FlyClass, FootClass, G, GAME_INTERNET, GAME_NORMAL, HOUSE_GOOD, HOUSE_NONE, HouseTypeClass, ICON_LEPTON_W, Is_Target_Building, KIND_AIRCRAFT,
+  Fixed_To_Cardinal, FlyClass, FootClass, G, GAME_INTERNET, GAME_NORMAL, HOUSE_GOOD, ICON_LEPTON_W, Is_Target_Building, KIND_AIRCRAFT,
   LAYER_GROUND, LAYER_TOP, MAP_CELL_W, MARK_CHANGE, MISSION_ATTACK, MISSION_ENTER, MISSION_GUARD, MISSION_HUNT, MISSION_MOVE, MISSION_NONE, MISSION_RETREAT, MISSION_UNLOAD,
   MOVE_NO, MOVE_OK, Map, Queue_Mission, RADIO_ATTACH, RADIO_CAN_LOAD, RADIO_DOCKING, RADIO_HELLO, RADIO_IM_IN, RADIO_MOVE_HERE, RADIO_NEED_TO_MOVE, RADIO_NEGATIVE,
   RADIO_OVER_OUT, RADIO_PREPARED, RADIO_ROGER, RADIO_RUN_AWAY, RADIO_TETHER, RADIO_UNLOAD, RADIO_UNTETHER, RADIO_YEA_NOW_WHAT, REFRESH_EOL, RESULT_DESTROYED, RESULT_NONE,
-  RTTI_AIRCRAFT, RTTI_BUILDING, RTTI_INFANTRY, Random_Pick, SHAPE_BUFFER_SIZE, STRUCTF_AIRSTRIP, STRUCT_AIRSTRIP, STRUCT_HELIPAD, STRUCT_REPAIR, Sim_Random_Pick,
+  RTTI_AIRCRAFT, RTTI_BUILDING, RTTI_INFANTRY, Random_Pick, STRUCTF_AIRSTRIP, STRUCT_AIRSTRIP, STRUCT_HELIPAD, STRUCT_REPAIR, Sim_Random_Pick,
   Sound_Effect_Voctype_Coordinate_Int, Speak, TARGET_NONE, TCountDownTimerClass, THREAT_NORMAL, TICKS_PER_SECOND, Target_Legal, Untranslated, VOC_ACKNOWL, VOC_AFFIRM,
-  VOC_AWAIT, VOC_MOVEOUT, VOC_UNIT, VOC_VEHIC, VOC_YESSIR, VOX_REINFORCEMENTS, WAYPT_REINF, WEAPON_NONE, WWGetPrivateProfileEntries, WWGetPrivateProfileString, Waypoint,
-  Weapons, XYP_Coord, atoi, type BuildingClass, type BulletClass, type InfantryClass, type ObjectClass, type ObjectTypeClass, type RadioClass, type Ref, type TechnoClass,
+  VOC_AWAIT, VOC_MOVEOUT, VOC_UNIT, VOC_VEHIC, VOC_YESSIR, VOX_REINFORCEMENTS, WAYPT_REINF, WEAPON_NONE, Waypoint,
+  Weapons, XYP_Coord, type BuildingClass, type BulletClass, type InfantryClass, type ObjectClass, type ObjectTypeClass, type RadioClass, type Ref, type TechnoClass,
 } from './all.ts'
 
 /** The cells that a flying aircraft may cover. */
@@ -779,7 +779,7 @@ export class AircraftClass extends FootClass {
   }
 
   /** Starts to unload a passenger. Radio contact with it lasts until it is clear of the aircraft. */
-  override Exit_Object(unit: TechnoClass | null): number {
+  Exit_Object(unit: TechnoClass | null): number {
     /*
     **	Find a free cell to drop the unit off at.
     */
@@ -1546,7 +1546,7 @@ export class AircraftClass extends FootClass {
   }
 
   /** The cell where a passenger waits before it enters: the first free one, from the south around both sides. `moveto` is always one of the cells beside. */
-  override Desired_Load_Dir(object: ObjectClass | null, moveto: Ref<number>): number {
+  Desired_Load_Dir(object: ObjectClass | null, moveto: Ref<number>): number {
     const center = Coord_Cell(this.Center_Coord())
     for (let sweep = FACING_N; sweep < FACING_S; sweep++) {
       moveto.Value = Adjacent_Cell(center, (FACING_S + sweep) & 0x07)
@@ -2059,50 +2059,5 @@ export class AircraftClass extends FootClass {
 
   override As_Target(): number {
     return this.IsActive ? Build_Target(KIND_AIRCRAFT, Aircraft.ID(this)) : super.As_Target()
-  }
-
-  /** Lines of the form `number=house,type,strength,cell,facing,mission`. */
-  // Never: the original does not read aircraft either: no mission has the section
-  static Read_INI(buffer: string): void {
-    for (const entry of WWGetPrivateProfileEntries(this.INI_Name(), SHAPE_BUFFER_SIZE - (buffer.length + 2), buffer)) {
-      const buf = WWGetPrivateProfileString(this.INI_Name(), entry, null, 127, buffer)
-      // Without a value the C++ sees what is left of the line before, which is only its house.
-      if (buf === null) continue
-
-      // strtok: commas side by side count as one.
-      const token = buf.split(/,+/).filter((part) => part !== '')
-      const inhouse = HouseTypeClass.From_Name(token[0] ?? null)
-      if (inhouse !== HOUSE_NONE) {
-        const classid = AircraftTypeClass.From_Name(token[1] ?? null)
-
-        if (classid !== AIRCRAFT_NONE) {
-          const air = AircraftClass.New(classid, inhouse)
-          if (air !== null) {
-            /*
-            **	Read the raw data.
-            */
-            const strength = atoi(token[2] ?? '')
-            const coord = Cell_Coord((atoi(token[3] ?? '') << 16) >> 16)
-            const dir = atoi(token[4] ?? '') & 0xFF
-
-            if (!Map.In_Radar(Coord_Cell(coord))) {
-              air.Delete()
-            } else {
-              air.Strength = (Fixed_To_Cardinal(air.Class.MaxStrength, strength) << 16) >> 16
-              if (air.Unlimbo(coord, dir)) {
-                air.Assign_Mission(AircraftClass.Mission_From_Name(token[5] ?? null))
-              } else {
-                air.Delete()
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Never: the original does not read aircraft either: no mission has the section
-  static INI_Name(): string {
-    return 'AIRCRAFT'
   }
 }

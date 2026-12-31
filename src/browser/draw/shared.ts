@@ -37,7 +37,7 @@ import {
 export { SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_NORMAL, SHAPE_PREDATOR, SHAPE_TRANS, SHAPE_WIN_REL } from '../blit-keyfbuf.ts'
 export { Interpolate_2X_Scale, Create_Palette_Interpolation_Table } from '../blit.ts'
 export { Clip_Rect, Confine_Rect, Fat_Put_Pixel, type RectType } from '../drawbuff.ts'
-export { Char_Pixel_Width, Font, Get_Font_Palette_Ptr, Set_Font, Set_Font_Palette_Range, String_Pixel_Width } from '../drawbuff-font.ts'
+export { Char_Pixel_Width, Font, Set_Font, Set_Font_Palette_Range, String_Pixel_Width } from '../drawbuff-font.ts'
 export * from '../remap-palette.ts'
 export * from '../remap.ts'
 export {

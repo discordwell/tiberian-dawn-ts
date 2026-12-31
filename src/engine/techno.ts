@@ -98,32 +98,6 @@ export class TechnoClass extends RadioClass {
   /** Which picture to use, by a facing of 32. */
   static readonly BodyShape: readonly number[] = [0, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 
-  Construct_Techno_Void(): void {
-    this.Construct_Radio()
-    this.TarCom = TARGET_NONE
-    this.House = null!
-    this.Arm = 0
-    this.Ammo = -1
-    this.PurchasePrice = 0
-    this.IsTickedOff = false
-    this.Cloak = UNCLOAKED
-    this.CloakingDevice.Set_Stage(1)
-    this.CloakingDevice.Set_Rate(0)
-    this.IsCloakable = false
-    this.IsALemon = false
-    this.IsALoaner = false
-    this.IsDiscoveredByPlayer = false
-    this.IsDiscoveredByComputer = false
-    this.IsInRecoilState = false
-    this.IsLeader = false
-    this.IsLocked = false
-    this.IsOwnedByPlayer = false
-    this.IsSecondShot = true
-    this.IsTethered = false
-    this.SuspendedTarCom = TARGET_NONE
-    this.PrimaryFacing.Set(DIR_N)
-  }
-
   Construct_Techno(house: number): void {
     this.Construct_Radio()
     this.House = HouseClass.As_Pointer(house)!
@@ -304,11 +278,6 @@ export class TechnoClass extends RadioClass {
     }
 
     return best
-  }
-
-  /** The houses that may own this object, one bit for each. The function is 8 bits wide, although the type has 16. */
-  override Get_Ownable(): number {
-    return this.Techno_Type_Class().Ownable & 0xFF
   }
 
   /** Whether the player can give this object an order to fire. */
@@ -506,13 +475,6 @@ export class TechnoClass extends RadioClass {
   /** How full of Tiberium this object is, in 256ths. */
   Tiberium_Load(): number {
     return 0x0000
-  }
-
-  /** Where an object that wants to load up has to go (`moveto`), and the direction that this one should face for it. */
-  // Never: every kind that carries somebody has its own
-  Desired_Load_Dir(_object: ObjectClass | null, moveto: Ref<number>): number {
-    moveto.Value = 0
-    return DIR_N
   }
 
   /** How many pips to show when the object is selected. */
@@ -875,7 +837,7 @@ export class TechnoClass extends RadioClass {
   }
 
   /** Whether the weapon reaches the coordinate. 0 is the primary weapon and 1 the secondary, here and below. */
-  override In_Range_Coordinate_Int(coord: number, which: number = 0): boolean {
+  In_Range_Coordinate_Int(coord: number, which: number = 0): boolean {
     return this.IsLocked && Distance(this.Fire_Coord(which), coord) <= this.Weapon_Range(which)
   }
 
@@ -906,10 +868,6 @@ export class TechnoClass extends RadioClass {
       }
     }
     return false
-  }
-
-  Death_Announcement(_source: TechnoClass | null = null): void {
-    throw new Error('TechnoClass::Death_Announcement is pure virtual')
   }
 
   /** Whether the weapon can fire at the target now, and if not, why. */
@@ -1330,7 +1288,7 @@ export class TechnoClass extends RadioClass {
   }
 
   /** In leptons. */
-  override Weapon_Range(which: number = 0): number {
+  Weapon_Range(which: number = 0): number {
     let weapon = WEAPON_NONE
     const ttype = this.Techno_Type_Class()
 
@@ -1931,12 +1889,6 @@ export class TechnoClass extends RadioClass {
       return true
     }
     return false
-  }
-
-  /** Lets an object leave this one. Returns whether there was room, 0 at this level. */
-  // Never: every kind has its own
-  override Exit_Object(_object: TechnoClass | null): number {
-    return 0
   }
 
   Do_Uncloak(): void {

@@ -42,11 +42,6 @@ export const Font = {
 const ColorXlat = new Uint8Array(256)
 for (let index = 0; index < 16; index++) ColorXlat[index] = ColorXlat[index * 16] = index
 
-/** The colors themselves, 256 bytes: the game keeps a copy and puts it back. */
-export function Get_Font_Palette_Ptr(): Uint8Array {
-  return ColorXlat
-}
-
 const Word = (data: Uint8Array, at: number) => data[at] | (data[at + 1] << 8)
 
 /** Sets a font and returns the one before. With null it only returns it. */

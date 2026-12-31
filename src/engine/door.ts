@@ -43,10 +43,6 @@ export class DoorClass {
     return this.State === DoorClass_IS_OPENING
   }
 
-  Is_Door_Closing(): boolean {
-    return this.State === DoorClass_IS_CLOSING
-  }
-
   Is_Door_Open(): boolean {
     return this.State === DoorClass_IS_OPEN
   }

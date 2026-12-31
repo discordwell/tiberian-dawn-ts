@@ -104,11 +104,6 @@ export class MissionClass extends ObjectClass {
     this.MissionQueue = MISSION_NONE
   }
 
-  /** The current mission. The queued one counts only when there is no other. */
-  override Get_Mission(): number {
-    return this.Mission === MISSION_NONE ? this.MissionQueue : this.Mission
-  }
-
   override AI(): void {
     super.AI()
 
@@ -222,10 +217,6 @@ export class MissionClass extends ObjectClass {
       }
     }
     return MISSION_NONE // Never: no mission of the discs has an unknown name
-  }
-
-  static Mission_Name(mission: number): string {
-    return mission === MISSION_NONE ? 'None' : MissionClass.Missions[mission]!
   }
 
   /** Assigns another mission, and remembers the queued or the current one for Restore_Mission. */

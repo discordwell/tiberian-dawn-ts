@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: BDATA.CPP and BuildingTypeClass of TYPE.H.
 
 import {
-  HOUSE_NONE, AIRCRAFT_ORCA, ARMOR_ALUMINUM, ARMOR_STEEL, ARMOR_WOOD, BSIZE_11, BSIZE_12, BSIZE_21, BSIZE_22, BSIZE_23, BSIZE_32, BSIZE_33, BSIZE_42, BSTATE_ACTIVE, BSTATE_AUX1, BSTATE_AUX2,
+  AIRCRAFT_ORCA, ARMOR_ALUMINUM, ARMOR_STEEL, ARMOR_WOOD, BSIZE_11, BSIZE_12, BSIZE_21, BSIZE_22, BSIZE_23, BSIZE_32, BSIZE_33, BSIZE_42, BSTATE_ACTIVE, BSTATE_AUX1, BSTATE_AUX2,
   BSTATE_CONSTRUCTION, BSTATE_COUNT, BSTATE_FULL, BSTATE_IDLE, BuildingTypeClass_REPAIR_PERCENT, BuildingTypeClass_REPAIR_STEP, CELL_PIXEL_H, CELL_PIXEL_W, DIR_N, HOUSEF_BAD,
   HOUSEF_GOOD, HOUSEF_JP, HOUSEF_MULTI1, HOUSEF_MULTI2, HOUSEF_MULTI3, HOUSEF_MULTI4, HOUSEF_MULTI5, HOUSEF_MULTI6, HOUSEF_NEUTRAL, HOUSE_NEUTRAL, ICON_PIXEL_H, ICON_PIXEL_W,
   MAP_CELL_W, MISSION_DECONSTRUCTION, MPH_IMMOBILE, OBELISK_ANIMATION_RATE, REFRESH_EOL, RTTI_AIRCRAFTTYPE, RTTI_BUILDINGTYPE, RTTI_INFANTRYTYPE, RTTI_NONE, RTTI_UNITTYPE,
@@ -35,7 +35,7 @@ import {
   TXT_CIV36, TXT_CIV37, TXT_CIV4, TXT_CIV5, TXT_CIV6, TXT_CIV7, TXT_CIV8, TXT_CIV9, TXT_CIVILIAN_BUILDING, TXT_CIVMISS, TXT_COMMAND, TXT_CONST_YARD, TXT_CYCLONE_WALL, TXT_EYE,
   TXT_FIX_IT, TXT_GUARD_TOWER, TXT_HAND, TXT_HELIPAD, TXT_HOSPITAL, TXT_OBELISK, TXT_POWER, TXT_PRISON, TXT_PUMP, TXT_REFINERY, TXT_SAM, TXT_SANDBAG_WALL, TXT_STORAGE,
   TXT_TANKER, TXT_TEMPLE, TXT_TURRET, TXT_WEAPON_FACTORY, TXT_WOOD_WALL, UNIT_HARVESTER, WEAPON_CHAIN_GUN, WEAPON_NIKE, WEAPON_NONE, WEAPON_OBELISK_LASER, WEAPON_TOW_TWO,
-  WEAPON_TURRET_GUN, XYP_COORD, AircraftTypeClass, AnimControlType, Bound, BuildingClass, Buildings, Cell_Coord, Fixed_To_Cardinal, G, Map, SmudgeTypeClass, Special,
+  WEAPON_TURRET_GUN, XYP_COORD, AircraftTypeClass, AnimControlType, Bound, BuildingClass, Buildings, Fixed_To_Cardinal, G, Map, SmudgeTypeClass, Special,
   TechnoTypeClass, Theaters, UnitTypeClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 import { Get_Build_Frame_Count } from '../formats/keyframe.ts'
@@ -268,15 +268,6 @@ export class BuildingTypeClass extends TechnoTypeClass {
       }
     }
     return STRUCT_NONE // Never: no mission of the discs has an unknown name
-  }
-
-  // Never: only the editor asked for this
-  override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
-    const ptr = BuildingClass.New(this.Type, house)
-    if (ptr !== null) {
-      return ptr.Unlimbo(Cell_Coord(cell), DIR_N)
-    }
-    return false
   }
 
   /** The new building is in limbo. Null when there is no place for one more. */

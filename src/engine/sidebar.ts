@@ -788,10 +788,6 @@ export class SidebarClass extends PowerClass {
   SideHeight: number = 0
   TopHeight: number = 0
   MaxVisible: number = 0
-  /** Nothing sets these three. */
-  ButtonOneWidth: number = 0
-  ButtonTwoWidth: number = 0
-  ButtonThreeWidth: number = 0
   ButtonHeight: number = 0
 
   /** What can be built: buildings on the left, all else on the right. */
@@ -975,41 +971,6 @@ export class SidebarClass extends PowerClass {
 
       if (!this.IsRepairActive) {
         this.Help_Text(TXT_NONE)
-        this.Set_Default_Mouse(MOUSE_NORMAL, false)
-      }
-    }
-    return old
-  }
-
-  /** `control` as for Activate_Repair. */
-  Activate_Upgrade(control: number): boolean {
-    const old = this.IsUpgradeActive
-    if (control === -1) {
-      control = this.IsUpgradeActive ? 0 : 1
-    }
-    this.IsUpgradeActive = control === 1
-    if (old !== this.IsUpgradeActive) {
-      this.Flag_To_Redraw(false)
-      this.IsToRedraw_Sidebar = true
-      if (!this.IsUpgradeActive) {
-        this.Set_Default_Mouse(MOUSE_NORMAL, false)
-      }
-    }
-    return old
-  }
-
-  /** `control` as for Activate_Repair. */
-  Activate_Demolish(control: number): boolean {
-    const old = this.IsDemolishActive
-
-    if (control === -1) {
-      control = this.IsDemolishActive ? 0 : 1
-    }
-    this.IsDemolishActive = control === 1
-    if (old !== this.IsDemolishActive) {
-      this.Flag_To_Redraw(false)
-      this.IsToRedraw_Sidebar = true
-      if (!this.IsDemolishActive) {
         this.Set_Default_Mouse(MOUSE_NORMAL, false)
       }
     }

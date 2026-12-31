@@ -28,10 +28,6 @@ export class CargoClass {
   Quantity: number = 0
   CargoHold: FootClass | null = null
 
-  Destruct_Cargo(): void {
-    this.CargoHold = null
-  }
-
   AI(): void {}
 
   How_Many(): number {

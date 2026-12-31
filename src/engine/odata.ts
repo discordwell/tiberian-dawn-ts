@@ -35,7 +35,6 @@ const _simple = [0, REFRESH_EOL]
 
 export class OverlayTypeClass extends ObjectTypeClass {
   Type: number = 0 // OverlayType, 1 byte
-  FullName: number = 0
   /** The ground that it makes of its cell. */
   Land: number = 0 // LandType, 1 byte
   /** For a wall: its stages of destruction. */
@@ -110,7 +109,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
   }
 
   // Never: nothing lays concrete
-  override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
+  Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
     if (OverlayClass.New(this.Type, cell) !== null) {
       return true
     }

@@ -96,10 +96,6 @@ export class TFixedIHeapClass<T extends object> {
     return object === null ? -1 : (this.Places.get(object) ?? -1)
   }
 
-  Logical_ID(object: T | null): number {
-    return object === null ? -1 : this.ActivePointers.indexOf(object)
-  }
-
   /** The object at position `index` of the active ones. HouseClass::Blowup_All also asks behind the last one, and finds who stood there before. */
   Ptr(index: number): T {
     return this.ActivePointers[index] ?? this.List[index]!

@@ -38,8 +38,8 @@ import {
   STRUCT_NONE, STRUCT_OBELISK, STRUCT_PUMP, STRUCT_REFINERY, STRUCT_REPAIR, STRUCT_SAM, STRUCT_SANDBAG_WALL, STRUCT_STORAGE, STRUCT_TEMPLE,
   STRUCT_TURRET, STRUCT_WEAP, STRUCT_WOOD_WALL, TARGET_NONE, THREAT_AIR, THREAT_AREA, THREAT_BOATS, THREAT_BUILDINGS, THREAT_INFANTRY, THREAT_NORMAL,
   THREAT_RANGE, THREAT_VEHICLES, TICKS_PER_SECOND, TMISSION_UNLOAD, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MCV, VOC_BUTTON, VOC_CASHTURN,
-  VOC_CONSTRUCTION, VOC_CRUMBLE, VOC_LASER_POWER, VOC_NONE, VOC_NUKE_FIRE, VOC_SCOLD, VOC_XPLOBIG4, VOX_ENEMY_STRUCTURE, VOX_GDI_CAPTURED,
-  VOX_GDI_STRUCTURE, VOX_INCOMING_NUKE, VOX_NOD_CAPTURED, VOX_NOD_STRUCTURE, VOX_NUKE_LAUNCHED, VOX_PRIMARY_SELECTED, VOX_STRUCTURE_LOST,
+  VOC_CONSTRUCTION, VOC_CRUMBLE, VOC_LASER_POWER, VOC_NONE, VOC_NUKE_FIRE, VOC_SCOLD, VOC_XPLOBIG4, VOX_GDI_CAPTURED,
+  VOX_INCOMING_NUKE, VOX_NOD_CAPTURED, VOX_NUKE_LAUNCHED, VOX_PRIMARY_SELECTED,
   WARHEAD_FIRE, WARHEAD_PB, WEAPON_NONE, WEAPON_OBELISK_LASER, XYP_COORD,
   Adjacent_Cell, Adjacent_Coord, AircraftClass, AircraftTypeClass, AnimClass, Anims, As_Aircraft, As_Coord, As_Object, As_Target_Cell, As_Techno,
   Base, Bound, Build_Target, BuildingTypeClass, Buildings, BulletClass, BulletTypeClass, Cardinal_To_Fixed, Cell_Coord, Cell_X, Coord_Add,
@@ -262,7 +262,6 @@ export class BuildingClass extends TechnoClass {
             if (from!.What_Am_I() === RTTI_UNIT &&
               (from as UnitClass).Class.Type === UNIT_HARVESTER &&
               (G.ScenarioInit || !this.Cargo.Is_Something_Attached())) {
-
               return RADIO_ROGER
             }
             break
@@ -580,7 +579,6 @@ export class BuildingClass extends TechnoClass {
         */
         if (this.Stage.Fetch_Stage() === ctrl.Start + ctrl.Count - 1 ||
           (Special.IsMCVDeploy && this.Class.Type === STRUCT_CONST && this.Mission === MISSION_DECONSTRUCTION && this.Stage.Fetch_Stage() === 42 - 19)) {
-
           this.IsReadyToCommence = true
         }
 
@@ -1201,7 +1199,6 @@ export class BuildingClass extends TechnoClass {
           !this.House.Is_Ally_Object(source) &&
           this.Class.Primary !== WEAPON_NONE &&
           (!Target_Legal(this.TarCom) || !this.In_Range_Target_Int(this.TarCom))) {
-
           if (source.What_Am_I() !== RTTI_AIRCRAFT && (!this.House.IsHuman || Special.IsSmartDefense)) {
             this.Assign_Target(source.As_Target())
           } else {
@@ -1360,7 +1357,7 @@ export class BuildingClass extends TechnoClass {
    *
    * Returns 0 for complete failure (refund money please), 1 for temporarily prevented (try again later please), 2 for success.
    */
-  override Exit_Object(base: TechnoClass | null): number {
+  Exit_Object(base: TechnoClass | null): number {
     if (base === null) return 0
 
     const ttype = base.Class_Of() as TechnoTypeClass
@@ -1674,7 +1671,6 @@ export class BuildingClass extends TechnoClass {
     */
     if (this.Class.Type === STRUCT_REFINERY && !G.ScenarioInit && !captured &&
       (!this.House.IsHuman || this.PurchasePrice === 0 || this.PurchasePrice > this.Class.Raw_Cost())) {
-
       let cell = Coord_Cell(Adjacent_Coord(this.Center_Coord(), Dir_Facing(DIR_SW)))
       const unit = UnitClass.New(UNIT_HARVESTER, this.House.Class.House)
       if (unit !== null) {
@@ -1708,7 +1704,6 @@ export class BuildingClass extends TechnoClass {
     */
     if (this.Class.Type === STRUCT_HELIPAD && !captured &&
       (!this.House.IsHuman || this.PurchasePrice === 0 || this.PurchasePrice > this.Class.Raw_Cost())) {
-
       G.ScenarioInit++
       let air: AircraftClass | null = null
       if (this.House.ActLike === HOUSE_GOOD) {
@@ -2249,7 +2244,6 @@ export class BuildingClass extends TechnoClass {
             this.Contact_With_Whom()!.Mission === MISSION_ENTER &&
             this.Distance_Abstract(this.Contact_With_Whom()) < 0x0040 &&
             this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_NEED_TO_MOVE) === RADIO_ROGER) {
-
             this.Assign_Mission(MISSION_REPAIR)
             return 1
           }
@@ -2313,7 +2307,6 @@ export class BuildingClass extends TechnoClass {
         */
         if (this.Class.Type === STRUCT_REPAIR &&
           this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_NEED_TO_MOVE) === RADIO_ROGER && this.Distance_Abstract(this.Contact_With_Whom()) < 0x0080) {
-
           const tech = this.Contact_With_Whom()!
           this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_OVER_OUT)
           tech.Sell_Back(1)
@@ -2777,7 +2770,6 @@ export class BuildingClass extends TechnoClass {
         case INITIAL:
           if (this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_NEED_TO_MOVE) === RADIO_ROGER &&
             this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_PREPARED) === RADIO_NEGATIVE) {
-
             this.Begin_Mode(BSTATE_ACTIVE)
             this.Contact_With_Whom()!.Assign_Mission(MISSION_SLEEP)
             this.Status = DURING
@@ -2969,35 +2961,6 @@ export class BuildingClass extends TechnoClass {
   /** The number of pips to display as filled in: how full the silos of the house are. */
   override Pip_Count(): number {
     return Fixed_To_Cardinal(this.Class.Max_Pips(), this.House.Tiberium_Fraction())
-  }
-
-  /** Announces the death of the building if the player knows it. */
-  // Never: nobody announces it, in the original neither
-  override Death_Announcement(_source: TechnoClass | null = null): void {
-    if (this.IsDiscoveredByPlayer || this.IsOwnedByPlayer) {
-      if (this.House !== G.PlayerPtr && G.GameToPlay !== GAME_NORMAL) {
-        if (Options.IsDeathAnnounce) Speak(VOX_ENEMY_STRUCTURE)
-      } else {
-        if (this.House === G.PlayerPtr || Options.IsDeathAnnounce) {
-          if (!Options.IsDeathAnnounce) {
-            Speak(VOX_STRUCTURE_LOST)
-          } else {
-            switch (this.House.ActLike) {
-              case HOUSE_GOOD:
-                Speak(VOX_GDI_STRUCTURE)
-                break
-
-              case HOUSE_BAD:
-                Speak(VOX_NOD_STRUCTURE)
-                break
-
-              default:
-                break
-            }
-          }
-        }
-      }
-    }
   }
 
   /** The facing of the turret. A building that has a weapon but no turret, such as a guard tower, faces its target. */

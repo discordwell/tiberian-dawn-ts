@@ -32,7 +32,7 @@ import {
   THEATER_DESERT, TXT_ENEMY_SOLDIER, TXT_ENEMY_STRUCTURE, TXT_ENEMY_VEHICLE, TXT_NONE, TXT_SHADOW, VOX_DEPLOY, WAYPT_COUNT, WAYPT_HOME, WAYPT_REINF, YELLOW,
   Adjacent_Cell, Bound, Cell_Coord, Cell_To_Lepton, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Coord_Move, Coord_Scatter, Coord_X, Coord_XCell, Coord_XLepton, Coord_Y, Coord_YCell, Coord_YLepton, Dir_Facing, Distance,
   Lepton_To_Cell, Lepton_To_Pixel, Pixel_To_Lepton, XYPixel_Coord, XY_Cell, XY_Coord,
-  AircraftTypeClass, AnimClass, AnimTypeClass, As_Target_Cell, BuildingClass, BuildingTypeClass, Buildings, BulletTypeClass, CellClass, CellTriggers, CurrentObject, EventClass_Int_Cell,
+  AircraftTypeClass, AnimClass, AnimTypeClass, As_Target_Cell, BuildingClass, BuildingTypeClass, Buildings, BulletTypeClass, CellTriggers, CurrentObject, EventClass_Int_Cell,
   EventClass_Rtti_Int, EventClass_Target, G, GadgetClass, Get_Mouse_X, Get_Mouse_Y, Infantry, InfantryTypeClass, Keyboard, LayerClass, Map, MapClass, Messages, New_MixFile, OutList, OverlayTypeClass,
   Random_Pick, SmudgeTypeClass, Speak, TemplateTypeClass, TerrainTypeClass, Theater_From_Name, Theaters, TriggerClass, UnitTypeClass, Units, Unselect_All, Untranslated,
   Views, WWGetPrivateProfileEntries, WWGetPrivateProfileInt, WWGetPrivateProfileString, Waypoint, atoi, type HouseClass, type ObjectClass, type ObjectTypeClass, type Ref, type TechnoClass,
@@ -376,13 +376,6 @@ export class DisplayClass extends MapClass {
   */
   // Never: HelpClass has its own
   Help_Text(_text: number, _x: number = -1, _y: number = -1, _color: number = YELLOW, _quick: boolean = false, _cost: number = 0): void {}
-
-  /** Has no body in C++. MouseClass has the only one. */
-  Get_Mouse_Shape(): number {
-    throw new Error('DisplayClass::Get_Mouse_Shape is pure virtual')
-  }
-
-  Put_Place_Back(_techno: TechnoClass | null): void {}
 
   Flag_Cell(cell: number): void {
     this.Flag_To_Redraw(false)
@@ -2040,14 +2033,6 @@ export class DisplayClass extends MapClass {
       return 0x00800080
     }
     return this.Cell(Coord_Cell(coord)).Closest_Free_Spot(coord, any)
-  }
-
-  // Never: nobody asks it, in the original neither
-  Is_Spot_Free(coord: number): boolean {
-    if (coord & 0xC000C000) {
-      return true
-    }
-    return this.Cell(Coord_Cell(coord)).Is_Spot_Free(CellClass.Spot_Index(coord))
   }
 
   /** Moves the view to the middle of the selected objects. */

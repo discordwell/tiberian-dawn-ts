@@ -45,18 +45,6 @@ export class TCountDownTimerClass {
     this.DelayTime = 0
   }
 
-  Get_Start(): number {
-    return this.Started
-  }
-
-  Get_Delay(): number {
-    return this.DelayTime
-  }
-
-  Active(): boolean {
-    return this.Started !== -1
-  }
-
   Expired(): boolean {
     return this.Time() === 0
   }

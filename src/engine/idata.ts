@@ -130,7 +130,7 @@ export class InfantryTypeClass extends TechnoTypeClass {
     return InfantryClass.New(this.Type, house!.Class.House)
   }
 
-  override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
+  Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
     const i = InfantryClass.New(this.Type, house)
     if (i !== null) {
       const coord = Map.Cell(cell).Closest_Free_Spot(Cell_Coord(cell))

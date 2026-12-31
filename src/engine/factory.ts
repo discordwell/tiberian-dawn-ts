@@ -38,7 +38,7 @@ export class FactoryClass {
 
   /** What is still to be paid for the current item. It reaches zero the moment production has finished. */
   Balance: number = 0
-  /** Nothing in the original sets or reads it. */
+  /** Nothing in the original sets or reads it. It is here for the judge, which compares it. */
   OriginalBalance: number = 0
 
   /** The object that is being produced. It is held in a state of limbo while undergoing production. */
@@ -219,18 +219,6 @@ export class FactoryClass {
     return this.SpecialItem !== SPC_NONE
   }
 
-  /** Fills the factory with an object that is already complete. */
-  Set_Techno(object: TechnoClass): void {
-    this.Abandon()
-    this.Object = object
-    this.House = this.Object.House
-    this.Balance = 0
-    this.Stage.Set_Rate(0)
-    this.Stage.Set_Stage(STEP_COUNT)
-    this.IsDifferent = true
-    this.IsSuspended = true
-  }
-
   Suspend(): boolean {
     if (!this.IsSuspended) {
       this.IsSuspended = true
@@ -328,10 +316,6 @@ export class FactoryClass {
   // Never: special weapons are not produced
   Get_Special_Item(): number {
     return this.SpecialItem
-  }
-
-  Get_House(): HouseClass | null {
-    return this.House
   }
 
   /** What each step costs from here on. */

@@ -110,27 +110,6 @@ export class MouseClass extends ScrollClass {
     this.Override_Mouse_Shape(this.NormalMouseShape, false)
   }
 
-  override Mouse_Small(wwsmall: boolean): void {
-    const [StartFrame, , , SmallFrame, X, Y] = MouseControl[this.CurrentMouseShape]!
-
-    if (this.IsSmall === wwsmall) {
-      return
-    }
-
-    this.IsSmall = wwsmall
-
-    if (wwsmall) {
-      if (SmallFrame !== -1) {
-        Set_Mouse_Cursor(X, Y, Mouse_Shape(SmallFrame + Math.trunc(this.Frame / 4)))
-      } else {
-        const [, , , , NormalX, NormalY] = MouseControl[MOUSE_NORMAL]!
-        Set_Mouse_Cursor(NormalX, NormalY, Mouse_Shape(MOUSE_NORMAL))
-      }
-    } else {
-      Set_Mouse_Cursor(X, Y, Mouse_Shape(StartFrame + Math.trunc(this.Frame / 4)))
-    }
-  }
-
   /** Returns whether the pointer changed. Its movement then starts anew. */
   override Override_Mouse_Shape(mouse: number, wwsmall: boolean = false): boolean {
     const [StartFrame, , FrameRate, SmallFrame, X, Y] = MouseControl[mouse]!
@@ -179,10 +158,6 @@ export class MouseClass extends ScrollClass {
     }
 
     super.AI(input, x, y)
-  }
-
-  override Get_Mouse_Shape(): number {
-    return this.NormalMouseShape
   }
 
   /** The original prefers a file MOUSE.SHP that lies outside of the MIX files. */

@@ -782,10 +782,6 @@ export class RadarClass extends DisplayClass {
     }
   }
 
-  Radar_Position(): number {
-    return (this.RadarCell << 16) >> 16
-  }
-
   override Set_Map_Dimensions(x: number, y: number, w: number, h: number): void {
     this.Set_Radar_Position(XY_Cell(x, y))
     super.Set_Map_Dimensions(x, y, w, h)

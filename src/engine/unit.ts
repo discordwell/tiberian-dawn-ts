@@ -93,20 +93,6 @@ const _offsets: readonly number[] = [
   -(MAP_CELL_W * 4) - 2,
 ]
 
-const XYCELL = (x: number, y: number): number => y * MAP_CELL_W + x
-
-/** By the facing that the unit has: the first cell to try when it leaves the repair bay. */
-const ExitRepair: readonly number[] = [
-  XYCELL(0, -2),
-  XYCELL(1, -1),
-  XYCELL(2, 0),
-  XYCELL(1, 1),
-  XYCELL(0, 2),
-  XYCELL(-1, 1),
-  XYCELL(-2, 0),
-  XYCELL(-1, -1),
-]
-
 /** By the facing of the cell where the passengers wait: how the transport turns. */
 const _desired_to_actual: readonly number[] = [DIR_S, DIR_SW, DIR_NW, DIR_NW, DIR_NE, DIR_NE, DIR_NE, DIR_SE]
 
@@ -2035,27 +2021,6 @@ export class UnitClass extends TarComClass {
     return 'UNITS'
   }
 
-  Exit_Repair(): void {
-    let found = false
-
-    let cell = ((Coord_Cell(this.Coord) + ExitRepair[Dir_Facing(this.PrimaryFacing.Current())]!) << 16) >> 16
-    if (this.Can_Enter_Cell(cell) === MOVE_OK) found = true
-
-    if (!found) {
-      for (let i = 0; i < 8; i++) {
-        cell = ((Coord_Cell(this.Coord) + ExitRepair[i]!) << 16) >> 16
-        if (this.Can_Enter_Cell(cell) === MOVE_OK) {
-          found = true
-          break
-        }
-      }
-    }
-    if (found) {
-      this.Assign_Mission(MISSION_MOVE)
-      this.Assign_Destination(As_Target_Cell(cell))
-    }
-  }
-
   override Mission_Guard(): number {
     if (this.Class.Type === UNIT_HOVER) {
       if (this.Cargo.Is_Something_Attached()) {
@@ -2103,7 +2068,7 @@ export class UnitClass extends TarComClass {
    * The cell where a passenger should wait or be set down, in `moveto` (0 for none), and how the transport has to turn for it. Without
    * a passenger the transport is about to unload.
    */
-  override Desired_Load_Dir(passenger: ObjectClass | null, moveto: Ref<number>): number {
+  Desired_Load_Dir(passenger: ObjectClass | null, moveto: Ref<number>): number {
     /*
     **	Determine the ideal facing that provides the least resistance. This would be the direction
     **	of the potential passenger or the current transport facing if it is going to unload.

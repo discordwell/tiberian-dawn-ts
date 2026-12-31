@@ -162,8 +162,4 @@ export class GScreenClass {
   Revert_Mouse_Shape(): void {
     throw new Error('GScreenClass::Revert_Mouse_Shape is pure virtual')
   }
-
-  Mouse_Small(_wwsmall: boolean): void {
-    throw new Error('GScreenClass::Mouse_Small is pure virtual')
-  }
 }

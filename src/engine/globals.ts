@@ -23,7 +23,7 @@
 import {
   CC_BLUE_GREEN, CC_BLUE_GREY, CC_GDI_COLOR, CC_GREEN, CC_NOD_COLOR, CC_ORANGE, GAME_NORMAL, HOUSE_COUNT, MAX_EVENTS, MAX_MULTI_GAMES, MAX_MULTI_NAMES, MAX_PLAYERS, SCEN_DIR_EAST, SCEN_PLAYER_GDI,
   SCEN_VAR_A, SDLG_NONE, STRUCT_NONE, THEATER_NONE, THEME_NONE, VOX_NONE, WAYPT_COUNT,
-  AircraftClass, AnimClass, BaseClass, BuildingClass, BulletClass, CountDownTimerClass, CreditClass, EventClass, FactoryClass, HouseClass, InfantryClass, LogicClass, MessageListClass, MouseClass,
+  AircraftClass, AnimClass, BaseClass, BuildingClass, BulletClass, CreditClass, EventClass, FactoryClass, HouseClass, InfantryClass, LogicClass, MessageListClass, MouseClass,
   OptionsClass, OverlayClass, QueueClass, ScoreClass, SmudgeClass, SpecialClass, TCountDownTimerClass, TFixedIHeapClass, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, ThemeClass,
   TriggerClass, UnitClass, WWKeyboardClass, type ObjectClass,
 } from './all.ts'
@@ -73,8 +73,6 @@ export const Views = new Int16Array(4)
 /** A bit for each text of a trigger that the player has seen. */
 export const TutorFlags = new Int32Array(2)
 export const CrateTimer = new TCountDownTimerClass()
-/** For whoever has to wait for a while by the system clock. */
-export const CountDownTimer = new CountDownTimerClass()
 
 /** The queue of keys and clicks, and the pointer. The browser side fills it, and the game reads it at its own points. */
 export const Keyboard = new WWKeyboardClass()

@@ -64,15 +64,3 @@ export function Get_Stamp(icondata: Uint8Array, icon: number): StampType | null 
   }
 }
 
-/** Where Small_Icon takes its nine pixels from. */
-const _offsets = [
-  4 + 4 * 24, 12 + 4 * 24, 20 + 4 * 24,
-  4 + 12 * 24, 12 + 12 * 24, 20 + 12 * 24,
-  4 + 20 * 24, 12 + 20 * 24, 20 + 20 * 24,
-]
-
-/** The 3 by 3 picture of a cell that the radar shows. icon must have a stamp. */
-export function Small_Icon(iconptr: Uint8Array, iconnum: number): Uint8Array {
-  const at = Long(iconptr, 12) + Get_Icon_Set_Map(iconptr)[iconnum]! * (24 * 24)
-  return Uint8Array.from(_offsets, (offset) => iconptr[at + offset]!)
-}

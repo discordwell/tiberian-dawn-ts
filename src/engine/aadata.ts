@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: AADATA.CPP and its header.
 
 import {
-  HOUSE_NONE, RTTI_AIRCRAFTTYPE, MISSION_HUNT, MISSION_DECONSTRUCTION, MPH_MEDIUM_FAST, MPH_FAST, AIRCRAFT_TRANSPORT, AIRCRAFT_A10, AIRCRAFT_HELICOPTER,
+  RTTI_AIRCRAFTTYPE, MISSION_HUNT, MISSION_DECONSTRUCTION, MPH_MEDIUM_FAST, MPH_FAST, AIRCRAFT_TRANSPORT, AIRCRAFT_A10, AIRCRAFT_HELICOPTER,
   AIRCRAFT_CARGO, AIRCRAFT_ORCA, AIRCRAFT_COUNT, AIRCRAFT_NONE, AIRCRAFT_FIRST, WEAPON_NONE, WEAPON_CHAIN_GUN, WEAPON_DRAGON, WEAPON_NAPALM,
   ARMOR_ALUMINUM, ARMOR_STEEL, AircraftTypeClass_REPAIR_PERCENT, AircraftTypeClass_REPAIR_STEP, TXT_TRANS, TXT_A10, TXT_C17, TXT_HELI, TXT_ORCA,
   MAP_CELL_W, REFRESH_EOL, HOUSEF_GOOD, HOUSEF_BAD, HOUSEF_JP, HOUSEF_MULTI1, HOUSEF_MULTI2, HOUSEF_MULTI3, HOUSEF_MULTI4, HOUSEF_MULTI5,
@@ -123,11 +123,6 @@ export class AircraftTypeClass extends TechnoTypeClass {
   override Dimensions(width: Ref<number>, height: Ref<number>): void {
     width.Value = 21
     height.Value = 20
-  }
-
-  // Never: only the editor asked for this
-  override Create_And_Place(_cell: number, _house: number = HOUSE_NONE): boolean {
-    return false
   }
 
   override Create_One_Of(house: HouseClass | null): ObjectClass | null {

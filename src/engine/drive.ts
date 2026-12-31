@@ -72,11 +72,6 @@ export class DriveClass extends FootClass {
   TrackNumber: number = 0 // 8 bits, with a sign
   TrackIndex: number = 0 // 8 bits, with a sign
 
-  Construct_Drive_Void(): void {
-    this.Construct_Foot_Void()
-    this.Class = null!
-  }
-
   Construct_Drive(classid: number, house: number): void {
     this.Construct_Foot(house)
     this.Class = UnitTypeClass.As_Reference(classid)
@@ -305,11 +300,6 @@ export class DriveClass extends FootClass {
     this.Lay_Track()
 
     super.Per_Cell_Process(center)
-  }
-
-  /** Nothing calls it. TurretClass's function of the name has no `const` in the C++ and so does not even override this one. */
-  Ok_To_Move(_dir: number): boolean {
-    return true
   }
 
   /** Moves and turns the vehicle. */

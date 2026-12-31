@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: TDATA.CPP and its header.
 
 import {
-  HOUSE_NONE, G, ObjectTypeClass, Theaters, XYP_COORD, Get_Radar_Icon, TerrainClass,
+  G, ObjectTypeClass, Theaters, XYP_COORD, Get_Radar_Icon, TerrainClass,
   ARMOR_STEEL, ARMOR_WOOD, MAP_CELL_W, REFRESH_EOL, RTTI_TERRAINTYPE, TERRAIN_BLOSSOMTREE1, TERRAIN_BLOSSOMTREE2, TERRAIN_CLUMP1, TERRAIN_CLUMP2,
   TERRAIN_CLUMP3, TERRAIN_CLUMP4, TERRAIN_CLUMP5, TERRAIN_COUNT, TERRAIN_FIRST, TERRAIN_NONE, TERRAIN_ROCK1, TERRAIN_ROCK2, TERRAIN_ROCK3,
   TERRAIN_ROCK4, TERRAIN_ROCK5, TERRAIN_ROCK6, TERRAIN_ROCK7, TERRAIN_TREE1, TERRAIN_TREE2, TERRAIN_TREE3, TERRAIN_TREE4, TERRAIN_TREE5,
@@ -39,7 +39,6 @@ export class TerrainTypeClass extends ObjectTypeClass {
   /** Whether it changes after some time, as a blossom tree does. */
   IsTransformable: boolean = false
   IsTiberiumSpawn: boolean = false
-  FullName: number = 0 // 16 bits, with a sign
   /** From the upper left corner to the foot of the trunk. Sorting goes by it. */
   CenterBase: number = 0 // COORDINATE
   /** Bit 1 << TheaterType is set for each theater that has this terrain. */
@@ -104,14 +103,6 @@ export class TerrainTypeClass extends ObjectTypeClass {
 
   override Coord_Fixup(coord: number): number {
     return coord & 0xFF00FF00
-  }
-
-  // Never: only the editor asked for this
-  override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
-    if (TerrainClass.New(this.Type, cell) !== null) {
-      return true
-    }
-    return false
   }
 
   // Never: only the editor asked for this

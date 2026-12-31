@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: a page and its palette on a canvas, in place of what WIN32LIB/MISC/DDRAW.CPP does with the
 // screen. This is the only file here that needs a browser.
 
-import { COLOR_COUNT, CurrentPalette, Fade_Palette_To } from './remap-palette.ts'
+import { COLOR_COUNT, CurrentPalette } from './remap-palette.ts'
 import type { GraphicViewPortClass } from './screen.ts'
 
 /** The palette as pixels of a canvas. The guns go from 0..63 to 0..255. DirectDraw got them times 4, so its white was 252. */
@@ -102,14 +102,3 @@ export class ScreenClass {
   }
 }
 
-/** Fade_Palette_To, with its waiting: delay is in ticks of 1/60 second. callback runs at every step, and shows the page. */
-export async function Fade_Palette(palette: Uint8Array, delay: number, callback: () => void): Promise<void> {
-  const start = performance.now()
-  for (const until of Fade_Palette_To(palette, delay)) {
-    do {
-      callback()
-      await new Promise(requestAnimationFrame)
-    } while (((performance.now() - start) * 60) / 1000 < until)
-  }
-  callback()
-}

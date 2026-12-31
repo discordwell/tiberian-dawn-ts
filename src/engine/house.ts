@@ -959,10 +959,6 @@ export class HouseClass {
     }
   }
 
-  Make_Ally_Object(object: ObjectClass | null): void {
-    if (object !== null) this.Make_Ally_Housestype(object.Owner())
-  }
-
   Make_Enemy_Housestype(house: number): void {
     if (house !== HOUSE_NONE && this.Is_Ally_Housestype(house)) {
       const enemy = HouseClass.As_Pointer(house)
@@ -977,10 +973,6 @@ export class HouseClass {
         Map.Flag_To_Redraw(false)
       }
     }
-  }
-
-  Make_Enemy_Object(object: ObjectClass | null): void {
-    if (object !== null) this.Make_Enemy_Housestype(object.Owner())
   }
 
   Is_Ally_Housestype(house: number): boolean {
@@ -1962,18 +1954,6 @@ export class HouseClass {
         break
     }
     return techno
-  }
-
-  Does_Enemy_Building_Exist(btype: number): boolean {
-    const bflag = 1 << btype
-    for (let index = HOUSE_FIRST; index < HOUSE_COUNT; index++) {
-      const house = HouseClass.As_Pointer(index)
-
-      if (house !== null && !this.Is_Ally_House(house) && (house.BScan & bflag) !== 0) {
-        return true
-      }
-    }
-    return false
   }
 
   Harvested(tiberium: number): void {

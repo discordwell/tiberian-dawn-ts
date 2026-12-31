@@ -19,10 +19,10 @@
 // Translated to TypeScript and changed: OBJECT.CPP and its header. ObjectTypeClass of OBJECT.CPP is in type.ts.
 
 import {
-  AbstractClass, Adjacent_Coord, Aircraft, Anims, Buildings, Bullets, Cardinal_To_Fixed, Coord_Cell, CurrentObject, G, Houses, Infantry, Logic, Map, Modify_Damage,
+  AbstractClass, Aircraft, Anims, Buildings, Bullets, Cardinal_To_Fixed, Coord_Cell, CurrentObject, G, Houses, Infantry, Logic, Map, Modify_Damage,
   Target_Legal, Teams, Units, Unselect_All,
   ACTION_NONE, DIR_N, EVENT_ATTACKED, FACING_NONE, GAME_NORMAL, HOUSE_NONE, LAYER_GROUND, LAYER_NONE, MARK_CHANGE, MARK_DOWN, MARK_OVERLAP_DOWN, MARK_OVERLAP_UP,
-  MARK_UP, MISSION_NONE, MOVE_OK, RADIO_REDRAW, RADIO_ROGER, RADIO_STATIC, RESULT_DESTROYED, RESULT_HALF, RESULT_LIGHT, RESULT_MAJOR, RESULT_NONE, RTTI_OBJECT,
+  MARK_UP, MOVE_OK, RADIO_REDRAW, RADIO_ROGER, RADIO_STATIC, RESULT_DESTROYED, RESULT_HALF, RESULT_LIGHT, RESULT_MAJOR, RESULT_NONE, RTTI_OBJECT,
   TARGET_NONE, WINDOW_TACTICAL,
   type BuildingClass, type HouseClass, type ObjectTypeClass, type RadioClass, type Ref, type TechnoClass, type TechnoTypeClass, type TriggerClass,
 } from './all.ts'
@@ -91,10 +91,6 @@ export class ObjectClass extends AbstractClass {
 
   Is_Techno(): boolean {
     return false
-  }
-
-  Get_Ownable(): number {
-    return 0xFF
   }
 
   Class_Of(): ObjectTypeClass {
@@ -258,11 +254,6 @@ export class ObjectClass extends AbstractClass {
 
   // Never: each kind that can be asked has its own
   Do_Shimmer(): void {}
-
-  // Never: each kind that can be asked has its own
-  Exit_Object(_object: TechnoClass | null): number {
-    return 0
-  }
 
   /**
    * Draws the object if it has to be drawn and is in view. Debug_Unshroud is also set for a player who has lost against others. The path of a
@@ -465,16 +456,6 @@ export class ObjectClass extends AbstractClass {
     }
   }
 
-  // Never: each kind that can be asked has its own
-  In_Range_Coordinate_Int(_coord: number, _which: number = 0): boolean {
-    return false
-  }
-
-  // Never: each kind that can be asked has its own
-  Weapon_Range(_which: number = 0): number {
-    return 0
-  }
-
   /** Takes damage off the strength. `damage` becomes what was really taken. Returns a ResultType. */
   Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null = null): number {
     let result = RESULT_NONE
@@ -564,20 +545,11 @@ export class ObjectClass extends AbstractClass {
   // Never: each kind that can be asked has its own
   Scatter(_threat: number, _forced: boolean = false): void {}
 
-  // Never: each kind that can be asked has its own
-  Catch_Fire(): boolean {
-    return false
-  }
-
   Fire_Out(): void {}
 
   // Never: each kind that can be asked has its own
   Value(): number {
     return 0
-  }
-
-  Get_Mission(): number {
-    return MISSION_NONE
   }
 
   Who_Can_Build_Me(intheory: boolean, legal: boolean): BuildingClass | null {
@@ -611,14 +583,4 @@ export class ObjectClass extends AbstractClass {
 
   // Never: each kind that can be asked has its own
   Sell_Back(_control: number): void {}
-
-  /** Moves the object by force into the cell beside it, if it can enter that. */
-  Move(facing: number): void {
-    this.Mark(MARK_UP)
-    const coord = Adjacent_Coord(this.Coord, facing)
-    if (this.Can_Enter_Cell(Coord_Cell(coord)) === MOVE_OK) {
-      this.Coord = coord
-    }
-    this.Mark(MARK_DOWN)
-  }
 }

@@ -28,9 +28,6 @@ const HELP_DELAY = TIMER_SECOND * 1
 export class HelpClass extends TabClass {
   /** Nothing ever sets it. */
   static HelpText: string | null = null
-  HelpX: number = 0
-  HelpY: number = 0
-  HelpWidth: number = 0
 
   /** The text ends at X, as beside the pictures of the sidebar. */
   IsRight: boolean = false
@@ -72,13 +69,6 @@ export class HelpClass extends TabClass {
     super.Init_Clear()
 
     this.Set_Text(TXT_NONE)
-  }
-
-  Overlap_List(): readonly number[] {
-    if (this.Text === TXT_NONE || HelpClass.CountDownTimer.Time()) {
-      HelpClass.OverlapList[0] = REFRESH_EOL
-    }
-    return HelpClass.OverlapList
   }
 
   override AI(key: Ref<number>, x: number, y: number): void {
@@ -163,10 +153,6 @@ export class HelpClass extends TabClass {
       this.Help_Text(TXT_NONE)
     }
     return super.Scroll_Map(facing, distance, really)
-  }
-
-  Set_Cost(cost: number): void {
-    this.Cost = cost
   }
 
   override Set_Tactical_Position(coord: number): void {

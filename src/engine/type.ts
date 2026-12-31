@@ -20,7 +20,7 @@
 
 import { MixFileClass } from '../formats/mixfile.ts'
 import {
-  G, GAME_NORMAL, HOUSEF_GOOD, HOUSE_NONE, REFRESH_EOL, RTTI_ABSTRACTTYPE, RTTI_BUILDINGTYPE, RTTI_UNITTYPE, Special, Untranslated, WEAPON_NONE, Weapons, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
+  G, GAME_NORMAL, HOUSEF_GOOD, REFRESH_EOL, RTTI_ABSTRACTTYPE, RTTI_BUILDINGTYPE, RTTI_UNITTYPE, Special, WEAPON_NONE, Weapons, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 
 /** What all types of objects have in common. */
@@ -50,10 +50,6 @@ export class AbstractTypeClass {
 
   Set_Name(buf: string | null): void {
     this.IniName = buf!.slice(0, 8)
-  }
-
-  Get_Ownable(): number {
-    return 0xFFFF
   }
 }
 
@@ -117,10 +113,6 @@ export class ObjectTypeClass extends AbstractTypeClass {
     height.Value = 10
   }
 
-  Create_And_Place(_cell: number, _house: number = HOUSE_NONE): boolean {
-    throw new Error('ObjectTypeClass::Create_And_Place is pure virtual')
-  }
-
   // Never: every kind that can be built has its own
   Cost_Of(): number {
     return 0
@@ -147,10 +139,6 @@ export class ObjectTypeClass extends AbstractTypeClass {
 
   // Never: every kind that can be built has its own
   Who_Can_Build_Me(_intheory: boolean, _legal: boolean, _house: number): BuildingClass | null {
-    return null
-  }
-
-  Get_Cameo_Data(): Uint8Array | null {
     return null
   }
 
@@ -245,7 +233,7 @@ export class TechnoTypeClass extends ObjectTypeClass {
   }
 
   /** The picture of the sidebar, or null for what cannot be built. */
-  override Get_Cameo_Data(): Uint8Array | null {
+  Get_Cameo_Data(): Uint8Array | null {
     return this.CameoData
   }
 
@@ -279,10 +267,5 @@ export class TechnoTypeClass extends ObjectTypeClass {
     }
 
     return cost
-  }
-
-  /** The houses that may own this type, one bit for each. */
-  override Get_Ownable(): number {
-    return this.Ownable
   }
 }

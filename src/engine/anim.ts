@@ -56,7 +56,6 @@ const OverlapAtom: readonly number[] = [
   MAP_CELL_W * 2 - 1, MAP_CELL_W * 2, MAP_CELL_W * 2 + 1,
   REFRESH_EOL,
 ]
-const _simple: readonly number[] = [REFRESH_EOL]
 
 /** Lets the animations on an object run out without another loop, so that it can go sooner. */
 export function Shorten_Attached_Anims(obj: ObjectClass | null): void {
@@ -231,10 +230,6 @@ export class AnimClass extends ObjectClass {
     this.IsInvisible = true
   }
 
-  Can_Place_Here(_coord: number): boolean {
-    return true
-  }
-
   override Mark(mark: number = MARK_CHANGE): boolean {
     if (super.Mark(mark)) {
       Map.Refresh_Cells(Coord_Cell(this.Center_Coord()), this.Overlap_List())
@@ -279,12 +274,6 @@ export class AnimClass extends ObjectClass {
 
   override Class_Of(): ObjectTypeClass {
     return this.Class
-  }
-
-  /** An animation takes no cell. */
-  // Never: it overrides nothing, so nobody calls it
-  Occupy_List_Void(): readonly number[] | null {
-    return _simple
   }
 
   /** The cells that the animation spills over. */

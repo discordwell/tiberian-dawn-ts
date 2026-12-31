@@ -224,7 +224,7 @@ export class TerrainClass extends ObjectClass {
   }
 
   /** Returns whether the terrain object was caught on fire by this. */
-  override Catch_Fire(): boolean {
+  Catch_Fire(): boolean {
     if (!this.IsCrumbling && !this.IsOnFire && this.Class.IsFlammable) {
       let anim = AnimClass.New(ANIM_BURN_BIG, Coord_Add(this.Sort_Y(), 0xFFB00000 | 0))
       if (anim !== null) {

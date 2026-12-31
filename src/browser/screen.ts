@@ -45,20 +45,12 @@ export class GraphicViewPortClass {
     if (graphic_buff) this.Attach(graphic_buff, x, y, w, h)
   }
 
-  Get_Offset(): number {
-    return this.Offset
-  }
-
   Get_Height(): number {
     return this.Height
   }
 
   Get_Width(): number {
     return this.Width
-  }
-
-  Get_XAdd(): number {
-    return this.XAdd
   }
 
   Get_XPos(): number {
@@ -88,12 +80,6 @@ export class GraphicViewPortClass {
     this.Width = w
     this.Height = h
     this.GraphicBuff = gbuffer
-  }
-
-  Change(x: number, y: number, w: number, h: number): boolean {
-    if ((this as GraphicViewPortClass) === this.GraphicBuff) return false
-    this.Attach(this.GraphicBuff, x, y, w, h)
-    return true
   }
 
   Put_Pixel(x: number, y: number, color: number): void {
@@ -160,14 +146,6 @@ export class GraphicBufferClass extends GraphicViewPortClass {
     this.Width = w
     this.Height = h
     this.GraphicBuff = this
-  }
-
-  Get_Buffer(): Uint8Array {
-    return this.Buffer
-  }
-
-  Get_Size(): number {
-    return this.Buffer.length
   }
 }
 

@@ -19,9 +19,9 @@
 // Translated to TypeScript and changed: TEAM.CPP and its header.
 
 import {
-  AbstractClass, As_Cell, As_Target_Cell, As_Techno, Build_Target, Buildings, Cell_Coord, Cell_X, Cell_Y, Coord_Cell, DO_GESTURE1, DO_GESTURE2, Distance_Cell, G, HOUSE_COUNT, HouseTriggers,
-  ICON_LEPTON_W, Infantry, KIND_TEAM, MISSION_ATTACK, MISSION_CAPTURE, MISSION_ENTER, MISSION_GUARD, MISSION_GUARD_AREA, MISSION_HARVEST, MISSION_HUNT, MISSION_MOVE, MISSION_SLEEP, MISSION_STICKY,
-  MISSION_UNLOAD, Map, RESULT_NONE, RTTI_AIRCRAFT, RTTI_INFANTRY, RTTI_INFANTRYTYPE, RTTI_TEAM, RTTI_UNITTYPE, Random_Pick, STRAY_DISTANCE, STRUCT_REPAIR, Safety_Point, TARGET_NONE,
+  AbstractClass, As_Cell, As_Target_Cell, As_Techno, Buildings, Cell_Coord, Cell_X, Cell_Y, Coord_Cell, DO_GESTURE1, DO_GESTURE2, Distance_Cell, G, HOUSE_COUNT, HouseTriggers,
+  ICON_LEPTON_W, Infantry, MISSION_ATTACK, MISSION_CAPTURE, MISSION_ENTER, MISSION_GUARD, MISSION_GUARD_AREA, MISSION_HARVEST, MISSION_HUNT, MISSION_MOVE, MISSION_SLEEP, MISSION_STICKY,
+  MISSION_UNLOAD, Map, RESULT_NONE, RTTI_AIRCRAFT, RTTI_INFANTRY, RTTI_INFANTRYTYPE, RTTI_UNITTYPE, Random_Pick, STRAY_DISTANCE, STRUCT_REPAIR, Safety_Point, TARGET_NONE,
   TCountDownTimerClass, THREAT_BUILDINGS, THREAT_CIVILIANS, THREAT_INFANTRY, THREAT_NORMAL, THREAT_VEHICLES, TICKS_PER_MINUTE, TMISSION_ATTACKBASE, TMISSION_ATTACKCIVILIANS, TMISSION_ATTACKTARCOM,
   TMISSION_ATTACKUNITS, TMISSION_DEFENDBASE, TMISSION_GUARD, TMISSION_LOOP, TMISSION_MOVE, TMISSION_MOVECELL, TMISSION_RAMPAGE, TMISSION_RETREAT, TMISSION_UNLOAD, Target_Legal, TeamTypes, Teams,
   Units, WEAPON_NONE, Waypoint, XY_Cell,
@@ -136,11 +136,6 @@ export class TeamClass extends AbstractClass {
     Teams.Free(this)
   }
 
-  // Never: nobody asks what a team is
-  What_Am_I(): number {
-    return RTTI_TEAM
-  }
-
   /** Clears all teams before a mission is set up. The C++ also makes one and deletes it, only to learn the address of its virtual functions for saved games. */
   static Init(): void {
     Teams.Free_All()
@@ -166,11 +161,6 @@ export class TeamClass extends AbstractClass {
         team.Suspended = true
       }
     }
-  }
-
-  // Never: nobody aims at a team
-  As_Target(): number {
-    return Build_Target(KIND_TEAM, Teams.ID(this))
   }
 
   Force_Active(): void {

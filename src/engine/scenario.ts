@@ -27,10 +27,6 @@ import {
 
 /** A box with a text and one or two buttons (TXT_NONE for none), as the C++ hands it to CCMessageBox. */
 export interface MessageBoxType {
-  Caption: number
-  Text: string
-  Button1: number
-  Button2: number
 }
 
 export const ScenarioStatics = {

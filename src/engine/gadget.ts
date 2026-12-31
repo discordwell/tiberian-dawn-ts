@@ -41,10 +41,6 @@ export class LinkClass {
     return this.Next
   }
 
-  Get_Prev(): LinkClass | null {
-    return this.Prev
-  }
-
   Head_Of_List(): LinkClass {
     let link: LinkClass = this
     while (link.Prev) {
@@ -86,16 +82,6 @@ export class LinkClass {
     }
 
     return this.Head_Of_List()
-  }
-
-  Add_Head(list: LinkClass): LinkClass {
-    const ptr = list.Head_Of_List()
-
-    ptr.Prev = this
-    this.Next = ptr
-    this.Prev = null
-
-    return this
   }
 
   Add_Tail(list: LinkClass): LinkClass {
@@ -218,10 +204,6 @@ export class GadgetClass extends LinkClass {
     this.Clear_Focus()
   }
 
-  Get_ID(): number {
-    return 0
-  }
-
   Flag_List_To_Redraw(): void {
     GadgetClass.LastList = null
   }
@@ -236,29 +218,6 @@ export class GadgetClass extends LinkClass {
 
   override Get_Next(): GadgetClass | null {
     return super.Get_Next() as GadgetClass | null
-  }
-
-  override Get_Prev(): GadgetClass | null {
-    return super.Get_Prev() as GadgetClass | null
-  }
-
-  Delete_List(): void {
-    let g: GadgetClass | null = this
-
-    /*
-    **	Move to head of the list.
-    */
-    while (g.Get_Prev()) {
-      g = g.Get_Prev()!
-    }
-
-    while (g) {
-      g.Clear_Focus()
-
-      const temp: GadgetClass = g
-      g = g.Get_Next()
-      temp.Delete()
-    }
   }
 
   /** Returns whether the heir has to draw. */
@@ -441,20 +400,6 @@ export class GadgetClass extends LinkClass {
     return key.Value
   }
 
-  Extract_Gadget(id: number): ControlClass | null {
-    let g: GadgetClass | null = this
-
-    if (id !== 0) {
-      while (g !== null) {
-        if (g.Get_ID() === id) {
-          return g as ControlClass
-        }
-        g = g.Get_Next()
-      }
-    }
-    return null
-  }
-
   Flag_To_Redraw(): void {
     this.IsToRepaint = true
   }
@@ -548,10 +493,6 @@ export class ControlClass extends GadgetClass {
 
   Make_Peer(gadget: GadgetClass): void {
     this.Peer = gadget
-  }
-
-  override Get_ID(): number {
-    return this.ID
   }
 }
 
@@ -699,10 +640,6 @@ export class TextButtonClass extends ToggleClass {
     if (text !== TXT_NONE) {
       this.Set_Text_Char(Text_String(text), resize)
     }
-  }
-
-  Set_Style(style: number): void {
-    this.PrintFlags = style
   }
 
   /**

@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: ADATA.CPP and its header.
 
 import {
-  RTTI_ANIMTYPE, HOUSE_NONE, ANIM_NONE, ANIM_FBALL1, ANIM_GRENADE, ANIM_FRAG1, ANIM_FRAG2, ANIM_VEH_HIT1, ANIM_VEH_HIT2, ANIM_VEH_HIT3,
+  RTTI_ANIMTYPE, ANIM_NONE, ANIM_FBALL1, ANIM_GRENADE, ANIM_FRAG1, ANIM_FRAG2, ANIM_VEH_HIT1, ANIM_VEH_HIT2, ANIM_VEH_HIT3,
   ANIM_ART_EXP1, ANIM_NAPALM1, ANIM_NAPALM2, ANIM_NAPALM3, ANIM_SMOKE_PUFF, ANIM_PIFF, ANIM_PIFFPIFF, ANIM_FLAME_N, ANIM_FLAME_NE, ANIM_FLAME_E,
   ANIM_FLAME_SE, ANIM_FLAME_S, ANIM_FLAME_SW, ANIM_FLAME_W, ANIM_FLAME_NW, ANIM_CHEM_N, ANIM_CHEM_NE, ANIM_CHEM_E, ANIM_CHEM_SE, ANIM_CHEM_S,
   ANIM_CHEM_SW, ANIM_CHEM_W, ANIM_CHEM_NW, ANIM_FIRE_SMALL, ANIM_FIRE_MED, ANIM_FIRE_MED2, ANIM_FIRE_TINY, ANIM_MUZZLE_FLASH, ANIM_SMOKE_M,
@@ -98,11 +98,6 @@ export class AnimTypeClass extends ObjectTypeClass {
       // The C++ takes a loose file of this name from the game's folder first.
       anim.ImageData = MixFileClass.Retrieve(`${anim.IniName}.SHP`)
     }
-  }
-
-  // Never: only the editor asked for this
-  override Create_And_Place(_cell: number, _house: number = HOUSE_NONE): boolean {
-    return false
   }
 
   // Never: only the editor asked for this

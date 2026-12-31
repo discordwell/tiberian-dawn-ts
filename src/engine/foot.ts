@@ -70,33 +70,6 @@ export class FootClass extends TechnoClass {
   /** The next cell or the end of the current track, 0 for none. */
   HeadToCoord: number = 0 // COORDINATE
 
-  Construct_Foot_Void(): void {
-    this.Construct_Techno_Void()
-    this.BaseAttackTimer.Set(0)
-    this.Speed = 0
-    this.ArchiveTarget = TARGET_NONE
-    this.IsDriving = false
-    this.IsInitiated = false
-    this.IsPlanningToLook = false
-    this.IsDeploying = false
-    this.IsNewNavCom = false
-    this.IsFiring = false
-    this.IsRotating = false
-    this.IsUnloading = false
-    this.NavCom = TARGET_NONE
-    this.SuspendedNavCom = TARGET_NONE
-    this.Path[0] = FACING_NONE
-    this.HeadToCoord = 0
-    this.Member = null
-    this.Team = null
-    this.PathDelay.Set(0)
-    this.TryTryAgain = FootClass_PATH_RETRY
-    if (this.House) {
-      this.House.CurUnits = (this.House.CurUnits + 1) >>> 0
-    }
-    this.Group = 255
-  }
-
   Construct_Foot(house: number): void {
     this.Construct_Techno(house)
     this.BaseAttackTimer.Set(0)
@@ -970,7 +943,7 @@ export class FootClass extends TechnoClass {
     return threat
   }
 
-  override Death_Announcement(source: TechnoClass | null = null): void {
+  Death_Announcement(source: TechnoClass | null = null): void {
     if (this.IsDiscoveredByPlayer || this.IsOwnedByPlayer) {
       // A source that is already deleted is no infantry any more in the original.
       if (!source || source.What_Am_I() !== RTTI_INFANTRY || (source as InfantryClass).Class.Type !== INFANTRY_RAMBO) {

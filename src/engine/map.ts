@@ -165,10 +165,6 @@ export class MapClass extends GScreenClass {
     })
   }
 
-  Free_Cells(): void {
-    this.Vector = []
-  }
-
   Init_Cells(): void {
     this.TotalValue = 0
     for (let index = 0; index < MAP_CELL_TOTAL; index++) {

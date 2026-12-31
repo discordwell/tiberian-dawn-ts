@@ -19,9 +19,9 @@
 // Translated to TypeScript and changed: TRIGGER.CPP and its header.
 
 import {
-  ANIM_LZ_SMOKE, EVENT_ALL_DESTROYED, EVENT_ANY, EVENT_ATTACKED, EVENT_BUILD, EVENT_BUILDINGS_DESTROYED, EVENT_COUNT, EVENT_CREDITS, EVENT_DESTROYED, EVENT_DISCOVERED, EVENT_EVAC_CIVILIAN,
-  EVENT_HOUSE_DISCOVERED, EVENT_NBUILDINGS_DESTROYED, EVENT_NOFACTORIES, EVENT_NONE, EVENT_NUNITS_DESTROYED, EVENT_PLAYER_ENTERED, EVENT_TIME, EVENT_UNITS_DESTROYED, HOUSE_BAD, HOUSE_COUNT,
-  HOUSE_FIRST, HOUSE_GOOD, HOUSE_NONE, KIND_TRIGGER, MAP_CELL_TOTAL, MISSION_HUNT, RTTI_SPECIAL, SHAPE_BUFFER_SIZE, SPC_AIR_STRIKE, TARGET_MANTISSA, TICKS_PER_SECOND,
+  ANIM_LZ_SMOKE, EVENT_ANY, EVENT_BUILD, EVENT_COUNT, EVENT_CREDITS, EVENT_DESTROYED,
+  EVENT_NBUILDINGS_DESTROYED, EVENT_NONE, EVENT_NUNITS_DESTROYED, EVENT_PLAYER_ENTERED, EVENT_TIME, HOUSE_BAD, HOUSE_COUNT,
+  HOUSE_FIRST, HOUSE_GOOD, HOUSE_NONE, MAP_CELL_TOTAL, MISSION_HUNT, RTTI_SPECIAL, SHAPE_BUFFER_SIZE, SPC_AIR_STRIKE, TICKS_PER_SECOND,
   TriggerClass_ACTION_AIRSTRIKE, TriggerClass_ACTION_ALLOWWIN, TriggerClass_ACTION_ALL_HUNT, TriggerClass_ACTION_AUTOCREATE, TriggerClass_ACTION_BEGIN_PRODUCTION, TriggerClass_ACTION_COUNT,
   TriggerClass_ACTION_CREATE_TEAM, TriggerClass_ACTION_DESTROY_TEAM, TriggerClass_ACTION_DESTROY_XXXX, TriggerClass_ACTION_DESTROY_YYYY, TriggerClass_ACTION_DESTROY_ZZZZ, TriggerClass_ACTION_DZ,
   TriggerClass_ACTION_ION, TriggerClass_ACTION_LOSE, TriggerClass_ACTION_NONE, TriggerClass_ACTION_NUKE, TriggerClass_ACTION_REINFORCEMENTS, TriggerClass_ACTION_WIN, TriggerClass_ACTION_WINLOSE,
@@ -789,72 +789,8 @@ export class TriggerClass {
     return null
   }
 
-  Get_Name(): string {
-    return this.Name
-  }
-
   Set_Name(buf: string | null): void {
     this.Name = buf!.slice(0, 4)
-  }
-
-  /** Build_Target() of TARGET.H, written out. */
-  // Never: nobody aims at a trigger
-  As_Target(): number {
-    return ((KIND_TRIGGER << TARGET_MANTISSA) | Triggers.ID(this)) & 0xFFFF
-  }
-
-  /** Whether the event must be attached to an object. */
-  static Event_Need_Object(event: number): boolean {
-    switch (event) {
-      case EVENT_PLAYER_ENTERED:
-      case EVENT_DISCOVERED:
-      case EVENT_ATTACKED:
-      case EVENT_DESTROYED:
-      case EVENT_ANY:
-        return true
-    }
-    return false
-  }
-
-  static Event_Need_House(event: number): boolean {
-    switch (event) {
-      case EVENT_PLAYER_ENTERED:
-      case EVENT_HOUSE_DISCOVERED:
-      case EVENT_UNITS_DESTROYED:
-      case EVENT_BUILDINGS_DESTROYED:
-      case EVENT_ALL_DESTROYED:
-      case EVENT_CREDITS:
-      case EVENT_TIME:
-      case EVENT_NBUILDINGS_DESTROYED:
-      case EVENT_NUNITS_DESTROYED:
-      case EVENT_NOFACTORIES:
-      case EVENT_EVAC_CIVILIAN:
-      case EVENT_BUILD:
-        return true
-    }
-    return false
-  }
-
-  static Event_Need_Data(event: number): boolean {
-    switch (event) {
-      case EVENT_CREDITS:
-      case EVENT_TIME:
-      case EVENT_NBUILDINGS_DESTROYED:
-      case EVENT_NUNITS_DESTROYED:
-      case EVENT_BUILD:
-        return true
-    }
-    return false
-  }
-
-  static Action_Need_Team(action: number): boolean {
-    switch (action) {
-      case TriggerClass_ACTION_CREATE_TEAM:
-      case TriggerClass_ACTION_DESTROY_TEAM:
-      case TriggerClass_ACTION_REINFORCEMENTS:
-        return true
-    }
-    return false
   }
 
   static Event_From_Name(name: string | null): number {
@@ -871,10 +807,6 @@ export class TriggerClass {
     return EVENT_NONE // Never: no mission of the discs has an unknown name
   }
 
-  static Name_From_Event(event: number): string {
-    return EventText[event + 1]!
-  }
-
   static Action_From_Name(name: string | null): number {
     if (name === null) {
       return TriggerClass_ACTION_NONE
@@ -887,10 +819,6 @@ export class TriggerClass {
     }
 
     return TriggerClass_ACTION_NONE // Never: no mission of the discs has an unknown name
-  }
-
-  static Name_From_Action(action: number): string {
-    return ActionText[action + 1]!
   }
 }
 

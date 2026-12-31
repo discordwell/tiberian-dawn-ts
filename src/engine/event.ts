@@ -39,8 +39,6 @@ import {
 export class EventDataClass {
   /** Target.Whom, NavCom.Whom, MegaMission.Whom */
   Whom = 0
-  /** NavCom.Where */
-  Where = 0
   /** MegaMission */
   Mission = 0
   Target = 0
@@ -212,7 +210,6 @@ export class EventClass {
       case EventClass_MEGAMISSION: {
         const techno = As_Techno(data.Whom)
         if (techno && techno.IsActive) {
-
           /*
           **	Fetch a pointer to the object of the mission.
           */
@@ -366,14 +363,6 @@ export function EventClass_Type(type: number): EventClass {
 export function EventClass_Int(type: number, val: number): EventClass {
   const event = New_Event(type)
   event.Data.Value = val
-  return event
-}
-
-/** C++ `EventClass(type, src, dest)`. */
-export function EventClass_Target_Target(type: number, src: number, dest: number): EventClass {
-  const event = New_Event(type)
-  event.Data.Whom = src
-  event.Data.Where = dest
   return event
 }
 

@@ -94,9 +94,6 @@ export class OptionsClass {
     Theme.Player?.Set_Score_Vol(this.ScoreVolume)
   }
 
-  // Page: test/browser/page.test.ts
-  Process(): void {}
-
   /** Here it does nothing: see the head of this file. */
   Fixup_Palette(): void {}
 
