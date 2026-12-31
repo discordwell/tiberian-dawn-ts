@@ -36,6 +36,11 @@ export interface Engine {
   Start_Mission(name: string, seed: number, difficulty: number, skirmish?: readonly number[]): void
   /** Main_Loop(). It calls `input` where the original reads its input, and `judge` after Queue_AI(). */
   Main_Loop(input: () => void, judge: () => void): void
+  /** What Do_Win() does behind the score, how many spots the map has then, the choice of one, and the next mission. It counts Frame on by itself. */
+  Skip_Sabotaged_Mission(): void
+  Country_Choices(): number
+  Choose_Country(spot: number): void
+  Next_Mission(): void
   /** OutList.Add(EventClass(...)), with the values in the order that parseOrders() lists, or SELECT, UNSELECT, TEAM and WIN at once. */
   Give_Order(type: string, values: readonly number[]): void
   /** TriggerClass::Spring() adds `<ID> <Name>` before it runs the action. The judge empties it. */
@@ -47,6 +52,7 @@ export interface Engine {
   readonly G: {
     PlayerPtr: object | null; PlayerWins: boolean; PlayerLoses: boolean; PlayerRestarts: boolean; GameActive: boolean; BuildLevel: number; ScenarioInit: number; EndCountDown: number
     CrateCount: number; CrateMaker: boolean; SabotagedType: number; MPlayerBlitz: number; MPlayerCount: number; MPlayerMaxAhead: number; MPlayerObiWan: number; SpecialDialog: number
+    readonly Waits: string; readonly Scenario: number; readonly ScenarioName: string; readonly AreThingiesEnabled: boolean
   }
   readonly MPlayerScore: readonly { readonly Wins: number; readonly Kills: ArrayLike<number> }[]
   readonly Options: { GameSpeed: number }
@@ -241,13 +247,32 @@ const sprung = () => td.Sprung.splice(0).map((name) => `spring ${name}`)
 write(-1, sprung())
 const { impossible } = report === undefined ? {} : await import('./possible.ts')
 const never: string[] = []
+/** What the player does between two missions, and the rest of Do_Win(). */
+function go_on(spot: number): void {
+  if (td.G.Scenario < 20 && !td.G.AreThingiesEnabled) {
+    td.Skip_Sabotaged_Mission()
+    const choices = td.Country_Choices()
+    if (choices > 0 && spot >= choices) throw new Error(`the map has no spot ${spot}`)
+    if (choices > 0) td.Choose_Country(spot)
+  }
+  td.Next_Mission()
+  if (!td.G.GameActive) throw new Error('no mission follows, but the run is longer')
+  arrived = td.G.ScenarioName
+}
+
 let next = 0
+let spot = -1
+let arrived = ''
 for (let tick = 0; tick < run.ticks; tick++) {
   td.Main_Loop(
     () => {
       player?.begin()
       for (; run.orders[next]?.tick === tick; next++) {
         const { type, values } = run.orders[next]!
+        if (type === 'NEXT') {
+          spot = values[0]!
+          continue
+        }
         const why = impossible?.(type, values)
         if (why) never.push(`${tick} ${type} ${values.join(' ')}: ${why}\n`)
         td.Give_Order(type, values)
@@ -256,17 +281,25 @@ for (let tick = 0; tick < run.ticks; tick++) {
     () => {
       player?.tick()
       shown?.behind(tick)
-      td.G.SpecialDialog = 0 // the options, which nobody can close
-      const events = sprung()
+      const events = arrived ? [`mission ${arrived}`, ...sprung()] : sprung()
+      arrived = ''
       if (td.G.PlayerWins) events.push('won')
       if (td.G.PlayerLoses) events.push('lost')
       if (td.G.PlayerRestarts) events.push('restarted')
       write(tick, events)
+      if (spot >= 0) return // Do_Win() is next
       // The game would go on to the next mission here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick, as in the original.
       td.G.PlayerWins = td.G.PlayerLoses = td.G.PlayerRestarts = false
       td.G.SpecialDialog = SDLG_NONE // the options, which nobody can close
     },
   )
+  if (spot >= 0) {
+    if (td.G.Waits !== 'won') throw new Error(`NEXT, but the mission is not won in tick ${tick}`)
+    if (tick + 1 === run.ticks) break
+    go_on(spot)
+    spot = -1
+    continue
+  }
   if (tick + 1 < run.ticks) player?.wait(() => shown?.cycle())
   if (!td.G.GameActive) throw new Error(`the game was left in tick ${tick}`)
 }

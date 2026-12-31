@@ -11,6 +11,7 @@
 //   tick -1 1234 95 1 0       the state after loading: tick, state of rand(), how many steps it made since the last tick, RandNumb, SimRandIndex
 //   tick 0 5678 2 1 0         the state in Main_Loop after Queue_AI(), before Frame goes on
 //   event spring 57 los1      a trigger sprang (its place in the heap, its name). Also "event won" and "event lost": the mission goes on after them
+//                             "event mission SCG02EA": the first tick of the next mission, behind the order NEXT
 //   UNIT order 5 1 12 13      the list of objects changed: at position 5, one id went and 12 and 13 came
 //   UNIT 3 Coord=5 Speed=64   fields that changed. The first time, all of them
 //   end 4999                  the last tick. Without this line the run broke off
@@ -124,7 +125,9 @@ export const SKIRMISH = ['Side', 'Color', 'Credits', 'Bases', 'Tiberium', 'Crate
 
 /**
  * One order of the player: the values of an EventClass, given to OutList at the start of the tick. SELECT, UNSELECT and TEAM take effect at once.
- * WIN is no order of a player. It wins the mission at once.
+ * NEXT stands in the tick that wins the mission: the player clicks on this spot of the map and goes on to the next mission, whose first tick has the next number.
+ * Behind the last mission of a campaign nothing follows, and the run ends. The score is not shown, so what it draws from Random() is not drawn on either side.
+ * WIN is no order of a player. It wins the mission at once, for a look at the next one.
  */
 export interface Order {
   tick: number
@@ -155,6 +158,7 @@ const ORDER_VALUES: Record<string, string> = {
   SELECT: 'whom',
   UNSELECT: '',
   TEAM: 'number action', // the keys 1 to 0, as numbers 0 to 9, for Handle_Team(): 2 makes a group of what is selected, 0 selects it
+  NEXT: 'spot', // from 0. Where there is no choice it is 0
   WIN: '',
 }
 
