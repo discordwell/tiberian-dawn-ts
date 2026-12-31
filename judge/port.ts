@@ -58,6 +58,7 @@ export interface Engine {
   readonly CrateTimer: { Time(): number }
   readonly Score: Record<'NKilled' | 'GKilled' | 'CKilled' | 'NBKilled' | 'GBKilled' | 'CBKilled' | 'NHarvested' | 'GHarvested' | 'CHarvested', number>
   readonly Map: {
+    IsToRedraw: boolean
     Cell(cell: number): object; readonly Column: readonly Strip[]; TotalValue: number; TiberiumScan: number; IsForwardScan: boolean; TiberiumGrowth: ArrayLike<number>; TiberiumGrowthCount: number
     TiberiumSpread: ArrayLike<number>; TiberiumSpreadCount: number; TacticalCoord: number
   }
@@ -256,10 +257,12 @@ let choice: number | null = null
 let before: string[] = []
 for (let tick = 0; tick < run.ticks; tick++) {
   if (saves.has(tick)) {
-    const [game, sprang] = [td.Save_Game(), [...td.Sprung]]
+    const [game, sprang, redraw] = [td.Save_Game(), [...td.Sprung], td.Map.IsToRedraw]
     td.Start_Mission(run.mission === 'SCB05EA' ? 'SCG03EA' : 'SCB05EA', 1 + tick, 2)
     for (let i = 0; i < 100; i++) td.Main_Loop(() => {}, () => {})
     td.Load_Game(game)
+    // The player sees a new page. To draw a vehicle at the door of a building asks both by radio, which only LastMessage tells
+    if (!shown) td.Map.IsToRedraw = redraw
     td.Sprung.splice(0, Infinity, ...sprang)
     shown?.start()
   }

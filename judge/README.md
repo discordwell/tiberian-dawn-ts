@@ -110,6 +110,13 @@ export default function* (g: General): Script {
 A file of orders does not say where the view stands. The original places reinforcements that come from the visible edge of the map by it, so with orders they always come as if the player
 had never scrolled. With `--clicker` he does.
 
+## Saved games
+
+With `--saved` the port saves the game before the given ticks, plays another mission for a while, loads the game and goes on. Its record has to agree with the original that never stopped: what is
+judged is that nothing is lost, and not how the original saves. `SAVELOAD.CPP` leaves some things out: the three random generators, the difficulty, how many teams of each type there are, the timer
+of the crates, and what the sixth mission of GDI leaves to the seventh. So a loaded game of the original goes on in another way each time. The port keeps all of it, and need not lose what the
+original loses. `test/engine/saveload.test.ts` also finds a new variable that a file of the engine keeps to itself, where `Save_Game` cannot see it.
+
 ## What both show
 
 Another program compares the pictures. It needs `python3`, `nasm`, a clone of Electronic Arts' release, whose assembly is not in the other clone, and the variant `picture`:
