@@ -105,7 +105,7 @@ export default function* (g: General): Script {
   const army = new Set<Foot>()
   /** A helicopter brings engineers to the landing place. A tank waits for it there. */
   const guard = function* (): Script {
-    yield* until(() => td.Frame > 26500)
+    yield* until(() => g.now > 26500)
     const man = tanks().filter((one) => nameOf(one) === 'HTNK').sort((a, b) => b.Strength - a.Strength)[0]
     if (man === undefined) return
     army.delete(man)
@@ -113,7 +113,7 @@ export default function* (g: General): Script {
     const come = (foe: td.ObjectClass) => nameOf(foe) === 'E6' && X(foe) < 20 && Y(foe) > 33
     const helicopter = () => g.foes.find((foe) => nameOf(foe) === 'TRAN' && X(foe) < 14)
     yield* g.walk([man], at(7, 53), { shoot: false })
-    yield* until(() => helicopter() !== undefined || g.foes.some(come) || td.Frame > 29500)
+    yield* until(() => helicopter() !== undefined || g.foes.some(come) || g.now > 29500)
     for (let it = helicopter(); it !== undefined && alive(it) && X(it) < 14; yield) if (man.TarCom !== it.As_Target() && td.Frame % 5 === 0) g.hands.click([man], it)
     yield* crush(g, man, come)
     g.led.delete(man)
@@ -164,15 +164,16 @@ export default function* (g: General): Script {
     if (from !== null) yield* hold(from, () => [...army].every((man) => apart(cellOf(man), from) <= 4) || td.Frame > since + 900)
     for (; alive(goal); yield) if (td.Frame % 15 === 4) for (const man of army) if (alive(man) && man.TarCom !== goal.As_Target()) g.hands.click([man], goal)
   }
-  /** Builds one thing at a place, or as near to it as can be. A wall comes to its cell and nowhere else. */
+  /** Builds one thing at a place, or, when somebody stands there for long, as near to it as can be. A wall comes to its cell and nowhere else. Returns false when there is no place for it. */
   let busy = false
-  const raise = function* (type: number, place: number): Script {
+  const raise = function* (type: number, place: number): Generator<void, boolean, void> {
     yield* until(() => !busy)
     busy = true
     plan.build = false
     const wall = type === td.STRUCT_SANDBAG_WALL
     const before = g.count(type)
     const around = Array.from({ length: wall ? 1 : 81 }, (_, i) => place + (wall ? 0 : td.MAP_CELL_W * (Math.floor(i / 9) - 4) + (i % 9) - 4)).sort((a, b) => apart(a, place) - apart(b, place))
+    let waited = 0
     while (wall ? td.Map.Cell(place).Overlay !== td.OVERLAY_SANDBAG_WALL : g.count(type) <= before) {
       const factory = factoryOf(td.RTTI_BUILDINGTYPE)
       const building = factory?.Get_Object() as td.BuildingClass | undefined
@@ -180,35 +181,55 @@ export default function* (g: General): Script {
       else if (factory.Has_Completed()) {
         const guns = g.foes.filter((foe) => nameOf(foe) === 'GUN')
         const safe = (one: number) => wall || guns.every((gun) => Math.hypot(X(gun) - td.Cell_X(one) - 1, Y(gun) - td.Cell_Y(one) - 1) > 7.6)
-        const cell = around.find((one) => building!.Passes_Proximity_Check(one) && building!.Can_Enter_Cell(one) === td.MOVE_OK && safe(one))
+        const cell = (waited < 600 ? [place] : around).find((one) => building!.Passes_Proximity_Check(one) && building!.Can_Enter_Cell(one) === td.MOVE_OK && safe(one))
         if (cell !== undefined) g.hands.give('PLACE', td.RTTI_BUILDING, cell)
+        waited += 5
+        if (wall && waited > 60) break
+        if (waited > 2000) {
+          g.hands.give('ABANDON', td.RTTI_BUILDINGTYPE)
+          break
+        }
       }
       yield* g.wait(5)
     }
     plan.build = true
     busy = false
+    return waited <= 2000
+  }
+  /** A row of sandbags to this cell, from what is nearest to it. Whoever stands in the way is gone around. */
+  const row = function* (to: number): Generator<void, boolean, void> {
+    const mine = (cell: number) => td.Map.Cell(cell).Cell_Building()?.House === g.house || (td.Map.Cell(cell).Overlay === td.OVERLAY_SANDBAG_WALL && td.Map.Cell(cell).Owner === g.house.Class.House)
+    const beside = (cell: number) => [-65, -64, -63, -1, 1, 63, 64, 65].map((step) => cell + step)
+    for (let i = 0; i < 40; i++) {
+      if (mine(to)) return true
+      const seen = [to]
+      for (const cell of seen) seen.push(...beside(cell).filter((one) => !seen.includes(one) && apart(one, to) < 14 && td.Map.Cell(one).Is_Generally_Clear()))
+      const next = seen.find((cell) => beside(cell).some(mine))
+      if (next === undefined) yield* g.wait(30)
+      else yield* raise(td.STRUCT_SANDBAG_WALL, next)
+    }
+    g.hands.give('ABANDON', td.RTTI_BUILDINGTYPE)
+    return false
   }
   /** The way to the field in the south is long. Everybody may build beside his own sandbags, so a row of them leads through the pass to a place for a refinery. */
   const forward = function* (): Script {
-    yield* until(() => td.Frame > 11000 && !g.foes.some((foe) => nameOf(foe) === 'LTNK' && X(foe) < 24))
+    yield* until(() => g.now > 11000 && !g.foes.some((foe) => nameOf(foe) === 'LTNK' && X(foe) < 24))
     plan.train = false
     yield* raise(td.STRUCT_POWER, at(16, 45))
-    yield* raise(td.STRUCT_SANDBAG_WALL, at(18, 47))
-    for (let x = 19; x < 27; x++) yield* raise(td.STRUCT_SANDBAG_WALL, at(x, 48))
-    yield* raise(td.STRUCT_REFINERY, at(26, 49))
-    south = true
+    south = (yield* row(at(26, 48))) && (yield* raise(td.STRUCT_REFINERY, at(26, 49)))
     yield* raise(td.STRUCT_REPAIR, at(18, 42))
     plan.order = [...plan.order!, td.STRUCT_POWER, td.STRUCT_REFINERY, td.STRUCT_REPAIR]
     plan.train = true
     plan.harvesters = 5
+    if (!south) return
     // The harvesters are to use the new one
-    yield* until(() => td.Frame > 20000)
+    yield* until(() => g.now > 20000)
     const old = g.buildings.find((b) => b.Class.Type === td.STRUCT_REFINERY && apart(cellOf(b), at(7, 43)) < 2)
     if (old !== undefined) g.hands.give('SELL', old.As_Target())
     plan.order = plan.order.filter((type, i) => i !== plan.order!.indexOf(td.STRUCT_REFINERY))
     // And one more, nearer to the fields in the south, when no gun reaches there
     yield* until(() => !g.foes.some((foe) => nameOf(foe) === 'GUN' && apart(cellOf(foe), at(32, 44)) < 2))
-    for (let x = 29; x < 36; x++) yield* raise(td.STRUCT_SANDBAG_WALL, at(x, 50))
+    if (!south || !(yield* row(at(35, 50)))) return
     plan.train = false
     yield* raise(td.STRUCT_REFINERY, at(36, 50))
     plan.order = [...plan.order, td.STRUCT_REFINERY]
@@ -216,7 +237,7 @@ export default function* (g: General): Script {
     yield* raise(td.STRUCT_REPAIR, at(32, 47))
   }
   const conquer = function* (): Script {
-    yield* until(() => td.Frame > 11000 && tanks().length >= 4 && !g.foes.some((foe) => nameOf(foe) === 'LTNK' && X(foe) < 24))
+    yield* until(() => g.now > 11000 && tanks().length >= 4 && !g.foes.some((foe) => nameOf(foe) === 'LTNK' && X(foe) < 24))
     yield* strike(tanks(), at(4, 36), 'GUN', at(7, 28))
     // There is another field behind this gun
     north = true
@@ -232,7 +253,8 @@ export default function* (g: General): Script {
       yield* storm(at(33, 40), 'GUN', at(32, 44))
       yield* rest(at(35, 50), 4)
       yield* storm(at(35, 51), 'GUN', at(44, 54))
-      yield* hold(at(33, 48), () => g.count(td.STRUCT_REFINERY) > 2)
+      const paused = td.Frame
+      yield* hold(at(33, 48), () => g.count(td.STRUCT_REFINERY) > 2 || td.Frame > paused + 6000)
       // From the refinery in the west the harvesters would drive through the enemy's gate to this field
       south_east = true
       plan.order = plan.order!.filter((type) => type !== td.STRUCT_REFINERY)
@@ -245,7 +267,7 @@ export default function* (g: General): Script {
       yield* rest(front, 8, 6000)
       yield* storm(front, 'OBLI', at(44, 37))
       // As long as nobody goes through the gate, the enemy only sits and saves. So the army grows until the fields are empty
-      yield* hold(front, () => strong() >= 16 || (strong() >= 12 && td.Frame > 62000) || td.Frame > 70000)
+      yield* hold(front, () => strong() >= 16 || (strong() >= 12 && g.now > 62000) || g.now > 70000)
       plan.crush = true
       yield* storm(at(39, 41), 'AFLD', at(47, 43))
       inside = true
