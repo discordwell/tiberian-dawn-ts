@@ -8,7 +8,6 @@
 import { openSync, writeSync } from 'node:fs'
 import '../src/browser/draw/all.ts'
 import { Fades } from '../src/browser/draw/anim.ts'
-import { Manage_Messages } from '../src/browser/draw/msglist.ts'
 import { Draw_Mouse } from '../src/browser/draw/mouse.ts'
 import { ColorCycle, CurrentPalette, Fade_Palette_To, GamePalette, GraphicBufferClass, SeenBuff, Set_Palette } from '../src/browser/draw/shared.ts'
 import { Set_System_Ticks, SystemTicks } from '../src/engine/all.ts'
@@ -56,7 +55,6 @@ export class Shown {
       for (last of Fade_Palette_To(Palette, Delay));
       Set_System_Ticks(SystemTicks + 1 + last) // the clock of the original's build goes on whenever it is looked at
     }
-    Manage_Messages(SystemTicks)
     this.write(tick)
   }
 

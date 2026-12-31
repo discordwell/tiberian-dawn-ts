@@ -19,36 +19,18 @@
 // Translated to TypeScript and changed: MSGLIST.CPP and TXTLABEL.CPP, the lines of text at the top of the map. The line in which a player
 // writes to the others is left out with the games against them.
 
-import { ICON_PIXEL_W, Lepton_To_Cell, Map, Messages, TBLACK, type MessageType } from '../../engine/all.ts'
+import { ICON_PIXEL_W, Lepton_To_Cell, Map, MessageListClass, Messages, TBLACK } from '../../engine/all.ts'
 import { Conquer_Clip_Text_Print, HiddenPage } from './shared.ts'
 
 /** From one line to the next. */
 const HEIGHT = 6 * 2 + 1
 
-/** When each message goes away. */
-const Ends = new WeakMap<MessageType, number>()
-
-/**
- * MessageListClass::Manage, and what Main_Loop does with its answer: takes off the messages whose time is up. To be called once for each tick,
- * with a clock that counts sixtieths of a second.
- */
-export function Manage_Messages(tickcount: number): void {
-  const { List } = Messages
-  let changed = false
-  for (let index = 0; index < List.length; ) {
-    const message = List[index]!
-    if (!Ends.has(message)) Ends.set(message, message.Timeout === -1 ? Infinity : tickcount + message.Timeout)
-    if (tickcount > Ends.get(message)!) {
-      List.splice(index, 1)
-      changed = true
-    } else {
-      index++
-    }
-  }
-  if (changed) {
-    HiddenPage.Clear()
-    Map.Flag_To_Redraw(true)
-  }
+// Main_Loop clears the page when a message goes away.
+const Manage = MessageListClass.prototype.Manage
+MessageListClass.prototype.Manage = function (this: MessageListClass): boolean {
+  const changed = Manage.call(this)
+  if (changed) HiddenPage.Clear()
+  return changed
 }
 
 /** MessageListClass::Set_Width and Draw, as GScreenClass::Render calls them. */

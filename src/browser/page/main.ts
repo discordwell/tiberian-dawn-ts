@@ -8,7 +8,6 @@ import { Is_Paused } from '../comfort.ts'
 import { Victory } from '../draw/ending.ts'
 import { Choose_Side, type ScreenStage } from '../draw/intro.ts'
 import { Map_Selection } from '../draw/mapsel.ts'
-import { Manage_Messages } from '../draw/msglist.ts'
 import { Announce, Fade_To, Multi_Score_Screen, Score_Screen, type Screen } from '../draw/score.ts'
 import { BlackPalette, Draw, GamePalette, HiddenPage, Set_Palette, VisiblePage } from '../draw/shared.ts'
 import { Attach_Input } from '../input.ts'
@@ -37,7 +36,6 @@ const cycle = new ColorCycle()
 const loop = new LoopClass(() => {
   sound.Call_Back()
   if (!loop.IsRunning) return
-  Manage_Messages(loop.TickCount)
   if (!loop.IsFlashing) cycle.Cycle(GamePalette, loop.TickCount)
   if (loop.TickCount % (2 * TIMER_MINUTE) === 0) Keep_In_Play()
 })
