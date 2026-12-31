@@ -729,22 +729,10 @@ index ec7a10c..ab44756 100644
  	PathType				*which;									// Which path to actually use.
  	int					threat;
 diff --git a/TD/foot.cpp b/TD/foot.cpp
-index afdb152..d1b0845 100644
+index afdb152..df005db 100644
 --- a/TD/foot.cpp
 +++ b/TD/foot.cpp
-@@ -417,8 +417,9 @@ bool FootClass::Basic_Path(void)
- 			*/
- 			bool			found1=false;		// Found a best path yet?
- 			PathType	   path1;
--			FacingType	workpath1[200];	// Staging area for path list.
--			FacingType	workpath2[200];	// Staging area for path list.
-+			// Behind the end of the path that it takes, the original copies on, up to the length of the last one that it tried: chance, which nobody reads. Here it is 0.
-+			FacingType	workpath1[200] = {FACING_N};	// Staging area for path list.
-+			FacingType	workpath2[200] = {FACING_N};	// Staging area for path list.
- 			MoveType		maxtype = MOVE_TEMP;
- 			if (!House->IsHuman) {
- 				maxtype = MOVE_DESTROYABLE;
-@@ -1168,7 +1169,7 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadType warhea
+@@ -1168,7 +1168,7 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadType warhea
  			**	it try to do so. This prevents it from just sitting there and taking damage.
  			*/
  			if (
@@ -914,31 +902,6 @@ index b846751..ab774a8 100644
  		}
  	}
  
-diff --git a/TD/mapsel.cpp b/TD/mapsel.cpp
-index 6158351..fd8d743 100644
---- a/TD/mapsel.cpp
-+++ b/TD/mapsel.cpp
-@@ -39,6 +39,7 @@
-  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
- 
- #include	"function.h"
-+#include	"judge.h"
- #include	"textblit.h"
- 
- #ifndef DEMO
-@@ -270,6 +271,12 @@ void Map_Selection(void)
- 	// Check if they're even entitled to map selection this time
- 	if (CountryArray[scenario].Choices[ScenDir]==0) return;
- 
-+	// The order NEXT says which spot is clicked
-+	int const spot = Judge_Spot(CountryArray[scenario].Choices[ScenDir]);
-+	ScenVar = CountryArray[scenario].CountryVariant[ScenDir][spot];
-+	ScenDir = CountryArray[scenario].CountryDir[ScenDir][spot];
-+	return;
-+
- 	Theme.Queue_Song(THEME_MAP1);
- 
- #ifndef LORES
 diff --git a/TD/msgbox.cpp b/TD/msgbox.cpp
 index 98134b9..8c0bec0 100644
 --- a/TD/msgbox.cpp
@@ -1031,19 +994,6 @@ index 683ab80..0674da2 100644
  	if (name) {
  #ifdef JAPANESE
  		char fname[14];
-diff --git a/TD/score.cpp b/TD/score.cpp
-index 67068d4..578aec7 100644
---- a/TD/score.cpp
-+++ b/TD/score.cpp
-@@ -578,6 +578,8 @@ void Enable_Uncompressed_Shapes (void);
-  *=============================================================================================*/
- void ScoreClass::Presentation(void)
- {
-+	return;		// nobody looks at it here. It draws from Random(), and how often depends on the clock
-+
- 	//static char const _redpal[]={0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27,0x28,0x29,0x2A,0x2B,0x2C,0x2D,0x21,0x2F};
- 	static unsigned char const _redpal[]={0x20,0x22,0x24,0x26,0x28,0x28,0x28,0x28,0x28,0x29,0x2A,0x2B,0x2C,0x2D,0x21,0x2F};
- 	static unsigned char const _greenpal[]={0x10,0x12,0x14,0x16,0x18,0x18,0x18,0x18,0x18,0x19,0x1A,0x1B,0x1C,0x1D,0x10,0x1F};
 diff --git a/TD/sdlstub.cpp b/TD/sdlstub.cpp
 index 78818fe..86b23b6 100644
 --- a/TD/sdlstub.cpp

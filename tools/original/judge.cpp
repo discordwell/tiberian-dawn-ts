@@ -59,7 +59,6 @@ struct OrderType {
 	std::vector<std::string> Word;
 };
 static std::vector<OrderType> Orders;
-static int Next = -1;						// the order NEXT was given in this tick: the spot on the map, from 0
 
 // The files of a folder
 static std::vector<std::string> Files(std::string const &folder)
@@ -581,12 +580,6 @@ void Judge_Spring(TriggerClass const *trigger)
 	if (Watching) Write_Event("spring %d", Triggers.ID(trigger));
 }
 
-int Judge_Spot(int choices)
-{
-	if (Next >= choices) Fail("the map has no such spot", std::to_string(Next).c_str());
-	return(Next);
-}
-
 void Judge_Message(char const *text)
 {
 	Fail("a message box asks", text);
@@ -829,14 +822,6 @@ void Judge_Orders(void)
 		Get_Ready();
 		Write_Start();
 	}
-	if (Next >= 0) {
-		Next = -1;
-		Events += std::string("event mission ") + ScenarioName + "\n";
-		KindInfo &nodes = Kinds[AT_NODE];		// another mission, with another base
-		nodes.Slots = Base.Nodes.Count();
-		nodes.Seen.resize(nodes.Slots);
-		nodes.Last.resize(nodes.Slots * nodes.Field.size());
-	}
 	if (Frame < (long)Selected.size()) for (TARGET target : Selected[Frame]) {
 		ObjectClass const *object = As_Object(target);
 		if (!object || !object->IsActive) Fail("the recording has selected what is gone here", std::to_string(target).c_str());
@@ -844,8 +829,7 @@ void Judge_Orders(void)
 	for (; _next < Orders.size() && Orders[_next].Tick <= Frame; _next++) {
 		std::vector<std::string> const &word = Orders[_next].Word;
 		if (Orders[_next].Tick != Frame || Select(word)) continue;
-		if (word[0] == "WIN" && word.size() == 1) PlayerWins = true;
-		else if (word[0] == "NEXT" && word.size() == 2) Next = Number(word[1]);
+		if (word[0] == "WIN") PlayerWins = true;
 		else if (!OutList.Add(Event(word))) Fail("the queue of orders is full", "");
 	}
 	if (Frame == FaultTick) Make_Fault();
@@ -866,14 +850,6 @@ void Judge_Tick(void)
 	if (PlayerLoses) Events += "event lost\n";
 	if (PlayerRestarts) Events += "event restarted\n";
 	Write_Tick(Frame);
-
-	// The player goes on: Do_Win() loads the next mission. Behind the last one of a campaign, and behind one that belongs to none, comes the menu
-	if (Next >= 0) {
-		if (!PlayerWins) Fail("NEXT, but the mission is not won in this tick", "");
-		bool const last = Scenario >= 20 || (Special.IsJurassic ? Scenario == 5 : Scenario == (PlayerPtr->Class->House == HOUSE_BAD ? 13 : 15));
-		if (last && Frame + 1 < Ticks) Fail("no mission follows, but the run is longer", "");
-		if (!last && Frame + 1 < Ticks) return;
-	}
 
 	// The game would go on to the next mission here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick.
 	PlayerWins = PlayerLoses = PlayerRestarts = false;

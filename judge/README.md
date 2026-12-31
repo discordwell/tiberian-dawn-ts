@@ -151,8 +151,6 @@ node tools/original/picture/drawing.ts build/original/drawing/drawing --cases 20
 
 No rule of the game. There is no window, no sound and no clock: time passes when the game asks for events. No menu, film or box with text opens. The mission is
 given with its variation, which the game else draws by chance. A mission that is won or lost goes on until the last tick, since nobody is there to be asked.
-With the order `NEXT` the player goes on to the next mission, over the spot of the map that it names, and so through a whole campaign. The score is not shown between them: it draws from `Random`,
-and how often depends on the clock.
 
 The C++ of the port to SDL is not quite the game of 1996: its author wrote anew what was assembly, and today's compilers read some places in another way than Watcom's did. The patch
 puts these right. Where it says "the program", the instructions of the game's own `C&C95.EXE` were read.
@@ -169,8 +167,6 @@ puts these right. Where it says "the program", the instructions of the game's ow
   brings a vehicle takes the number of the airstrip for a waypoint, and finds the table of colours of the last film. Without films that is 0.
 - **The control key.** The port to SDL asked for the shift key in its place, so nobody could force a shot.
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
-- The byte in front of an empty path is 0, and so is what lies in `Path` behind its end. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
+- The byte in front of an empty path is 0. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 
-All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set. They do so too
-with the orders of a player who does things by chance, also under the sanitizers for addresses and undefined behaviour. What those still name changes nothing: shifts by -1 and 255, which the
-processor takes modulo 32 as JavaScript does, the address of a weapon that a soldier does not have, and 16 bytes of colours behind the end of their table.
+All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set.
