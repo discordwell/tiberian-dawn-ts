@@ -1,6 +1,6 @@
 // Saved games: LOADDLG.CPP. The engine makes a text of the game, and the browser keeps it.
 
-import { G, GAME_NORMAL, Load_Game, Save_Game, THEME_MAP1, Theme } from '../../engine/all.ts'
+import { G, GAME_NORMAL, Load_Alloc_Data, Load_Game, Read_Profile, SHAPE_BUFFER_SIZE, Save_Game, THEME_MAP1, Theme, WWGetPrivateProfileString } from '../../engine/all.ts'
 import { Ask, Choice, Labelled, Make, Tell } from './panel.ts'
 import { Finished, Store, Written } from './storage.ts'
 
@@ -46,10 +46,16 @@ export const Kept_Times = (): readonly number[] => kept.map(({ Time }) => Time)
 export const Go_Back = (time: number | null): void => void Load_Game(kept.find(({ Time }) => Time === time)?.Text ?? unplayed)
 
 const Sides: Readonly<Record<string, string>> = { G: 'GDI', B: 'Nod', J: 'Dinosaurs' }
-/** SCG04WB is `GDI 4 west b`. Most missions have only one map, and that is the first one in the east. */
+/**
+ * SCG04WB is `GDI 4 west b`. Most missions have only one map, and that is the first one in the east. The additional ones, from 20 on, have names of their own:
+ * Expansion_Dialog of EXPAND.CPP.
+ */
 export function Mission_Name(name: string): string {
   const [, side, number, direction, variation] = /^SC([GBJ])(\d+)([EW])([A-D])/.exec(name) ?? []
   if (side === undefined) return name
+  const file = Number(number) < 20 ? null : Load_Alloc_Data(`${name}.INI`)
+  const own = file === null ? 'x' : WWGetPrivateProfileString('Basic', 'Name', 'x', 128, Read_Profile(file, SHAPE_BUFFER_SIZE))
+  if (own !== 'x') return `${Sides[side]}: ${own}`
   return `${Sides[side]} ${Number(number)}${direction === 'W' ? ' west' : ''}${variation === 'A' ? '' : ` ${variation!.toLowerCase()}`}`
 }
 

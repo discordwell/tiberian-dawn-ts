@@ -54,7 +54,7 @@ const STATIC = 'STRUGGLE.AUD'
 const STATIC_TIME = 0x3f
 
 /**
- * Play the introduction movies, select house: sets Whom and ScenPlayer. The caller goes on with it once in every sixtieth of a second. A step yields true
+ * Select house: sets Whom and ScenPlayer. The introduction that comes first when the game is new is with the page. The caller goes on with it once in every sixtieth of a second. A step yields true
  * while the player has the pointer.
  */
 export function* Choose_Side(stage: ScreenStage): Screen {
@@ -64,12 +64,6 @@ export function* Choose_Side(stage: ScreenStage): Screen {
   BlitList.Clear()
   /* Change to the six-point font for Text_Print */
   const oldfont = Set_Font(ScoreFontPtr)
-
-  if (Special.IsFromInstall) {
-    VisiblePage.Clear()
-    yield* stage.Play_Movie('INTRO2', { preserve: true, clrscrn: false })
-    G.BreakoutAllowed = true
-  }
 
   const anim = Open_Animation(Load_Alloc_Data('CHOOSE.WSA')!, Palette)
   Set_Interpolation_Palette(Palette)

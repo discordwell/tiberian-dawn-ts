@@ -87,6 +87,33 @@ async function Load(page: Page): Promise<void> {
   await page.click('dialog:has-text("Load a game") >> button:text-is("Load")')
 }
 
+Test('the first start shows the introduction and then lets the player choose his side, and the next one shows the logo', skip, async (browser) => {
+  const page = await browser.newPage({ viewport: { width: 1300, height: 860 } })
+  // Notes which films play, by the colours that each asks for. The introduction lasts two minutes. In its place comes a film of two seconds.
+  await page.addInitScript(`Object.defineProperty(window, 'folder', { set(folder) {
+    const Film = folder.Film.bind(folder)
+    window.films = []
+    folder.Film = (name) => {
+      if (name.endsWith('.VQP')) films.push(name)
+      return Film(name.replace('INTRO2', 'NOD1PRE'))
+    }
+  } })`)
+  const Begin = async (): Promise<void> => {
+    await page.waitForFunction(`window.loop && (document.querySelector('dialog') || document.body.classList.contains('playing'))`)
+    if (await page.evaluate(Dialog('The game is ready'))) await page.click('dialog >> text=Start')
+    await page.waitForFunction('films.length > 0')
+  }
+  await page.goto(Address())
+  await Begin()
+  await page.waitForFunction('loop.IsPointing')
+  assert.deepEqual(await page.evaluate('films'), ['INTRO2.VQP'])
+  await page.reload()
+  await Begin()
+  assert.deepEqual(await page.evaluate('films'), ['LOGO.VQP'])
+  await To_Menu(page)
+  await page.close()
+})
+
 Test('behind a mission that is won come the score and the map, where the page may be closed, and then the next mission', skip, async (browser) => {
   const context = await browser.newContext({ viewport: { width: 1300, height: 860 } })
   let page = await Start(browser, 'SCG01EA', await context.newPage())

@@ -18,7 +18,7 @@ import { MoviesClass } from './movie.ts'
 import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, Load_Dialog, Remember_Unplayed, Take_In_Left } from './games.ts'
 import { LoopClass } from './loop.ts'
 import { Introduction, Is_Jurassic, List_Missions, Main_Menu, Show_Title, type GameChoice } from './menu.ts'
-import { Restate_Mission, Special_Dialog } from './options.ts'
+import { Is_Introduction_Due, Restate_Mission, Special_Dialog } from './options.ts'
 import { Ask, Make, Tell } from './panel.ts'
 import { Skirmish_Dialog } from './skirmish.ts'
 import { PageSound } from './sound.ts'
@@ -111,7 +111,7 @@ async function Main(): Promise<void> {
 
   if (DEVELOPMENT) Object.assign(window, { Engine: await import('../../engine/all.ts'), loop, folder })
 
-  await Title()
+  if (await Title()) await Campaign({ Name: null, Difficulty: 1 })
   for (;;) {
     document.body.classList.remove('in-game')
     await loop.Show(Show_Title())
@@ -120,23 +120,24 @@ async function Main(): Promise<void> {
       const change = await Change_Files(folder)
       if (change === 'none') return location.reload()
       if (change === 'new') Read_Files()
-      continue
+    } else if (choice === 'skirmish') await Skirmishes()
+    else if (choice === 'intro') {
+      document.body.classList.add('in-game')
+      await Show(Introduction(movies))
+    } else if (choice !== 'load') await Campaign(choice)
+    else if (await Load_Dialog()) {
+      document.body.classList.add('in-game')
+      Theme.Pending = THEME_NONE // In a mission another song begins here.
+      Theme.Queue_Song(THEME_AOI)
+      if (G.Waits !== 'scored') await Appear(FADE_PALETTE_MEDIUM)
+      await Play()
     }
-    if (choice === 'skirmish') {
-      await Skirmishes()
-      continue
-    }
-    document.body.classList.add('in-game')
-    if (choice === 'intro') await Show(Introduction(movies))
-    else if (choice === 'load') {
-      if (await Load_Dialog()) {
-        Theme.Pending = THEME_NONE // In a mission another song begins here.
-        Theme.Queue_Song(THEME_AOI)
-        if (G.Waits !== 'scored') await Appear(FADE_PALETTE_MEDIUM)
-        await Play()
-      }
-    } else if (await Start(choice)) await Play()
   }
+}
+
+async function Campaign(choice: GameChoice): Promise<void> {
+  document.body.classList.add('in-game')
+  if (await Start(choice)) await Play()
 }
 
 /** At the start, and again when the player adds files. The page does not start again for that, or it would lose the films that no browser keeps. */
@@ -147,8 +148,11 @@ function Read_Files(): void {
   List_Missions()
 }
 
-/** The film at the start, each time the page is opened. */
-async function Title(): Promise<void> {
+/**
+ * The film at the start, each time the page is opened. The first time it is the introduction, behind which the player chooses his side at once: then this returns
+ * true. In the original nothing ends that one. Here Escape does, and leads to the menu.
+ */
+async function Title(): Promise<boolean> {
   const { Films } = folder
   if (Films.IsWaiting || !(await sound.Is_Allowed())) {
     await Tell('The game is ready', [
@@ -157,7 +161,13 @@ async function Title(): Promise<void> {
     // Whoever closes the box with the Escape key has not clicked, and goes on to the menu.
     if (Films.IsWaiting) await Films.Ask_Browser().catch(console.warn)
   }
-  if (await sound.Is_Allowed()) await movies.Play('LOGO')
+  if (!(await sound.Is_Allowed())) return false
+  if (!movies.Has('INTRO2') || !Is_Introduction_Due(folder)) {
+    await movies.Play('LOGO')
+    return false
+  }
+  await movies.Play('INTRO2', { preserve: true, clrscrn: false })
+  return !movies.IsBrokenOut
 }
 
 /** Loads a mission. The engine draws its map and starts its song at once, but its films come first, and until then nothing changes for the player. */
@@ -219,6 +229,7 @@ async function Play(): Promise<void> {
   }
   Draw.InMainLoop = false
   Theme.Fade_Out()
+  await loop.Show(Silence()) // "Battle control terminated."
   await loop.Show(Fade_To(BlackPalette, FADE_PALETTE_SLOW))
   VisiblePage.Clear()
 }
@@ -315,6 +326,11 @@ async function With_Input<T>(what: () => Promise<T>): Promise<T> {
     Keyboard.Held.clear()
     Keyboard.Clear()
   }
+}
+
+/** The game stands still until nobody speaks any more. */
+function* Silence(): Screen {
+  while (sound.Is_Speaking()) yield
 }
 
 const Say_The_End = (text: number): Promise<void> => loop.Show(Announce(text, () => sound.Is_Speaking()))

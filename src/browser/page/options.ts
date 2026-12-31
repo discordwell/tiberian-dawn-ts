@@ -3,7 +3,7 @@
 
 import {
   EventClass_DESTRUCT, EventClass_GAMESPEED, EventClass_Int, EventClass_Type, G, GAME_NORMAL, Load_Alloc_Data, MOUSE_NORMAL, Map, Options, OptionsClass_MAX_SCROLL_SETTING, OptionsClass_MAX_SPEED_SETTING, OutList, Queue_Exit, SDLG_NONE,
-  SDLG_SURRENDER, THEME_NONE, THEME_PICK_ANOTHER, TXT_NONE, Theme, WWWritePrivateProfileInt,
+  SDLG_SURRENDER, THEME_NONE, THEME_PICK_ANOTHER, TXT_NONE, Theme, WWGetPrivateProfileString, WWWritePrivateProfileInt, WWWritePrivateProfileString,
 } from '../../engine/all.ts'
 import { Comfort, Set_Comfort } from '../comfort.ts'
 import type { PlayerFolder } from './files.ts'
@@ -67,17 +67,30 @@ function Sound_Controls(): HTMLElement[] {
 
 const SETTINGS = 'CONQUER.INI'
 
+function Read_Settings(): string {
+  const file = Load_Alloc_Data(SETTINGS)
+  return file === null ? '' : String.fromCharCode(...file)
+}
+const Write_Settings = (folder: PlayerFolder, ini: string): Promise<void> => folder.Write(SETTINGS, Uint8Array.from(ini, (letter) => letter.charCodeAt(0)))
+
+/** Whether the player has not seen the introduction yet. From then on he has: STARTUP.CPP. */
+export function Is_Introduction_Due(folder: PlayerFolder): boolean {
+  const ini = Read_Settings()
+  if (WWGetPrivateProfileString('Intro', 'PlayIntro', 'Yes', 4, ini).toUpperCase() === 'NO') return false
+  void Write_Settings(folder, WWWritePrivateProfileString('Intro', 'PlayIntro', 'No', ini))
+  return true
+}
+
 /** Writes the settings, with what the file held before. The game itself gets the new speed by an order, as in GAMEDLG.CPP. */
 function Save_Settings(folder: PlayerFolder, speed: number): Promise<void> {
-  const file = Load_Alloc_Data(SETTINGS)
   const old = Options.GameSpeed
   Options.GameSpeed = speed
-  let ini = Options.Save_Settings(file === null ? '' : String.fromCharCode(...file))
+  let ini = Options.Save_Settings(Read_Settings())
   Options.GameSpeed = old
   // The original writes these two in another unit than it reads them, so that they would be nearer to the middle at each start.
   ini = WWWritePrivateProfileInt('Options', 'Brightness', Options.Get_Brightness(), ini)
   ini = WWWritePrivateProfileInt('Options', 'Contrast', Options.Get_Contrast(), ini)
-  return folder.Write(SETTINGS, Uint8Array.from(ini, (letter) => letter.charCodeAt(0)))
+  return Write_Settings(folder, ini)
 }
 
 /**

@@ -287,6 +287,8 @@ export class MoviesClass {
   private readonly Folder: PlayerFolder
   private readonly Sound: PageSound
   private readonly Show: (screen: Screen) => Promise<void>
+  /** Escape has ended the last film. */
+  IsBrokenOut = false
 
   /** `show` lets a screen go on by a step in each sixtieth of a second, and gives it the keys. */
   constructor(folder: PlayerFolder, sound: PageSound, show: (screen: Screen) => Promise<void>) {
@@ -313,6 +315,7 @@ export class MoviesClass {
       Theme.AI() // Also behind a fade that has nothing to do. So `theme` begins with the film.
     }
     Keyboard.Clear()
+    this.IsBrokenOut = false
     if (!this.Has(name)) return
     SysMemPage.Clear()
 
@@ -326,7 +329,8 @@ export class MoviesClass {
       movie.Close()
       this.Sound.InMovie = false
     }
-    if (movie.IsBrokenOut || clrscrn) {
+    this.IsBrokenOut = movie.IsBrokenOut
+    if (this.IsBrokenOut || clrscrn) {
       VisiblePage.Clear()
       Set_Palette(BlackPalette)
     }

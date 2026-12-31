@@ -102,10 +102,13 @@ You can choose several files or folders, one after the other. The page says what
 | an installed game, or `INSTALL/SETUP.Z` on each disc | `CCLOCAL`, `UPDATE`, `UPDATEC`, `SPEECH`, `TRANSIT`, `DESEICNH`, `TEMPICNH`, `WINTICNH` `.MIX` | needed, with the others 25 MB |
 | each disc | `SCORES.MIX` | the music, 39 MB |
 | each disc | `MOVIES.MIX` | the films of its side, 450 MB |
+| The Covert Operations | `SC-000.MIX`, `SC-001.MIX` | more missions |
 
 The files stay in your browser, and nothing is sent anywhere. With `--data FOLDER` the page takes them from a folder of this machine, such as a disc or the folder with both images. `node tools/page.ts` writes the page into `dist/`, for any web server. `--files ADDRESS` lets it take the game's files from an address; for the films that server has to answer requests for a part of a file.
 
 It runs in Chrome, Firefox and Safari from 2023 or later. The tests run in Playwright's Chromium, Firefox and WebKit, the engine of Safari. Safari deletes what a page has kept, files and games, after seven days of use without a visit to it; a game that is saved to a file stays.
+
+**The first start** shows the introduction, if its film is there, and then lets you choose your side, as in 1995. Escape ends the film and leads to the menu. From then on the film with the logo comes before the menu, and the introduction has a button there.
 
 **The menu.** `New campaign` lets you choose the side, as in 1995. `Play the mission` starts any mission of either campaign, and the five with dinosaurs that the game hid. `Skirmish` is a battle against one to five houses of the computer, on the maps for several players.
 
@@ -144,7 +147,10 @@ The rules, the missions, the pictures and the order of the sounds are those of t
 - A sound beside the view comes from its side. The Windows version reckoned the side and then played it in the middle.
 - The original kept brightness and contrast in another unit than it read them, so that they changed with each start. Here they stay.
 - In a few rare cases the original crashes or never comes back, such as when an unarmed vehicle explodes while 300 soldiers are on the map. Here the game goes on. `judge/README.md` lists them.
-- There is no game over a network, by modem or cable. The missions of The Covert Operations have not been tried.
+- In 1995 nothing ended the introduction at the first start. Here Escape does.
+- While another window is in front the original was silent, and a film stood still. Here both go on, unless you choose otherwise in the options.
+- There is no game over a network, by modem or cable.
+- The missions of The Covert Operations were not at hand. Missions made in the same way (`SCG20EA.INI` and `SCG20EA.BIN` in a file `SC-000.MIX`) run: they stand in the list of missions under their own names, show their briefing as text and end with the score.
 - Some files that the game asks for are on neither disc, and here as there nothing is heard: four sounds of the dinosaurs, that of the grenade when it is thrown, and one answer of the soldiers.
 
 The options also offer what the game of 1995 had not. All of it is off until you switch it on, and none changes a rule of the game: the arrow keys scroll the map, the wheel moves the column of the sidebar under the pointer, the mouse stays in the window (for a second screen; Escape frees it and opens the options), the game pauses while another window is in use, and films lose the black lines that the original leaves between theirs.
