@@ -22,7 +22,7 @@ import {
   Adjacent_Cell, Adjacent_Coord, As_Building, As_Cell, As_Target_Cell, As_Techno, Bound, CONQUER_PATH_MAX, Cardinal_To_Fixed, Cell_Coord, Cell_X, Cell_Y,
   Coord_Cell, Coord_X, Coord_Y, DIR_E, DIR_N, DIR_NE, DIR_NW, DIR_S, DIR_SE, DIR_SW, DIR_SW_X1, DIR_SW_X2, DIR_W, Dir_Facing, FACING_COUNT, FACING_N,
   FACING_NE, FACING_NONE, Facing_Dir, Fixed_To_Cardinal, FootClass, FootClass_PATH_RETRY, G, Ground, HOUSE_NONE, Is_Target_Infantry, Is_Target_Unit,
-  Lepton_To_Cell, MAP_CELL_W, MARK_CHANGE, MARK_DOWN, MARK_UP, MISSION_ATTACK, MISSION_GUARD, MISSION_GUARD_AREA, MISSION_MOVE, MOVE_CLOAK,
+  Lepton_To_Cell, MAP_CELL_TOTAL, MAP_CELL_W, MARK_CHANGE, MARK_DOWN, MARK_UP, MISSION_ATTACK, MISSION_GUARD, MISSION_GUARD_AREA, MISSION_MOVE, MOVE_CLOAK,
   MOVE_DESTROYABLE, MOVE_MOVING_BLOCK, MOVE_NO, MOVE_OK, MOVE_TEMP, Map, OVERLAY_NONE, OVERLAY_SQUISH, Optimize_Moves, OverlayClass, OverlayTypeClass,
   PIXEL_LEPTON_W, RADIO_DOCKING, RADIO_HELLO, RADIO_OVER_OUT, RADIO_ROGER, RTTI_UNIT, SPEED_FLOAT, SPEED_HOVER, SPEED_TRACK, SPEED_WHEEL, STRUCT_REPAIR,
   Sound_Effect_Voctype_Coordinate_Int, Special, TARGET_NONE, Target_Legal, UNIT_GUNBOAT, UNIT_HARVESTER, UNIT_HOVER, UnitTypeClass,
@@ -968,9 +968,14 @@ function Scatter_Cell(cellptr: CellClass): void {
   Special.IsScatter = old
 }
 
-/** C++ `Map[Coord_Cell(coord)].Flag.Occupy.Vehicle = value`. */
+/**
+ * C++ `Map[Coord_Cell(coord)].Flag.Occupy.Vehicle = value`. Reinforcements may drive around the corner of the map, and a curve there leads through a cell above the first row.
+ * The original then writes into the memory behind the map.
+ */
 function Occupy_Vehicle(coord: number, value: boolean): void {
-  const cellptr = Map.Cell(Coord_Cell(coord))
+  const cell = Coord_Cell(coord)
+  if (cell >= MAP_CELL_TOTAL) return
+  const cellptr = Map.Cell(cell)
   if (value) cellptr.Flag |= OCCUPY_VEHICLE
   else cellptr.Flag &= ~OCCUPY_VEHICLE
 }
