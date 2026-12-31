@@ -1,4 +1,4 @@
-// The page's own dialogs. They are plain HTML, and nothing in them looks like the game.
+// The dialogs in which a browser is needed: for files, and for errors. They are plain HTML, and nothing in them looks like the game.
 
 type Content = Node | string
 
@@ -9,8 +9,8 @@ export function Make<K extends keyof HTMLElementTagNameMap>(tag: K, props: Parti
   return element
 }
 
-/** A setting with its name in front. */
-export const Labelled = (name: string, control: Node, value: Content = ''): HTMLElement => Make('label', { className: 'setting' }, Make('span', {}, name), control, value)
+/** A field with its name in front. */
+export const Labelled = (name: string, control: Node): HTMLElement => Make('label', { className: 'setting' }, Make('span', {}, name), control)
 
 export interface AnswerType<T extends string> {
   readonly Value: T
@@ -34,6 +34,7 @@ export function Ask<T extends string>(title: string, content: Content[], answers
     })
     document.body.append(dialog)
     dialog.showModal()
+    if (document.pointerLockElement !== null) document.exitPointerLock()
     // The first field would get the focus, and on a phone the keyboard with it.
     buttons[0]!.focus()
   })
@@ -50,17 +51,3 @@ document.addEventListener('fullscreenchange', () => {
 })
 
 export const Tell = (title: string, content: Content[], label = 'OK'): Promise<string> => Ask(title, content, [{ Value: 'ok', Label: label, IsEscape: true }])
-
-export function Choice(options: readonly (readonly [value: string, name: string])[], selected?: string): HTMLSelectElement {
-  return Make('select', {}, ...options.map(([value, name]) => Make('option', { value, selected: value === selected }, name)))
-}
-
-/** A slider that calls `changed` at each step. */
-export function Slider(value: number, max: number, changed: (value: number) => void = () => {}, min = 0, step = 1): HTMLInputElement {
-  // The limits come before the value, or the browser cuts it to its own.
-  const slider = Make('input', { type: 'range' })
-  Object.assign(slider, { min: String(min), max: String(max), step: String(step) })
-  slider.value = String(value)
-  slider.addEventListener('input', () => changed(slider.valueAsNumber))
-  return slider
-}

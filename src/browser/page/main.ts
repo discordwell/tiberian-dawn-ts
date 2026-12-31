@@ -1,24 +1,29 @@
 // The page on which a person plays: files, menu, game and what comes between two missions.
 
 import {
-  FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Game, Main_Game, Map, NUMFAMENAMES, Next_Mission, Next_Scenario_Name,
-  Play_Again, Queue_First_Song, Save_Game, Set_Jurassic, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
+  FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Alloc_Data, Load_Game, Main_Game, Map,
+  NUMFAMENAMES, Next_Mission, Next_Scenario_Name, Play_Again, Queue_First_Song, Save_Game, Set_Jurassic, ScenarioStatics, SoundQueue, THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_CANCEL,
+  TXT_CD_DIALOG_2, TXT_NO, TXT_OK, TXT_RESTARTING, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, TXT_TO_REPLAY, TXT_UNABLE_READ_SCENARIO, TXT_YES, Text_String, Theme, type Fame,
 } from '../../engine/all.ts'
 import { Is_Paused } from '../comfort.ts'
+import { Forget_Dialog } from '../draw/dialog.ts'
 import { Victory } from '../draw/ending.ts'
+import { Restate_Mission } from '../draw/goptions.ts'
 import { Choose_Side, type ScreenStage } from '../draw/intro.ts'
 import { Map_Selection } from '../draw/mapsel.ts'
+import { Message_Box } from '../draw/msgbox.ts'
 import { Announce, Fade_To, Multi_Score_Screen, Score_Screen, type Screen } from '../draw/score.ts'
-import { BlackPalette, Draw, GamePalette, HiddenPage, Set_Palette, VisiblePage } from '../draw/shared.ts'
+import { BlackPalette, Draw, GamePalette, HiddenPage, Set_Palette, VisiblePage, sprintf } from '../draw/shared.ts'
 import { Attach_Input } from '../input.ts'
 import { ColorCycle } from '../remap-palette.ts'
 import { Change_Files, Choose_Files } from './choose.ts'
+import { ControlsClass, Is_Of_Controls } from './controls.ts'
 import { PlayerFolder } from './files.ts'
 import { MoviesClass } from './movie.ts'
-import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, Load_Dialog, Mission_Name, Remember_Unplayed, Take_In_Left } from './games.ts'
+import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, Remember_Unplayed, Take_In_Left } from './games.ts'
 import { LoopClass } from './loop.ts'
-import { Introduction, Is_Jurassic, List_Missions, Main_Menu, Show_Title, type GameChoice } from './menu.ts'
-import { Is_Introduction_Due, Restate_Mission, Special_Dialog } from './options.ts'
+import { Introduction, Is_Jurassic, List_Missions, Select_Game, Show_Title, type GameChoice } from './menu.ts'
+import { Is_Introduction_Due, Special_Dialog } from './options.ts'
 import { Ask, Make, Tell } from './panel.ts'
 import { Skirmish_Dialog } from './skirmish.ts'
 import { PageSound } from './sound.ts'
@@ -33,16 +38,21 @@ declare const DEVELOPMENT: boolean
 const canvas = document.querySelector('canvas')!
 const folder = new PlayerFolder()
 const cycle = new ColorCycle()
+const controls = new ControlsClass()
 const loop = new LoopClass(() => {
   sound.Call_Back()
+  controls.Update(loop.IsPointing && !loop.IsRunning)
   if (!loop.IsRunning) return
   if (!loop.IsFlashing) cycle.Cycle(GamePalette, loop.TickCount)
   if (loop.TickCount % (2 * TIMER_MINUTE) === 0) Keep_In_Play()
 })
 const sound = new PageSound(() => loop.TickCount)
 const Play_Sample = (name: string, volume: number): void => sound.Play(name, volume)
-/** Shows a screen to its end. The player has the keys and the mouse. */
-const Show = (screen: Screen): Promise<void> => With_Input(() => loop.Show(screen))
+/** Shows a screen or a dialog to its end. The player has the keys and the mouse. */
+const Show = <T>(screen: Screen<T>): Promise<T> => With_Input(() => loop.Show(screen)).finally(() => {
+  Forget_Dialog()
+  controls.Update(false)
+})
 const movies = new MoviesClass(folder, sound, Show)
 
 /** What the screens between two missions get from the page. */
@@ -74,7 +84,7 @@ async function Main(): Promise<void> {
   void Keep_For_Good()
   document.querySelector('#loading')!.remove()
 
-  const view = new ViewClass(canvas)
+  const view = new ViewClass(canvas, controls.Element)
   const Picture = (now: number): void => {
     if (loop.IsPaused !== Is_Paused()) {
       loop.IsPaused = !loop.IsPaused
@@ -95,9 +105,9 @@ async function Main(): Promise<void> {
     if (document.hidden && !failed) void Keep_By_Itself(true)
   })
   addEventListener('pagehide', () => void (failed || Keep_By_Itself(true))) // One that was hidden closes. Others may have thrown away what it saved then.
-  // Held down, as browsers ask for to leave the full screen, Escape would open and close the options all the time. So would the space key.
+  // Held down, as browsers ask for to leave the full screen, Escape would open and close the options all the time.
   addEventListener('keydown', (event) => {
-    if (!event.repeat || (event.key !== 'Escape' && !(event.key === ' ' && event.target instanceof HTMLButtonElement))) return
+    if (!event.repeat || event.key !== 'Escape') return
     event.preventDefault()
     event.stopImmediatePropagation()
   }, { capture: true })
@@ -111,27 +121,30 @@ async function Main(): Promise<void> {
 
   if (DEVELOPMENT) Object.assign(window, { Engine: await import('../../engine/all.ts'), loop, folder })
 
+  document.body.classList.add('in-game')
   if (await Title()) await Campaign({ Name: null, Difficulty: 1 })
   for (;;) {
     document.body.classList.remove('in-game')
     await loop.Show(Show_Title())
-    const choice = await Main_Menu(movies)
+    const choice = await Show(Select_Game(movies))
     if (choice === 'files') {
       const change = await Change_Files(folder)
       if (change === 'none') return location.reload()
       if (change === 'new') Read_Files()
-    } else if (choice === 'skirmish') await Skirmishes()
-    else if (choice === 'intro') {
-      document.body.classList.add('in-game')
-      await Show(Introduction(movies))
-    } else if (choice !== 'load') await Campaign(choice)
-    else if (await Load_Dialog()) {
-      document.body.classList.add('in-game')
+      continue
+    }
+    if (choice === 'skirmish') {
+      await Skirmishes()
+      continue
+    }
+    document.body.classList.add('in-game')
+    if (choice === 'intro') await Show(Introduction(movies))
+    else if (choice === 'loaded') {
       Theme.Pending = THEME_NONE // In a mission another song begins here.
       Theme.Queue_Song(THEME_AOI)
       if (G.Waits !== 'scored') await Appear(FADE_PALETTE_MEDIUM)
       await Play()
-    }
+    } else await Campaign(choice)
   }
 }
 
@@ -155,9 +168,11 @@ function Read_Files(): void {
 async function Title(): Promise<boolean> {
   const { Films } = folder
   if (Films.IsWaiting || !(await sound.Is_Allowed())) {
-    await Tell('The game is ready', [
-      Films.IsWaiting ? 'The films are on your disk, and your browser asks you whether this page may read them again.' : 'It begins with a film and music, and browsers let no page make a sound before the first click.',
-    ], 'Start')
+    const text = Films.IsWaiting
+      ? 'The films are on your disk, and your browser asks you whether this page may read them again.'
+      : 'The game begins with a film and music, and browsers let no page make a sound before the first click.'
+    GamePalette.set(Load_Alloc_Data('TEMPERAT.PAL')!)
+    await Show(In_The_Dark(Message_Box(text, ['Start'], 'Command & Conquer')))
     // Whoever closes the box with the Escape key has not clicked, and goes on to the menu.
     if (Films.IsWaiting) await Films.Ask_Browser().catch(console.warn)
   }
@@ -168,6 +183,18 @@ async function Title(): Promise<boolean> {
   }
   await movies.Play('INTRO2', { preserve: true, clrscrn: false })
   return !movies.IsBrokenOut
+}
+
+/** A box where nothing else is to be seen, in the colours of a mission. */
+function* In_The_Dark<T>(box: Screen<T>): Screen<T> {
+  const { InMainLoop } = Draw
+  Draw.InMainLoop = true
+  VisiblePage.Clear()
+  Set_Palette(GamePalette)
+  const answer = yield* box
+  VisiblePage.Clear()
+  Draw.InMainLoop = InMainLoop
+  return answer
 }
 
 /** Loads a mission. The engine draws its map and starts its song at once, but its films come first, and until then nothing changes for the player. */
@@ -184,14 +211,14 @@ function Load<T>(mission: () => T): T {
 
 /** One after the other, until the player goes back to the menu. Behind a game on the network the original goes to the dialog of the next one too. */
 async function Skirmishes(): Promise<void> {
-  while (await Skirmish_Dialog()) {
+  while (await Show(Skirmish_Dialog())) {
     document.body.classList.add('in-game')
     G.CustomSeed = New_Seed()
     Theme.Fade_Out()
     if (Load(() => Main_Game(null, 1))) {
       await Begin(FADE_PALETTE_MEDIUM, false)
       await Play()
-    } else await Tell('This map does not load', [])
+    } else await Show(In_The_Dark(Message_Box(TXT_UNABLE_READ_SCENARIO)))
     document.body.classList.remove('in-game')
     Theme.Queue_Song(THEME_MAP1)
     await loop.Show(Show_Title())
@@ -216,17 +243,20 @@ async function Start({ Name, Difficulty }: GameChoice): Promise<boolean> {
     await Begin(FADE_PALETTE_MEDIUM, false, Name === 'SCG01EA' ? [G.BriefMovie] : [])
     return true
   }
-  await Tell('This mission does not load', [])
+  await Show(In_The_Dark(Message_Box(TXT_UNABLE_READ_SCENARIO)))
   return false
 }
 
 /** The loop of Main_Game, from one dialog to the next until the player leaves. */
 async function Play(): Promise<void> {
-  while (G.GameActive) {
-    Draw.InMainLoop = true
-    Set_Palette(GamePalette) // A game that was loaded may have others.
-    await Play_On().catch(Stopped_By)
-  }
+  // From one dialog to the next the player keeps the mouse.
+  await With_Input(async () => {
+    while (G.GameActive) {
+      Draw.InMainLoop = true
+      Set_Palette(GamePalette) // A game that was loaded may have others.
+      await Play_On().catch(Stopped_By)
+    }
+  })
   Draw.InMainLoop = false
   Theme.Fade_Out()
   await loop.Show(Silence()) // "Battle control terminated."
@@ -240,8 +270,9 @@ async function Play_On(): Promise<void> {
   switch (G.Waits || (await With_Input(() => loop.Run()))) {
     case 'dialog':
       setTimeout(() => void Keep_By_Itself(), 50) // The dialog is there by then, and the game stands still.
-      return Special_Dialog(folder, movies)
+      return Show(Special_Dialog(folder, movies))
     case 'restarted':
+      await Show(Message_Box(TXT_RESTARTING, []))
       return Begin(FADE_PALETTE_MEDIUM, true)
     case 'won':
       return Won()
@@ -280,8 +311,8 @@ function Report(error: unknown): HTMLElement {
 }
 
 /**
- * A mission is loaded, and has asked for its films. They come after those in `before`. Then its map appears, and the briefing as text for whoever has no film
- * of it, unless a mission of the campaign is played `again`.
+ * A mission is loaded, and has asked for its films. They come after those in `before`. Behind them stands the briefing as text for whoever has no film of it, unless
+ * a mission of the campaign is played `again`, and then the map appears.
  */
 async function Begin(time: number, again: boolean, before: readonly string[] = []): Promise<void> {
   Keep_From_Now_On()
@@ -295,12 +326,12 @@ async function Begin(time: number, again: boolean, before: readonly string[] = [
     G.PreserveVQAScreen = 0
     await movies.Play(name, { preserve, theme: is_song && name === G.ActionMovie ? G.TransitTheme : THEME_NONE })
   }
+  const is_asked = ScenarioStatics.Message !== null // An additional mission shows its briefing each time.
+  ScenarioStatics.Message = null
+  if ((is_asked || !again) && G.GameToPlay === GAME_NORMAL && !movies.Has(G.BriefMovie)) await Show(In_The_Dark(Restate_Mission(false)))
   if (!is_song) Queue_First_Song()
 
   await Appear(time)
-  const is_asked = ScenarioStatics.Message !== null // An additional mission shows its briefing each time.
-  ScenarioStatics.Message = null
-  if ((is_asked || !again) && G.GameToPlay === GAME_NORMAL && !movies.Has(G.BriefMovie)) await Restate_Mission(false)
 }
 
 /** The map comes out of the dark. */
@@ -316,7 +347,8 @@ async function Appear(time: number): Promise<void> {
 /** The keys and the mouse belong to the game while it runs, and not to the page. */
 async function With_Input<T>(what: () => Promise<T>): Promise<T> {
   Keyboard.Clear()
-  const Detach = Attach_Input(canvas, Keyboard)
+  if (document.body.classList.contains('playing')) return what()
+  const Detach = Attach_Input(canvas, Keyboard, Is_Of_Controls)
   document.body.classList.add('playing')
   try {
     return await what()
@@ -361,10 +393,8 @@ async function Go_On(): Promise<void> {
 async function Is_Disc_There(mission: string): Promise<boolean> {
   while (!Is_Available(`${mission}.INI`)) {
     void Keep_By_Itself()
-    const answer = await Ask('The next mission is on the other disc', [
-      `This page has no files of ${Mission_Name(mission)}. Add the disc of its side, or the GENERAL.MIX of that disc, and the game goes on. If you leave, it is saved by itself: load it later, and it goes on from the map.`,
-    ], [{ Value: 'files', Label: 'Files' }, { Value: 'leave', Label: 'Leave' }])
-    if (answer === 'leave') return false
+    const disc = mission.startsWith('SCG') ? 0 : 1
+    if ((await Show(In_The_Dark(Message_Box(sprintf(Text_String(TXT_CD_DIALOG_2), disc + 1, ['GDI', 'NOD'][disc]!), [TXT_OK, TXT_CANCEL])))) === 1) return false
     const change = await Change_Files(folder)
     if (change === 'none') location.reload()
     if (change !== 'new') continue
@@ -388,8 +418,8 @@ function Read_Fame(): Fame[] {
 async function Lost(): Promise<void> {
   await Say_The_End(TXT_SCENARIO_LOST)
   await movies.Play(G.LoseMovie)
-  const again = await Ask('Play this mission again?', [], [{ Value: 'yes', Label: 'Yes' }, { Value: 'no', Label: 'No' }])
-  Load(() => Play_Again(again === 'yes'))
+  const answer = await Show(In_The_Dark(Message_Box(TXT_TO_REPLAY, [TXT_YES, TXT_NO])))
+  Load(() => Play_Again(answer === 0))
   if (G.GameActive) await Begin(FADE_PALETTE_FAST, true)
 }
 

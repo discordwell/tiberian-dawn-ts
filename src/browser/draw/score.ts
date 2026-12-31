@@ -84,8 +84,11 @@ const ScoreRemapFBall = Remap_Table(
   [0x10, 0xB0, 0xE5, 0x82, 0xE4, 0xE3, 0xE2, 0xB1, 0xD0, 0xE1, 0xE0, 0xD1, 0xD2, 0xD3, 0xD4, 0xDF, 0xD5], [0x2A, 0xE6, 0xE7, 0xA0, 0xE8],
 )
 
-/** What the player sees between two missions. The caller goes on with it once in every sixtieth of a second. It yields true while the player has the pointer. */
-export type Screen = Generator<boolean | void, void>
+/**
+ * What the player sees between two missions, and a dialog. The caller goes on with it once in every sixtieth of a second. It yields true while the player has the
+ * pointer, and may end with an answer.
+ */
+export type Screen<T = void> = Generator<boolean | void, T>
 
 /** Plays a sound of the game's files once, at a volume from 0 to 255. A sound that is in none of them, as SFX4.AUD, is no error. */
 export type PlaySample = (name: string, volume: number) => void

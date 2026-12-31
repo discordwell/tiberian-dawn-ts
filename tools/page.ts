@@ -6,6 +6,7 @@
 //     --data FOLDER                       with --serve: hands them out of a folder of this machine, which may be a disc or hold the images of both
 
 import { build, type BuildOptions } from 'esbuild'
+import { execFileSync } from 'node:child_process'
 import { cpSync, createReadStream, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { join, sep } from 'node:path'
@@ -20,8 +21,17 @@ const NOTICE = `/* The engine of Command & Conquer (1995), Copyright 2025 Electr
 
 const Settings = (files: string, development: boolean): BuildOptions => ({
   entryPoints: [join(Page, 'main.ts')], bundle: true, format: 'esm', target: 'es2022', legalComments: 'none', banner: { js: NOTICE },
-  define: { FILES_ADDRESS: JSON.stringify(files), DEVELOPMENT: String(development) },
+  define: { FILES_ADDRESS: JSON.stringify(files), DEVELOPMENT: String(development), VERSION: JSON.stringify(Version()) },
 })
+
+/** The commit, with a plus when something was changed since. The menu shows it where the original has its number. */
+function Version(): string {
+  try {
+    return execFileSync('git', ['describe', '--always', '--exclude=*', '--dirty=+'], { cwd: Root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return '?' // Somebody has it without its history.
+  }
+}
 
 /** The whole file, or the part of it that the request asks for. */
 function Send_File(file: string, request: IncomingMessage, response: ServerResponse): void {

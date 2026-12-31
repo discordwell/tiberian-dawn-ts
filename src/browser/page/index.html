@@ -12,25 +12,23 @@
   footer { position: fixed; inset: auto 0 0; padding: 4px 12px; font-size: 12px; color: #999 }
   footer a { color: inherit }
   .playing main { cursor: none }
-  .in-game footer, .playing footer { display: none }
+  .in-game footer { display: none }
+  #controls { pointer-events: none }
+  #controls * { position: absolute; margin: 0; padding: 0; border: 0; box-sizing: border-box; overflow: hidden; background: none; color: transparent; font-size: 16px; appearance: none }
+  #controls input::-webkit-slider-thumb { appearance: none }
+  #controls :focus-visible { outline: 2px solid #5f5 }
+  #controls :is(option, input[type=text]) { opacity: 0 }
+  @media (pointer: coarse) { #controls input[type=text] { pointer-events: auto } }
   .playing.paused main::after { content: 'Paused. Click to go on.'; position: absolute; inset: 0; display: grid; place-content: center; background: #0009; font-size: 1.5rem }
   dialog { min-width: 20rem; max-width: min(40rem, 90vw); border: 1px solid #555; border-radius: 6px; background: #1c1c1c; color: inherit }
   dialog::backdrop { background: #0008 }
-  body:not(.in-game) dialog::backdrop { background: none }
   h2 { margin: 0 0 1rem; font-size: 1.2rem }
   form { white-space: pre-line }
-  .setting { display: grid; grid-template-columns: 9rem 1fr auto; gap: 0 1rem; align-items: center; margin: .5rem 0 }
-  .setting select, .setting input:not([type=checkbox]) { width: 100%; box-sizing: border-box }
-  .setting input[type=checkbox] { justify-self: start }
-  .setting output { min-width: 3.5rem; text-align: right; font-variant-numeric: tabular-nums }
-  fieldset { margin: 1rem 0 0; padding: .2rem .8rem .6rem; border: 1px solid #444; border-radius: 6px }
-  .switch { display: flex; gap: .6rem; align-items: baseline; margin-top: .4rem }
-  .switch small { display: block; color: #999 }
+  .setting { display: grid; grid-template-columns: 9rem 1fr; gap: 0 1rem; align-items: center; margin: .5rem 0 }
   details { margin-top: 1rem; font-size: 12px; color: #999; overflow-wrap: anywhere }
   .buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem }
-  button, input, select { font: inherit }
+  button, input { font: inherit }
   button { padding: .3rem 1rem }
-  td, th { padding: .1rem 1.5rem .1rem 0; text-align: left }
 </style>
 <script>
   // The program did not come, or the browser is too old to read it.

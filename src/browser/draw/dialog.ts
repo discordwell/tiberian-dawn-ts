@@ -16,20 +16,71 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: the controls that only the dialogs of the game have, from GAUGE.CPP, SLIDER.CPP, LIST.CPP and EDIT.CPP, and the
-// heading of a dialog, from GOPTIONS.CPP. Nothing in the engine uses them, so they stand here whole: what they do and how they look. Boxes and texts, from
+// Translated to TypeScript and changed: the controls that only the dialogs of the game have, from GAUGE.CPP, SLIDER.CPP, LIST.CPP, EDIT.CPP and CHECKBOX.CPP, and
+// the heading of a dialog, from GOPTIONS.CPP. Nothing in the engine uses them, so they stand here whole: what they do and how they look. Boxes and texts, from
 // DIALOG.CPP, are in shared.ts, and the buttons with a text in gadget.ts.
+//
+// The original waits inside of its dialogs. Here each dialog is a generator, as the screens in score.ts are: it yields where the original calls Call_Back, once in
+// each sixtieth of a second, and is over when the dialog is closed.
 
 import {
-  BLUE, BOXSTYLE_GREEN_BOX, BOXSTYLE_GREEN_DOWN, BOXSTYLE_GREEN_RAISED, Bound, CC_GREEN, CC_GREEN_SHADOW, Cardinal_To_Fixed, ControlClass, Fixed_To_Cardinal, GadgetClass,
+  BLACK, BLUE, BOXSTYLE_GREEN_BOX, BOXSTYLE_GREEN_DOWN, BOXSTYLE_GREEN_RAISED, Bound, CC_GREEN, CC_GREEN_SHADOW, Cardinal_To_Fixed, ControlClass, DKGREY, Fixed_To_Cardinal, GadgetClass,
   GadgetClass_KEYBOARD, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, Get_Mouse_X, Get_Mouse_Y, KA_BACKSPACE, KA_RETURN, KN_BACKSPACE, KN_DOWN, KN_ESC,
   KN_NONE, KN_RETURN, KN_UP, Keyboard, OPTION_CONTROLS, OPTION_DELETE, OPTION_DIALOG, OPTION_SOUND, OPTION_VISUAL, ShapeButtonClass, TBLACK, TPF_6PT_GRAD, TPF_BRIGHT_COLOR,
   TPF_CENTER, TPF_MEDIUM_COLOR, TPF_NOSHADOW, TPF_USE_GRAD_PAL, TXT_DELETE_MISSION, TXT_GAME_CONTROLS, TXT_LOAD_MISSION, TXT_NONE, TXT_OPTIONS, TXT_SAVE_MISSION,
-  TXT_SOUND_CONTROLS, TXT_VISUAL_CONTROLS, Text_String, WHITE, WINDOW_MAIN, type LinkClass, type Ref,
+  TXT_SOUND_CONTROLS, TXT_VISUAL_CONTROLS, Text_String, ToggleClass, WHITE, WINDOW_MAIN, type LinkClass, type Ref, type TextButtonClass,
 } from '../../engine/all.ts'
 import {
-  CC_Draw_Shape, Char_Pixel_Width, Conquer_Clip_Text_Print, Draw_Box, Fancy_Text_Print, Font, GradFont6Ptr, LogicPage, Retrieve, SHAPE_CENTER, String_Pixel_Width,
+  CC_Draw_Shape, Char_Pixel_Width, Conquer_Clip_Text_Print, Draw, Draw_Box, Fancy_Text_Print, Font, GradFont6Ptr, Hires_Retrieve, LogicPage, Retrieve, SHAPE_CENTER, String_Pixel_Width,
 } from './shared.ts'
+
+/** How the dialogs print their texts. */
+export const PLAIN = TPF_6PT_GRAD | TPF_NOSHADOW
+export const GRAD = PLAIN | TPF_USE_GRAD_PAL
+
+const texts = new WeakMap<GadgetClass, string>()
+/** Gives a control that shows no text of its own a name, for whoever does not see what stands beside it. */
+export function Named<T extends GadgetClass>(gadget: T, text: number | string): T {
+  texts.set(gadget, typeof text === 'number' ? Text_String(text) : text)
+  return gadget
+}
+export const Name_Of = (gadget: GadgetClass): string => texts.get(gadget) ?? ''
+
+/** What the dialog that is open says: its heading, and the text in it. */
+export const Said = { Caption: '', Text: '' }
+
+/** No dialog is open any more. */
+export function Forget_Dialog(): void {
+  GadgetClass.LastList = null
+  Said.Caption = Said.Text = ''
+}
+
+/**
+ * The buttons of a dialog through which the arrow keys go. The one that they have reached is bright, and the return key presses it. A place without a button is that
+ * of a slider.
+ */
+export class ButtonsClass {
+  readonly List: readonly (TextButtonClass | null)[]
+  Current: number
+
+  constructor(list: readonly (TextButtonClass | null)[], current: number) {
+    this.List = list
+    this.Current = current
+    list[current]?.Turn_On()
+  }
+
+  Go_To(index: number): void {
+    this.List[this.Current]?.Turn_Off()
+    this.Current = index
+    this.List[index]?.Turn_On()
+  }
+
+  /** One further, or one back. Behind the last one comes the first. */
+  Step(by: 1 | -1): void {
+    const { length } = this.List
+    this.Go_To((this.Current + by + length) % length)
+  }
+}
 
 /** A value that the mouse sets by the thumb. The original also has gauges without a thumb and with colors, for its editor of maps. */
 export abstract class GaugeClass extends ControlClass {
@@ -244,6 +295,10 @@ export class SliderClass extends GaugeClass {
     }
   }
 }
+
+/** The arrows at the ends of the slider of a list. The menu has its own. */
+export const List_Arrows = (): readonly [up: Uint8Array | null, down: Uint8Array | null] =>
+  Draw.InMainLoop ? [Hires_Retrieve('BTN-UP.SHP'), Hires_Retrieve('BTN-DN.SHP')] : [Hires_Retrieve('BTN-UP2.SHP'), Hires_Retrieve('BTN-DN2.SHP')]
 
 /** Lines of text, one of which is selected. If they are more than the box can show, it gets a slider with a button at each end. */
 export class ListClass extends ControlClass {
@@ -725,6 +780,25 @@ export class EditClass extends ControlClass {
   }
 }
 
+/** A box to tick. The original makes it 7 pixels wide and prints the text for it beside it. */
+export class CheckBoxClass extends ToggleClass {
+  constructor(id: number, x: number, y: number, w = 7, h = 7) {
+    super(id, x, y, w, h)
+  }
+
+  override Draw_Me(forced = false): boolean {
+    if (!super.Draw_Me(forced)) return false
+    const { X, Y, Width, Height } = this
+    Draw_Box(X, Y, Width, Height, BOXSTYLE_GREEN_DOWN, false)
+    LogicPage.Fill_Rect(X + 1, Y + 1, X + Width - 2, Y + Height - 2, DKGREY)
+    if (this.IsOn) {
+      LogicPage.Draw_Line(X + 1, Y + 1, X + Width - 2, Y + Height - 2, BLACK)
+      LogicPage.Draw_Line(X + Width - 2, Y + 1, X + 1, Y + Height - 2, BLACK)
+    }
+    return true
+  }
+}
+
 /** The ornaments in the upper corners of a dialog. Those of the network dialogs are left out. */
 const Filigree: Readonly<Record<number, number>> = {
   [TXT_GAME_CONTROLS]: OPTION_CONTROLS,
@@ -736,9 +810,11 @@ const Filigree: Readonly<Record<number, number>> = {
   [TXT_SOUND_CONTROLS]: OPTION_SOUND,
 }
 
-/** Draws the heading of a dialog with a line under it, and the ornaments beside it. */
-export function Draw_Caption(text: number, x: number, y: number, w: number): void {
-  const option = Filigree[text] ?? OPTION_DIALOG
+/** Draws the heading of a dialog with a line under it, and the ornaments beside it. The headings that the original has not are strings. */
+export function Draw_Caption(text: number | string, x: number, y: number, w: number): void {
+  const option = (typeof text === 'number' && Filigree[text]) || OPTION_DIALOG
+  Said.Caption = text === TXT_NONE ? '' : typeof text === 'number' ? Text_String(text) : text
+  Said.Text = ''
   const options = Retrieve('OPTIONS.SHP')
   CC_Draw_Shape(options, option, x + 12, y + 11, WINDOW_MAIN, SHAPE_CENTER)
   CC_Draw_Shape(options, option + 1, x + w - 14, y + 11, WINDOW_MAIN, SHAPE_CENTER)
@@ -747,7 +823,7 @@ export function Draw_Caption(text: number, x: number, y: number, w: number): voi
     const middle = Math.trunc(w / 2) + x
     Fancy_Text_Print(text, middle, 10 + y, CC_GREEN, TBLACK, TPF_CENTER | TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_NOSHADOW)
 
-    const half = Math.trunc(String_Pixel_Width(Text_String(text)) / 2)
+    const half = Math.trunc(String_Pixel_Width(Said.Caption) / 2)
     const line = y + Font.FontHeight + Font.FontYSpacing + 10
     LogicPage.Draw_Line(middle - half, line, middle + half, line, CC_GREEN)
   }

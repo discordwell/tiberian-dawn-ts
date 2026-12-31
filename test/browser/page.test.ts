@@ -25,8 +25,31 @@ after(() => void server?.close())
 
 const Address = (own = server): string => `http://localhost:${(own.address() as AddressInfo).port}/`
 
-const Dialog = (text: string): string => `document.querySelector('dialog')?.textContent.includes('${text}')`
-const MENU = 'New campaign'
+/** Whether this stands in the dialog that is open: one of the page, or one of the game, whose words and controls lie unseen over the canvas. */
+const Dialog = (text: string): string => `(document.querySelector('dialog') ?? document.querySelector('#controls'))?.textContent.includes(${JSON.stringify(text)})`
+const MENU = 'Start New Game'
+
+/** Clicks on a button where it is seen. With the time of the page standing still, the game shows it and takes the click all the same. */
+async function Click(page: Page, name: string): Promise<void> {
+  const Go_On = (): Promise<unknown> => page.evaluate('for (let i = 0; i < 3; i++) loop.Step()')
+  await Go_On()
+  const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await Go_On()
+}
+
+/** Chooses a line of a list. */
+async function Choose(page: Page, list: string, line: string): Promise<void> {
+  await page.getByRole('listbox', { name: list }).selectOption({ label: line })
+  await page.evaluate('loop.Step()')
+}
+
+/** Goes to the mission in the list of all of them, but does not start it. */
+async function Choose_Mission(page: Page, mission: string): Promise<void> {
+  await Click(page, 'Choose a Mission')
+  await page.waitForFunction(Dialog('Hard'))
+  await Choose(page, 'Choose a Mission', mission)
+}
 
 /** Lets the time of the page go by, until `done` is true. Whoever waits for it gets a turn now and then. */
 async function Pass(page: Page, done: string): Promise<void> {
@@ -40,6 +63,9 @@ async function Pass(page: Page, done: string): Promise<void> {
   assert.ok(reached, `never came: ${done}`)
 }
 
+/** Until a dialog is there, or a film. */
+const Something = `window.loop && document.body.classList.contains('playing')`
+
 /** Ends the film with the logo, and whatever else comes before the menu. */
 async function To_Menu(page: Page): Promise<void> {
   while (!(await page.evaluate(Dialog(MENU)))) {
@@ -52,8 +78,7 @@ async function To_Menu(page: Page): Promise<void> {
 async function Open(page: Page): Promise<void> {
   page.on('pageerror', (error) => assert.fail(error))
   await page.goto(Address())
-  await page.waitForFunction(`window.loop && (document.querySelector('dialog') || document.body.classList.contains('playing'))`)
-  if (await page.evaluate(Dialog('The game is ready'))) await page.click('dialog >> text=Start')
+  await page.waitForFunction(Something)
   await To_Menu(page)
 }
 
@@ -61,13 +86,19 @@ async function Open(page: Page): Promise<void> {
 async function Start(browser: Browser, mission: string, page?: Page): Promise<Page> {
   page ??= await browser.newPage({ viewport: { width: 1300, height: 860 } })
   await Open(page)
-  await page.selectOption('#mission', mission)
+  await Choose_Mission(page, mission)
   await page.evaluate('Math.random = () => 0; window.film = folder.Film; folder.Film = () => null; loop.Advance = () => true')
-  await page.click('text=Play the mission')
-  await Pass(page, Dialog('Briefing'))
-  await page.click('dialog >> text=OK')
-  await page.waitForSelector('.playing')
+  await Click(page, 'OK')
+  await Pass(page, Dialog('Mission Objective'))
+  await Click(page, 'OK')
+  await Pass(page, 'loop.IsRunning')
   return page
+}
+
+/** Opens the options in a mission. */
+async function Options(page: Page): Promise<void> {
+  await page.keyboard.press('Escape')
+  await Pass(page, Dialog('Game Controls'))
 }
 
 /** Wins, and writes a name behind the score. */
@@ -101,11 +132,11 @@ async function Close(page: Page): Promise<void> {
 /** Loads the only game that is there. It has saved itself. Its time goes by only in Pass. */
 async function Load(page: Page): Promise<void> {
   await Open(page)
-  await page.click('button:text-is("Load")')
-  assert.match((await page.textContent('dialog:has-text("Load a game") option'))!, /GDI 1.*saved by itself/)
-  assert.equal(await page.locator('dialog:has-text("Load a game") option').count(), 1)
+  await Click(page, 'Load Mission')
+  await page.waitForFunction(Dialog('[AUTOSAVE] GDI 1'))
+  assert.equal(await page.getByRole('listbox').locator('option').count(), 1)
   await page.evaluate('loop.Advance = () => true')
-  await page.click('dialog:has-text("Load a game") >> button:text-is("Load")')
+  await Click(page, 'Load')
 }
 
 Test('the first start shows the introduction and then lets the player choose his side, and the next one shows the logo', skip, async (browser) => {
@@ -120,8 +151,9 @@ Test('the first start shows the introduction and then lets the player choose his
     }
   } })`)
   const Begin = async (): Promise<void> => {
-    await page.waitForFunction(`window.loop && (document.querySelector('dialog') || document.body.classList.contains('playing'))`)
-    if (await page.evaluate(Dialog('The game is ready'))) await page.click('dialog >> text=Start')
+    await page.waitForFunction(Something)
+    await page.waitForFunction(`films.length > 0 || ${Dialog('before the first click')}`)
+    if (await page.evaluate('films.length === 0')) await Click(page, 'Start')
     await page.waitForFunction('films.length > 0')
   }
   await page.goto(Address())
@@ -137,7 +169,7 @@ Test('the first start shows the introduction and then lets the player choose his
 
 Test('behind a mission that is won come the score and the map, where the page may be closed, and then the next mission', skip, async (browser) => {
   const context = await browser.newContext({ viewport: { width: 1300, height: 860 } })
-  let page = await Start(browser, 'SCG01EA', await context.newPage())
+  let page = await Start(browser, 'GDI 1', await context.newPage())
   await Pass(page, 'Engine.Frame > 100')
   await Win(page)
   await To_Estonia(page, 'localStorage["tiberian-dawn-ts fame"]')
@@ -152,19 +184,18 @@ Test('behind a mission that is won come the score and the map, where the page ma
   page = await context.newPage()
   await Load(page)
   await page.evaluate('folder.Film = () => null')
-  await Pass(page, 'loop.IsPointing')
-  assert.equal(await page.evaluate('Engine.G.Waits'), 'scored')
-  await To_Estonia(page, Dialog('Briefing'))
+  await Pass(page, 'Engine.G.Waits === "scored" && loop.IsPointing')
+  await To_Estonia(page, Dialog('Mission Objective'))
   assert.equal(await page.evaluate('Engine.G.ScenarioName'), 'SCG02EA')
   assert.deepEqual(await Names(), names)
   await context.close()
 })
 
 Test('a mission that is lost starts again', skip, async (browser) => {
-  const page = await Start(browser, 'SCB01EA')
+  const page = await Start(browser, 'Nod 1')
   await page.evaluate('Engine.G.PlayerLoses = true')
-  await Pass(page, Dialog('again'))
-  await page.click('dialog >> text=Yes')
+  await Pass(page, Dialog('replay this mission'))
+  await Click(page, 'Yes')
   await Pass(page, 'loop.IsRunning && Engine.Frame > 20')
   assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.Waits]'), ['SCB01EA', ''])
   await page.close()
@@ -173,25 +204,25 @@ Test('a mission that is lost starts again', skip, async (browser) => {
 Test('before the dinosaurs the player chooses the side, and the scientists are those of that side', skip, async (browser) => {
   const page = await browser.newPage({ viewport: { width: 1300, height: 860 } })
   await Open(page)
-  await page.selectOption('#mission', 'SCJ01EA')
+  await Choose_Mission(page, 'Dinosaurs 1')
   await page.evaluate('folder.Film = () => null; loop.Advance = () => true')
-  await page.click('text=Play the mission')
-  await Pass(page, 'loop.IsPointing')
+  await Click(page, 'OK')
+  await Pass(page, `loop.IsPointing && !${Dialog('Choose a Mission')}`)
   const box = (await page.locator('canvas').boundingBox())!
   await page.mouse.click(box.x + box.width * 0.7, box.y + box.height / 2)
-  await Pass(page, Dialog('Briefing'))
+  await Pass(page, Dialog('Mission Objective'))
   assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.PlayerPtr.ActLike === Engine.HOUSE_BAD]'), ['SCJ01EA', true])
   await page.close()
 })
 
 Test('a mission that begins anew shows its film again', skip, async (browser) => {
-  const page = await Start(browser, 'SCG01EA')
+  const page = await Start(browser, 'GDI 1')
   await page.evaluate('folder.Film = film')
-  await page.keyboard.press('Escape')
-  await Pass(page, Dialog('Options'))
-  await page.click('dialog >> text=Restart')
-  await page.click('dialog:has-text("Start this mission again?") >> button:text-is("Restart")')
-  await Pass(page, '!loop.IsRunning && loop.TickCount > (window.since ??= loop.TickCount) + 60') // The map would be there after 30.
+  await Options(page)
+  await Click(page, 'Abort Mission')
+  await Click(page, 'Restart')
+  await Pass(page, Dialog('Mission is restarting'))
+  await Pass(page, '!loop.IsRunning && loop.TickCount > (window.since ??= loop.TickCount) + 120') // The map would be there after 90.
   await page.keyboard.press('Escape')
   await Pass(page, 'loop.IsRunning')
   await page.close()
@@ -200,37 +231,31 @@ Test('a mission that begins anew shows its film again', skip, async (browser) =>
 Test('a skirmish is won and counts in the score, the next one is given up, and the third one left', skip, async (browser) => {
   const page = await browser.newPage({ viewport: { width: 1300, height: 860 } })
   await Open(page)
-  await page.click('button:text-is("Skirmish")')
-  const dialog = page.locator('dialog:has-text("Computer players")')
-  await dialog.locator('label:has-text("Name") input').fill('Jörg')
-  await dialog.locator('label:has-text("Map") select').selectOption({ label: 'Lost Arena' })
-  await dialog.locator('label:has-text("Side") select').selectOption({ label: 'Nod' })
-  await dialog.locator('label:has-text("Computer players") input').fill('5')
-  assert.equal(await dialog.locator('label:has-text("Units") input').inputValue(), '6')
-  await dialog.locator('label:has-text("Bases") input').click()
-  assert.equal(await dialog.locator('label:has-text("Units") input').inputValue(), '26')
-  await dialog.locator('label:has-text("Bases") input').click()
+  await Click(page, 'Skirmish')
+  const Value = (name: string): Promise<string> => page.getByRole('slider', { name }).inputValue()
+  await page.waitForFunction(`document.querySelector('#controls input[aria-label^="Unit"]')`)
+  await page.getByRole('textbox', { name: 'Your Name:' }).fill('Jörg')
+  await Choose(page, 'Scenarios', 'LOST ARENA')
+  await Click(page, 'NOD')
+  await page.getByRole('slider', { name: 'AI Players:' }).fill('4')
+  assert.equal(await Value('Unit Count:'), '5')
+  await Click(page, 'Bases On')
+  assert.equal(await Value('Unit Count:'), '25')
+  await Click(page, 'Bases Off')
   await page.evaluate('Math.random = () => 0; loop.Advance = () => true')
 
   const Play = async (): Promise<void> => {
-    await dialog.locator('button:text-is("Play")').click()
+    await Click(page, 'OK')
     await Pass(page, 'loop.IsRunning && Engine.Frame > 20')
-  }
-  /** Chooses in the options, and says yes. */
-  const End = async (how: string): Promise<void> => {
-    await page.keyboard.press('Escape')
-    await Pass(page, Dialog('Options'))
-    await page.click(`dialog >> button:text-is("${how}")`)
-    await page.click(`dialog:has-text("${how}") >> button:text-is("${how}")`)
   }
   /** Past the announcement and the score, with a click now and then. */
   const To_Dialog = async (): Promise<void> => {
     await Pass(page, '!loop.IsRunning')
     const box = (await page.locator('canvas').boundingBox())!
-    for (let tries = 0; !(await dialog.isVisible()); tries++) {
+    for (let tries = 0; !(await page.evaluate(`!!document.querySelector('#controls input[aria-label^="Unit"]')`)); tries++) {
       assert.ok(tries < 100, 'the dialog never came back')
       await page.evaluate('(async () => { for (let i = 0; i < 100; i++) { loop.Step(); if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve)) } })()')
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await page.mouse.click(box.x + 2, box.y + 2) // Where the dialog has nothing.
     }
   }
   const Score = (): Promise<unknown> => page.evaluate('[Engine.MPlayerScore[0].Name, Engine.MPlayerScore[0].Wins, Engine.G.MPlayerCurGame]')
@@ -241,23 +266,29 @@ Test('a skirmish is won and counts in the score, the next one is given up, and t
   await To_Dialog()
   assert.deepEqual(await Score(), ['Jorg', 1, 1])
 
-  assert.equal(await dialog.locator('label:has-text("Computer players") input').inputValue(), '5')
+  assert.equal(await Value('AI Players:'), '4')
   await Play()
-  await End('Give up')
+  await Options(page)
+  await Click(page, 'Resign Game')
+  await Pass(page, Dialog('to surrender'))
+  await Click(page, 'OK')
   await To_Dialog()
   assert.deepEqual(await Score(), ['Jorg', 1, 2])
 
   await Play()
-  await End('Leave')
+  await Options(page)
+  await Click(page, 'Abort Mission')
+  await Pass(page, Dialog('abort the mission'))
+  await Click(page, 'Yes')
   await To_Dialog()
   assert.deepEqual(await Score(), ['Jorg', 1, 2])
-  await dialog.locator('button:text-is("Back")').click()
+  await Click(page, 'Cancel')
   await Pass(page, Dialog(MENU))
   await page.close()
 })
 
 Test('after an error in the game it goes on from where it was saved, or back to the menu', skip, async (browser) => {
-  const page = await Start(browser, 'SCG01EA')
+  const page = await Start(browser, 'GDI 1')
   // Until the next tick, in which the engine throws. The time goes by as when somebody plays.
   const Break = async (): Promise<void> => {
     await page.evaluate(`Engine.Logic.AI = () => { delete Engine.Logic.AI; throw new Error('made up') }; loop.Advance = () => { loop.Step(); return true }`)
@@ -267,24 +298,30 @@ Test('after an error in the game it goes on from where it was saved, or back to 
   await Break()
   assert.match((await page.locator('dialog').textContent())!, /SCG01EA, seed 1, tick \d+\s+Error: made up/)
   await page.click('dialog >> text=/Go on from .* ago/')
-  await page.waitForSelector('.playing')
   await page.waitForFunction('Engine.Frame > 20')
   assert.ok((await page.evaluate<number>('Engine.Frame')) < 100) // It began again where it was saved: at the start of the mission.
 
   await Break()
   await page.click('dialog >> text=Leave the game')
-  await page.waitForSelector(`dialog:has-text("${MENU}")`)
+  await page.waitForFunction(Dialog(MENU))
   assert.equal(await page.evaluate('Engine.G.GameActive'), false)
   await page.close()
 })
 
 Test('sound and colours are at the next start as the player left them', skip, async (browser) => {
-  const page = await Start(browser, 'SCG01EA')
-  await page.keyboard.press('Escape')
-  await Pass(page, Dialog('Options'))
-  for (const name of ['Sound', 'Brightness', 'Colour', 'Contrast', 'Tint']) await page.locator(`dialog label:has-text("${name}") input[type=range]`).fill('10')
-  await page.click('dialog >> text=Leave')
-  await page.click('dialog:has-text("Leave the game?") >> button:text-is("Leave")')
+  const page = await Start(browser, 'GDI 1')
+  await Options(page)
+  await Click(page, 'Game Controls')
+  await Click(page, 'Visual Controls')
+  for (const name of ['BRIGHTNESS:', 'COLOR:', 'CONTRAST:', 'TINT:']) await page.getByRole('slider', { name }).fill('10')
+  await Pass(page, 'Engine.Options.Get_Tint() === 10')
+  await Click(page, 'Game Controls')
+  await Click(page, 'Sound Controls')
+  await page.getByRole('slider', { name: 'Sound volume:' }).fill('10')
+  await Pass(page, 'Engine.Options.Volume === 10')
+  await Click(page, 'Options Menu')
+  await Click(page, 'Abort Mission')
+  await Click(page, 'Abort')
   await Pass(page, Dialog(MENU))
   await page.reload()
   await page.waitForFunction('window.Engine')
@@ -295,7 +332,7 @@ Test('sound and colours are at the next start as the player left them', skip, as
 
 Test('a closed tab has saved its game by itself, and it goes on at the same tick', skip, async (browser) => {
   const context = await browser.newContext({ viewport: { width: 1300, height: 860 } })
-  const page = await Start(browser, 'SCG01EA', await context.newPage())
+  const page = await Start(browser, 'GDI 1', await context.newPage())
   await page.waitForTimeout(1000) // It saves once a second at most.
   await page.evaluate('while (Engine.Frame < 200) loop.Step()')
   await Close(page)
@@ -311,34 +348,47 @@ Test('the images of both discs give the whole game with its films, and the brows
   const own = await Serve(0, null)
   const page = await browser.newPage()
   const Says = (text: string) => page.waitForSelector(`dialog:has-text("${text}")`, { timeout: 120_000 })
-  const Choose = (disc: string): Promise<void> => page.locator('dialog label:has-text("Files") input').setInputFiles(disc)
-  const Missions = () => page.locator('#mission option').evaluateAll((all) => all.map((one) => (one as HTMLOptionElement).value).filter((name) => /SC[GB]02EA/.test(name)))
+  const Add = (disc: string): Promise<void> => page.locator('dialog label:has-text("Files") input').setInputFiles(disc)
+  /** The second mission of each side. */
+  const Missions = async (): Promise<string[]> => {
+    await Click(page, 'Choose a Mission')
+    await page.waitForFunction(Dialog('Hard'))
+    const all = await page.getByRole('listbox').locator('option').allTextContents()
+    await Click(page, 'Cancel')
+    await page.waitForFunction(Dialog(MENU))
+    return all.filter((name) => /^(GDI|Nod) 2$/.test(name))
+  }
+  const To_Files = async (): Promise<void> => {
+    await Click(page, 'Options')
+    await page.waitForFunction(Dialog('Game Files'))
+    await Click(page, 'Game Files')
+  }
   try {
     await page.goto(Address(own))
-    await Choose(discs[0]!)
+    await Add(discs[0]!)
     await Says('those of the GDI disc')
     await Says('The game: complete')
     await page.click('text=Use these')
     await To_Menu(page)
-    assert.deepEqual(await Missions(), ['SCG02EA'])
+    assert.deepEqual(await Missions(), ['GDI 2'])
     const Saved = (): Promise<number> => page.evaluate(`Engine.Main_Game('SCG02EA', 1), Engine.Save_Game().length`)
     const saved = await Saved()
     // Not the German texts that lie on the disc too.
     assert.match(await page.evaluate('Engine.Text_String(Engine.TXT_SCENARIO_WON)'), /^accomplished/i)
 
-    await page.click('button:text-is("Files")')
-    await Choose(discs[1]!)
+    await To_Files()
+    await Add(discs[1]!)
     await Says('those of both discs')
     await page.click('dialog >> text=Back')
     await To_Menu(page)
-    assert.deepEqual(await Missions(), ['SCG02EA', 'SCB02EA'])
+    assert.deepEqual(await Missions(), ['GDI 2', 'Nod 2'])
     // It was eight times as large, with pictures of the files as they were before. For that no browser has room when the tab closes.
     assert.ok((await Saved()) < 2 * saved)
 
     await page.reload()
     await To_Menu(page)
-    assert.deepEqual(await Missions(), ['SCG02EA', 'SCB02EA'])
-    await page.click('button:text-is("Files")')
+    assert.deepEqual(await Missions(), ['GDI 2', 'Nod 2'])
+    await To_Files()
     await Says('Films: none')
   } finally {
     await page.close()
@@ -350,26 +400,26 @@ Test('the images of both discs give the whole game with its films, and the brows
 Test('a campaign asks for the other disc before the first mission that is not on this one', no_discs, async (browser) => {
   const own = await Serve(0, null)
   const page = await browser.newPage({ viewport: { width: 1300, height: 860 } })
-  const Choose = (disc: string): Promise<void> => page.locator('dialog label:has-text("Files") input').setInputFiles(disc)
+  const Add = (disc: string): Promise<void> => page.locator('dialog label:has-text("Files") input').setInputFiles(disc)
   try {
     await page.goto(Address(own))
-    await Choose(discs[1]!)
+    await Add(discs[1]!)
     await page.waitForSelector('dialog:has-text("The game: complete")', { timeout: 120_000 })
     await page.click('text=Use these')
     await To_Menu(page)
-    await page.selectOption('#mission', 'SCG01EA')
+    await Choose_Mission(page, 'GDI 1')
     await page.evaluate('folder.Film = () => null; loop.Advance = () => true')
-    await page.click('text=Play the mission')
-    await Pass(page, Dialog('Briefing'))
-    await page.click('dialog >> text=OK')
+    await Click(page, 'OK')
+    await Pass(page, Dialog('Mission Objective'))
+    await Click(page, 'OK')
     await Pass(page, 'Engine.Frame > 20')
     await Win(page)
-    await To_Estonia(page, Dialog('other disc'))
-    await page.click('dialog >> button:text-is("Files")')
-    await Choose(discs[0]!)
+    await To_Estonia(page, Dialog('insert CD 1 (GDI)'))
+    await Click(page, 'OK')
+    await Add(discs[0]!)
     await page.waitForSelector('dialog:has-text("Nothing has to be chosen again") >> text=/The game: complete/', { timeout: 120_000 })
     await page.click('dialog >> text=Back')
-    await Pass(page, Dialog('Briefing'))
+    await Pass(page, Dialog('Mission Objective'))
     assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.Scenario, Engine.Units.Count() > 0]'), ['SCG02EA', 2, true])
   } finally {
     await page.close()

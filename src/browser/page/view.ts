@@ -16,8 +16,10 @@ export class ViewClass {
   private X = 0
   private Y = 0
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.Screen = new ScreenClass(canvas, WIDTH, HEIGHT)
+  /** `over` lies over the canvas, in the same pixels. */
+  constructor(canvas: HTMLCanvasElement, over: HTMLElement) {
+    canvas.after(over)
+    this.Screen = new ScreenClass(canvas, WIDTH, HEIGHT, over)
   }
 
   /** Whether the mouse is no longer where the pointer was drawn. */

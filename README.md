@@ -96,7 +96,7 @@ pnpm install
 node tools/page.ts --serve 8000    # then open http://localhost:8000/ and choose the files
 ```
 
-You can choose several files or folders, one after the other. The page says what is still missing, and starts when the game is complete. One disc is enough for the missions of its side and the first one of the other. The other disc can come later: with `Files` in the menu, or when a campaign asks for it.
+You can choose several files or folders, one after the other. The page says what is still missing, and starts when the game is complete. One disc is enough for the missions of its side and the first one of the other. The other disc can come later: with `Options` and `Game Files` in the menu, or when a campaign asks for it.
 
 | From | Files | |
 |---|---|---|
@@ -112,11 +112,11 @@ It runs in Chrome, Firefox and Safari from 2023 or later. The tests run in Playw
 
 **The first start** shows the introduction, if its film is there, and then lets you choose your side, as in 1995. Escape ends the film and leads to the menu. From then on the film with the logo comes before the menu, and the introduction has a button there.
 
-**The menu.** `New campaign` lets you choose the side, as in 1995. `Play the mission` starts any mission of either campaign, and the five with dinosaurs that the game hid. `Skirmish` is a battle against one to five houses of the computer, on the maps for several players.
+**The menu** is that of 1995, with other entries where the original has games over a network and the way out. `Start New Game` lets you choose the side. `Choose a Mission` starts any mission of either campaign, and the five with dinosaurs that the game hid. `Skirmish` is a battle against one to five houses of the computer, on the maps for several players. `Options` has the difficulty of a new game, the files and what the game of 1995 had not.
 
-**Films.** They stay on your disk, and the page reads each while it plays. Chrome finds them again at the next start and asks you first. In Firefox and Safari choose them again, or let the browser keep a copy: the box in which you choose the files has a button for it. A film that is not there is passed over, and the briefing of a mission is then a text. The options show the briefing again. A browser lets no page make a sound before the first click, so a box with one button may come before the film at the start.
+**Films.** They stay on your disk, and the page reads each while it plays. Chrome finds them again at the next start and asks you first. In Firefox and Safari choose them again, or let the browser keep a copy: the box in which you choose the files has a button for it. A film that is not there is passed over, and the briefing of a mission is then a text. `Restate` in the options shows the briefing again. A browser lets no page make a sound before the first click, so a box with one button may come before the film at the start.
 
-**Saved games.** Games are saved in the browser or to a file, from the options. A game of an older version of the page goes on in a newer one. Those of the program of 1995 cannot be read. The page also saves by itself: when a mission begins, when the options are open, when the tab is hidden or closed, and every two minutes in play, or every six where it takes more than a twentieth of a second. To go on after closing the tab, choose `Load` in the menu.
+**Saved games.** Games are saved in the browser or to a file, from the options. A game of an older version of the page goes on in a newer one. Those of the program of 1995 cannot be read. The page also saves by itself: when a mission begins, when the options are open, when the tab is hidden or closed, and every two minutes in play, or every six where it takes more than a twentieth of a second. To go on after closing the tab, choose `Load Mission` in the menu. Below the list of the saved games are the buttons for files.
 
 **Mouse and keys** do what they did in 1995:
 
@@ -129,6 +129,7 @@ It runs in Chrome, Firefox and Safari from 2023 or later. The tests run in Playw
 | Ctrl, alt and click | Guards the area there |
 | Shift and click | Adds to what is selected, or takes away from it |
 | Escape, space | Options. The game stands still. In Firefox and Safari Escape also ends the full screen |
+| Arrow keys, Enter, Escape in the menu and the options | Move from button to button, press one, go back. Tab reaches everything, also what the mouse alone could reach in 1995 |
 | Escape in a film | Ends it |
 | Tab; up, down | Opens and closes the sidebar; moves it |
 | Ctrl and 1 to 9; the number; with shift; with alt | Makes a group; selects it; adds it to the selection; selects and shows it |
@@ -143,8 +144,8 @@ It runs in Chrome, Firefox and Safari from 2023 or later. The tests run in Playw
 
 The rules, the missions, the pictures and the order of the sounds are those of the original, tick for tick. Different are:
 
-- The menu, the options and the boxes for saving and loading are plain ones of the page. The screens between two missions are the original's.
-- Easy, normal and hard can be chosen in the menu. The program had them only on its command line.
+- The menu and the options are the original's, with a few buttons more. Only the box in which you choose the files, and one that tells of an error, are plain ones of the page.
+- Easy, normal and hard can be chosen in the options of the menu. The program had them only on its command line.
 - The dinosaurs need no secret word on the command line.
 - A sound beside the view comes from its side. The Windows version reckoned the side and then played it in the middle.
 - The original kept brightness and contrast in another unit than it read them, so that they changed with each start. Here they stay.
@@ -155,7 +156,7 @@ The rules, the missions, the pictures and the order of the sounds are those of t
 - The missions of The Covert Operations were not at hand. Missions made in the same way (`SCG20EA.INI` and `SCG20EA.BIN` in a file `SC-000.MIX`) run: they stand in the list of missions under their own names, show their briefing as text and end with the score.
 - Some files that the game asks for are on neither disc, and here as there nothing is heard: four sounds of the dinosaurs, that of the grenade when it is thrown, and one answer of the soldiers.
 
-The options also offer what the game of 1995 had not. All of it is off until you switch it on, and none changes a rule of the game: the arrow keys scroll the map, the wheel moves the column of the sidebar under the pointer, the mouse stays in the window (for a second screen; Escape frees it and opens the options), the game pauses while another window is in use, and films lose the black lines that the original leaves between theirs.
+`More Options` offers what the game of 1995 had not. All of it is off until you switch it on, and none changes a rule of the game: the arrow keys scroll the map, the wheel moves the column of the sidebar under the pointer, the mouse stays in the window (for a second screen; Escape frees it and opens the options), the game pauses while another window is in use, and films lose the black lines that the original leaves between theirs.
 
 ## Work on it
 

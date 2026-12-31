@@ -1,13 +1,17 @@
-// The main menu, and the introduction behind one of its buttons: Main_Menu of MENUS.CPP, the dialogs of EXPAND.CPP and SEL_INTRO of INIT.CPP.
+// The way through the main menu, with what the page adds to it, and the introduction behind one of its entries: Select_Game of INIT.CPP.
 
-import { FADE_PALETTE_MEDIUM, Is_Available, Keyboard, Load_Alloc_Data, MPlayerScenarios, THEME_MAP1, THEME_NONE, TIMER_SECOND, Theme } from '../../engine/all.ts'
-import { Load_Uncompress, Read_PCX_File } from '../../formats/cps.ts'
+import {
+  FADE_PALETTE_MEDIUM, Is_Available, Keyboard, Load_Alloc_Data, MPlayerScenarios, THEME_MAP1, THEME_NONE, TIMER_SECOND, TXT_BONUS_MISSIONS, TXT_INTRO, TXT_LOAD_MISSION, TXT_MISSION_DESCRIPTION,
+  TXT_NEW_MISSIONS, TXT_START_NEW_GAME, Theme,
+} from '../../engine/all.ts'
+import { Load_Uncompress } from '../../formats/cps.ts'
+import { Load_Dialog } from '../draw/loaddlg.ts'
+import { Load_Title_Screen, Main_Menu, Mission_Dialog, type MenuEntry } from '../draw/menus.ts'
 import { Fade_To, type Screen } from '../draw/score.ts'
 import { BlackPalette, Palette, SeenBuff, SysMemPage, VisiblePage } from '../draw/shared.ts'
-import { Mission_Name } from './games.ts'
+import { Kept_Games, Mission_Name } from './games.ts'
 import type { MoviesClass } from './movie.ts'
-import { Full_Screen_Control } from './options.ts'
-import { Ask, Choice, Labelled, Make } from './panel.ts'
+import { Difficulty, DifficultyButtons, More_Options, Version } from './options.ts'
 
 export interface GameChoice {
   /** Such as SCG01EA, or null for a new campaign: then the player chooses the side. */
@@ -16,59 +20,80 @@ export interface GameChoice {
   readonly Difficulty: number
 }
 
-/** The letter in the names of the missions. The dinosaurs were hidden: the program of 1995 wanted a secret word when it was started. */
-const Sides = [['G', 'GDI'], ['B', 'Nod'], ['J', 'Dinosaurs']] as const
-
 export const Is_Jurassic = (mission: string): boolean => mission.startsWith('SCJ')
 
-/** The missions in the player's files, by side. */
-function Mission_Choice(): HTMLSelectElement {
-  const groups = Sides.map(([letter, label]) => {
-    const group = Make('optgroup', { label })
+/** The letter in the names of the missions: GDI, Nod and the dinosaurs. Those were hidden: the program of 1995 wanted a secret word when it was started. */
+const SIDES = 'GBJ'
+/** The missions of the additional discs begin with this number, and those of the bonus with that one. */
+const EXPANSION = 20
+const BONUS = 60
+
+interface MissionType {
+  /** Such as SCG01EA. */
+  readonly Name: string
+  readonly Number: number
+}
+
+let missions: readonly MissionType[] = []
+/** Looks for the missions in the player's files, once the engine has read them. */
+export function List_Missions(): void {
+  const found: MissionType[] = []
+  for (const side of SIDES) {
     for (let number = 1; number < 100; number++) {
       for (const direction of 'EW') {
         for (const variation of 'ABCD') {
-          const name = `SC${letter}${String(number).padStart(2, '0')}${direction}${variation}`
-          if (Is_Available(`${name}.INI`)) group.append(Make('option', { value: name }, Mission_Name(name)))
+          const name = `SC${side}${String(number).padStart(2, '0')}${direction}${variation}`
+          if (Is_Available(`${name}.INI`)) found.push({ Name: name, Number: number })
         }
       }
     }
-    return group
-  })
-  return Make('select', { id: 'mission' }, ...groups.filter((group) => group.childElementCount > 0))
+  }
+  missions = found
 }
 
-let missions: HTMLSelectElement
-let difficulty: HTMLSelectElement
-/** Once the engine has read the files. */
-export function List_Missions(): void {
-  missions = Mission_Choice()
-  difficulty = Choice([['0', 'Easy'], ['1', 'Normal'], ['2', 'Hard']], '1')
-  difficulty.id = 'difficulty'
-}
-
-/** Load_Title_Page: the picture behind the menu, with its colours. */
+/** The picture behind the menu, out of the dark. */
 export function* Show_Title(): Screen {
-  const title = Load_Alloc_Data('HTITLE.PCX')
-  const picture = title && Read_PCX_File(title, Palette)
-  if (picture) VisiblePage.Buffer.set(picture.Pixels)
-  for (let gun = 0; gun < Palette.length; gun++) Palette[gun]! &= 63 // Its reader leaves the sign of a byte in there, and the colours would flicker while they come.
+  Load_Title_Screen()
   yield* Fade_To(Palette, FADE_PALETTE_MEDIUM)
 }
 
-export async function Main_Menu(movies: MoviesClass): Promise<GameChoice | 'skirmish' | 'files' | 'load' | 'intro'> {
+/** The original gives the additional missions a list, and here all of them have one. */
+function* Choose_Mission(list: readonly MissionType[], caption: number | string): Screen<GameChoice | null> {
+  let level: DifficultyButtons | null = null
+  const choice = yield* Mission_Dialog(list.map(({ Name }) => Mission_Name(Name)), caption, {
+    Add: (commands, x, y, w) => void (level = new DifficultyButtons(210, x + ((w - 184) >> 1), y, commands)),
+    Act: (id) => level?.Act(id),
+  })
+  return choice === null ? null : { Name: list[choice]!.Name, Difficulty: Difficulty.Level }
+}
+
+type Choice = GameChoice | 'loaded' | 'skirmish' | 'files' | 'intro'
+
+/** The main menu and the dialogs behind its entries, until the player has chosen what the page has to do. */
+export function* Select_Game(movies: MoviesClass): Screen<Choice> {
   Theme.Pending = THEME_NONE // What was to come next is of the game that is over.
   Theme.Queue_Song(THEME_MAP1)
-  const answer = await Ask('Command & Conquer', [Labelled('Difficulty', difficulty), Labelled('Mission', missions), Full_Screen_Control()], [
-    { Value: 'campaign', Label: 'New campaign' },
-    { Value: 'mission', Label: 'Play the mission' },
-    ...(MPlayerScenarios.length > 0 ? [{ Value: 'skirmish', Label: 'Skirmish' } as const] : []),
-    { Value: 'load', Label: 'Load' },
-    ...(movies.Has('INTRO2') ? [{ Value: 'intro', Label: 'Introduction' } as const] : []),
-    { Value: 'files', Label: 'Files' },
-  ])
-  if (answer === 'skirmish' || answer === 'files' || answer === 'load' || answer === 'intro') return answer
-  return { Name: answer === 'campaign' ? null : missions.value, Difficulty: Number(difficulty.value) }
+
+  type Entry = MenuEntry & { Choose(): Screen<Choice | null> }
+  const Now = (choice: Choice): (() => Screen<Choice>) => function* () { return choice }
+  const expansion = missions.filter(({ Number }) => Number >= EXPANSION && Number < BONUS)
+  const bonus = missions.filter(({ Number }) => Number >= BONUS)
+  // The original has the games on the network and over the Internet too, and an entry that ends it.
+  const entries: Entry[] = [
+    ...(expansion.length > 0 ? [{ Text: TXT_NEW_MISSIONS, Choose: () => Choose_Mission(expansion, TXT_MISSION_DESCRIPTION) }] : []),
+    { Text: TXT_START_NEW_GAME, *Choose() { return { Name: null, Difficulty: Difficulty.Level } } },
+    ...(bonus.length > 0 ? [{ Text: TXT_BONUS_MISSIONS, Choose: () => Choose_Mission(bonus, TXT_BONUS_MISSIONS) }] : []),
+    { Text: 'Choose a Mission', Choose: () => Choose_Mission(missions, 'Choose a Mission') },
+    { Text: TXT_LOAD_MISSION, *Choose() { return (yield* Load_Dialog(Kept_Games, 'load')) ? 'loaded' : null } },
+    ...(MPlayerScenarios.length > 0 ? [{ Text: 'Skirmish', Choose: Now('skirmish') }] : []),
+    ...(movies.Has('INTRO2') ? [{ Text: TXT_INTRO, Choose: Now('intro') }] : []),
+    { Text: 'Options', IsShort: true, *Choose() { return (yield* More_Options(true)) ? 'files' : null } },
+  ]
+  for (let current = 0; ; ) {
+    current = yield* Main_Menu(entries, current, Version)
+    const choice = yield* entries[current]!.Choose()
+    if (choice !== null) return choice
+  }
 }
 
 /** The film of the introduction and, each behind a picture that stays for three seconds, those for other games. */

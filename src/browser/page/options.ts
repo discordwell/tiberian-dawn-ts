@@ -1,69 +1,23 @@
-// The dialog behind the button at the top left and the Escape key: what GOPTIONS.CPP, GAMEDLG.CPP, SOUNDDLG.CPP and VISUDLG.CPP of the
-// original offer.
+// What the page adds to the options of the game, in the look of the game, and its CONQUER.INI. The options of the original are in draw/goptions.ts.
 
 import {
-  EventClass_DESTRUCT, EventClass_GAMESPEED, EventClass_Int, EventClass_Type, G, GAME_NORMAL, Load_Alloc_Data, MOUSE_NORMAL, Map, Options, OptionsClass_MAX_SCROLL_SETTING, OptionsClass_MAX_SPEED_SETTING, OutList, Queue_Exit, SDLG_NONE,
-  SDLG_SURRENDER, THEME_NONE, THEME_PICK_ANOTHER, TXT_NONE, Theme, WWGetPrivateProfileString, WWWritePrivateProfileInt, WWWritePrivateProfileString,
+  CC_GREEN, ControlClass, EventClass_DESTRUCT, EventClass_Type, G, GadgetClass_LEFTPRESS, KN_BUTTON, KN_ESC, KN_RETURN, Load_Alloc_Data, MOUSE_NORMAL, Map, Options, OutList, SDLG_NONE, SDLG_SURRENDER,
+  TBLACK, TPF_CENTER, TPF_MEDIUM_COLOR, TXT_NONE, TXT_OK, TextButtonClass, WWGetPrivateProfileString, WWWritePrivateProfileInt, WWWritePrivateProfileString,
 } from '../../engine/all.ts'
 import { Comfort, Set_Comfort } from '../comfort.ts'
+import { CheckBoxClass, Draw_Caption, GRAD, Named, PLAIN } from '../draw/dialog.ts'
+import { Options_Dialog } from '../draw/goptions.ts'
+import { Load_Title_Screen } from '../draw/menus.ts'
+import { Show_Map, Surrender_Dialog } from '../draw/msgbox.ts'
+import type { Screen } from '../draw/score.ts'
+import { Dialog_Box, Draw, Fancy_Text_Print, SeenBuff, Set_Logic_Page } from '../draw/shared.ts'
 import type { PlayerFolder } from './files.ts'
+import { Kept_Games } from './games.ts'
 import type { MoviesClass } from './movie.ts'
-import { Load_Dialog, Save_Dialog } from './games.ts'
-import { Ask, Choice, Labelled, Make, Slider, Tell, type AnswerType } from './panel.ts'
 
-const SPEEDS = OptionsClass_MAX_SPEED_SETTING - 1
-const SCROLLS = OptionsClass_MAX_SCROLL_SETTING - 1
-
-/** The written briefing. If there is a film of it, the player is asked for that too. Returns whether he wants it. */
-export async function Restate_Mission(is_film: boolean): Promise<boolean> {
-  const text = G.BriefingText
-  if (is_film) return text === '' || (await Ask('Briefing', [text], [{ Value: 'back', Label: 'Options', IsEscape: true }, { Value: 'film', Label: 'Film' }])) === 'film'
-  if (text !== '') await Tell('Briefing', [text])
-  return false
-}
-
-const MOST = 255
-
-/** What the player sees changes at once: VISUDLG.CPP. */
-function Visual_Controls(): HTMLElement[] {
-  const Gauges = [
-    ['Brightness', Options.Get_Brightness(), (value: number) => Options.Set_Brightness(value)],
-    ['Colour', Options.Get_Color(), (value: number) => Options.Set_Color(value)],
-    ['Contrast', Options.Get_Contrast(), (value: number) => Options.Set_Contrast(value)],
-    ['Tint', Options.Get_Tint(), (value: number) => Options.Set_Tint(value)],
-  ] as const
-  const sliders = Gauges.map(([, value, changed]) => Slider(value, MOST, changed))
-  const reset = Make('button', { type: 'button', onclick: () => sliders.forEach((slider) => {
-    slider.value = '128'
-    slider.dispatchEvent(new Event('input'))
-  }) }, 'Reset the colours')
-  return [...Gauges.map(([name], index) => Labelled(name, sliders[index]!)), Labelled('', reset)]
-}
-
-/** What the player hears changes at once: SOUNDDLG.CPP. */
-function Sound_Controls(): HTMLElement[] {
-  const controls = [Labelled('Sound', Slider(Options.Volume, MOST, (value) => Options.Set_Sound_Volume(value, true)))]
-  if (Theme.Player === null) return controls
-
-  const names = Array.from({ length: Theme.Max_Themes() }, (_, theme) => theme).filter((theme) => Theme.Is_Allowed(theme))
-  const songs = Choice([['', 'None'], ...names.map((theme) => {
-    const length = Theme.Track_Length(theme)
-    return [String(theme), `${Theme.Full_Name(theme)} (${Math.trunc(length / 60)}:${String(length % 60).padStart(2, '0')})`] as const
-  })], String(Theme.What_Is_Playing()))
-  songs.addEventListener('change', () => Theme.Queue_Song(songs.value === '' ? THEME_NONE : Number(songs.value)))
-  const shuffle = Make('input', { type: 'checkbox', checked: Options.IsScoreShuffle, onchange: () => Options.Set_Shuffle(shuffle.checked) })
-  const repeat = Make('input', { type: 'checkbox', checked: Options.IsScoreRepeat, onchange: () => Options.Set_Repeat(repeat.checked) })
-  return [
-    ...controls,
-    Labelled('Music', Slider(Options.ScoreVolume, MOST, (value) => {
-      Options.Set_Score_Volume(value)
-      // Without music no song begins, also none that is chosen. The original has a button for that.
-      if (value === 0) Theme.Stop()
-      else if (!Theme.Still_Playing()) Theme.Queue_Song(songs.value === '' ? THEME_PICK_ANOTHER : Number(songs.value))
-    })),
-    Labelled('Play a song', songs), Labelled('In any order', shuffle), Labelled('Repeat the song', repeat),
-  ]
-}
+/** Which state of this code it is. Set by tools/page.ts. */
+declare const VERSION: string
+export const Version = VERSION
 
 const SETTINGS = 'CONQUER.INI'
 
@@ -105,90 +59,132 @@ async function Set_Full_Screen(on: boolean): Promise<void> {
 }
 
 const Is_Full_Screen = (): boolean => document.fullscreenElement !== null
-let full_screen: HTMLInputElement | null = null
-document.addEventListener('fullscreenchange', () => {
-  if (full_screen !== null) full_screen.checked = Is_Full_Screen()
-})
 
-/** Nothing where there is no full screen, as on an iPhone. */
-export function Full_Screen_Control(): HTMLElement | '' {
-  if (!document.fullscreenEnabled) return ''
-  const control = (full_screen = Make('input', { type: 'checkbox', checked: Is_Full_Screen(), onchange: () => void Set_Full_Screen(control.checked) }))
-  return Labelled('Full screen', control, keyboard === undefined ? 'Escape ends it, so use space for the options' : '')
+interface SwitchType {
+  readonly Label: string
+  readonly Note: string
+  readonly IsOn: () => boolean
+  readonly Set: (on: boolean) => void
 }
 
-function Comfort_Controls(): HTMLElement {
-  const Switch = (name: keyof typeof Comfort, label: string, note: string): HTMLElement => {
-    const box = Make('input', { type: 'checkbox', checked: Comfort[name], onchange: () => Set_Comfort(name, box.checked) })
-    return Make('label', { className: 'switch' }, box, Make('span', {}, label, Make('small', {}, note)))
+const Of_Comfort = (name: keyof typeof Comfort, Label: string, Note: string): SwitchType => ({ Label, Note, IsOn: () => Comfort[name], Set: (on) => Set_Comfort(name, on) })
+
+const Switches = (): readonly SwitchType[] => [
+  // There is no full screen on an iPhone.
+  ...(document.fullscreenEnabled ? [{
+    Label: 'Full screen', Note: keyboard === undefined ? 'Escape ends it. For the options press the space bar.' : 'Hold Escape down to end it.', IsOn: Is_Full_Screen,
+    Set: (on: boolean) => void Set_Full_Screen(on).catch(console.warn),
+  }] : []),
+  Of_Comfort('IsArrowScroll', 'Arrow keys scroll the map', 'Up and down no longer move the sidebar.'),
+  Of_Comfort('IsWheelScroll', 'The wheel moves the sidebar', 'The column under the pointer.'),
+  Of_Comfort('IsMouseHeld', 'The mouse stays in the window', 'For a second screen. Escape frees it, and opens the options.'),
+  Of_Comfort('IsFilmFilled', 'Films without black lines', 'In 1995 every second line stayed black.'),
+  Of_Comfort('IsPauseAway', 'Pause while another window is in use', 'The click that brings you back gives no order.'),
+]
+
+/** 0 easy, 1 normal, 2 hard: for the missions that begin from now on. In 1995 it was set on the command line. */
+export const Difficulty = { Level: 1 }
+
+/** Three buttons for the difficulty in a row, one of which is on. */
+export class DifficultyButtons {
+  private readonly List: readonly TextButtonClass[]
+  private readonly First: number
+
+  constructor(id: number, x: number, y: number, commands: TextButtonClass) {
+    this.First = id
+    this.List = ['Easy', 'Normal', 'Hard'].map((text, level) => new TextButtonClass(id + level, text, TPF_CENTER | GRAD, x + 62 * level, y, 60))
+    for (const button of this.List) button.Add_Tail(commands)
+    this.Light()
   }
-  return Make('fieldset', {}, Make('legend', {}, 'Not in the game of 1995'),
-    Switch('IsArrowScroll', 'Arrow keys scroll the map', 'Up and down no longer move the sidebar.'),
-    Switch('IsWheelScroll', 'The wheel moves the sidebar', 'The column under the pointer.'),
-    Switch('IsMouseHeld', 'The mouse stays in the window', 'For playing beside a second screen. The browser says for a moment that Escape frees the mouse. It also opens these options.'),
-    Switch('IsFilmFilled', 'Films without black lines', 'In 1995 every second line stayed black.'),
-    Switch('IsPauseAway', 'Pause while another window is in use', 'It is silent then. The click that brings you back gives no order.'))
+
+  private Light(): void {
+    for (const [level, button] of this.List.entries()) {
+      if (level === Difficulty.Level) button.Turn_On()
+      else button.Turn_Off()
+    }
+  }
+
+  /** Hears of a button with this number. */
+  Act(id: number): void {
+    if (this.List[id - this.First] === undefined) return
+    Difficulty.Level = id - this.First
+    this.Light()
+  }
 }
 
-const Sure = async (question: string, yes: string): Promise<boolean> =>
-  (await Ask(question, [], [{ Value: 'yes', Label: yes }, { Value: 'no', Label: 'Cancel', IsEscape: true }])) === 'yes'
+/** What the game of 1995 had not. `is_menu`: the main menu opens it, and then it has the difficulty and the way to the files too. Returns whether the player wants to see the files. */
+export function* More_Options(is_menu: boolean): Screen<boolean> {
+  const [BUTTON_OK, BUTTON_FILES, BUTTON_LEVEL, BUTTON_SWITCH] = [200, 201, 210, 220]
+  const [BOX, LINE] = [13, 32]
+  const switches = Switches()
+  const w = 500
+  const h = 84 + LINE * (switches.length + Number(is_menu))
+  const [x, y] = [(640 - w) / 2, (400 - h) >> 1]
+  const [left, top] = [x + 40, y + 44 + LINE * Number(is_menu)]
+
+  const ok = new TextButtonClass(BUTTON_OK, TXT_OK, TPF_CENTER | PLAIN, 0, y + h - 28, 90, 18)
+  ok.X = is_menu ? x + w - 130 : x + (w - 90) / 2
+  const level = is_menu ? new DifficultyButtons(BUTTON_LEVEL, x + w - 40 - 184, y + 44, ok) : null
+  if (is_menu) new TextButtonClass(BUTTON_FILES, 'Game Files', TPF_CENTER | PLAIN, left, y + h - 28, 120, 18).Add_Tail(ok)
+  const boxes = switches.map(({ Label }, index) => {
+    const box = Named(new CheckBoxClass(BUTTON_SWITCH + index, left, top + LINE * index, BOX, BOX), Label)
+    box.Add_Tail(ok)
+    new ControlClass(BUTTON_SWITCH + index, left + BOX, top + LINE * index, w - 80 - BOX, LINE - 4, GadgetClass_LEFTPRESS).Add_Tail(ok)
+    return box
+  })
+  Set_Logic_Page(SeenBuff)
+
+  let display = true
+  for (;;) {
+    yield true
+    if (display) {
+      if (Draw.InMainLoop) Show_Map()
+      else Load_Title_Screen()
+      Dialog_Box(x, y, w, h)
+      Draw_Caption(is_menu ? 'Options' : 'More Options', x, y, w)
+      if (is_menu) Fancy_Text_Print('Difficulty of a new game', left, y + 45, CC_GREEN, TBLACK, PLAIN | TPF_MEDIUM_COLOR)
+      for (const [index, { Label, Note }] of switches.entries()) {
+        Fancy_Text_Print(Label, left + BOX + 10, top + LINE * index, CC_GREEN, TBLACK, PLAIN | TPF_MEDIUM_COLOR)
+        Fancy_Text_Print(Note, left + BOX + 10, top + LINE * index + 13, CC_GREEN, TBLACK, GRAD)
+      }
+      ok.Draw_All()
+      display = false
+    }
+    // The browser may take its time for the full screen, or end it.
+    for (const [index, { IsOn }] of switches.entries()) {
+      const box = boxes[index]!
+      if (box.IsOn === IsOn()) continue
+      box.IsOn = IsOn()
+      box.Flag_To_Redraw()
+    }
+
+    const input = ok.Input()
+    if (input === KN_ESC || input === KN_RETURN || input === (BUTTON_OK | KN_BUTTON)) return false
+    if (input === (BUTTON_FILES | KN_BUTTON)) return true
+    if (!(input & KN_BUTTON)) continue
+    level?.Act(input & ~KN_BUTTON)
+    const one = switches[(input & ~KN_BUTTON) - BUTTON_SWITCH]
+    one?.Set(!one.IsOn())
+  }
+}
 
 /** Shows the dialog that the game asked for, while it stands still. */
-export async function Special_Dialog(folder: PlayerFolder, movies: MoviesClass): Promise<void> {
+export function* Special_Dialog(folder: PlayerFolder, movies: MoviesClass): Screen {
   Map.Help_Text(TXT_NONE)
   Map.Override_Mouse_Shape(MOUSE_NORMAL, false)
 
   if (G.SpecialDialog === SDLG_SURRENDER) {
-    if (await Sure('Give up?', 'Give up')) OutList.Add(EventClass_Type(EventClass_DESTRUCT))
-  } else await Options_Dialog(folder, movies)
+    if (yield* Surrender_Dialog()) OutList.Add(EventClass_Type(EventClass_DESTRUCT))
+  } else {
+    yield* Options_Dialog({
+      Games: Kept_Games, Version,
+      Has_Movie: (name) => movies.Has(name),
+      Play_Movie: (name) => movies.Play_Movie(name),
+      Save_Settings: (speed) => void Save_Settings(folder, speed),
+      More: { Text: 'More Options', *Show() { yield* More_Options(false) } },
+    })
+  }
 
   Map.Revert_Mouse_Shape()
   G.SpecialDialog = SDLG_NONE
-}
-
-async function Options_Dialog(folder: PlayerFolder, movies: MoviesClass): Promise<void> {
-  const mission = G.GameToPlay === GAME_NORMAL
-  const answers: AnswerType<'resume' | 'save' | 'load' | 'briefing' | 'restart' | 'resign' | 'quit'>[] = [
-    { Value: 'resume', Label: 'Resume', IsEscape: true }, { Value: 'save', Label: 'Save' }, { Value: 'load', Label: 'Load' },
-    ...(mission ? [{ Value: 'briefing', Label: 'Briefing' }, { Value: 'restart', Label: 'Restart' }] as const : [{ Value: 'resign', Label: 'Give up' }] as const),
-    { Value: 'quit', Label: 'Leave' },
-  ]
-  // The speed is a rule of the game, so it changes by an order, and that is carried out when the game goes on.
-  let speed = Options.GameSpeed
-  for (;;) {
-    const speeds = Slider(SPEEDS - speed, SPEEDS)
-    const scrolling = Slider(SCROLLS - Options.ScrollRate, SCROLLS)
-    const answer = await Ask('Options', [
-      Labelled('Speed', speeds), Labelled('Scrolling', scrolling), Full_Screen_Control(), ...Sound_Controls(), ...Visual_Controls(), Comfort_Controls(),
-    ], answers)
-    Options.ScrollRate = SCROLLS - scrolling.valueAsNumber
-    if (SPEEDS - speeds.valueAsNumber !== speed) {
-      speed = SPEEDS - speeds.valueAsNumber
-      OutList.Add(EventClass_Int(EventClass_GAMESPEED, speed))
-    }
-    await Save_Settings(folder, speed)
-    if (answer === 'resume') return
-    if (answer === 'briefing') {
-      const film = [G.BriefMovie, G.ActionMovie].find((name) => movies.Has(name))
-      if (!(await Restate_Mission(film !== undefined))) continue
-      await movies.Play(film!)
-      Map.Flag_To_Redraw(true)
-      Theme.Queue_Song(THEME_PICK_ANOTHER)
-      return
-    }
-    if (answer === 'save') await Save_Dialog()
-    if (answer === 'load' && (await Load_Dialog())) return
-    if (answer === 'restart' && (await Sure('Start this mission again?', 'Restart'))) {
-      G.PlayerRestarts = true
-      return
-    }
-    if (answer === 'resign' && (await Sure('Give up?', 'Give up'))) {
-      OutList.Add(EventClass_Type(EventClass_DESTRUCT))
-      return
-    }
-    if (answer === 'quit' && (await Sure('Leave the game?', 'Leave'))) {
-      Queue_Exit()
-      return
-    }
-  }
 }

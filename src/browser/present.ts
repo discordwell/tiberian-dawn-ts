@@ -43,18 +43,24 @@ export function Scale(width: number, height: number, room_width: number, room_he
 
 export class ScreenClass {
   private readonly canvas: HTMLCanvasElement
+  private readonly over: HTMLElement | undefined
   private readonly context: CanvasRenderingContext2D
   private readonly image: ImageData
   private readonly bits: Uint32Array
   private readonly colors = new Uint32Array(COLOR_COUNT)
   private Ratio = 0
 
-  /** The canvas takes the size of the page. It is shown in the middle of its parent, as large as there is room for. The parent needs a position of its own. */
-  constructor(canvas: HTMLCanvasElement, width: number, height: number) {
+  /**
+   * The canvas takes the size of the page. It is shown in the middle of its parent, as large as there is room for. The parent needs a position of its own. `over` is
+   * an element that lies exactly over the canvas.
+   */
+  constructor(canvas: HTMLCanvasElement, width: number, height: number, over?: HTMLElement) {
     this.canvas = canvas
+    this.over = over
     canvas.width = width
     canvas.height = height
     canvas.style.cssText = 'position: absolute; left: 0; top: 0; transform-origin: 0 0'
+    if (over) over.style.cssText = `${canvas.style.cssText}; width: ${width}px; height: ${height}px`
     // Whole pictures come from memory, and nothing is drawn by the graphics card. Without that word WebKit takes ten milliseconds for each, and the others twice as long.
     this.context = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
     this.image = this.context.createImageData(width, height)
@@ -78,6 +84,7 @@ export class ScreenClass {
     // Where some pixels come out larger than others, that shows less than a blur if all are large.
     style.imageRendering = Number.isInteger(step) || step > 3 ? 'pixelated' : 'auto'
     style.transform = `translate(${x / ratio}px, ${y / ratio}px) scale(${step / ratio})`
+    if (this.over) this.over.style.transform = style.transform
   }
 
   /** Shows a page, in the colors of the palette that is set. */

@@ -1,7 +1,13 @@
-// Saved games: LOADDLG.CPP. The engine makes a text of the game, and the browser keeps it.
+// Saved games. The engine makes a text of the game, and the browser keeps it. The dialogs for them are in draw/loaddlg.ts.
 
-import { G, GAME_NORMAL, Load_Alloc_Data, Load_Game, Read_Profile, SHAPE_BUFFER_SIZE, Save_Game, THEME_MAP1, Theme, WWGetPrivateProfileString } from '../../engine/all.ts'
-import { Ask, Choice, Labelled, Make, Tell } from './panel.ts'
+import {
+  G, GAME_NORMAL, Load_Alloc_Data, Load_Game, Read_Profile, SHAPE_BUFFER_SIZE, Save_Game, THEME_MAP1, TXT_ERROR_LOADING_GAME, Theme, WWGetPrivateProfileString,
+} from '../../engine/all.ts'
+import type { GameEntry, GameStore } from '../draw/loaddlg.ts'
+import { Message_Box } from '../draw/msgbox.ts'
+import type { Screen } from '../draw/score.ts'
+import { Wait } from './loop.ts'
+import { Make } from './panel.ts'
 import { Finished, Store, Written } from './storage.ts'
 
 interface GameName {
@@ -69,9 +75,6 @@ async function Games(): Promise<GameList> {
   const [times, games] = await Promise.all([Finished(store.getAllKeys()), Finished<SavedGame[]>(store.getAll())])
   return times.map((time, index): GameList[number] => [Number(time), games[index]!]).reverse()
 }
-
-const Named = (games: GameList): [value: string, name: string][] =>
-  games.map(([time, game]) => [String(time), `${Full_Name(game)}, ${new Date(time).toLocaleString()}${game.IsAutomatic ? ', saved by itself' : ''}`])
 
 /** The time by which a game is known, with a fraction that no other tab has. */
 const Now = (): number => Date.now() + Math.random()
@@ -181,83 +184,119 @@ async function Write_File(game: SavedGame): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
 }
 
+/** Lets the player choose such a file. Null when he chooses none. */
+function Read_File(): Promise<File | null> {
+  return new Promise((resolve) => {
+    const field = Make('input', { type: 'file', accept: '.tdsave', onchange: () => resolve(field.files![0] ?? null), oncancel: () => resolve(null) })
+    field.click()
+    // Whoever clicks on the page again has closed the window for the files, even if the browser does not say so.
+    addEventListener('mousedown', () => resolve(null), { once: true })
+  })
+}
+
 /** Safari's rule against pages that follow people: https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/ */
-async function Kept_For_A_Week(): Promise<Node | string> {
-  if (navigator.vendor !== 'Apple Computer, Inc.' || (await navigator.storage?.persisted?.().catch(() => false))) return ''
-  return Make('p', {}, 'Safari deletes your saved games, and the game’s files with them, after seven days on which you use Safari but not this page. A game that you save to a file stays.')
-}
+const Is_Kept_For_A_Week = async (): Promise<boolean> => navigator.vendor === 'Apple Computer, Inc.' && !(await navigator.storage?.persisted?.().catch(() => false))
+let is_told = false
 
-export async function Save_Dialog(): Promise<void> {
-  const games = (await Games().catch((): GameList => [])).filter(([, game]) => !game.IsAutomatic)
-  const place = Choice([['', 'A new game'], ...Named(games)])
-  const name = Make('input', { value: Current_Mission(), maxLength: 40 }) // Or the list has no room for the mission and the time.
-  place.addEventListener('change', () => void (name.value = games.find(([time]) => String(time) === place.value)?.[1].Name ?? Current_Mission()))
-  const answer = await Ask('Save the game', [Labelled('Save as', place), Labelled('Name', name), await Kept_For_A_Week()], [
-    { Value: 'save', Label: 'Save' }, { Value: 'file', Label: 'Save to a file' }, { Value: 'back', Label: 'Cancel', IsEscape: true },
-  ])
-  if (answer === 'back') return
-  try {
-    const game: SavedGame = { Name: name.value || Current_Mission(), Mission: Current_Mission(), Game: await Pack(Save_Game()) }
-    if (answer === 'file') await Write_File(game)
-    else {
-      const store = await Store('games', 'readwrite')
-      Put(store, game, Now(), place.value === '' ? null : Number(place.value))
-      await Written(store)
-      await Tell('The game is saved', [])
-    }
-  } catch (error) {
-    await Tell('The game is not saved', [`${error}\n\nThe browser has no room, or may keep nothing for this page. You can save the game to a file.`])
-  }
-}
-
-/** Returns whether another game runs now. */
-export async function Load_Dialog(): Promise<boolean> {
-  for (;;) {
-    const games = await Games().catch((): GameList => [])
-    const choice = Choice(Named(games))
-    choice.size = Math.min(Math.max(games.length, 2), 10)
-    choice.selectedIndex = 0
-    choice.style.width = '100%'
-    const answer = await Ask('Load a game', games.length === 0 ? ['This browser has kept no game yet.'] : [choice], [
-      ...(games.length === 0 ? [] : [{ Value: 'load', Label: 'Load' }, { Value: 'delete', Label: 'Delete' }, { Value: 'write', Label: 'Save to a file' }] as const),
-      { Value: 'read', Label: 'Load from a file' }, { Value: 'back', Label: 'Cancel', IsEscape: true },
-    ])
-    if (answer === 'back') return false
-    if (answer === 'read') {
-      const file = Make('input', { type: 'file', accept: '.tdsave' })
-      if ((await Ask('Load a game from a file', [file], [{ Value: 'load', Label: 'Load' }, { Value: 'back', Label: 'Cancel', IsEscape: true }])) === 'back') continue
-      if (file.files!.length > 0 && (await Go_On_With(file.files![0]!))) return true
-      continue
-    }
-    const [time, game] = games[choice.selectedIndex]!
-    if (answer === 'write') await Write_File(game)
-    else if (answer === 'load') {
-      if (await Go_On_With(game.Game)) return true
-    } else if ((await Ask(`Delete ${Full_Name(game)}?`, [], [{ Value: 'yes', Label: 'Delete' }, { Value: 'no', Label: 'Cancel', IsEscape: true }])) === 'yes') {
-      const store = await Store('games', 'readwrite')
-      store.delete(time)
-      await Written(store)
-    }
-  }
-}
-
-/** Returns whether the game runs now. If it does not fit, the one that was running goes on. */
-async function Go_On_With(game: PackedGame): Promise<boolean> {
+/** Starts a game that was saved. Returns whether it runs now, and with nothing missing. If it does not fit, the one that was running goes on. */
+async function Go_On_With(game: PackedGame): Promise<'whole' | 'strange' | null> {
   const before = Save_Game()
   try {
     const text = await Unpack(game)
     const strange = Load_Game(text, unplayed)
     kept = [] // They are of another game.
     Remember(Save_Game())
-    if (strange.length > 0) {
-      console.warn('The saved game differs in', strange)
-      await Tell('This game is from another version of this page', ['It goes on, but something in it may be missing or begin anew.'])
-    }
-    return true
+    if (strange.length === 0) return 'whole'
+    console.warn('The saved game differs in', strange)
+    return 'strange'
   } catch (error) {
+    console.warn('This game cannot be loaded:', error)
     Load_Game(before)
     if (!G.GameActive) Theme.Queue_Song(THEME_MAP1) // That of the menu.
-    await Tell('This game cannot be loaded', [String(error).replace('Error: ', '')])
-    return false
+    return null
   }
+}
+
+function* Load(game: PackedGame): Screen<boolean> {
+  const result = yield* Wait(Go_On_With(game))
+  if (result === 'strange') yield* Message_Box('This game is from another version of this page. It goes on, but something in it may be missing or begin anew.')
+  return result !== null
+}
+
+/** The game that runs now. */
+const Running_Game = async (Name: string): Promise<SavedGame> => ({ Name, Mission: Current_Mission(), Game: await Pack(Save_Game()) })
+
+interface ListedGame extends GameEntry {
+  readonly Time: number
+  readonly Game: SavedGame
+}
+
+/** Such as 2026-12-31 14:05, since the game's fonts have only the letters of 1995. */
+function Time_Text(time: number): string {
+  const date = new Date(time)
+  const Two = (number: number): string => String(number).padStart(2, '0')
+  return `${date.getFullYear()}-${Two(date.getMonth() + 1)}-${Two(date.getDate())} ${Two(date.getHours())}:${Two(date.getMinutes())}`
+}
+
+/** The saved games as the dialogs of the game see them. */
+export const Kept_Games: GameStore<ListedGame> = {
+  *List(style) {
+    const games = yield* Wait(Games().catch((): GameList => []))
+    return games.filter(([, game]) => style !== 'save' || !game.IsAutomatic).map(([Time, Game]) => {
+      const Descr = style === 'save' ? Game.Name : `${Game.IsAutomatic ? '[AUTOSAVE] ' : ''}${Full_Name(Game)}`
+      return { Descr, Note: Time_Text(Time), Time, Game }
+    })
+  },
+
+  *Save(descr, replaced) {
+    try {
+      yield* Wait((async () => {
+        const game = await Running_Game(descr)
+        const store = await Store('games', 'readwrite')
+        Put(store, game, Now(), replaced?.Time ?? null)
+        await Written(store)
+      })())
+    } catch (error) {
+      console.warn('The game is not saved:', error)
+      return false
+    }
+    if (!is_told && (yield* Wait(Is_Kept_For_A_Week()))) {
+      is_told = true
+      yield* Message_Box("Safari deletes your saved games, and the game's files with them, after seven days on which you use Safari but not this page. A game that you save to a file stays.")
+    }
+    return true
+  },
+
+  Load: ({ Game }) => Load(Game.Game),
+
+  *Delete({ Time }) {
+    yield* Wait((async () => {
+      const store = await Store('games', 'readwrite')
+      store.delete(Time)
+      await Written(store)
+    })())
+  },
+
+  Trouble: 'The browser has no room for this game, or may keep nothing for this page. You can save it to a file.',
+
+  More: {
+    load: [
+      { Text: 'From a File', *Act() {
+        const file = yield* Wait(Read_File())
+        if (file === null) return false
+        if (yield* Load(file)) return true
+        yield* Message_Box(TXT_ERROR_LOADING_GAME)
+        return false
+      } },
+      { Text: 'To a File', *Act(game) {
+        if (game !== null) yield* Wait(Write_File(game.Game))
+        return false
+      } },
+    ],
+    save: [{ Text: 'To a File', *Act(_, descr) {
+      yield* Wait(Running_Game(descr || Current_Mission()).then(Write_File))
+      return true
+    } }],
+    delete: [],
+  },
 }

@@ -18,6 +18,15 @@ function* Flashes(): Screen {
   for (let fade = Fades.shift(); fade !== undefined; fade = Fades.shift()) yield* Fade_To(fade.Palette, fade.Delay)
 }
 
+/** A dialog waits for the browser. The game stands still, and time goes by. */
+export function* Wait<T>(promise: Promise<T>): Screen<T> {
+  let state: { readonly Value: T } | { readonly Error: unknown } | null = null
+  promise.then((value) => (state = { Value: value }), (error: unknown) => (state = { Error: error }))
+  while (state === null) yield true
+  if ('Error' in state) throw (state as { Error: unknown }).Error
+  return (state as { Value: T }).Value
+}
+
 export class LoopClass {
   /** Counts sixtieths of a second, also while the game stands still. */
   TickCount = 0
@@ -69,12 +78,12 @@ export class LoopClass {
   }
 
   /** Shows a screen that goes on by a step in each sixtieth of a second, until it is over. A step yields true while the player has the pointer. */
-  Show<T>(screen: Generator<boolean | void, T>): Promise<T> {
+  Show<T>(screen: Screen<T>): Promise<T> {
     return new Promise((resolve, reject) => {
       this.Failed = reject
       this.Screen = () => {
         const step = screen.next()
-        this.IsScreenPointing = step.value === true
+        this.IsScreenPointing = !step.done && step.value === true
         if (!step.done) return
         this.Screen = null
         resolve(step.value)

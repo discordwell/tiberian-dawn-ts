@@ -1,8 +1,9 @@
 // What players of today ask for and the game of 1995 had not. Each is off until the player switches it on, and none changes a rule of the game.
 
 import {
-  DIR_E, DIR_N, DIR_NE, DIR_NW, DIR_S, DIR_SE, DIR_SW, DIR_W, KN_DOWN, KN_LEFT, KN_RIGHT, KN_UP, Keyboard, Map, Options, type StripClass,
+  DIR_E, DIR_N, DIR_NE, DIR_NW, DIR_S, DIR_SE, DIR_SW, DIR_W, GScreenClass, GadgetClass, KN_DOWN, KN_LEFT, KN_RIGHT, KN_UP, Keyboard, Map, Options, type StripClass,
 } from '../engine/all.ts'
+import { ListClass } from './draw/dialog.ts'
 
 /** Where the browser keeps the settings. */
 const KEPT = 'tiberian-dawn-ts comfort'
@@ -96,4 +97,21 @@ export function Scroll_Column(way: number): void {
   if (way === 0 || !Map.IsSidebarActive || Keyboard.Mouse_X() < Map.SideX || Keyboard.Mouse_Y() < left.Y) return
   const column = Number(Keyboard.Mouse_X() >= right.X)
   if (Math.abs(Map.Column[column]!.Scroller) < MOST_WAITING) Map.Scroll(way < 0, column)
+}
+
+/** The list in the dialog that is open, if the pointer is on it. */
+export function List_Under_Mouse(): ListClass | null {
+  if (GadgetClass.LastList === GScreenClass.Buttons) return null
+  const [x, y] = [Keyboard.Mouse_X(), Keyboard.Mouse_Y()]
+  for (let gadget = GadgetClass.LastList; gadget !== null; gadget = gadget.Get_Next()) {
+    // The slider at its right belongs to it.
+    if (gadget instanceof ListClass && x >= gadget.X && x < gadget.X + gadget.Width + gadget.ScrollGadget.Width && y >= gadget.Y && y < gadget.Y + gadget.Height) return gadget
+  }
+  return null
+}
+
+/** So many lines go by with each click of the wheel. */
+const LINES = 2
+export function Scroll_List(list: ListClass, way: number): void {
+  for (let line = 0; way !== 0 && line < LINES; line++) list.Step(way < 0)
 }

@@ -20,7 +20,7 @@
 
 import * as KN from '../engine/defines.ts'
 import type { WWKeyboardClass } from '../engine/keyboard.ts'
-import { Comfort, Is_Arrow, Is_Paused, Scroll_Column, WheelClass } from './comfort.ts'
+import { Comfort, Is_Arrow, Is_Paused, List_Under_Mouse, Scroll_Column, Scroll_List, WheelClass } from './comfort.ts'
 
 /** KeyboardEvent.code to the code of the game, for all keys but the letters. Left and right shift, control and alt are one key each. */
 const Codes: Readonly<Record<string, number>> = {
@@ -64,11 +64,15 @@ const PLACE = 48
 /** How many pixels a line is that a wheel tells of. */
 const LINE = 16
 
+/** A dialog of the web page lies over the game, and has the keys and the mouse. */
+const Is_Covered = (): boolean => document.querySelector('dialog[open]') !== null
+const Is_In_Field = ({ target }: Event): boolean => target instanceof Element && target.matches('input, textarea, select, [contenteditable]')
+
 /**
  * Sends the keys and the mouse to the queue. `canvas` shows the game's screen: its width and height are those of the screen, whatever size it has on
- * the page. Events come between two ticks, never within one. Returns what ends it.
+ * the page. Events come between two ticks, never within one. `Is_Left` says of a key that the browser has to act on it. Returns what ends it.
  */
-export function Attach_Input(canvas: HTMLCanvasElement, keyboard: WWKeyboardClass): () => void {
+export function Attach_Input(canvas: HTMLCanvasElement, keyboard: WWKeyboardClass, Is_Left: (event: KeyboardEvent) => boolean = Is_In_Field): () => void {
   const { Held, Written } = keyboard
   /** Where the pointer is, with parts of a pixel. */
   let X = canvas.width >> 1
@@ -91,7 +95,8 @@ export function Attach_Input(canvas: HTMLCanvasElement, keyboard: WWKeyboardClas
     // What is pressed with cmd belongs to the Mac, which never says that such a key was let go.
     if (event.key === 'Meta') Let_Go()
     const key = Key_Code(event)
-    if (key === undefined || event.metaKey || (event.target instanceof Element && event.target.matches('input, textarea, select, [contenteditable]'))) return
+    if (Is_Covered()) return Let_Go()
+    if (key === undefined || event.metaKey || Is_Left(event)) return
     event.preventDefault()
     const down = event.type === 'keydown'
     Modifiers(event)
@@ -139,16 +144,17 @@ export function Attach_Input(canvas: HTMLCanvasElement, keyboard: WWKeyboardClas
   const Mouse_Held = (): void => {
     const was_held = is_held
     is_held = document.pointerLockElement === canvas
-    if (was_held && !is_held && document.hasFocus()) keyboard.Put_Key_Message(KN.KN_ESC)
+    if (was_held && !is_held && document.hasFocus() && !Is_Covered()) keyboard.Put_Key_Message(KN.KN_ESC)
   }
 
   const Button = (event: MouseEvent): void => {
+    if (Is_Covered()) return Let_Go()
     const down = event.type === 'mousedown'
     // Firefox on a Mac calls ctrl and click a right click. That the left button is down it says all the same.
     const is_left = event.button === 2 && (down ? event.buttons === 1 : !Held.has(KN.KN_RMOUSE))
     const key = is_left ? KN.KN_LMOUSE : Buttons[event.button]
     if (key === undefined || (!down && !Held.has(key))) return
-    event.preventDefault()
+    if (!Is_In_Field(event)) event.preventDefault() // Where a finger touches a line to type in, a phone brings up its keyboard.
     if (down) Hold_Mouse()
     // This click only brought the game back that had paused. It may come before the window has the keys, or after.
     if (down && (Is_Paused() || (Comfort.IsPauseAway && event.timeStamp - Returned < RETURNING))) return
@@ -174,10 +180,14 @@ export function Attach_Input(canvas: HTMLCanvasElement, keyboard: WWKeyboardClas
   const Prevent = (event: Event): void => event.preventDefault()
 
   const Wheel = (event: WheelEvent): void => {
+    if (Is_Covered()) return
     event.preventDefault() // Two fingers on a trackpad would go back to the page before, or zoom this one.
-    if (!Comfort.IsWheelScroll || event.ctrlKey || Is_Paused()) return
+    if (event.ctrlKey || Is_Paused()) return
     const pixels = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? event.deltaY : event.deltaY * LINE
-    Scroll_Column(wheel.Turn(pixels, event.timeStamp, (PLACE * canvas.getBoundingClientRect().height) / canvas.height))
+    const Turn = (place: number): number => wheel.Turn(pixels, event.timeStamp, (place * canvas.getBoundingClientRect().height) / canvas.height)
+    const list = List_Under_Mouse()
+    if (list !== null) Scroll_List(list, Turn(LINE))
+    else if (Comfort.IsWheelScroll) Scroll_Column(Turn(PLACE))
   }
 
   // A mission begins with the mouse at rest. Taken to be at 0, 0, it would scroll the view into the corner of the map until it moves.
