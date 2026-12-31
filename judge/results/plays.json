@@ -957,9 +957,9 @@
    "uncompared": []
   },
   "SCJ04EA-crowd": {
-   "agrees": 1079,
+   "agrees": 4021,
    "of": 4021,
-   "failure": "the original: it crashed (SIGSEGV); the original's run broke off after tick 1078",
+   "failure": null,
    "field": null,
    "function": null,
    "uncompared": []
@@ -1004,9 +1004,49 @@
    "function": null,
    "uncompared": []
   },
+  "SCJ04EA-helicopter-called-off": {
+   "agrees": 5505,
+   "of": 5505,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-helicopter-hemmed-in": {
+   "agrees": 3236,
+   "of": 3236,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-helicopter-own-place": {
+   "agrees": 5122,
+   "of": 5122,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-helicopter-with-load": {
+   "agrees": 5314,
+   "of": 5314,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
   "SCJ04EA-helicopters": {
    "agrees": 10833,
    "of": 10833,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-ion-cannon-soldiers": {
+   "agrees": 1294,
+   "of": 1294,
    "failure": null,
    "field": null,
    "function": null,
@@ -1036,9 +1076,25 @@
    "function": null,
    "uncompared": []
   },
+  "SCJ04EA-plane-sent-elsewhere": {
+   "agrees": 638,
+   "of": 638,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
   "SCJ04EA-pointer": {
    "agrees": 17087,
    "of": 17087,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-radar-comes-back": {
+   "agrees": 2059,
+   "of": 2059,
    "failure": null,
    "field": null,
    "function": null,
@@ -1055,6 +1111,14 @@
   "SCJ04EA-secret-words": {
    "agrees": 3524,
    "of": 3524,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-thieves": {
+   "agrees": 6072,
+   "of": 6072,
    "failure": null,
    "field": null,
    "function": null,
@@ -1180,6 +1244,14 @@
    "function": null,
    "uncompared": []
   },
+  "SCM01EA-vehicle-lost-in-its-turn": {
+   "agrees": 7812,
+   "of": 7812,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
   "SCM01EA-won": {
    "agrees": 9641,
    "of": 9641,
@@ -1204,6 +1276,22 @@
    "function": null,
    "uncompared": []
   },
+  "SCM02EA-vehicle-lost-in-its-turn": {
+   "agrees": 8675,
+   "of": 8675,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCM03EA-crate-nuclear-missile": {
+   "agrees": 14364,
+   "of": 14364,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
   "SCM03EA-crate-vehicle": {
    "agrees": 1800,
    "of": 1800,
@@ -1220,6 +1308,14 @@
    "function": null,
    "uncompared": []
   },
+  "SCM05EA-crate-harvester": {
+   "agrees": 2982,
+   "of": 2982,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
   "SCM74EA-flags": {
    "agrees": 6000,
    "of": 6000,
@@ -1231,6 +1327,14 @@
   "SCM74EA-lost": {
    "agrees": 4070,
    "of": 4070,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-gdi": {
+   "agrees": 215412,
+   "of": 215412,
    "failure": null,
    "field": null,
    "function": null,
