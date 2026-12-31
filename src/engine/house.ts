@@ -2337,7 +2337,6 @@ export class HouseClass {
     if (G.PlayerPtr === this) {
       G.MPlayerObiWan = 1
       G.Debug_Unshroud = true
-      // The C++ clears the hidden page here. Everything is drawn again.
       Map.Flag_To_Redraw(true)
 
       /*

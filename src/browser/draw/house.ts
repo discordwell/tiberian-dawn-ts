@@ -16,10 +16,10 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: the colors of a house, from TD/house.cpp.
+// Translated to TypeScript and changed: the colors of a house, and the page when the player is defeated, from TD/house.cpp.
 
 import { G, GAME_NORMAL, HOUSE_BAD, HouseClass, RemapRed } from '../../engine/all.ts'
-import { FadingLight } from './shared.ts'
+import { FadingLight, HiddenPage } from './shared.ts'
 
 /** The colors to draw something of this house in. unit is false for buildings. */
 HouseClass.prototype.Remap_Table = function (this: HouseClass, blushing = false, unit = false) {
@@ -45,4 +45,10 @@ HouseClass.prototype.Remap_Table = function (this: HouseClass, blushing = false,
   ** For multiplayer games, return the remap table for this exact house instance.
   */
   return this.RemapTable
+}
+
+const MPlayer_Defeated = HouseClass.prototype.MPlayer_Defeated
+HouseClass.prototype.MPlayer_Defeated = function (this: HouseClass): void {
+  if (G.PlayerPtr === this) HiddenPage.Clear() // the engine has the map drawn again, without the shroud
+  MPlayer_Defeated.call(this)
 }
