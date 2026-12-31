@@ -7,6 +7,7 @@ import * as td from '../../src/engine/all.ts'
 import { parseRun } from '../options.ts'
 import type { Engine } from '../port.ts'
 import { next as go_on } from '../next.ts'
+import { Shown } from '../picture-port.ts'
 import { impossible } from '../possible.ts'
 import { Dice } from './dice.ts'
 
@@ -17,6 +18,9 @@ const index: string = '../../src/engine/index.ts'
 const { Give_Order, Main_Loop, Open_Folder, Start_Mission } = (await import(index)) as Engine
 Open_Folder(data)
 Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
+/** Its clock counts too: the flash of a nuclear explosion takes its time. */
+const shown = new Shown({})
+shown.start()
 
 const dice = new Dice(Number(rest.player ?? 1))
 const lines: string[] = []
@@ -158,6 +162,7 @@ try {
         }
       },
       () => {
+        shown.behind(tick)
         if (choice !== null) return
         G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
         G.SpecialDialog = td.SDLG_NONE
@@ -165,12 +170,15 @@ try {
     )
     if (choice !== null) {
       go_on(choice)
+      shown.cycle()
       continue
     }
+    shown.cycle()
     while (td.SystemTicks < ends) {
       next()
       td.Process_Input()
       G.SpecialDialog = td.SDLG_NONE
+      shown.cycle()
     }
   }
 } catch (error) {

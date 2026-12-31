@@ -48,8 +48,12 @@ interface Campaign {
 }
 const campaign = rest.load === undefined ? null : (JSON.parse(readFileSync(rest.load, 'utf8')) as Campaign)
 if (campaign !== null) Object.assign(run, campaign.run)
+// With a mouse the clock counts, and the flash of a nuclear explosion takes its time
+const shown = rest.clicks === undefined ? null : new (await import('../picture-port.ts')).Shown({})
 Open_Folder(data)
 Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
+shown?.start()
+const clicks = rest.clicks === undefined ? null : new Clicks(rest.clicks, undefined)
 
 const text = rest.play === undefined ? '' : readFileSync(rest.play, 'utf8')
 if (text !== '' && !text.startsWith(`# ${run.mission} -seed ${run.seed} -difficulty ${run.difficulty} `)) throw new Error(`that is another game: ${text.split('\n', 1)[0]}`)
@@ -58,7 +62,6 @@ const given = parseOrders(text).filter((order) => order.tick < after)
 const written = text.split('\n').filter((line) => /^\d/.test(line))
 
 const { G } = td
-const clicks = rest.clicks === undefined ? null : new Clicks(rest.clicks, undefined)
 const hands = new Hands()
 let left_out = 0
 let player = new Player(hands, 0)
@@ -107,6 +110,7 @@ try {
       },
       () => {
         clicks?.tick()
+        shown?.behind(tick)
         if (choice !== null) return
         if (G.PlayerWins && rest.next !== undefined) {
           choice = Number(rest.next)
@@ -120,7 +124,7 @@ try {
       },
     )
     if (choice === null) {
-      clicks?.wait(() => {})
+      clicks?.wait(() => shown?.cycle())
       continue
     }
     go_on(choice)
