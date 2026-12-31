@@ -14,7 +14,7 @@
 //   -look "x y x y"          shows this part of the map at the end, or all of it with "all", and then the triggers and teams of the mission too.
 //                            -plan nothing leaves the orders of the file alone
 //
-//   -pause "n n n"          he does nothing in these ticks. Up to the first one the play stays as it was, and behind it all comes otherwise: so a play that went well for long can get another end
+//   -pause "n n n"          from each of these ticks on he does nothing for two seconds. Up to the first one the play stays as it was, and behind it all comes otherwise: so a play that went well for long can get another end
 //   -next n -save FILE       behind a won mission he goes on to the next one of the campaign, by the n-th country of the map (the order NEXT), and the game is saved as that begins
 //   -load FILE               the next mission from there. -out then gets the whole campaign so far. `-seed` and `-difficulty` are those of its first mission
 //
@@ -95,7 +95,7 @@ if (campaign !== null) {
 }
 if (scripted !== undefined) SCRIPTS[G.ScenarioName] = scripted.default
 const longest = tick + run.ticks
-const pauses = new Set(rest.pause?.split(' ').map(Number))
+const pauses = rest.pause?.split(' ').map(Number) ?? []
 try {
   for (; tick < longest && end === ''; tick++) {
     if (tick === Math.max(after, hands.began)) player = new Plan(hands, Number(seed), G.ScenarioName)
@@ -123,7 +123,7 @@ try {
           Give_Order(given[0].type, given[0].values)
         }
         if (tick === 0 && rest.words !== undefined) hands.give('SPECIAL', rulesBy(rest.words === 'all' ? Object.keys(WORDS) : rest.words.split(' ')))
-        if (!pauses.has(tick)) player.think()
+        if (!pauses.some((from) => tick >= from && tick < from + 30)) player.think()
       },
       () => {
         clicks?.tick()

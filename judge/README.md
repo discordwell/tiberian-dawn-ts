@@ -106,7 +106,7 @@ node judge/run.ts nod.txt
 
 A script counts with `g.now` from the start of its mission, and not with `Frame`.
 
-`-pause "9000 12000"` lets a player do nothing in these ticks. Up to the first one the play stays as it was, and behind it chance falls otherwise. So a play that went well until late can be given
+`-pause "9000 12000"` lets a player do nothing for two seconds from each of these ticks on. Up to the first one the play stays as it was, and behind it chance falls otherwise. So a play that went well until late can be given
 another end, a script included: play a few dozen of them a little further, keep the one that stands best (`-watch` says what both sides are worth), and go on from there with one pause more.
 
 **A changed mission.** Some things happen in no mission, or only by luck: an engineer in every kind of building, a helicopter whose pad was sold. A play for that says in its comments how its
