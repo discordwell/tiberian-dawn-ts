@@ -1,0 +1,520 @@
+{
+ "date": "2026-12-31",
+ "ticks": "5000",
+ "seed": "1",
+ "difficulty": "1",
+ "missions": {
+  "SCB01EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB02EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB02EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB03EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB03EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB04EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB04EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB04WL": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB05EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB05EL": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB05WL": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB06EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB06EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB06EC": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EC": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB08EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB08EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB08EL": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB09EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB10EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB10EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB10EL": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB11EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB11EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB12EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB12EL": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EC": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EL": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB15EL": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG01EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG02EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG03EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04WA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04WB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05WA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05WB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG06EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG07EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG08EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG08EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG09EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG10EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG10EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG11EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG12EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG12EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG13EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG13EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG14EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG15EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG15EB": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG15EC": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ01EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ02EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ03EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ05EA": {
+   "agrees": 5000,
+   "of": 5000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  }
+ }
+}
