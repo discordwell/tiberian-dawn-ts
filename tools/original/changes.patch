@@ -1180,6 +1180,21 @@ index c3754ab..bb4f8be 100644
  		/*
  		** Initialization
  		*/
+diff --git a/TD/heap.h b/TD/heap.h
+index e2d683c..f7402f3 100644
+--- a/TD/heap.h
++++ b/TD/heap.h
+@@ -184,7 +184,9 @@ class TFixedIHeapClass : public FixedIHeapClass
+ 		virtual void Decode_Pointers(void);
+ 
+ 		virtual T * Ptr(int index) {return (T*)FixedIHeapClass::ActivePointers[index];};
+-		virtual T * Raw_Ptr(int index) {return (T*)((*this)[index]);};
++		// Nobody is at a place behind the end. A cell outside of the map, made into a target, runs into the bits for the kind of target and becomes such a
++		// soldier, and the original asks what lies behind its soldiers.
++		virtual T * Raw_Ptr(int index) {return ((unsigned)index < (unsigned)Length() ? (T*)((*this)[index]) : NULL);};
+ };
+ 
+ 
 diff --git a/TD/house.cpp b/TD/house.cpp
 index 2ed6443..c5260d4 100644
 --- a/TD/house.cpp
@@ -1536,26 +1551,6 @@ index dee57d8..e54af60 100644
  		~RegionClass(void) {};
  		int operator != (RegionClass const & region) {return memcmp(this, &region, sizeof(RegionClass));};
  		int operator == (RegionClass const & region) {return !memcmp(this, &region, sizeof(RegionClass));};
-diff --git a/TD/reinf.cpp b/TD/reinf.cpp
-index 13268cc..ae4b4b8 100644
---- a/TD/reinf.cpp
-+++ b/TD/reinf.cpp
-@@ -343,6 +343,15 @@ bool Do_Reinforcements(TeamTypeClass *teamtype)
- 			while (thisone) {
- 				AircraftClass * next = (AircraftClass *)thisone->Next;
- 
-+				/*
-+				**	With no room for the helicopter its passengers stand here. They do not come.
-+				*/
-+				if (thisone->What_Am_I() != RTTI_AIRCRAFT) {
-+					delete (FootClass *)thisone;
-+					thisone = next;
-+					continue;
-+				}
-+
- 				/*
- 				**	Find a suitable map entry location. Cargo planes will try to find a cell that
- 				**	exactly lines up with the airfield they will unload at.
 diff --git a/TD/scenario.cpp b/TD/scenario.cpp
 index 683ab80..8de1599 100644
 --- a/TD/scenario.cpp

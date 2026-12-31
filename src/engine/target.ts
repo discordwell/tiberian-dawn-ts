@@ -54,12 +54,12 @@ export const Build_Target = (kind: KindType, value: number): TARGET => ((kind <<
 export const As_Target_Cell = (cell: CELL): TARGET => ((KIND_CELL << TARGET_MANTISSA) | cell) & 0xFFFF
 
 // All of these give the object also when it is deleted, as long as its place has not been given out again. Whoever calls them has to look at IsActive.
-export const As_Trigger = (target: TARGET): TriggerClass | null => (Is_Target_Trigger(target) ? Triggers.Raw_Ptr(Target_Value(target)) : null)
-export const As_Team = (target: TARGET): TeamClass | null => (Is_Target_Team(target) ? Teams.Raw_Ptr(Target_Value(target)) : null)
-export const As_TeamType = (target: TARGET): TeamTypeClass | null => (Is_Target_TeamType(target) ? TeamTypes.Raw_Ptr(Target_Value(target)) : null)
-export const As_Animation = (target: TARGET): AnimClass | null => (Is_Target_Animation(target) ? Anims.Raw_Ptr(Target_Value(target)) : null)
-export const As_Bullet = (target: TARGET): BulletClass | null => (Is_Target_Bullet(target) ? Bullets.Raw_Ptr(Target_Value(target)) : null)
-export const As_Aircraft = (target: TARGET): AircraftClass | null => (Is_Target_Aircraft(target) ? Aircraft.Raw_Ptr(Target_Value(target)) : null)
+export const As_Trigger = (target: TARGET): TriggerClass | null => (Is_Target_Trigger(target) ? Triggers.At(Target_Value(target)) : null)
+export const As_Team = (target: TARGET): TeamClass | null => (Is_Target_Team(target) ? Teams.At(Target_Value(target)) : null)
+export const As_TeamType = (target: TARGET): TeamTypeClass | null => (Is_Target_TeamType(target) ? TeamTypes.At(Target_Value(target)) : null)
+export const As_Animation = (target: TARGET): AnimClass | null => (Is_Target_Animation(target) ? Anims.At(Target_Value(target)) : null)
+export const As_Bullet = (target: TARGET): BulletClass | null => (Is_Target_Bullet(target) ? Bullets.At(Target_Value(target)) : null)
+export const As_Aircraft = (target: TARGET): AircraftClass | null => (Is_Target_Aircraft(target) ? Aircraft.At(Target_Value(target)) : null)
 
 export function As_Techno(target: TARGET): TechnoClass | null {
   const obj = As_Object(target)
@@ -76,31 +76,31 @@ export function As_Object(target: TARGET): ObjectClass | null {
 
   switch (Target_Kind(target)) {
     case KIND_INFANTRY:
-      object = Infantry.Raw_Ptr(val)
+      object = Infantry.At(val)
       break
 
     case KIND_UNIT:
-      object = Units.Raw_Ptr(val)
+      object = Units.At(val)
       break
 
     case KIND_BUILDING:
-      object = Buildings.Raw_Ptr(val)
+      object = Buildings.At(val)
       break
 
     case KIND_AIRCRAFT:
-      object = Aircraft.Raw_Ptr(val)
+      object = Aircraft.At(val)
       break
 
     case KIND_TERRAIN:
-      object = Terrains.Raw_Ptr(val)
+      object = Terrains.At(val)
       break
 
     case KIND_BULLET:
-      object = Bullets.Raw_Ptr(val)
+      object = Bullets.At(val)
       break
 
     case KIND_ANIMATION:
-      object = Anims.Raw_Ptr(val)
+      object = Anims.At(val)
       break
 
     default:
@@ -110,9 +110,9 @@ export function As_Object(target: TARGET): ObjectClass | null {
   return object
 }
 
-export const As_Unit = (target: TARGET): UnitClass | null => (Is_Target_Unit(target) ? Units.Raw_Ptr(Target_Value(target)) : null)
-export const As_Infantry = (target: TARGET): InfantryClass | null => (Is_Target_Infantry(target) ? Infantry.Raw_Ptr(Target_Value(target)) : null)
-export const As_Building = (target: TARGET): BuildingClass | null => (Is_Target_Building(target) ? Buildings.Raw_Ptr(Target_Value(target)) : null)
+export const As_Unit = (target: TARGET): UnitClass | null => (Is_Target_Unit(target) ? Units.At(Target_Value(target)) : null)
+export const As_Infantry = (target: TARGET): InfantryClass | null => (Is_Target_Infantry(target) ? Infantry.At(Target_Value(target)) : null)
+export const As_Building = (target: TARGET): BuildingClass | null => (Is_Target_Building(target) ? Buildings.At(Target_Value(target)) : null)
 
 export const As_Cell = (target: TARGET): CELL => Coord_Cell(As_Coord(target))
 

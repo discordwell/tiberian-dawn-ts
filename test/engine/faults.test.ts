@@ -63,6 +63,7 @@ test('a cell outside of the map is an empty one', needs, () => {
   above.Overlay = td.OVERLAY_WOOD_CRATE
   assert.equal(td.Map.Cell(td.XY_Cell(48, 255)).Overlay, td.OVERLAY_NONE)
   assert.equal(above.Adjacent_Cell(td.FACING_S), above)
+  assert.equal(td.As_Object(td.As_Target_Cell(td.XY_Cell(63, 255))), null) // as a target it runs into the bits of the kind and is soldier 4095
 })
 
 test('the search for a way ends, also when it goes round in circles, and has found none then', () => {

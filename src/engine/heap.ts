@@ -105,6 +105,14 @@ export class TFixedIHeapClass<T extends object> {
     return this.ActivePointers[index] ?? this.List[index]!
   }
 
+  /**
+   * The object at place `id`, in use or not, or null when there is no such place. A cell outside of the map, made into a target, runs into the bits for the kind of
+   * target and becomes a soldier behind the end, and the original asks what lies there.
+   */
+  At(id: number): T | null {
+    return this.Buffer[id] ?? null
+  }
+
   /** The object at place `id`, in use or not. */
   Raw_Ptr(id: number): T {
     const object = this.Buffer[id]

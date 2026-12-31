@@ -252,7 +252,8 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - **A vehicle without a track** in the middle of a curve, because it was just told to go where no way leads, turns and mirrors its last step as the byte in front of the table says: FFh.
 - `strtrim` takes away blanks and tabs, but not the ends of lines (`SUPPORT.ASM`).
 - **A cell outside of the map** is an empty one, and what is written to it is lost. A vehicle that comes in over the northern edge and turns, for example, marks a cell above the first row. The original reads and writes
-  whatever lies beside its cells and beside the lists in which the search for a path marks them.
+  whatever lies beside its cells and beside the lists in which the search for a path marks them. Made into a target, such a cell runs into the bits for the kind of target and becomes a soldier with a number up to 4095. Nobody is there
+  from the 300th on.
 - The byte in front of an empty path is 0, and so is what lies in `Path` behind its end. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 
 All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set. They do so too
