@@ -269,6 +269,8 @@ export interface SkirmishType {
   Level: number
   /** 1 to 5. The original has 3, or 5 with a line in CONQUER.INI. */
   Computers: number
+  /** Capture the flag. The dialog of the original has it only without computers, and that of the page has it not at all. */
+  Flags?: boolean
 }
 
 /** Leaves the choice of the player in the globals, as Net_New_Dialog of NETDLG.CPP does. Then Select_Game(null) starts the skirmish. */
@@ -285,6 +287,7 @@ export function Choose_Skirmish(choice: SkirmishType): void {
   G.BuildLevel = choice.Level
   G.MPlayerGhosts = 1
   G.MPlayerMax = choice.Computers + 1 // Each house without a person is the computer's.
+  Special.IsCaptureTheFlag = choice.Flags === true
 }
 
 /**

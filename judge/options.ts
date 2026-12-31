@@ -30,7 +30,7 @@ export function parseRun(args: readonly string[], ...more: string[]): { run: Run
 
 function parseSettings(text: string): number[] {
   const settings = text.trim().split(/\s+/).map(Number)
-  if (settings.length !== SKIRMISH.length || !settings.every(Number.isInteger)) throw new Error(`a skirmish takes: ${SKIRMISH.join(' ')}, all numbers`)
+  if (![SKIRMISH.length, SKIRMISH.length + 1].includes(settings.length) || !settings.every(Number.isInteger)) throw new Error(`a skirmish takes: ${SKIRMISH.join(' ')}, all numbers`)
   return settings
 }
 

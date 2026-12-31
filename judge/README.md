@@ -36,6 +36,7 @@ node judge/run.ts --skirmish random --seed 4 --player 7                    # a s
 node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3"                 # GDI in red, 3000 credits, bases, no growth of Tiberium, crates, 6 units, level 7, against 3 computers
 node judge/run.ts --player 7 --saved "300 1000"          # the port saves before these ticks, plays another mission, and goes on with the saved game
 node judge/run.ts judge/orders/campaign-ways-nod-1.txt    # a whole campaign, from one mission to the next over the map
+node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3 1"               # a tenth number: capture the flag, which the original offers only without computers, and the page not at all
 node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
 node judge/reach.ts --plays --missions    # which lines of the engine none of these runs has ever reached
 node judge/detail.ts SCB01EA 77           # what the original does in tick 77, function by function

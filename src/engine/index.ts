@@ -54,9 +54,9 @@ export function Start_Mission(name: string, seed: number, difficulty: number, sk
   Keyboard.MouseY = 200
   G.CustomSeed = seed
   if (skirmish) {
-    const [Side, Color, Credits, Bases, Tiberium, Crates, Units, Level, Computers] = skirmish as readonly number[] & { length: 9 }
+    const [Side, Color, Credits, Bases, Tiberium, Crates, Units, Level, Computers, Flags] = skirmish
     Choose_Skirmish({ Map: MPlayerFilenum.indexOf(Number(name.slice(3, 5))), Name: 'Player', Side: Side!, Color: Color!, Credits: Credits!, Bases: Bases === 1, Tiberium: Tiberium === 1,
-      Crates: Crates === 1, Units: Units!, Level: Level!, Computers: Computers! })
+      Crates: Crates === 1, Units: Units!, Level: Level!, Computers: Computers!, Flags: Flags === 1 })
   }
   if (!Main_Game(skirmish ? null : name, difficulty)) throw new Error(`the mission ${name} does not load`)
   // Here judge.cpp leaves the original in another state than its menus and its command line do: nothing was won yet, and the hard game keeps the health bars.

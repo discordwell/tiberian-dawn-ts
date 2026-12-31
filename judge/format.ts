@@ -120,7 +120,7 @@ export interface Run {
   skirmish?: readonly number[]
 }
 
-/** The settings of a skirmish, in the order in which the command line has them. */
+/** The settings of a skirmish, in the order in which the command line has them. Behind them there may be a 1 for capture the flag, which no dialog offers together with computers. */
 export const SKIRMISH = ['Side', 'Color', 'Credits', 'Bases', 'Tiberium', 'Crates', 'Units', 'Level', 'Computers'] as const
 
 /**

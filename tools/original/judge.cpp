@@ -1108,14 +1108,14 @@ static void Write_Playback(void)
 */
 static void Set_Skirmish(void)
 {
-	int side, colour, computers;
-	if (sscanf(Skirmish, "%d %d %d %d %d %d %d %d %d", &side, &colour, &MPlayerCredits, &MPlayerBases, &MPlayerTiberium, &MPlayerGoodies, &MPlayerUnitCount,
-		&BuildLevel, &computers) != 9) Fail("a skirmish takes nine numbers", Skirmish);
+	int side, colour, computers, flags = 0;
+	if (sscanf(Skirmish, "%d %d %d %d %d %d %d %d %d %d", &side, &colour, &MPlayerCredits, &MPlayerBases, &MPlayerTiberium, &MPlayerGoodies, &MPlayerUnitCount,
+		&BuildLevel, &computers, &flags) < 9) Fail("a skirmish takes nine numbers, or ten with capture the flag", Skirmish);
 	if (ScenPlayer != SCEN_PLAYER_MPLAYER) Fail("a skirmish needs a map for several players", Mission);
 	if (computers < 1 || computers > 5) Fail("a skirmish has 1 to 5 computers", Skirmish);
 	MPlayerMax = computers + 1;			// 4, or 6 with the line Players in CONQUER.INI. Every house without a person is the computer's
 	MPlayerGhosts = 1;
-	Special.IsCaptureTheFlag = 0;
+	Special.IsCaptureTheFlag = flags;	// the dialog has it only without computers
 	Special.IsTGrowth = Special.IsTSpread = MPlayerTiberium;
 	strcpy(MPlayerName, "Player");
 	MPlayerHouse = (HousesType)side;
