@@ -7,7 +7,7 @@
 // With -clicks it is played with mouse and keyboard: see clicks-port.ts. With -pages, -every or -pixel it also draws: see picture-port.ts.
 
 import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs'
-import { MAP_CELL_TOTAL, SDLG_NONE, TARGET_MANTISSA } from '../src/engine/defines.ts'
+import { HOUSE_NONE, MAP_CELL_TOTAL, SDLG_NONE, TARGET_MANTISSA } from '../src/engine/defines.ts'
 import { FIELDS, KINDS, RecordWriter, type Kind } from './format.ts'
 import { parseRun } from './options.ts'
 
@@ -138,6 +138,7 @@ const OTHERWISE: Record<string, (object: any) => number> = {
   'HOUSE.BuildingsKilled': (house) => hash(house.BuildingsKilled),
   'HOUSE.Regions': (house) => hash(house.Regions.map((region: { Threat: number }) => region.Threat)),
   'ANIM.Owner': (anim) => anim.OwnerHouse, // Owner is a function there
+  'FACTORY.House': (factory) => factory.House?.Class.House ?? HOUSE_NONE, // it has none when there was no room for what it was to produce
   'HOUSE.HouseTriggers': (house) => hash(td.HouseTriggers[house.Class.House]!),
   'TEAMTYPE.Number': (type) => td.TeamClass.Number[td.TeamTypes.ID(type)]!,
   'TEAMTYPE.Success': (type) => td.TeamClass.Success[td.TeamTypes.ID(type)]!,

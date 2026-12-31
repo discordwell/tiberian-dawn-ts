@@ -252,7 +252,7 @@ index 78cd053..a052f40 100644
  	set_target_properties(tdsdl PROPERTIES
  		SUFFIX ".html"
 diff --git a/TD/aircraft.cpp b/TD/aircraft.cpp
-index 5a78c69..cced8b2 100644
+index 5a78c69..1d4656f 100644
 --- a/TD/aircraft.cpp
 +++ b/TD/aircraft.cpp
 @@ -197,6 +197,7 @@ void * AircraftClass::operator new(size_t) throw()
@@ -273,6 +273,21 @@ index 5a78c69..cced8b2 100644
  	CELL	cell;
  
  	/*
+@@ -3012,10 +3014,12 @@ int AircraftClass::Mission_Enter(void)
+ 						Assign_Mission(MISSION_GUARD);
+ 						break;
+ 
+-					case RADIO_ATTACH:
++					case RADIO_ATTACH: {
++						TechnoClass * whom = Contact_With_Whom();	// Limbo ends the contact, and the original crashes
+ 						Limbo();
+-						Contact_With_Whom()->Attach(this);
++						whom->Attach(this);
+ 						break;
++					}
+ 
+ 					default:
+ 						Enter_Idle_Mode();
 diff --git a/TD/anim.cpp b/TD/anim.cpp
 index e2ba533..39b3aec 100644
 --- a/TD/anim.cpp

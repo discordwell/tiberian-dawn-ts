@@ -1792,10 +1792,12 @@ export class AircraftClass extends FootClass {
               this.Assign_Mission(MISSION_GUARD)
               break
 
-            case RADIO_ATTACH:
+            case RADIO_ATTACH: {
+              const whom = this.Contact_With_Whom()! // Limbo ends the contact, and the original crashes
               this.Limbo()
-              this.Contact_With_Whom()!.Cargo.Attach(this)
+              whom.Cargo.Attach(this)
               break
+            }
 
             default:
               this.Enter_Idle_Mode()
