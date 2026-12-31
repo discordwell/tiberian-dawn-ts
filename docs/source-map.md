@@ -1,6 +1,6 @@
 # Map of the C++
 
-What each file of the original holds, in which order a tick calls it, and where a straightforward translation goes wrong. The source is the folder `TD` of the commit named in `tools/original/build.sh`.
+What each file of the original holds and where it is in TypeScript, in which order a tick calls it, and where a straightforward translation goes wrong. The source is the folder `TD` of the commit named in `tools/original/build.sh`.
 
 `tools/source-map.ts` reads the C++ with clang and fills in everything that can be derived: lines, functions, classes, who uses whom, the draws of random numbers. The rest was written by hand after reading the code. To run it again:
 
@@ -23,7 +23,7 @@ These are places where a straightforward translation goes wrong. Each was checke
 
 **Order and lists**
 
-5. **The best target is not the best.** In `TechnoClass::Greatest_Threat`, the search in rings around the object [1412-1482] compares with `bestval` and never sets it. So of all targets with a value of 0 or more the last one looked at wins, not the best one. Aircraft, which are looked at before, do set it. The search over the whole map does it right. Red Alert's function looks the same and sets it.
+5. **The best target is not the best.** In `TechnoClass::Greatest_Threat`, the search in rings around the object [1412-1482] compares with `bestval` and never sets it. So of all targets with a value of 0 or more the last one looked at wins, not the best one. Aircraft, which are looked at before, do set it. The search over the whole map does it right.
 6. **The ground layer is part of the game.** A search over the whole map in `Greatest_Threat` goes through `Map.Layer[LAYER_GROUND]` and takes the first of equally good targets. So do crates [`cell.cpp` 2003, 2185]. Its order comes from `Sort_Y`, compared as unsigned numbers, from one bubble step per tick, and from three more when a vehicle is unloaded [`unit.cpp` 1383].
 7. **Lists change while they are walked.** `LogicClass::AI` corrects its index for `Logic`. For `Teams` it does not: when a team ends itself, the next team misses that tick. In `HouseClass::AI` a house trigger that has fired and is gone makes the next one wait a tick, and one that destroys other triggers moves the list under the loop. `Factories` and `Buildings` are walked like `Teams`. Keep the index arithmetic as it is.
 8. **The sidebar gives orders.** When the player's vehicle, aircraft or infantry is finished, it leaves the factory because `SidebarClass::StripClass::AI` adds a `PLACE` event. That runs inside `Map.Input`, not inside `Logic.AI`, and only when the column has the factory. A build without `Map.Input` never lets these out.
@@ -65,7 +65,7 @@ These are places where a straightforward translation goes wrong. Each was checke
 
 **Outside of an array**
 
-These came out of a build of the original with checks for bad addresses and undefined behaviour, which played all 72 missions for 9000 ticks without orders.
+These came out of a build of the original with checks for bad addresses and undefined behaviour, which played every mission for 9000 ticks without orders.
 
 29. **`Waypoint` is read far outside,** in `TeamClass::AI` [496]. Two missions name waypoints below 0 (`SCB04EA` team `civ2` with -14 and -15, `SCG07EA` team `grd3` with -16): that is the memory of `HouseTriggers`, which lies in front of it. And every cargo plane for an airstrip carries the building's target as the number of its waypoint [`building.cpp` 2092], 0x4000 and more. What it reads there becomes `NavCom` and `MissionTarget`, until `AircraftClass::Mission_Unload` finds the airstrip by itself.
 30. **`Weapons[-1]`.** `InfantryClass::Can_Fire` [1755] takes the address for the unarmed before it asks whether there is a weapon. It does not read it. In JavaScript the member of an `undefined` throws.
@@ -91,7 +91,7 @@ These came out of a build of the original with checks for bad addresses and unde
 10. `Score.ElapsedTime` grows by 4. *`Call_Back`: sound, speech, music.*
 11. `EndCountDown` goes down by one.
 12. `PlayerWins`, then `PlayerLoses`, then `PlayerRestarts` lead to `Do_Win`, `Do_Lose`, `Do_Restart`. They read the next mission right here.
-13. `Frame++`, also after a mission has ended. Red Alert leaves the tick before that; this game does not.
+13. `Frame++`, also after a mission has ended.
 14. *`Sync_Delay` waits for `FrameTimer`.* While it waits it calls `Map.Input`, `Keyboard_Process` and `Map.Render` again, any number of times. Events from here carry the new frame number and run in step 9 of the next tick.
 
 ### Logic.AI
@@ -302,8 +302,6 @@ A function that has the name of a virtual one of its base class, but other param
 |---|---|---|
 | `AnimClass::Occupy_List( const)` | `ObjectClass::Occupy_List(bool const)` | anim.h 76 |
 | `BulletClass::Occupy_List( const)` | `ObjectClass::Occupy_List(bool const)` | bullet.h 95 |
-| `ColorListClass::Add_Item(char *, char)` | `ListClass::Add_Item(char *)` | colrlist.h 65 |
-| `ColorListClass::Add_Item(int, char)` | `ListClass::Add_Item(char *)` | colrlist.h 66 |
 | `TFixedHeapClass::Free(T *)` | `FixedHeapClass::Free(void *)` | heap.h 128 |
 | `TFixedIHeapClass::Free(T *)` | `FixedIHeapClass::Free(void *)` | heap.h 179 |
 | `TechnoClass::In_Range(ObjectClass *, int const)` | `ObjectClass::In_Range(COORDINATE, int const)` | techno.h 247 |
@@ -313,311 +311,292 @@ A function that has the name of a virtual one of its base class, but other param
 
 ## What the engine asks of the other side
 
-Functions of files that go to the browser side or are dropped, and that a tick, an order or the start of a mission reaches. Some need an answer that the game depends on; the others can be empty.
+Functions of files that went to the browser side or are not translated, and that a tick, an order or the start of a mission reaches. Some need an answer that the game depends on; the others can be empty.
 
 <!-- derived:asked -->
 | Function | In | Asked by |
 |---|---|---|
+| `Fade_Sample` | SDLLIB/audio | ThemeClass::Queue_Song |
 | `Is_Sample_Playing` | SDLLIB/audio | Is_Speaking, Speak_AI |
 | `Play_Sample` | SDLLIB/audio | Speak_AI, Sound_Effect |
+| `Sound_End` | SDLLIB/audio | Prog_End |
 | `Stop_Sample_Playing` | SDLLIB/audio | Stop_Speaking |
 | `BufferClass::Get_Buffer` | SDLLIB/buffer | Get_Radar_Icon |
+| `Extract_String` | SDLLIB/dipthong (not translated) | Text_String |
 | `GraphicBufferClass::GraphicBufferClass` | SDLLIB/drawbuff | RadarClass::Set_Radar_Position |
 | `GraphicBufferClass::Init` | SDLLIB/drawbuff | RadarClass::Set_Radar_Position |
 | `Set_Logic_Page` | SDLLIB/drawbuff | Force_CD_Available, FootClass::Debug_Draw_Map, BuildingClass::Fire_At |
 | `Video_End_Frame` | SDLLIB/drawbuff | Call_Back, Delay |
 | `Get_Font_Palette_Ptr` | SDLLIB/font | Force_CD_Available |
 | `Set_Font` | SDLLIB/font | SidebarClass::Init_IO, Force_CD_Available |
-| `String_Pixel_Width` | SDLLIB/font | SidebarClass::Init_IO, DisplayClass::Text_Overlap_List |
+| `String_Pixel_Width` | SDLLIB/font | SidebarClass::Init_IO, DisplayClass::Text_Overlap_List, HelpClass::Set_Text |
 | `GraphicViewPortClass::Blit` | SDLLIB/gbuffer | RadarClass::Set_Radar_Position |
-| `GraphicViewPortClass::Clear` | SDLLIB/gbuffer | FootClass::Debug_Draw_Map |
+| `GraphicViewPortClass::Clear` | SDLLIB/gbuffer | GScreenClass::Init_Clear, FootClass::Debug_Draw_Map |
 | `GraphicViewPortClass::Fill_Rect` | SDLLIB/gbuffer | Fat_Put_Pixel |
 | `GraphicViewPortClass::Get_Height` | SDLLIB/gbuffer | DisplayClass::Set_View_Dimensions, DisplayClass::Text_Overlap_List, SidebarClass::Activate |
 | `GraphicViewPortClass::Get_IsDirectDraw` | SDLLIB/gbuffer | RadarClass::Set_Radar_Position |
 | `GraphicViewPortClass::Get_Width` | SDLLIB/gbuffer | SidebarClass::Activate, DisplayClass::Set_View_Dimensions, Get_Resolution_Factor, Hires_Retrieve |
 | `GraphicViewPortClass::Put_Pixel` | SDLLIB/gbuffer | Draw_Cell_Point |
 | `Register_Icon_Set` | SDLLIB/iconcach | TemplateTypeClass::Init |
-| `Get_Key_Num` | SDLLIB/keyboard | FootClass::Debug_Draw_Map |
-| `Alloc` | SDLLIB/mem (dropped) | Build_Frame |
-| `Mem_Copy` | SDLLIB/mem (dropped) | FootClass::Find_Path, Build_Frame, Force_CD_Available, DisplayClass::Init_Theater, CCFileClass::Read +1 |
-| `Add_Long_To_Pointer` | SDLLIB/memflag (dropped) | Build_Frame, CCFileClass::Read, Get_Radar_Icon, MixFileClass::Offset, Read_Scenario_Ini |
+| `Alloc` | SDLLIB/mem (not translated) | Build_Frame |
+| `Mem_Copy` | SDLLIB/mem (not translated) | FootClass::Find_Path, Build_Frame, Force_CD_Available, DisplayClass::Init_Theater, CCFileClass::Read +1 |
+| `Add_Long_To_Pointer` | SDLLIB/memflag (not translated) | Build_Frame, CCFileClass::Read, Get_Radar_Icon, MixFileClass::Offset, Read_Scenario_Ini |
 | `Get_Mouse_State` | SDLLIB/mouse | Force_CD_Available |
+| `Get_Mouse_X` | SDLLIB/mouse | HelpClass::Help_Text |
+| `Get_Mouse_Y` | SDLLIB/mouse | HelpClass::Help_Text |
 | `Hide_Mouse` | SDLLIB/mouse | Force_CD_Available, Read_Scenario |
+| `Set_Mouse_Cursor` | SDLLIB/mouse | MouseClass::Override_Mouse_Shape |
 | `Show_Mouse` | SDLLIB/mouse | Force_CD_Available, Read_Scenario |
-| `GetCDClass::Get_Next_CD_Drive` | SDLLIB/playcd (dropped) | Force_CD_Available |
-| `GetCDClass::Get_Number_Of_Drives` | SDLLIB/playcd (dropped) | Force_CD_Available |
+| `WWMouseClass::~WWMouseClass` | SDLLIB/mouse | Prog_End |
+| `GetCDClass::Get_Next_CD_Drive` | SDLLIB/playcd (not translated) | Force_CD_Available |
+| `GetCDClass::Get_Number_Of_Drives` | SDLLIB/playcd (not translated) | Force_CD_Available |
 | `Change_Window` | SDLLIB/window | DisplayClass::Set_View_Dimensions |
-| `CDFileClass::CDFileClass` | cdfile (dropped) | CCFileClass::CCFileClass |
-| `CDFileClass::Get_CD_Drive` | cdfile (dropped) | Force_CD_Available |
-| `CDFileClass::Get_Last_CD_Drive` | cdfile (dropped) | Force_CD_Available |
-| `CDFileClass::Open` | cdfile (dropped) | CCFileClass::Open |
-| `CDFileClass::Refresh_Search_Drives` | cdfile (dropped) | Force_CD_Available |
-| `CDFileClass::Searching` | cdfile (dropped) | CCFileClass::Open |
-| `CDFileClass::Set_CD_Drive` | cdfile (dropped) | Force_CD_Available |
-| `CDFileClass::Set_Name` | cdfile (dropped) | CCFileClass::Open, CCFileClass::CCFileClass, MapClass::Read_Binary, MixFileClass::MixFileClass |
-| `Fancy_Text_Print` | dialog | FootClass::Debug_Draw_Map, SidebarClass::Init_IO |
-| `GadgetClass::Disable` | gadget | RadarClass::Radar_Activate, SidebarClass::Init_IO |
-| `GadgetClass::Enable` | gadget | RadarClass::Radar_Activate, SidebarClass::Init_IO |
-| `GScreenClass::Add_A_Button` | gscreen | SidebarClass::Activate, SidebarClass::StripClass::Activate, DisplayClass::Init_IO |
-| `GScreenClass::Flag_To_Redraw` | gscreen | RadarClass::Player_Names, RadarClass::Radar_Activate, RadarClass::Set_Radar_Position, AircraftClass::AI, BuildingClass::Captured +18 |
-| `GScreenClass::Init` | gscreen | DisplayClass::Read_INI |
-| `GScreenClass::Init_Clear` | gscreen | MapClass::Init_Clear |
-| `GScreenClass::Init_IO` | gscreen | DisplayClass::Init_IO |
-| `GScreenClass::Init_Theater` | gscreen | DisplayClass::Init_Theater |
-| `GScreenClass::Remove_A_Button` | gscreen | SidebarClass::Activate, SidebarClass::StripClass::Deactivate |
-| `GScreenClass::Revert_Mouse_Shape` | gscreen | DisplayClass::Sell_Mode_Control |
-| `Mono_Printf` | monoc (dropped) | Fatal |
-| `MouseClass::Init_Clear` | mouse | Clear_Scenario |
+| `SDL_Event_Loop` | SDLLIB/window | WWKeyboardClass::Check |
+| `CDFileClass::CDFileClass` | cdfile (not translated) | CCFileClass::CCFileClass |
+| `CDFileClass::Get_CD_Drive` | cdfile (not translated) | Force_CD_Available |
+| `CDFileClass::Get_Last_CD_Drive` | cdfile (not translated) | Force_CD_Available |
+| `CDFileClass::Open` | cdfile (not translated) | CCFileClass::Open |
+| `CDFileClass::Refresh_Search_Drives` | cdfile (not translated) | Force_CD_Available |
+| `CDFileClass::Searching` | cdfile (not translated) | CCFileClass::Open |
+| `CDFileClass::Set_CD_Drive` | cdfile (not translated) | Force_CD_Available |
+| `CDFileClass::Set_Name` | cdfile (not translated) | CCFileClass::Open, CCFileClass::CCFileClass, MapClass::Read_Binary, MixFileClass::MixFileClass |
+| `Fancy_Text_Print` | dialog | FootClass::Debug_Draw_Map, HelpClass::Set_Text, SidebarClass::Init_IO |
+| `Mono_Printf` | monoc (not translated) | Fatal |
 | `CCMessageBox::CCMessageBox` | msgbox | Force_CD_Available, Read_Scenario |
 | `CCMessageBox::Process` | msgbox | Force_CD_Available, Read_Scenario |
-| `MessageListClass::Add_Message` | msglist | EventClass::Execute |
 | `Fade_Palette_To` | palette | AnimClass::Middle, Read_Scenario |
 | `Set_Palette` | palette | Force_CD_Available |
-| `_makepath` | port (dropped) | BuildingTypeClass::Init, OverlayTypeClass::Init, AircraftTypeClass::Init, Fading_Table_Name, InfantryTypeClass::Init +7 |
-| `memicmp` | port (dropped) | WWGetPrivateProfileString |
-| `stricmp` | port (dropped) | AircraftTypeClass::From_Name, BuildingTypeClass::From_Name, HouseTypeClass::From_Name, InfantryTypeClass::From_Name, MissionClass::Mission_From_Name +12 |
-| `strupr` | port (dropped) | MixFileClass::Offset, WWGetPrivateProfileString |
-| `PowerClass::Init_Clear` | power | SidebarClass::Init_Clear |
-| `PowerClass::Refresh_Cells` | power | SidebarClass::Refresh_Cells |
-| `RawFileClass::Close` | rawfile (dropped) | CCFileClass::Close |
-| `RawFileClass::File_Name` | rawfile (dropped) | CCFileClass::Open, CCFileClass::Is_Available, MixFileClass::MixFileClass |
-| `RawFileClass::Is_Available` | rawfile (dropped) | CCFileClass::Is_Available, CCFileClass::Open |
-| `RawFileClass::Is_Open` | rawfile (dropped) | CCFileClass::Is_Open |
-| `RawFileClass::Read` | rawfile (dropped) | CCFileClass::Read |
-| `RawFileClass::Seek` | rawfile (dropped) | CCFileClass::Read, CCFileClass::Seek |
-| `CCDebugString` | sdlstub (dropped) | EventClass::Execute, Build_Frame, Read_Scenario |
-| `Calculate_CRC` | sdlstub (dropped) | MixFileClass::Offset |
-| `Shake_Screen` | sdlstub (dropped) | AnimClass::Middle, BuildingClass::Take_Damage, UnitClass::Take_Damage |
-| `ShapeButtonClass::Set_Shape` | shapebtn | SidebarClass::Init_IO, SidebarClass::StripClass::Init_IO |
-| `Prog_End` | startup (dropped) | Fatal, MixFileClass::MixFileClass, Read_Scenario_Ini |
-| `TabClass::Get_Tab_Height` | tab | SidebarClass::Activate |
-| `ThemeClass::AI` | theme | Call_Back |
-| `ThemeClass::From_Name` | theme | Read_Scenario_Ini |
-| `ThemeClass::Queue_Song` | theme | EventClass::Execute, Force_CD_Available |
-| `ThemeClass::Scan` | theme | Force_CD_Available |
-| `ThemeClass::Stop` | theme | Force_CD_Available |
-| `ThemeClass::What_Is_Playing` | theme | Force_CD_Available |
-| `UnitTrackerClass::UnitTrackerClass` | utracker (dropped) | HouseClass::HouseClass |
-| `UnitTrackerClass::~UnitTrackerClass` | utracker (dropped) | HouseClass::~HouseClass |
+| `RawFileClass::Close` | rawfile (not translated) | CCFileClass::Close |
+| `RawFileClass::File_Name` | rawfile (not translated) | CCFileClass::Open, CCFileClass::Is_Available, MixFileClass::MixFileClass |
+| `RawFileClass::Is_Available` | rawfile (not translated) | CCFileClass::Is_Available, CCFileClass::Open |
+| `RawFileClass::Is_Open` | rawfile (not translated) | CCFileClass::Is_Open |
+| `RawFileClass::Read` | rawfile (not translated) | CCFileClass::Read |
+| `RawFileClass::Seek` | rawfile (not translated) | CCFileClass::Read, CCFileClass::Seek |
+| `CCDebugString` | sdlstub (not translated) | EventClass::Execute, Prog_End, Build_Frame, Read_Scenario |
+| `Calculate_CRC` | sdlstub (not translated) | MixFileClass::Offset |
+| `Shake_Screen` | sdlstub (not translated) | AnimClass::Middle, BuildingClass::Take_Damage, UnitClass::Take_Damage |
+| `TextLabelClass::TextLabelClass` | txtlabel | MessageListClass::Add_Message |
+| `UnitTrackerClass::UnitTrackerClass` | utracker (not translated) | HouseClass::HouseClass |
+| `UnitTrackerClass::~UnitTrackerClass` | utracker (not translated) | HouseClass::~HouseClass |
 <!-- end -->
 
 ## Files
 
-"Goes to": `engine` runs without a browser; `browser` draws, plays and asks; `both` is split; `formats` reads the files of the game; `dropped` is not translated: network, modem, editor, debugging and the operating system. "Lines" counts lines of code, without comments. "Needs" and "Needed by" count uses, the most used first.
+"In TypeScript" names the files in `src` that hold it now, and `-` stands for what is not translated: network, modem, editor, debugging and the operating system. What is in `src/engine` runs without a browser. `src/browser` draws, plays and asks, and `src/formats` reads the files of the game. "Lines" counts lines of code, without comments. "Needs" and "Needed by" count uses, the most used first.
 
 Needed by more than a third of all, and left out of "Needs":
 
 <!-- derived:everywhere -->
-function, globals, jshell, object, type.
+conquer, function, globals, jshell, object, type.
 <!-- end -->
 
 <!-- derived:files -->
-| File | What it holds | Goes to | Lines | Functions | Needs | Needed by |
+| File | What it holds | In TypeScript | Lines | Functions | Needs | Needed by |
 |---|---|---|---|---|---|---|
-| `aadata` | Aircraft types | engine | 440 | 14 | mixfile, techno, house, aircraft, building, conquer, heap, const +3 | aircraft, teamtype, display, init, iomap, type |
-| `abstract` | `AbstractClass`: kind, number, coordinate, height | engine | 52 | 21 | target, bdata, building | aircraft, unit, building, infantry, object, house, team, drive +30 |
-| `adata` | Animation types; which picture they use and which follows | engine | 2289 | 2 | mixfile | init, type |
-| `aircraft` | Aircraft, landing zones, attack runs | both | 1786 | 62 | foot, techno, radio, facing, abstract, target, cargo, cell +28 | building, reinf, house, ioobj, techno, aadata, bullet, infantry +3 |
-| `anim` | Animations; some cause damage, craters, fires and further animations | both | 555 | 29 | stage, display, vector, abstract, heap, smudge, cell, coord +12 | building, cell, terrain, unit, infantry, trigger, ioobj, bullet +6 |
-| `audio` | Sounds and voices: names and queue. Playing goes to the browser side | both | 330 | 6 | SDLLIB/audio, SDLLIB/wwstd, options, coord, display, ccfile, map, mixfile +1 | building, infantry, sidebar, house, foot, scenario, aircraft, super +14 |
-| `base` | The base that the computer rebuilds | engine | 192 | 20 | vector, profile, abstract, bdata, building, cell, hdata | saveload, scenario, building, house, globals, ini |
-| `bbdata` | Projectile types | engine | 496 | 2 | mixfile | init, type |
-| `bdata` | Building types, their cells and animation controls | engine | 4268 | 22 | building, mixfile, special, techno, house, SDLLIB/wwstd, conquer, heap +12 | building, house, unit, cell, techno, abstract, base, foot +7 |
-| `building` | Buildings: factories, repair, power, sale, survivors, special weapons | both | 2691 | 74 | techno, house, radio, mission, stage, abstract, anim, facing +44 | house, infantry, unit, aircraft, bdata, scenario, techno, ioobj +17 |
-| `bullet` | Projectiles | both | 358 | 21 | abstract, target, coord, facing, fuse, fly, SDLLIB/wwstd, techno +10 | building, techno, house, ioobj, aircraft, object, scenario |
-| `cargo` | Passengers | engine | 72 | 8 | foot | unit, aircraft, techno, building, ioobj, reinf, team, infantry |
-| `ccdde` | Internet lobby. | dropped | 173 | not compiled | - | - |
-| `ccfile` | A file on disk or in a MIX | formats | 290 | 24 | mixfile, SDLLIB/wwstd, conquer | init, conquer, SDLLIB/wsa, display, mplayer, SDLLIB/audio, map, nondosstub +19 |
-| `cdata` | Ground pieces: their picture, size and land type per icon | engine | 2536 | 7 | template, SDLLIB/iconcach, SDLLIB/tile, const, defines, mixfile | display, init, iomap, template, type |
-| `cdfile` | Search paths and CD drives | dropped | 208 | 17 | conquer | ccfile, init, conquer, expand, mplayer, map, mixfile, options |
-| `cell` | `CellClass`: what stands on a cell, land type, tiberium, walls, crates | both | 1204 | 44 | anim, house, techno, display, unit, vector, sidebar, super +24 | display, map, infantry, unit, drive, aircraft, iomap, overlay +18 |
-| `checkbox` | Tick box | browser | 30 | 2 | gadget, SDLLIB/gbuffer, toggle, SDLLIB/mouse, SDLLIB/drawbuff, control, dialog | special |
-| `cheklist` | List with ticks | browser | 58 | 6 | list, vector | - |
-| `colrlist` | List with colours | browser | 109 | 7 | vector, list, dialog, SDLLIB/gbuffer, SDLLIB/drawbuff | only what is dropped |
-| `combat` | `Modify_Damage`, `Explosion_Damage`, `Wide_Area_Damage` | engine | 76 | 2 | cell, vector, const, special, coord | house, infantry, anim, cell, bullet, object, terrain, unit |
-| `combuf` | Network | dropped | 510 | 23 | - | only what is dropped |
-| `compat` | Header of an icon set (`IconsetClass`): the land type per icon comes from here | engine | 89 | 0 | - | jshell |
-| `confdlg` | Box with a question before ending or restarting | browser | 142 | 3 | gadget, toggle, dialog, SDLLIB/font, SDLLIB/gbuffer, link, SDLLIB/misc, SDLLIB/mouse +6 | goptions |
-| `connect` | Network | dropped | 101 | 14 | SDLLIB/timer | only what is dropped |
-| `connmgr` | Network | dropped | 32 | 2 | - | queue |
-| `conquer` | `Main_Loop`, `Keyboard_Process`, names, `Fetch_Techno_Type`. `CC_Draw_Shape` and palette cycling go to the browser side | both | 2903 | 34 | heap, vector, ccfile, keyframe, defines, SDLLIB/mouse, gscreen, SDLLIB/gbuffer +44 | init, sidebar, ending, score, display, ini, scenario, expand +42 |
-| `const` | Tables: `Ground` (speed and buildability per land), `AdjacentCell`, `Facing8/16/32`, theaters, colours, names of sounds | engine | 304 | 0 | - | hdata, house, techno, unit, infantry, cell, conquer, function +19 |
-| `control` | Buttons with a number | browser | 52 | 5 | gadget | list, sidebar, gauge, edit, toggle, slider, checkbox, confdlg +5 |
-| `coord` | `Distance`, `Coord_Move`, `Coord_Scatter` (draws), spillage lists. Partly assembly in the first release (`coorda.asm`) | engine | 312 | 8 | SDLLIB/wwstd, const | building, turret, aircraft, bullet, anim, infantry, drive, options +19 |
-| `credits` | The counter of money that runs up and down | browser | 78 | 4 | SDLLIB/wwstd, audio, SDLLIB/gbuffer, conquer, dialog, gscreen, house, tab | tab, globals |
-| `crew` | Kills of one object | engine | 12 | 2 | - | techno, infantry |
-| `dde` | Internet lobby. | dropped | 225 | not compiled | - | - |
-| `debug` | Debugging keys | dropped | 525 | 0 | - | - |
-| `defines` | Every enum, flag and limit | engine | 1880 | 8 | - | findpath, mplayer, conquer, infantry, drive, score, profile, unit +24 |
-| `dial8` | Dial with eight positions, for the editor | dropped | 120 | 5 | gadget, control, SDLLIB/mouse, SDLLIB/gbuffer, dialog, SDLLIB/drawbuff, face | - |
-| `dialog` | Boxes and `Fancy_Text_Print` | browser | 350 | 8 | SDLLIB/font, SDLLIB/gbuffer, SDLLIB/drawbuff, defines, SDLLIB/mouse, conquer, mixfile | colrlist, findpath, gamedlg, sounddlg, edit, msgbox, textbtn, radar +21 |
-| `display` | Layers, shroud and sight, edge cells for reinforcements, reading the map from INI, the limits of placement. Drawing, clicks and view go to the browser side | both | 1948 | 55 | vector, cell, gscreen, map, ccfile, conquer, profile, SDLLIB/mouse +38 | radar, house, sidebar, anim, conquer, cell, help, reinf +19 |
-| `door` | Doors of transports and buildings | engine | 96 | 14 | stage | unit, building, techno, aircraft, ioobj |
-| `drive` | `DriveClass`: how vehicles move: tracks for turning, blocked cells, harvesting | engine | 1377 | 23 | foot, cell, vector, abstract, techno, facing, defines, house +15 | unit, turret, building, tarcom, ioobj, foot, house, logic +3 |
-| `edit` | Field to type in | browser | 190 | 10 | gadget, SDLLIB/font, dialog, control, SDLLIB/mouse, SDLLIB/drawbuff | loaddlg |
-| `ending` | Films at the end of the campaigns | browser | 218 | 2 | conquer, SDLLIB/gbuffer, palette, score, SDLLIB/audio, SDLLIB/timer, ccfile, SDLLIB/keyboard +5 | scenario |
-| `event` | `EventClass`: every order, and its execution | engine | 461 | 13 | heap, house, target, techno, anim, audio, foot, special +10 | queue, display, sidebar, conquer, building, foot, gamedlg, goptions +1 |
-| `expand` | Menus of the add-on: Covert Operations and the bonus missions | browser | 264 | 5 | list, ccfile, conquer, SDLLIB/misc, SDLLIB/mouse, dialog, gadget, ini +9 | init, menus |
-| `externs` | Declarations of the globals | engine | 299 | 0 | - | conquer, init |
-| `face` | Direction between two points in 8 and 256 steps | engine | 68 | 2 | - | function, infantry, scroll |
-| `facing` | `FacingClass`: current and desired facing, rotation | engine | 69 | 14 | SDLLIB/wwstd, defines | aircraft, queue, turret, unit, building, drive, infantry, bullet +3 |
-| `factory` | Production of one object | engine | 310 | 23 | stage, house, techno, heap, SDLLIB/wwstd | building, house, sidebar, ioobj, logic, scenario |
-| `findpath` | Path search along edges | engine | 746 | 13 | defines, dialog, foot, SDLLIB/gbuffer, SDLLIB/wwstd, SDLLIB/drawbuff, SDLLIB/keyboard, abstract +8 | foot, drive, team |
-| `flasher` | Flashing when chosen as target | engine | 36 | 3 | - | techno, building, unit |
-| `fly` | `FlyClass::Physics`: position of what flies | engine | 53 | 5 | coord | aircraft, bullet |
-| `foot` | `FootClass`: paths, destination, team membership, missions of everything that moves | engine | 908 | 43 | techno, house, target, radio, abstract, mission, ftimer, SDLLIB/wwstd +23 | unit, aircraft, drive, infantry, team, building, turret, findpath +11 |
-| `ftimer` | Timers over a clock that is passed in: game frames or wall clock | engine | 38 | 11 | - | house, mission, building, team, foot, super, infantry, turret +10 |
-| `function` | Prototypes and the include order | engine | 557 | 45 | SDLLIB/misc, const, face, rand, SDLLIB/dipthong, defines, vector | display, unit, building, aircraft +61 |
-| `fuse` | When a projectile goes off | engine | 71 | 7 | SDLLIB/wwstd | bullet |
-| `gadget` | Base class of buttons | browser | 315 | 24 | link, SDLLIB/keyboard, SDLLIB/mouse | list, edit, gauge, textbtn, sidebar, slider, msglist, goptions +19 |
-| `gamedlg` | Speed settings | browser | 252 | 2 | slider, gadget, dialog, SDLLIB/gbuffer, SDLLIB/mouse, gauge, link, toggle +12 | goptions |
-| `gauge` | Gauge | browser | 238 | 15 | gadget, SDLLIB/gbuffer, SDLLIB/mouse, control, coord, dialog, SDLLIB/drawbuff | slider, visudlg, gamedlg, list, sounddlg |
-| `globals` | The globals: heaps, `Map`, `Logic`, `Frame`, `PlayerPtr`, options | engine | 436 | 0 | heap, vector, SDLLIB/drawbuff, SDLLIB/timer, queue, SDLLIB/keyboard, base, ccfile +6 | init, conquer, queue, saveload +89 |
-| `goptions` | Menu in the game | browser | 425 | 4 | gadget, SDLLIB/gbuffer, toggle, conquer, loaddlg, gscreen, dialog, SDLLIB/font +21 | expand, mplayer, msgbox, confdlg, conquer, gamedlg, globals, loaddlg +4 |
-| `gscreen` | Buttons, redraw flags, `Input` and `Render` | browser | 201 | 16 | SDLLIB/gbuffer, SDLLIB/drawbuff, gadget, msglist, vector, SDLLIB/mouse, display, link | display, sidebar, conquer, radar, queue, house, goptions, map +17 |
-| `hdata` | House types: names, colours | engine | 184 | 4 | const, special | ini, house, teamtype, aircraft, base, building, infantry, init +4 |
-| `heap` | `TFixedIHeapClass`: numbered slots; the first free one is reused; the active list keeps the order of creation | engine | 273 | 38 | vector | house, conquer, saveload, queue, trigger, event, teamtype, object +25 |
-| `help` | Tooltips | browser | 186 | 11 | SDLLIB/timer, display, tab, SDLLIB/font, SDLLIB/drawbuff, SDLLIB/gbuffer, dialog, SDLLIB/mouse +3 | conquer, scroll, sidebar, power, radar, mouse |
-| `house` | `HouseClass`: money, power, production, alliances, and the computer player | engine | 2317 | 64 | heap, ftimer, super, vector, abstract, display, sidebar, building +40 | building, trigger, techno, unit, queue, ini, cell, sidebar +28 |
-| `idata` | Infantry types and the frames of each action | engine | 1718 | 9 | infantry, defines, house, mixfile, techno, building, ccfile, conquer +8 | infantry, teamtype, cell, display, init, iomap, type |
-| `infantry` | Infantry: actions, fear, engineers, civilians, dinosaurs | both | 1577 | 54 | foot, techno, cell, abstract, audio, house, mission, vector +27 | building, unit, idata, house, ini, techno, aircraft, ioobj +7 |
-| `ini` | `Read_Scenario_Ini`: reads a mission in a fixed order; places units and buildings; also makes the armies of a game of several | engine | 827 | 11 | house, conquer, map, profile, unit, SDLLIB/misc, techno, ccfile +22 | expand, init, mplayer, scenario, house, saveload |
-| `init` | Start-up: heaps, types, random seed, archives. Menus go to the browser side | both | 1899 | 10 | ccfile, conquer, SDLLIB/mouse, mixfile, palette, SDLLIB/gbuffer, theme, heap +40 | options, conquer, expand, menus, goptions, loaddlg, mplayer |
-| `internet` | Network | dropped | 422 | 7 | profile, SDLLIB/gbuffer, dialog, special, SDLLIB/drawbuff, ccfile, msgbox, init +7 | init, conquer |
-| `interpal` | Doubling the size of films (`blit.ts`) | browser | 215 | 5 | SDLLIB/gbuffer, ccfile, SDLLIB/mouse, RA/winasm, SDLLIB/drawbuff_sdl, SDLLIB/wwstd, SDLLIB/misc | mapsel, score, ending, intro, RA/winasm, conquer, nondosstub, scenario |
-| `intro` | Choice of a side | browser | 247 | 2 | WINVQ, score, SDLLIB/gbuffer, SDLLIB/audio, conquer, SDLLIB/mouse, SDLLIB/drawbuff, SDLLIB/timer +8 | init |
-| `iomap` | Saving cells and map | engine | 263 | 29 | cell, vector, target, display, map, saveload, sidebar, aadata +11 | saveload |
-| `ioobj` | Saving pointers of objects | engine | 555 | 92 | saveload, target, vector, house, stage, team, teamtype, anim +21 | saveload |
-| `ipx` | Network | dropped | 546 | 1 | - | only what is dropped |
-| `ipx95` | Network. | dropped | 39 | 5 | - | only what is dropped |
-| `ipxaddr` | Network | dropped | 173 | 14 | - | conquer, globals, init |
-| `ipxconn` | Network | dropped | 331 | 11 | - | only what is dropped |
-| `ipxgconn` | Network | dropped | 176 | 8 | - | only what is dropped |
-| `ipxmgr` | Network | dropped | 924 | 32 | - | conquer, house, globals, init, mplayer |
-| `ipxstub` | Network | dropped | 148 | 11 | - | only what is dropped |
-| `jshell` | Bit operations, `Bound`, `SmartPtr`. Fading and translucency tables and picture loading go to the browser side | both | 316 | 29 | SDLLIB/buffer, SDLLIB/keyboard, SDLLIB/iff, SDLLIB/mouse, SDLLIB/tile, SDLLIB/misc, ccfile, compat +1 | drive, techno, conquer, display +74 |
-| `keyframe` | Unpacks the frames of a SHP; frame count, width and height of a shape, which the type classes ask for | both | 310 | 14 | RA/2keyfbuf, RA/lcwuncmp, SDLLIB/wsa | conquer, building, sidebar, terrain, anim, score, shapebtn, udata +8 |
-| `layer` | `LayerClass`: ground, air and top; one bubble step per tick over the ground | engine | 62 | 5 | vector | display, unit, conquer, init, logic, object, scenario |
-| `led` | Header only | dropped | 21 | not compiled | - | - |
-| `link` | Doubly linked list, used by carried-over objects and by gadgets | engine | 133 | 15 | - | list, mixfile, sidebar, sounddlg, menus, visudlg, gadget, gamedlg +11 |
-| `list` | List box | browser | 339 | 25 | gadget, vector, link, slider, control, SDLLIB/wwstd, dialog, SDLLIB/mouse +5 | expand, sounddlg, loaddlg, colrlist, cheklist |
-| `loaddlg` | Load, save and delete | browser | 410 | 7 | vector, msgbox, list, conquer, SDLLIB/gbuffer, gadget, SDLLIB/mouse, saveload +10 | goptions, init |
-| `logic` | `LogicClass::AI`: the order of a tick | engine | 138 | 1 | heap, house, techno, vector, ftimer, map, abstract, aircraft +6 | conquer |
-| `map` | `MapClass`: cells, tiberium growth, sight, close objects | engine | 543 | 25 | cell, vector, ccfile, gscreen, special, SDLLIB/tile, house, overlay +8 | display, radar, unit, aircraft, ini, techno, building, reinf +17 |
-| `mapeddlg` | Editor | dropped | 2240 | 0 | - | - |
-| `mapedit` | Editor | dropped | 1098 | 0 | mouse | - |
-| `mapedplc` | Editor | dropped | 908 | 0 | - | - |
-| `mapedsel` | Editor. | dropped | 249 | not compiled | - | - |
-| `mapedtm` | Editor | dropped | 1131 | 0 | - | - |
-| `mapsel` | Map between missions, choice of the next one | browser | 1055 | 6 | score, SDLLIB/gbuffer, interpal, SDLLIB/wsa, SDLLIB/audio, options, SDLLIB/font, SDLLIB/drawbuff +11 | scenario, score |
-| `memcheck` | Debugging | dropped | 1215 | not compiled | - | - |
-| `menus` | Main menu | browser | 591 | 1 | textbtn, link, gadget, toggle, SDLLIB/mouse, SDLLIB/drawbuff, dialog, SDLLIB/misc +6 | init |
-| `message` | Header only | dropped | 29 | not compiled | - | - |
-| `mission` | `MissionClass`: the current order and its timer, and the table of missions | engine | 241 | 31 | ftimer, abstract | building, aircraft, queue, infantry, unit, foot, reinf, techno +10 |
-| `mixfile` | `MixFileClass`: index and cache of MIX files | formats | 224 | 14 | ccfile, link, conquer | init, score, mapsel, display, conquer, bdata, aadata, udata +19 |
-| `monoc` | Second, monochrome screen for debugging | dropped | 449 | 31 | - | queue, init, conquer, globals, jshell |
-| `mouse` | Mouse pointer | browser | 176 | 10 | SDLLIB/mouse, SDLLIB/shape, SDLLIB/timer, scroll, help, mixfile, tab | conquer, scenario, init, radar, score, sidebar, special, globals +2 |
-| `mplayer` | Dialogs of a game of several; also the taunts of the computer | browser | 790 | 8 | profile, vector, defines, ccfile, gadget, toggle, SDLLIB/misc, SDLLIB/shape +16 | init, conquer, goptions |
-| `msgbox` | Box with a question | browser | 278 | 4 | SDLLIB/gbuffer, gadget, SDLLIB/mouse, dialog, toggle, SDLLIB/font, SDLLIB/timer, SDLLIB/drawbuff +6 | loaddlg, queue, init, scenario, conquer, gamedlg, goptions |
-| `msglist` | Messages at the top; the engine adds to them | browser | 401 | 11 | gadget, txtlabel, SDLLIB/mouse, SDLLIB/timer, SDLLIB/font, dialog, link | conquer, house, gscreen, mplayer, display, event, globals, init +1 |
-| `netdlg` | Network: dialogs | dropped | 2886 | 20 | vector, defines, list, dialog, gadget, SDLLIB/mouse, msglist, link +24 | conquer, init, queue |
-| `nondosstub` | Title picture, focus, PCX reader | browser | 160 | 8 | ccfile, SDLLIB/buffer, SDLLIB/drawbuff, conquer, theme, SDLLIB/audio, SDLLIB/mouse, interpal +5 | WINVQ, conquer, init |
-| `noseqcon` | Network. | dropped | 291 | 8 | - | only what is dropped |
-| `nullconn` | Modem | dropped | 106 | 7 | - | only what is dropped |
-| `nulldlg` | Modem dialogs | dropped | 4990 | 24 | gadget, defines, msgbox, SDLLIB/timer, dialog, list, textbtn, vector +25 | queue, init, conquer, mplayer |
-| `nullmgr` | Modem | dropped | 1074 | 43 | msgbox, SDLLIB/gbuffer, dialog, defines, gadget, SDLLIB/font, SDLLIB/mouse, SDLLIB/misc +8 | score, conquer, init, queue, globals |
-| `object` | `ObjectClass`: strength, limbo, marking the map, falling, damage, selection | both | 570 | 70 | abstract, heap, vector, display, foot, house, map, techno +17 | techno, building, unit, display +48 |
-| `odata` | Overlay types | engine | 665 | 9 | overlay, display, conquer, const, defines, keyframe, mixfile | overlay, building, cell, display, init, iomap, radar, type |
-| `options` | Settings of the player, sound and speed | both | 323 | 22 | profile, init, special, ccfile, coord, SDLLIB/shape, conquer, palette +3 | mapsel, visudlg, score, sounddlg, theme, audio, building, gamedlg +14 |
-| `overlay` | Walls, tiberium, crates and fences, placed on a cell | engine | 202 | 16 | cell, profile, abstract, heap, vector, SDLLIB/shape, odata, const +2 | building, odata, ioobj, drive, map, ini, scenario |
-| `palette` | Palette | browser | 46 | 2 | SDLLIB/palette, SDLLIB/timer, SDLLIB/drawbuff | init, ending, conquer, mapsel, score, scenario, options, intro +4 |
-| `phone` | Modem: phone book | dropped | 28 | 8 | - | mplayer |
-| `power` | Power bar | browser | 261 | 10 | radar, conquer, gadget, SDLLIB/gbuffer, house, gscreen, sidebar, help +3 | sidebar, building |
-| `profile` | The INI reader: `WWGetPrivateProfileString` and its kin | engine | 232 | 6 | defines, support | mplayer, options, display, ini, house, teamtype, base, aircraft +9 |
-| `queue` | Order queues. The part for one player is translated; the part for the network is dropped | engine | 2020 | 42 | event, heap, facing, house, techno, mission, SDLLIB/timer, msgbox +15 | display, sidebar, conquer, goptions, globals, init, map, aircraft +7 |
-| `radar` | `Map_Cell`, jamming and whether radar is on. The picture goes to the browser side | both | 1050 | 35 | SDLLIB/gbuffer, display, SDLLIB/drawbuff, map, vector, cell, gscreen, gadget +19 | sidebar, power, techno, house, cell, help, map, scenario |
-| `radio` | `RadioClass`: talk between two objects | engine | 118 | 10 | mission | building, aircraft, techno, unit, foot, infantry, drive, house +6 |
-| `rand` | `Sim_Random` and `Sim_IRandom`: a second generator that only the music asks | engine | 78 | 2 | coord | function, init, mplayer |
-| `rawfile` | Operating system files | dropped | 585 | 18 | - | saveload, ccfile, init, adata, bbdata, mouse, mixfile |
-| `real` | An older function.h. Nothing includes it | dropped | 586 | not compiled | - | - |
-| `region` | Threat per region of 4 by 4 cells | engine | 17 | 9 | - | house, map |
-| `reinf` | Reinforcements and air strikes | engine | 333 | 3 | teamtype, techno, team, house, abstract, map, mission, display +10 | trigger, house, building |
-| `savedlg` | Header only | dropped | 28 | not compiled | - | - |
-| `saveload` | Saved games | engine | 651 | 13 | heap, conquer, ioobj, target, vector, display, base, house +9 | ioobj, iomap, loaddlg |
-| `scenario` | Start of a mission, winning, losing, next mission. The boxes with text go to the browser side | both | 368 | 8 | SDLLIB/mouse, conquer, display, msgbox, audio, building, ccfile, palette +35 | conquer, goptions, ini, init, saveload |
-| `score` | `ScoreClass`: counters for the score. The screens go to the browser side | both | 1611 | 44 | SDLLIB/gbuffer, SDLLIB/drawbuff, SDLLIB/timer, SDLLIB/wwstd, house, conquer, SDLLIB/font, mixfile +22 | mapsel, intro, ending, scenario, conquer |
-| `screen` | Header only | dropped | 18 | not compiled | - | - |
-| `scroll` | Scrolling at the edge | browser | 119 | 5 | SDLLIB/gbuffer, SDLLIB/timer, help, SDLLIB/wwstd, gscreen, options, display, face +2 | mouse, saveload |
-| `sdata` | Smudge types | engine | 228 | 8 | smudge, conquer, const, defines, keyframe, mixfile | type, bdata, cell, display, init, iomap, smudge |
-| `sdlstub` | Window and events of the SDL port | dropped | 123 | 7 | SDLLIB/gbuffer, SDLLIB/mouse, nondosstub, SDLLIB/drawbuff, SDLLIB/misc, SDLLIB/timer, SDLLIB/window, msgbox +3 | init, event, queue, conquer, scenario, keyframe, SDLLIB/window, anim +5 |
-| `session` | Header that nothing includes | dropped | 314 | not compiled | - | - |
-| `shapebtn` | Button with a picture | browser | 71 | 4 | gadget, toggle, SDLLIB/mouse, keyframe, SDLLIB/drawbuff, conquer, control | sidebar, list, slider, sounddlg |
-| `sidebar` | What the player can build and in which factory; a finished object is ordered out here | both | 1459 | 41 | gscreen, conquer, house, gadget, display, shapebtn, radar, super +25 | house, radar, building, cell, tab, trigger, iomap, power +7 |
-| `slider` | Slider | browser | 182 | 13 | gauge, gadget, SDLLIB/wwstd, SDLLIB/mouse, coord, control, dialog, link +3 | visudlg, gamedlg, list, sounddlg |
-| `smudge` | Craters, scorch marks and the slabs under buildings | engine | 196 | 17 | cell, profile, vector, abstract, heap, SDLLIB/shape, SDLLIB/wwstd, map +1 | building, anim, sdata, ioobj, ini, scenario |
-| `sounddlg` | Sound settings | browser | 310 | 6 | list, options, link, slider, theme, SDLLIB/gbuffer, dialog, textbtn +12 | gamedlg |
-| `special` | `SpecialClass`: switches of a game; its dialog goes to the browser side | both | 251 | 2 | gadget, toggle, SDLLIB/misc, SDLLIB/mouse, conquer, dialog, gscreen, link +8 | init, options, drive, house, techno, unit, bdata, building +23 |
-| `stage` | Animation stage and rate. Many rules wait for a stage | engine | 39 | 10 | - | building, factory, unit, techno, terrain, anim, door, ioobj +3 |
-| `startup` | `main`, screen mode, exit | dropped | 482 | 5 | profile, SDLLIB/drawbuff, SDLLIB/timer, SDLLIB/gbuffer, SDLLIB/misc, SDLLIB/audio, SDLLIB/keyboard, SDLLIB/mouse +6 | init, ccfile, conquer, ini, jshell, mixfile, saveload, scenario |
-| `stats` | Network: statistics | dropped | 381 | 3 | house, heap, SDLLIB/timer, ccfile, SDLLIB/shape, RA/packet, aircraft, building +7 | conquer, queue |
-| `super` | Special weapons: charging and use | engine | 183 | 14 | ftimer, audio, coord | house, trigger, sidebar, cell |
-| `support` | C++ for some of the assembly: `Conquer_Build_Fading_Table`, `Fat_Put_Pixel`, `strtrim` | both | 89 | 3 | SDLLIB/gbuffer | radar, profile, display, findpath, jshell |
-| `tab` | Tabs at the top and flashing money | browser | 121 | 10 | SDLLIB/gbuffer, sidebar, conquer, credits, dialog, gscreen, SDLLIB/drawbuff, queue +1 | help, display, sidebar, credits, goptions, mouse, radar |
-| `tarcom` | `TarComClass`: base of `UnitClass`: aims the turret at the target | engine | 91 | 5 | facing, turret, abstract, drive, foot, techno, audio, const | unit |
-| `target` | `TARGET`: kind and number in one integer, and back to object, cell or coordinate | engine | 221 | 30 | heap, abstract | aircraft, building, unit, foot, ioobj, bullet, infantry, event +16 |
-| `tcpip` | Network | dropped | 614 | 16 | SDLLIB/wwstd | init, conquer |
-| `tdata` | Terrain types | engine | 804 | 7 | terrain, conquer, const, defines, keyframe, mixfile | terrain, display, iomap, type |
-| `team` | `TeamClass`: recruiting, moving together, missions of a team | engine | 779 | 27 | foot, teamtype, abstract, heap, techno, ftimer, target, mission +9 | reinf, ioobj, teamtype, aircraft, foot, findpath, house, trigger +7 |
-| `teamtype` | Team types: reading from the INI, which team to form next | engine | 459 | 20 | heap, profile, team, house, udata, SDLLIB/shape, aadata, hdata +4 | team, reinf, house, ioobj, trigger, findpath, ini, scenario |
-| `techno` | `TechnoClass`: targets, threat, firing, cloaking, repair | both | 1663 | 82 | house, stage, radio, SDLLIB/gbuffer, abstract, map, vector, cargo +30 | building, foot, unit, aircraft, infantry, queue, reinf, drive +23 |
-| `template` | Pieces of ground, placed on cells | engine | 179 | 17 | cell, profile, heap, abstract, SDLLIB/shape, vector, SDLLIB/tile, cdata +2 | cdata, ioobj, ini, scenario |
-| `terrain` | Trees and blossom trees | both | 388 | 31 | stage, abstract, anim, heap, profile, cell, display, keyframe +11 | tdata, ioobj, radar, infantry, ini, map, scenario, unit |
-| `textblit` | Header that nothing includes | dropped | 22 | 1 | - | score |
-| `textbtn` | Button with text | browser | 160 | 9 | gadget, SDLLIB/font, toggle, dialog, SDLLIB/drawbuff, SDLLIB/mouse, control | menus, sounddlg, mplayer, expand, gamedlg, msgbox, confdlg, goptions +3 |
-| `theme` | Music: list of songs and what plays next | browser | 254 | 17 | SDLLIB/audio, options, ccfile, special | init, conquer, sounddlg, score, nondosstub, mapsel, scenario, event +3 |
-| `toggle` | Button that stays down | browser | 71 | 4 | gadget, control, SDLLIB/mouse | goptions, mplayer, visudlg, textbtn, menus, msgbox, sidebar, sounddlg +5 |
-| `trigger` | `TriggerClass`: one event and one action; when it fires and what it does; reading from the INI | engine | 778 | 28 | house, heap, super, teamtype, vector, anim, sidebar, profile +10 | house, techno, building, ioobj, display, infantry, terrain, unit +7 |
-| `turret` | `TurretClass`: base of `TarComClass`: turret and its reloading | engine | 229 | 11 | facing, drive, coord, foot, techno, defines, ftimer, SDLLIB/wwstd +2 | tarcom, unit, queue |
-| `txtlabel` | Line of a message | browser | 40 | 3 | gadget, dialog | msglist |
-| `type` | The type classes (`TechnoTypeClass` and heirs), with the static data of each object type | engine | 802 | 37 | sdata, aadata, adata, bbdata, cdata, idata, odata, tdata | techno, building, unit, bdata +49 |
-| `udata` | Vehicle types | engine | 1485 | 13 | unit, mixfile, techno, SDLLIB/wwstd, house, building, conquer, heap +8 | house, cell, teamtype, unit, bdata, building, conquer, display +6 |
-| `unit` | `UnitClass`: vehicles, harvesters, MCV, transports, gunboats | both | 1990 | 64 | foot, techno, drive, house, abstract, cell, stage, facing +36 | house, building, ini, cell, techno, udata, foot, anim +5 |
-| `utracker` | Counts units per house, only for the statistics packet | dropped | 73 | 9 | - | house, techno, building, aircraft, cell, infantry, unit |
-| `vector` | `VectorClass`, `DynamicVectorClass`, bit vectors | engine | 399 | 42 | - | display, heap, map, mplayer, base, conquer, drive, house +37 |
-| `visudlg` | Picture settings | browser | 312 | 3 | options, slider, gadget, gauge, toggle, link, SDLLIB/gbuffer, SDLLIB/mouse +7 | gamedlg |
-| `watcom` | Settings for the Watcom compiler | dropped | 14 | not compiled | - | - |
-| `winstub` | Not compiled | dropped | 430 | not compiled | - | - |
-| `wwalloc` | Allocation | dropped | 34 | not compiled | - | - |
-| `wwfile` | Base class of files | dropped | 28 | 2 | - | saveload, iomap, jshell, base, fuse, ioobj |
-| `SDLLIB/audio` | Sound | browser | 611 | 28 | ccfile, SDLLIB/wwstd | mapsel, score, audio, ending, theme, intro, init, conquer +3 |
-| `SDLLIB/buffer` | Memory for pictures | browser | 45 | 5 | - | SDLLIB/gbuffer, jshell, SDLLIB/drawbuff, nondosstub, conquer, score |
-| `SDLLIB/dipthong` | Text with common pairs of letters packed | formats | 14 | 1 | - | function |
-| `SDLLIB/drawbuff` | `GraphicBufferClass` and `GraphicViewPortClass` | browser | 946 | 26 | SDLLIB/gbuffer, RA/2keyfbuf, SDLLIB/buffer, SDLLIB/font, SDLLIB/drawbuff_sdl | score, radar, SDLLIB/gbuffer, mapsel, conquer, globals, dialog, display +40 |
-| `SDLLIB/drawbuff_sdl` | The same on SDL | browser | 92 | 7 | SDLLIB/gbuffer, SDLLIB/window | mapsel, interpal, SDLLIB/drawbuff, SDLLIB/gbuffer, SDLLIB/mouse, SDLLIB/palette |
-| `SDLLIB/file` | Files, with handles | dropped | 244 | 12 | - | init, loaddlg |
-| `SDLLIB/font` | Widths of letters | browser | 132 | 5 | - | score, mapsel, dialog, edit, textbtn, sidebar, SDLLIB/drawbuff, conquer +12 |
-| `SDLLIB/gbuffer` | `GraphicBufferClass`: its declaration | browser | 350 | 40 | SDLLIB/drawbuff, SDLLIB/buffer, SDLLIB/drawbuff_sdl, SDLLIB/iconcach | SDLLIB/drawbuff, score, mapsel, radar, init, conquer, scroll, SDLLIB/drawbuff_sdl +38 |
-| `SDLLIB/iconcach` | Cache of ground pieces | browser | 164 | 4 | SDLLIB/tile, SDLLIB/gbuffer | SDLLIB/gbuffer, cdata, nondosstub |
-| `SDLLIB/iff` | Loading of pictures and unpacking | formats | 64 | 2 | RA/lcwuncmp | jshell |
-| `SDLLIB/keyboard` | `WWKeyboardClass`: queue of keys and clicks | browser | 516 | 19 | SDLLIB/mouse, SDLLIB/window | score, init, ending, conquer, jshell, queue, display, findpath +4 |
-| `SDLLIB/mem` | Memory | dropped | 37 | 6 | - | keyframe, findpath, SDLLIB/wsa, display, SDLLIB/audio, conquer, intro, radar +5 |
-| `SDLLIB/memflag` | Memory | dropped | 38 | 3 | - | keyframe, SDLLIB/wsa, jshell, init, radar, sounddlg, SDLLIB/audio, SDLLIB/iff +4 |
-| `SDLLIB/misc` | `IRandom`, `Get_Random_Mask`, `Random`; fading tables; `Delay` | both | 274 | 14 | SDLLIB/drawbuff, SDLLIB/timer | ini, function, init, mplayer, house, score, display, expand +21 |
-| `SDLLIB/modemreg` | Modem | dropped | 22 | 8 | - | only what is dropped |
-| `SDLLIB/mouse` | Mouse pointer | browser | 263 | 26 | SDLLIB/drawbuff, SDLLIB/shape, SDLLIB/drawbuff_sdl, RA/lcwuncmp | init, scenario, conquer, display, gauge, score, mapsel, intro +33 |
-| `SDLLIB/net_select` | Network | dropped | 90 | 5 | - | SDLLIB/window |
-| `SDLLIB/palette` | Palette | browser | 9 | 1 | SDLLIB/drawbuff, SDLLIB/drawbuff_sdl, SDLLIB/mouse | palette |
-| `SDLLIB/playcd` | Music from the disc | dropped | 38 | 5 | - | conquer, init, globals |
-| `SDLLIB/shape` | Drawing of shapes | browser | 76 | 3 | - | mplayer, mouse, SDLLIB/mouse, conquer, options, score, aircraft, building +12 |
-| `SDLLIB/tile` | Header of an icon set | formats | 29 | 1 | - | SDLLIB/iconcach, jshell, map, cdata, template |
-| `SDLLIB/timer` | `TimerClass`, `CountDownTimerClass`: 60 per second of the clock | both | 163 | 21 | - | score, queue, conquer, init, ending, help, scroll, globals +10 |
-| `SDLLIB/wincomm` | Modem | dropped | 244 | 25 | - | only what is dropped |
-| `SDLLIB/window` | Windows of text | browser | 52 | 4 | SDLLIB/drawbuff | SDLLIB/drawbuff_sdl, display, SDLLIB/keyboard |
-| `SDLLIB/wsa` | Animations in WSA files | formats | 685 | 9 | ccfile, SDLLIB/gbuffer, RA/lcwuncmp, SDLLIB/wwstd | mapsel, score, intro, keyframe |
-| `SDLLIB/ww_win` | Windows of text | browser | 37 | 0 | - | - |
-| `SDLLIB/wwstd` | Colours and types | both | 70 | 8 | - | score, display, foot, radar, house, drive, queue, audio +32 |
-| `WINVQ` | Player of films | formats | 6483 | 63 | RA/lcwuncmp, nondosstub, SDLLIB/drawbuff, SDLLIB/font | intro, init, conquer |
-| `port` | C library functions that Watcom had | dropped | 139 | 8 | - | init, mplayer, bdata, conquer, aadata, idata, udata, odata +17 |
+| `aadata` | Aircraft types | engine/aadata | 440 | 14 | mixfile, port, techno, house, aircraft, building, heap, const +3 | aircraft, teamtype, display, init, iomap, type |
+| `abstract` | `AbstractClass`: kind, number, coordinate, height | engine/abstract | 52 | 21 | target, bdata, building | aircraft, unit, building, infantry, object, house, team, drive +30 |
+| `adata` | Animation types; which picture they use and which follows | engine/adata | 2289 | 2 | mixfile, port | init, type |
+| `aircraft` | Aircraft, landing zones, attack runs | engine/aircraft, browser/draw/aircraft | 1786 | 62 | foot, techno, radio, facing, abstract, target, cargo, cell +27 | building, reinf, house, ioobj, techno, aadata, bullet, infantry +3 |
+| `anim` | Animations; some cause damage, craters, fires and further animations | engine/anim, browser/draw/anim | 555 | 29 | stage, display, vector, abstract, heap, smudge, cell, coord +11 | building, cell, terrain, unit, infantry, trigger, ioobj, bullet +6 |
+| `audio` | Sounds and voices: names and queue. Playing goes to the browser side | engine/audio, browser/sound-effect, browser/speech | 330 | 6 | SDLLIB/audio, SDLLIB/wwstd, options, coord, display, ccfile, port, map +2 | building, infantry, sidebar, house, foot, scenario, aircraft, super +14 |
+| `base` | The base that the computer rebuilds | engine/base | 192 | 20 | vector, profile, abstract, bdata, building, cell, hdata | saveload, scenario, building, house, globals, ini |
+| `bbdata` | Projectile types | engine/bbdata | 496 | 2 | mixfile, port | init, type |
+| `bdata` | Building types, their cells and animation controls | engine/bdata | 4268 | 22 | building, port, mixfile, special, techno, house, SDLLIB/wwstd, heap +12 | building, house, unit, cell, techno, abstract, base, foot +7 |
+| `building` | Buildings: factories, repair, power, sale, survivors, special weapons | engine/building, browser/draw/building | 2691 | 74 | techno, house, radio, mission, stage, abstract, anim, facing +43 | house, infantry, unit, aircraft, bdata, scenario, techno, ioobj +17 |
+| `bullet` | Projectiles | engine/bullet, browser/draw/bullet | 358 | 21 | abstract, target, coord, facing, fuse, fly, SDLLIB/wwstd, techno +9 | building, techno, house, ioobj, aircraft, object, scenario |
+| `cargo` | Passengers | engine/cargo | 72 | 8 | foot | unit, aircraft, techno, building, ioobj, reinf, team, infantry |
+| `ccdde` | Internet lobby | - | 173 | not compiled | - | - |
+| `ccfile` | A file on disk or in a MIX | engine/init | 290 | 24 | mixfile, SDLLIB/wwstd, startup | init, conquer, SDLLIB/wsa, display, mplayer, SDLLIB/audio, map, nondosstub +19 |
+| `cdata` | Ground pieces: their picture, size and land type per icon | engine/cdata | 2536 | 7 | template, port, SDLLIB/iconcach, SDLLIB/tile, const, defines, mixfile | display, init, iomap, template, type |
+| `cdfile` | Search paths and CD drives | - | 208 | 17 | - | ccfile, init, conquer, expand, mplayer, map, mixfile, options +1 |
+| `cell` | `CellClass`: what stands on a cell, land type, tiberium, walls, crates | engine/cell, browser/draw/cell | 1204 | 44 | anim, house, techno, display, unit, vector, sidebar, super +23 | display, map, infantry, unit, drive, aircraft, iomap, overlay +18 |
+| `checkbox` | Tick box | browser/draw/dialog | 30 | 2 | gadget, SDLLIB/gbuffer, toggle, SDLLIB/mouse, SDLLIB/drawbuff, control, dialog | special |
+| `cheklist` | List with ticks | - | 58 | 6 | list, vector | - |
+| `colrlist` | List with colours | - | 109 | 7 | vector, list, dialog, SDLLIB/gbuffer, SDLLIB/drawbuff | netdlg |
+| `combat` | `Modify_Damage`, `Explosion_Damage`, `Wide_Area_Damage` | engine/combat | 76 | 2 | cell, vector, const, special, coord | house, infantry, anim, cell, bullet, object, terrain, unit |
+| `combuf` | Network | - | 510 | 23 | - | only what is not translated |
+| `compat` | Header of an icon set (`IconsetClass`): the land type per icon comes from here | formats/iconset | 89 | 0 | - | jshell |
+| `confdlg` | Box with a question before ending or restarting | browser/draw/msgbox | 142 | 3 | gadget, toggle, dialog, SDLLIB/font, SDLLIB/gbuffer, link, SDLLIB/misc, SDLLIB/mouse +5 | goptions |
+| `connect` | Network | - | 101 | 14 | SDLLIB/timer | only what is not translated |
+| `connmgr` | Network | - | 32 | 2 | - | queue |
+| `conquer` | `Main_Loop`, `Keyboard_Process`, names, `Fetch_Techno_Type`. `CC_Draw_Shape` and palette cycling go to the browser side | engine/conquer, browser/draw/shared, browser/page/movie, browser/remap-palette, browser/screen | 2903 | 34 | heap, vector, ccfile, keyframe, defines, SDLLIB/mouse, gscreen, SDLLIB/gbuffer +47 | init, sidebar, ending, netdlg +48 |
+| `const` | Tables: `Ground` (speed and buildability per land), `AdjacentCell`, `Facing8/16/32`, theaters, colours, names of sounds | engine/const, engine/coord, engine/facing | 304 | 0 | - | hdata, house, techno, unit, infantry, cell, conquer, function +19 |
+| `control` | Buttons with a number | engine/gadget | 52 | 5 | gadget | list, sidebar, gauge, edit, toggle, slider, checkbox, confdlg +5 |
+| `coord` | `Distance`, `Coord_Move`, `Coord_Scatter` (draws), spillage lists. Partly assembly in the first release (`coorda.asm`) | engine/coord | 312 | 8 | SDLLIB/wwstd, const | building, turret, aircraft, bullet, anim, infantry, drive, options +20 |
+| `credits` | The counter of money that runs up and down | engine/credits, browser/draw/credits | 78 | 4 | SDLLIB/wwstd, audio, SDLLIB/gbuffer, dialog, gscreen, house, tab | tab, globals |
+| `crew` | Kills of one object | engine/crew | 12 | 2 | - | techno, infantry |
+| `dde` | Internet lobby | - | 225 | not compiled | - | - |
+| `debug` | Debugging keys | - | 525 | 0 | - | - |
+| `defines` | Every enum, flag and limit | engine/defines | 1880 | 8 | - | netdlg, findpath, mplayer, conquer, infantry, drive, score, profile +25 |
+| `dial8` | Dial with eight positions, for the editor | - | 120 | 5 | gadget, control, SDLLIB/mouse, SDLLIB/gbuffer, dialog, SDLLIB/drawbuff, face | - |
+| `dialog` | Boxes and `Fancy_Text_Print` | browser/draw/dialog, browser/draw/shared | 350 | 8 | SDLLIB/font, SDLLIB/gbuffer, SDLLIB/drawbuff, defines, SDLLIB/mouse, mixfile | netdlg, findpath, gamedlg, sounddlg, edit, msgbox, textbtn, radar +21 |
+| `display` | Layers, shroud and sight, edge cells for reinforcements, reading the map from INI, the limits of placement. Drawing, clicks and view go to the browser side | engine/display, browser/draw/display, browser/remap | 1948 | 55 | vector, cell, gscreen, map, ccfile, profile, SDLLIB/mouse, house +37 | radar, house, sidebar, anim, conquer, cell, help, reinf +19 |
+| `door` | Doors of transports and buildings | engine/door | 96 | 14 | stage | unit, building, techno, aircraft, ioobj |
+| `drive` | `DriveClass`: how vehicles move: tracks for turning, blocked cells, harvesting | engine/drive | 1377 | 23 | foot, cell, vector, abstract, techno, facing, defines, house +15 | unit, turret, building, tarcom, ioobj, foot, house, logic +3 |
+| `edit` | Field to type in | browser/draw/dialog | 190 | 10 | gadget, SDLLIB/font, dialog, control, SDLLIB/mouse, SDLLIB/drawbuff | netdlg, loaddlg |
+| `ending` | Films at the end of the campaigns | browser/draw/ending | 218 | 2 | SDLLIB/gbuffer, palette, score, SDLLIB/audio, SDLLIB/timer, ccfile, SDLLIB/keyboard, SDLLIB/mouse +4 | scenario |
+| `event` | `EventClass`: every order, and its execution | engine/event | 461 | 13 | heap, house, target, techno, anim, audio, foot, special +9 | queue, display, sidebar, conquer, building, foot, gamedlg, goptions +1 |
+| `expand` | Menus of the add-on: Covert Operations and the bonus missions | browser/draw/menus | 264 | 5 | list, ccfile, SDLLIB/misc, SDLLIB/mouse, dialog, gadget, ini, textbtn +8 | init, menus |
+| `externs` | Declarations of the globals | engine/globals | 299 | 0 | - | conquer, init |
+| `face` | Direction between two points in 8 and 256 steps | engine/face | 68 | 2 | - | function, infantry, scroll |
+| `facing` | `FacingClass`: current and desired facing, rotation | engine/facing | 69 | 14 | SDLLIB/wwstd, defines | aircraft, queue, turret, unit, building, drive, infantry, bullet +3 |
+| `factory` | Production of one object | engine/factory | 310 | 23 | stage, house, techno, heap, SDLLIB/wwstd | building, house, sidebar, ioobj, logic, scenario |
+| `findpath` | Path search along edges | engine/findpath | 746 | 13 | defines, dialog, foot, SDLLIB/gbuffer, SDLLIB/wwstd, SDLLIB/drawbuff, SDLLIB/keyboard, abstract +8 | foot, drive, team |
+| `flasher` | Flashing when chosen as target | engine/flasher | 36 | 3 | - | techno, building, unit |
+| `fly` | `FlyClass::Physics`: position of what flies | engine/fly | 53 | 5 | coord | aircraft, bullet |
+| `foot` | `FootClass`: paths, destination, team membership, missions of everything that moves | engine/foot | 908 | 43 | techno, house, target, radio, abstract, mission, ftimer, SDLLIB/wwstd +23 | unit, aircraft, drive, infantry, team, building, turret, findpath +11 |
+| `ftimer` | Timers over a clock that is passed in: game frames or wall clock | engine/ftimer | 38 | 11 | - | house, mission, building, team, foot, super, infantry, turret +10 |
+| `function` | Prototypes and the include order | engine/conquer, engine/coord, engine/facing, engine/target | 557 | 45 | SDLLIB/misc, const, face, rand, defines, vector | display, netdlg, unit, building +62 |
+| `fuse` | When a projectile goes off | engine/fuse | 71 | 7 | SDLLIB/wwstd | bullet |
+| `gadget` | Base class of buttons | engine/gadget, browser/draw/gadget | 315 | 24 | link, SDLLIB/keyboard, SDLLIB/mouse | netdlg, list, edit, gauge, textbtn, sidebar, slider, msglist +20 |
+| `gamedlg` | Speed settings | browser/draw/goptions | 252 | 2 | slider, gadget, dialog, SDLLIB/gbuffer, SDLLIB/mouse, gauge, link, toggle +11 | goptions |
+| `gauge` | Gauge | browser/draw/dialog | 238 | 15 | gadget, SDLLIB/gbuffer, SDLLIB/mouse, control, coord, dialog, SDLLIB/drawbuff | slider, visudlg, netdlg, gamedlg, list, sounddlg |
+| `globals` | The globals: heaps, `Map`, `Logic`, `Frame`, `PlayerPtr`, options | engine/globals, browser/draw/shared | 436 | 0 | heap, vector, SDLLIB/drawbuff, SDLLIB/timer, queue, SDLLIB/keyboard, base, ccfile +6 | netdlg, init, conquer, queue +91 |
+| `goptions` | Menu in the game | browser/draw/goptions, browser/draw/dialog | 425 | 4 | gadget, SDLLIB/gbuffer, toggle, loaddlg, gscreen, dialog, SDLLIB/font, link +20 | netdlg, expand, mplayer, msgbox, confdlg, conquer, gamedlg, globals +6 |
+| `gscreen` | Buttons, redraw flags, `Input` and `Render` | engine/gscreen, browser/draw/gscreen | 201 | 16 | SDLLIB/gbuffer, SDLLIB/drawbuff, gadget, msglist, vector, SDLLIB/mouse, display, link | display, sidebar, conquer, radar, queue, house, goptions, map +18 |
+| `hdata` | House types: names, colours | engine/hdata | 184 | 4 | const, port, special | ini, house, teamtype, aircraft, base, building, infantry, init +4 |
+| `heap` | `TFixedIHeapClass`: numbered slots; the first free one is reused; the active list keeps the order of creation | engine/heap | 273 | 38 | vector | house, conquer, saveload, queue, trigger, event, teamtype, object +25 |
+| `help` | Tooltips | engine/help, browser/draw/help | 186 | 11 | SDLLIB/timer, display, tab, SDLLIB/font, SDLLIB/drawbuff, SDLLIB/gbuffer, dialog, SDLLIB/mouse +3 | conquer, scroll, sidebar, power, radar, mouse |
+| `house` | `HouseClass`: money, power, production, alliances, and the computer player | engine/house, browser/draw/house | 2317 | 64 | heap, ftimer, super, vector, abstract, display, sidebar, building +40 | building, trigger, techno, unit, queue, ini, cell, sidebar +29 |
+| `idata` | Infantry types and the frames of each action | engine/idata | 1718 | 9 | infantry, defines, port, house, mixfile, techno, building, ccfile +8 | infantry, teamtype, cell, display, init, iomap, type |
+| `infantry` | Infantry: actions, fear, engineers, civilians, dinosaurs | engine/infantry, browser/draw/infantry | 1577 | 54 | foot, techno, cell, abstract, audio, house, mission, vector +27 | building, unit, idata, house, ini, techno, aircraft, ioobj +7 |
+| `ini` | `Read_Scenario_Ini`: reads a mission in a fixed order; places units and buildings; also makes the armies of a game of several | engine/ini | 827 | 11 | house, map, profile, unit, SDLLIB/misc, techno, ccfile, hdata +22 | expand, init, mplayer, scenario, house, saveload |
+| `init` | Start-up: heaps, types, random seed, archives. Menus go to the browser side | engine/init, engine/options, browser/draw/menus, browser/draw/shared, browser/page/menu | 1899 | 10 | ccfile, SDLLIB/mouse, mixfile, palette, SDLLIB/gbuffer, theme, heap, WINVQ +42 | options, netdlg, conquer, expand, menus, goptions, loaddlg, mplayer +1 |
+| `internet` | Network | - | 422 | 7 | profile, SDLLIB/gbuffer, dialog, special, SDLLIB/drawbuff, ccfile, msgbox, init +8 | init, netdlg, conquer |
+| `interpal` | Doubling pictures of 320 by 200 | browser/draw/interpal, browser/blit, browser/remap-palette | 215 | 5 | SDLLIB/gbuffer, ccfile, SDLLIB/mouse, RA/winasm, SDLLIB/drawbuff_sdl, SDLLIB/wwstd, SDLLIB/misc | mapsel, score, ending, intro, RA/winasm, conquer, nondosstub, scenario |
+| `intro` | Choice of a side | browser/draw/intro | 247 | 2 | WINVQ, score, SDLLIB/gbuffer, SDLLIB/audio, SDLLIB/mouse, SDLLIB/drawbuff, SDLLIB/timer, SDLLIB/wsa +7 | init |
+| `iomap` | Saving cells and map | engine/saveload | 263 | 29 | cell, vector, target, display, map, saveload, sidebar, aadata +11 | saveload |
+| `ioobj` | Saving pointers of objects | engine/saveload | 555 | 92 | saveload, target, vector, house, stage, team, teamtype, anim +21 | saveload |
+| `ipx` | Network | - | 546 | 1 | - | only what is not translated |
+| `ipx95` | Network | - | 39 | 5 | - | only what is not translated |
+| `ipxaddr` | Network | - | 173 | 14 | - | netdlg, conquer, globals, init, startup |
+| `ipxconn` | Network | - | 331 | 11 | - | only what is not translated |
+| `ipxgconn` | Network | - | 176 | 8 | - | only what is not translated |
+| `ipxmgr` | Network | - | 924 | 32 | - | netdlg, conquer, house, globals, init, mplayer, startup |
+| `ipxstub` | Network | - | 148 | 11 | - | only what is not translated |
+| `jshell` | Bit operations, `Bound`, `SmartPtr`. Fading and translucency tables and picture loading go to the browser side | engine/coord, engine/keyboard, formats/cps, browser/draw/interpal | 316 | 29 | SDLLIB/buffer, SDLLIB/keyboard, SDLLIB/iff, SDLLIB/mouse, SDLLIB/tile, SDLLIB/misc, ccfile, compat +2 | netdlg, drive, techno, conquer +75 |
+| `keyframe` | Unpacks the frames of a SHP; frame count, width and height of a shape, which the type classes ask for | formats/keyframe | 310 | 14 | RA/2keyfbuf, RA/lcwuncmp, SDLLIB/wsa | conquer, building, sidebar, terrain, anim, score, shapebtn, udata +9 |
+| `layer` | `LayerClass`: ground, air and top; one bubble step per tick over the ground | engine/layer | 62 | 5 | vector | display, unit, conquer, init, logic, object, scenario |
+| `led` | Header only | - | 21 | not compiled | - | - |
+| `link` | Doubly linked list, used by carried-over objects and by gadgets | engine/gadget | 133 | 15 | - | netdlg, list, mixfile, sidebar, sounddlg, menus, visudlg, gadget +12 |
+| `list` | List box | browser/draw/dialog | 339 | 25 | gadget, vector, link, slider, control, SDLLIB/wwstd, dialog, SDLLIB/mouse +5 | netdlg, expand, sounddlg, loaddlg |
+| `loaddlg` | Load, save and delete | browser/draw/loaddlg | 410 | 7 | vector, msgbox, list, SDLLIB/gbuffer, gadget, SDLLIB/mouse, saveload, SDLLIB/misc +10 | goptions, init |
+| `logic` | `LogicClass::AI`: the order of a tick | engine/logic | 138 | 1 | heap, house, techno, vector, ftimer, map, abstract, aircraft +6 | conquer |
+| `map` | `MapClass`: cells, tiberium growth, sight, close objects | engine/map | 543 | 25 | cell, vector, ccfile, gscreen, special, SDLLIB/tile, house, overlay +8 | display, radar, unit, aircraft, ini, techno, building, reinf +17 |
+| `mapeddlg` | Editor | - | 2240 | 0 | - | - |
+| `mapedit` | Editor | - | 1098 | 0 | mouse | - |
+| `mapedplc` | Editor | - | 908 | 0 | - | - |
+| `mapedsel` | Editor | - | 249 | not compiled | - | - |
+| `mapedtm` | Editor | - | 1131 | 0 | - | - |
+| `mapsel` | Map between missions, choice of the next one | engine/mapsel, browser/draw/mapsel | 1055 | 6 | score, SDLLIB/gbuffer, interpal, SDLLIB/wsa, SDLLIB/audio, options, SDLLIB/font, SDLLIB/drawbuff +10 | scenario, score |
+| `memcheck` | Debugging | - | 1215 | not compiled | - | - |
+| `menus` | Main menu | browser/draw/menus | 591 | 1 | textbtn, link, gadget, toggle, SDLLIB/mouse, SDLLIB/drawbuff, dialog, SDLLIB/misc +5 | init |
+| `message` | Header only | - | 29 | not compiled | - | - |
+| `mission` | `MissionClass`: the current order and its timer, and the table of missions | engine/mission | 241 | 31 | ftimer, abstract, port | building, aircraft, queue, infantry, unit, foot, reinf, techno +10 |
+| `mixfile` | `MixFileClass`: index and cache of MIX files | formats/mixfile | 224 | 14 | ccfile, link, port, startup | init, score, mapsel, display, conquer, bdata, aadata, udata +19 |
+| `monoc` | Second, monochrome screen for debugging | - | 449 | 31 | - | queue, init, conquer, globals, jshell |
+| `mouse` | Mouse pointer | engine/mouse, browser/draw/mouse | 176 | 10 | SDLLIB/mouse, SDLLIB/shape, SDLLIB/timer, scroll, help, mixfile, tab | conquer, scenario, init, radar, score, sidebar, special, globals +2 |
+| `mplayer` | Dialogs of a game of several; also the taunts of the computer | engine/conquer, engine/init, browser/draw/msgbox | 790 | 8 | profile, vector, defines, ccfile, port, gadget, toggle, SDLLIB/misc +16 | netdlg, init, conquer, goptions |
+| `msgbox` | Box with a question | browser/draw/msgbox | 278 | 4 | SDLLIB/gbuffer, gadget, SDLLIB/mouse, dialog, toggle, SDLLIB/font, SDLLIB/timer, SDLLIB/drawbuff +5 | netdlg, loaddlg, queue, init, scenario, conquer, gamedlg, goptions |
+| `msglist` | Messages at the top; the engine adds to them | engine/conquer, browser/draw/msglist | 401 | 11 | gadget, txtlabel, SDLLIB/mouse, SDLLIB/timer, SDLLIB/font, dialog, link | netdlg, conquer, house, gscreen, mplayer, display, event, globals +2 |
+| `netdlg` | Network: dialogs | browser/page/skirmish | 2886 | 20 | vector, defines, list, dialog, gadget, SDLLIB/mouse, msglist, link +23 | conquer, init, queue |
+| `nondosstub` | Title picture, focus, PCX reader | formats/cps, browser/draw/menus | 160 | 8 | ccfile, SDLLIB/buffer, SDLLIB/drawbuff, theme, SDLLIB/audio, SDLLIB/mouse, interpal, SDLLIB/gbuffer +4 | WINVQ, conquer, init |
+| `noseqcon` | Network | - | 291 | 8 | - | only what is not translated |
+| `nullconn` | Modem | - | 106 | 7 | - | only what is not translated |
+| `nulldlg` | Modem dialogs | - | 4990 | 24 | gadget, defines, msgbox, SDLLIB/timer, dialog, list, textbtn, vector +25 | queue, init, conquer, mplayer |
+| `nullmgr` | Modem | - | 1074 | 43 | msgbox, SDLLIB/gbuffer, dialog, defines, gadget, SDLLIB/font, SDLLIB/mouse, SDLLIB/misc +7 | score, conquer, init, queue, globals, startup |
+| `object` | `ObjectClass`: strength, limbo, marking the map, falling, damage, selection | engine/object | 570 | 70 | abstract, heap, vector, display, foot, house, map, techno +16 | techno, building, unit, display +48 |
+| `odata` | Overlay types | engine/odata, browser/draw/overlay | 665 | 9 | overlay, display, port, const, defines, keyframe, mixfile | overlay, building, cell, display, init, iomap, radar, type |
+| `options` | Settings of the player, sound and speed | engine/options, browser/draw/display, browser/remap-palette | 323 | 22 | profile, init, special, ccfile, coord, SDLLIB/shape, palette, SDLLIB/audio +2 | mapsel, visudlg, score, sounddlg, theme, audio, building, gamedlg +15 |
+| `overlay` | Walls, tiberium, crates and fences, placed on a cell | engine/overlay, browser/draw/overlay | 202 | 16 | cell, profile, abstract, heap, vector, SDLLIB/shape, odata, const +2 | building, odata, ioobj, drive, map, ini, scenario |
+| `palette` | Palette | browser/remap-palette | 46 | 2 | SDLLIB/palette, SDLLIB/timer, SDLLIB/drawbuff | init, ending, conquer, mapsel, score, netdlg, scenario, options +5 |
+| `phone` | Modem: phone book | - | 28 | 8 | - | mplayer |
+| `power` | Power bar | engine/power, browser/draw/power | 261 | 10 | radar, gadget, SDLLIB/gbuffer, house, gscreen, sidebar, help, SDLLIB/drawbuff +2 | sidebar, building |
+| `profile` | The INI reader: `WWGetPrivateProfileString` and its kin | engine/profile | 232 | 6 | defines, port, support | mplayer, options, display, ini, house, startup, teamtype, base +10 |
+| `queue` | Order queues. What keeps several machines in step is not translated | engine/queue | 2020 | 42 | event, heap, facing, house, techno, mission, SDLLIB/timer, msgbox +15 | display, sidebar, conquer, goptions, globals, init, map, aircraft +8 |
+| `radar` | `Map_Cell`, jamming and whether radar is on. The picture goes to the browser side | engine/radar, browser/draw/radar | 1050 | 35 | SDLLIB/gbuffer, display, SDLLIB/drawbuff, map, vector, cell, gscreen, gadget +19 | sidebar, power, techno, house, cell, help, map, scenario |
+| `radio` | `RadioClass`: talk between two objects | engine/radio | 118 | 10 | mission | building, aircraft, techno, unit, foot, infantry, drive, house +6 |
+| `rand` | `Sim_Random` and `Sim_IRandom`: a second generator, which only voices and music ask | engine/random | 78 | 2 | coord | function, init, mplayer |
+| `rawfile` | Operating system files | - | 585 | 18 | port | saveload, ccfile, startup, init, adata, bbdata, mouse, mixfile |
+| `real` | An older function.h. Nothing includes it | - | 586 | not compiled | - | - |
+| `region` | Threat per region of 4 by 4 cells | engine/region | 17 | 9 | - | house, map |
+| `reinf` | Reinforcements and air strikes | engine/reinf | 333 | 3 | teamtype, techno, team, house, abstract, map, mission, display +10 | trigger, house, building |
+| `savedlg` | Header only | - | 28 | not compiled | - | - |
+| `saveload` | Saved games | engine/saveload | 651 | 13 | heap, ioobj, target, vector, display, base, house, iomap +9 | ioobj, iomap, loaddlg |
+| `scenario` | Start of a mission, winning, losing, next mission. The boxes with text go to the browser side | engine/scenario, browser/draw/score | 368 | 8 | SDLLIB/mouse, display, msgbox, audio, building, ccfile, palette, score +35 | conquer, goptions, ini, init, saveload |
+| `score` | `ScoreClass`: counters for the score. The screens go to the browser side | engine/score, browser/draw/score | 1611 | 44 | SDLLIB/gbuffer, SDLLIB/drawbuff, SDLLIB/timer, SDLLIB/wwstd, house, SDLLIB/font, mixfile, textblit +22 | mapsel, intro, ending, scenario, conquer |
+| `screen` | Header only | - | 18 | not compiled | - | - |
+| `scroll` | Scrolling at the edge | engine/scroll | 119 | 5 | SDLLIB/gbuffer, SDLLIB/timer, help, SDLLIB/wwstd, gscreen, options, display, face +2 | mouse, saveload |
+| `sdata` | Smudge types | engine/sdata, browser/draw/smudge | 228 | 8 | smudge, port, const, defines, keyframe, mixfile | type, bdata, cell, display, init, iomap, smudge |
+| `sdlstub` | Window and events of the SDL port | - | 123 | 7 | SDLLIB/gbuffer, SDLLIB/mouse, nondosstub, SDLLIB/drawbuff, SDLLIB/misc, SDLLIB/timer, SDLLIB/window, msgbox +4 | init, netdlg, startup, event, queue, conquer, scenario, keyframe +7 |
+| `session` | Header that nothing includes | - | 314 | not compiled | - | - |
+| `shapebtn` | Button with a picture | engine/gadget, browser/draw/gadget | 71 | 4 | gadget, toggle, SDLLIB/mouse, keyframe, SDLLIB/drawbuff, control | sidebar, list, slider, sounddlg |
+| `sidebar` | What the player can build and in which factory; a finished object is ordered out here | engine/sidebar, browser/draw/sidebar, browser/remap | 1459 | 41 | gscreen, house, gadget, display, shapebtn, radar, super, audio +25 | house, radar, building, cell, tab, trigger, iomap, power +7 |
+| `slider` | Slider | browser/draw/dialog | 182 | 13 | gauge, gadget, SDLLIB/wwstd, SDLLIB/mouse, coord, control, dialog, link +3 | visudlg, gamedlg, list, sounddlg |
+| `smudge` | Craters, scorch marks and the slabs under buildings | engine/smudge, browser/draw/smudge | 196 | 17 | cell, profile, vector, abstract, heap, SDLLIB/shape, SDLLIB/wwstd, map +1 | building, anim, sdata, ioobj, ini, scenario |
+| `sounddlg` | Sound settings | browser/draw/goptions | 310 | 6 | list, options, link, slider, theme, SDLLIB/gbuffer, dialog, textbtn +11 | gamedlg |
+| `special` | `SpecialClass`: switches of a game; its dialog goes to the browser side | engine/special | 251 | 2 | gadget, toggle, SDLLIB/misc, SDLLIB/mouse, dialog, gscreen, link, mouse +7 | init, options, drive, netdlg, house, techno, unit, bdata +25 |
+| `stage` | Animation stage and rate. Many rules wait for a stage | engine/stage | 39 | 10 | - | building, factory, unit, techno, terrain, anim, door, ioobj +3 |
+| `startup` | `main`, screen mode, exit | engine/init | 482 | 5 | profile, SDLLIB/drawbuff, SDLLIB/timer, SDLLIB/gbuffer, SDLLIB/misc, SDLLIB/audio, SDLLIB/keyboard, SDLLIB/mouse +6 | init, ccfile, conquer, ini, jshell, mixfile, saveload, scenario |
+| `stats` | Network: statistics | - | 381 | 3 | house, heap, SDLLIB/timer, ccfile, SDLLIB/shape, RA/packet, aircraft, building +7 | conquer, queue |
+| `super` | Special weapons: charging and use | engine/super | 183 | 14 | ftimer, audio, coord | house, trigger, sidebar, cell |
+| `support` | C++ for some of the assembly: `Conquer_Build_Fading_Table`, `Fat_Put_Pixel`, `strtrim` | engine/profile, browser/drawbuff, browser/remap | 89 | 3 | SDLLIB/gbuffer | radar, profile, display, findpath, jshell |
+| `tab` | Tabs at the top and flashing money | engine/tab, browser/draw/tab | 121 | 10 | SDLLIB/gbuffer, sidebar, credits, dialog, gscreen, SDLLIB/drawbuff, queue, special | help, display, sidebar, credits, goptions, mouse, radar |
+| `tarcom` | `TarComClass`: base of `UnitClass`: aims the turret at the target | engine/tarcom | 91 | 5 | facing, turret, abstract, drive, foot, techno, audio, const | unit |
+| `target` | `TARGET`: kind and number in one integer, and back to object, cell or coordinate | engine/target | 221 | 30 | heap, abstract | aircraft, building, unit, foot, ioobj, bullet, infantry, event +16 |
+| `tcpip` | Network | - | 614 | 16 | SDLLIB/wwstd | init, conquer, netdlg |
+| `tdata` | Terrain types | engine/tdata | 804 | 7 | terrain, port, const, defines, keyframe, mixfile | terrain, display, iomap, type |
+| `team` | `TeamClass`: recruiting, moving together, missions of a team | engine/team | 779 | 27 | foot, teamtype, abstract, heap, techno, ftimer, target, mission +9 | reinf, ioobj, teamtype, aircraft, foot, findpath, house, trigger +7 |
+| `teamtype` | Team types: reading from the INI, which team to form next | engine/teamtype | 459 | 20 | heap, profile, team, house, udata, SDLLIB/shape, aadata, hdata +5 | team, reinf, house, ioobj, trigger, findpath, ini, scenario |
+| `techno` | `TechnoClass`: targets, threat, firing, cloaking, repair | engine/techno, browser/draw/techno | 1663 | 82 | house, stage, radio, SDLLIB/gbuffer, abstract, map, vector, cargo +29 | building, foot, unit, aircraft, infantry, queue, reinf, drive +23 |
+| `template` | Pieces of ground, placed on cells | engine/template | 179 | 17 | cell, profile, heap, abstract, SDLLIB/shape, vector, SDLLIB/tile, cdata +2 | cdata, ioobj, ini, scenario |
+| `terrain` | Trees and blossom trees | engine/terrain, browser/draw/terrain | 388 | 31 | stage, abstract, anim, heap, profile, cell, display, keyframe +10 | tdata, ioobj, radar, infantry, ini, map, scenario, unit |
+| `textblit` | Header that nothing includes | browser/draw/score | 22 | 1 | - | score |
+| `textbtn` | Button with text | engine/gadget, browser/draw/gadget | 160 | 9 | gadget, SDLLIB/font, toggle, dialog, SDLLIB/drawbuff, SDLLIB/mouse, control | netdlg, menus, sounddlg, mplayer, expand, gamedlg, msgbox, confdlg +4 |
+| `theme` | Music: list of songs and what plays next | engine/theme | 254 | 17 | SDLLIB/audio, options, ccfile, port, special | init, conquer, sounddlg, score, nondosstub, mapsel, scenario, event +3 |
+| `toggle` | Button that stays down | engine/gadget | 71 | 4 | gadget, control, SDLLIB/mouse | netdlg, goptions, mplayer, visudlg, textbtn, menus, msgbox, sidebar +6 |
+| `trigger` | `TriggerClass`: one event and one action; when it fires and what it does; reading from the INI | engine/trigger | 778 | 28 | house, heap, super, teamtype, vector, anim, sidebar, profile +11 | house, techno, building, ioobj, display, infantry, terrain, unit +7 |
+| `turret` | `TurretClass`: base of `TarComClass`: turret and its reloading | engine/turret | 229 | 11 | facing, drive, coord, foot, techno, defines, ftimer, SDLLIB/wwstd +2 | tarcom, unit, queue |
+| `txtlabel` | Line of a message | browser/draw/msglist | 40 | 3 | gadget, dialog | msglist |
+| `type` | The type classes (`TechnoTypeClass` and heirs), with the static data of each object type | engine/type, engine/bdata | 802 | 37 | sdata, aadata, adata, bbdata, cdata, idata, odata, tdata | techno, building, unit, bdata +49 |
+| `udata` | Vehicle types | engine/udata | 1485 | 13 | unit, mixfile, port, techno, SDLLIB/wwstd, house, building, heap +8 | house, cell, teamtype, unit, bdata, building, conquer, display +6 |
+| `unit` | `UnitClass`: vehicles, harvesters, MCV, transports, gunboats | engine/unit, browser/draw/unit | 1990 | 64 | foot, techno, drive, house, abstract, cell, stage, facing +35 | house, building, ini, cell, techno, udata, foot, anim +5 |
+| `utracker` | Counts units per house, only for the statistics packet | - | 73 | 9 | - | house, techno, building, aircraft, cell, infantry, unit |
+| `vector` | `VectorClass`, `DynamicVectorClass`, bit vectors | engine/heap | 399 | 42 | - | netdlg, display, heap, map, mplayer, base, conquer, drive +36 |
+| `visudlg` | Picture settings | browser/draw/goptions | 312 | 3 | options, slider, gadget, gauge, toggle, link, SDLLIB/gbuffer, SDLLIB/mouse +6 | gamedlg |
+| `watcom` | Settings for the Watcom compiler | - | 14 | not compiled | - | - |
+| `winstub` | Not compiled | browser/page/movie | 430 | not compiled | - | - |
+| `wwalloc` | Allocation | - | 34 | not compiled | - | - |
+| `wwfile` | Base class of files | - | 28 | 2 | - | saveload, iomap, jshell, base, fuse, ioobj |
+| `SDLLIB/audio` | Sound | browser/sound, browser/sound-output, formats/aud | 611 | 28 | ccfile, SDLLIB/wwstd | mapsel, score, audio, ending, theme, intro, init, conquer +4 |
+| `SDLLIB/buffer` | Memory for pictures | browser/screen | 45 | 5 | - | SDLLIB/gbuffer, jshell, SDLLIB/drawbuff, nondosstub, conquer, score |
+| `SDLLIB/dipthong` | Text with common pairs of letters packed | - | 14 | 1 | - | function |
+| `SDLLIB/drawbuff` | `GraphicBufferClass` and `GraphicViewPortClass` | browser/screen, browser/drawbuff, browser/drawbuff-font, browser/drawbuff-stamp, browser/blit, browser/blit-keyfbuf | 946 | 26 | SDLLIB/gbuffer, RA/2keyfbuf, SDLLIB/buffer, SDLLIB/font, SDLLIB/drawbuff_sdl | score, radar, SDLLIB/gbuffer, mapsel, conquer, netdlg, globals, startup +41 |
+| `SDLLIB/drawbuff_sdl` | The same on SDL | browser/present | 92 | 7 | SDLLIB/gbuffer, SDLLIB/window | mapsel, interpal, SDLLIB/drawbuff, SDLLIB/gbuffer, SDLLIB/mouse, SDLLIB/palette |
+| `SDLLIB/file` | Files, with handles | - | 244 | 12 | - | init, loaddlg, startup |
+| `SDLLIB/font` | Widths of letters | browser/drawbuff-font | 132 | 5 | - | score, mapsel, dialog, edit, netdlg, textbtn, sidebar, SDLLIB/drawbuff +13 |
+| `SDLLIB/gbuffer` | `GraphicBufferClass`: its declaration | browser/screen | 350 | 40 | SDLLIB/drawbuff, SDLLIB/buffer, SDLLIB/drawbuff_sdl, SDLLIB/iconcach | SDLLIB/drawbuff, score, mapsel, radar, init, conquer, scroll, SDLLIB/drawbuff_sdl +39 |
+| `SDLLIB/iconcach` | Cache of ground pieces | formats/iconset, browser/drawbuff-stamp | 164 | 4 | SDLLIB/tile, SDLLIB/gbuffer | SDLLIB/gbuffer, cdata, nondosstub |
+| `SDLLIB/iff` | Loading of pictures and unpacking | formats/cps | 64 | 2 | RA/lcwuncmp | jshell |
+| `SDLLIB/keyboard` | `WWKeyboardClass`: queue of keys and clicks | engine/keyboard, browser/input | 516 | 19 | SDLLIB/mouse, SDLLIB/window | score, init, ending, conquer, jshell, queue, display, findpath +6 |
+| `SDLLIB/mem` | Memory | - | 37 | 6 | - | keyframe, findpath, SDLLIB/wsa, display, startup, SDLLIB/audio, conquer, intro +6 |
+| `SDLLIB/memflag` | Memory | - | 38 | 3 | - | keyframe, SDLLIB/wsa, jshell, init, radar, sounddlg, SDLLIB/audio, SDLLIB/iff +5 |
+| `SDLLIB/misc` | `IRandom`, `Get_Random_Mask`, `Random`; fading tables; `Delay` | engine/random, engine/coord, browser/remap | 274 | 14 | SDLLIB/drawbuff, SDLLIB/timer | netdlg, ini, function, init, mplayer, house, score, display +23 |
+| `SDLLIB/modemreg` | Modem | - | 22 | 8 | - | only what is not translated |
+| `SDLLIB/mouse` | Mouse pointer | browser/draw/mouse, browser/input, formats/shp | 263 | 26 | SDLLIB/drawbuff, SDLLIB/shape, SDLLIB/drawbuff_sdl, RA/lcwuncmp | init, netdlg, scenario, conquer, display, gauge, score, mapsel +35 |
+| `SDLLIB/net_select` | Network | - | 90 | 5 | - | SDLLIB/window |
+| `SDLLIB/palette` | Palette | browser/remap-palette | 9 | 1 | SDLLIB/drawbuff, SDLLIB/drawbuff_sdl, SDLLIB/mouse | palette |
+| `SDLLIB/playcd` | Music from the disc | - | 38 | 5 | - | conquer, init, globals, startup |
+| `SDLLIB/shape` | Drawing of shapes | formats/shp | 76 | 3 | - | mplayer, mouse, SDLLIB/mouse, conquer, options, score, aircraft, building +12 |
+| `SDLLIB/tile` | Header of an icon set | formats/iconset | 29 | 1 | - | SDLLIB/iconcach, jshell, map, cdata, template |
+| `SDLLIB/timer` | `TimerClass`, `CountDownTimerClass`: 60 per second of the clock | engine/ftimer | 163 | 21 | - | netdlg, score, queue, conquer, init, ending, help, scroll +12 |
+| `SDLLIB/wincomm` | Modem | - | 244 | 25 | - | only what is not translated |
+| `SDLLIB/window` | Windows of text | browser/screen | 52 | 4 | SDLLIB/drawbuff | SDLLIB/drawbuff_sdl, display, SDLLIB/keyboard, startup |
+| `SDLLIB/wsa` | Animations in WSA files | formats/wsa | 685 | 9 | ccfile, SDLLIB/gbuffer, RA/lcwuncmp, SDLLIB/wwstd | mapsel, score, intro, keyframe |
+| `SDLLIB/ww_win` | Windows of text | browser/screen | 37 | 0 | - | - |
+| `SDLLIB/wwstd` | Colours and types | engine/defines | 70 | 8 | - | score, display, foot, radar, house, netdlg, drive, queue +33 |
+| `WINVQ` | Player of films | formats/vqa, browser/page/movie | 6483 | 63 | RA/lcwuncmp, nondosstub, SDLLIB/drawbuff, SDLLIB/font | intro, init, conquer |
+| `port` | C library functions that Watcom had | engine/translation | 139 | 8 | - | init, mplayer, bdata, conquer, aadata, idata, netdlg, udata +19 |
 <!-- end -->
 
 ## Classes
@@ -681,8 +660,6 @@ LinkClass  (link.h)
         SliderClass  (slider.h)
         TriColorGaugeClass  (gauge.h)
       ListClass  (list.h)
-        CheckListClass  (cheklist.h)
-        ColorListClass  (colrlist.h)
         EListClass  (expand.cpp)
         MusicListClass  (sounddlg.cpp)
       ToggleClass  (toggle.h)
@@ -705,5 +682,5 @@ TimerClass  (SDLLIB/include/timer.h)
   CountDownTimerClass  (SDLLIB/include/timer.h)
 ```
 
-Without a base and without heirs: AUDHeaderType, BaseClass, BaseNodeClass, BitmapClass, BooleanVectorClass, BoxStyleType, CCMessageBox, CellClass, ChannelState, CompHeaderType, ConfirmationClass, CreditClass, DoInfoStruct, DoStruct, DynamicVectorClass, EventClass, FacingClass, Fame, FileEntryClass, GameControlsClass, GlobalPacketType, GroundType, HouseClass, HouseTypeClass, IControl_Type, IControl_Type_Old, InfantryAnim, InitClass, KeyFrameHeaderType, Keyboard, LoadOptionsClass, MPlayerScoreType, MessageListClass, NewConfigType, NoInitClass, NodeNameTag, PathType, QueueClass, RegionClass, ScoreClass, SerialPacketType, SerialSettingsType, ShapeBlock_Type, ShapeHeaderType, Shape_Type, SoundControlsClass, SpecialClass, SuperClass, SurfaceMonitorClass, SysAnimHeaderType, TCountDownTimerClass, TLucentType, TPoint2D, TeamMissionTag, TheaterDataType, ThemeClass, TrapObjectType, TriggerClass, VectorClass, VisualControlsClass, WSA_FileHeaderType, WWKeyboardClass, WWMouseClass, WarheadTypeClass, WeaponTypeClass, WinTimerClass, countrylist, gdistats, nodstats, tIconSetType, tShapeHeaderType.
+Without a base and without heirs: AUDHeaderType, BaseClass, BaseNodeClass, BitmapClass, BooleanVectorClass, BoxStyleType, CCMessageBox, CellClass, ChannelState, CompHeaderType, ConfirmationClass, CreditClass, DoInfoStruct, DoStruct, DynamicVectorClass, EventClass, FacingClass, Fame, FileEntryClass, GameControlsClass, GlobalPacketType, GroundType, HouseClass, HouseTypeClass, IControl_Type, IControl_Type_Old, InfantryAnim, InitClass, KeyFrameHeaderType, Keyboard, LoadOptionsClass, MPlayerScoreType, MessageListClass, NewConfigType, NoInitClass, NodeNameTag, PathType, QueueClass, RegionClass, ScoreClass, SerialPacketType, SerialSettingsType, ShapeBlock_Type, ShapeHeaderType, Shape_Type, SoundControlsClass, SpecialClass, SuperClass, SurfaceMonitorClass, SysAnimHeaderType, TCountDownTimerClass, TLucentType, TPoint2D, TeamMissionTag, TextBlitClass, TheaterDataType, ThemeClass, TrapObjectType, TriggerClass, VectorClass, VisualControlsClass, WSA_FileHeaderType, WWKeyboardClass, WWMouseClass, WarheadTypeClass, WeaponTypeClass, WinTimerClass, countrylist, gdistats, nodstats, tIconSetType, tShapeHeaderType.
 <!-- end -->

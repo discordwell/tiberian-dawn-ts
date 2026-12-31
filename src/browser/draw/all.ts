@@ -16,7 +16,6 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-
 // Everything that draws the game. Whoever wants pictures imports this once, before the game starts: each file puts its functions onto the
 // classes of the engine. A name comes from the file that has it, or from shared.ts.
 // A new file gets its line here.

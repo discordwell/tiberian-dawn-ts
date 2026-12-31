@@ -5,12 +5,13 @@
 // Text between `<!-- derived:NAME -->` and `<!-- end -->` is replaced. In the table of files only the derived columns are
 // replaced: what a person wrote in the other columns stays.
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { readAll, units, type Facts, type Fn } from './cpp.ts'
 
 const DOC = new URL('../docs/source-map.md', import.meta.url)
+const SRC = new URL('../src/', import.meta.url)
 
 const full = (fn: Fn) => (fn.cls ? `${fn.cls}::${fn.name}` : fn.name)
 /** `TD/drive.cpp` and `TD/drive.h` are one module, as they become one TypeScript file. */
@@ -24,7 +25,7 @@ const STOP = new Set(['Queue_AI_Multiplayer', 'Map_Edit_Loop', 'Go_Editor'])
 
 class Graph {
   readonly facts: Facts
-  readonly goes: Map<string, string>
+  readonly goes: Map<string, Side>
   readonly byName = new Map<string, Fn[]>()
   readonly heirs = new Map<string, string[]>()
   /** Every function that a virtual one overrides, and all that override it. */
@@ -32,7 +33,7 @@ class Graph {
   readonly overriders = new Map<string, string[]>()
   readonly destructors = new Map<string, string>()
 
-  constructor(facts: Facts, goes: Map<string, string>) {
+  constructor(facts: Facts, goes: Map<string, Side>) {
     this.facts = facts
     this.goes = goes
     const members = new Map<string, Fn[]>()
@@ -94,13 +95,18 @@ class Graph {
   }
 }
 
-/** Where each module goes: the table in the document, which a person fills in. */
-function destinations(): Map<string, string> {
-  const goes = new Map<string, string>()
+type Side = 'engine' | 'both' | 'formats' | 'browser' | 'dropped'
+/** Where each module went: the files that the table in the document names, which a person fills in. */
+function destinations(): Map<string, Side> {
+  const goes = new Map<string, Side>()
   for (const line of /<!-- derived:files -->([\s\S]*?)<!-- end -->/.exec(readFileSync(DOC, 'utf8'))![1].split('\n')) {
     const [, first, , to] = line.split('|').map((cell) => cell.trim())
     const name = /^`([^`]+)`$/.exec(first ?? '')?.[1]
-    if (name) goes.set(name, /^\w+/.exec(to ?? '')?.[0] ?? '')
+    if (!name) continue
+    const files = [...(to ?? '').matchAll(/(\w+)\/[\w/-]+/g)]
+    for (const [file] of files) if (!existsSync(new URL(`${file}.ts`, SRC))) throw new Error(`${name} went to src/${file}.ts, which is not there`)
+    const folders = new Set(files.map(([, folder]) => folder))
+    goes.set(name, folders.has('engine') ? (folders.has('browser') ? 'both' : 'engine') : folders.has('browser') ? 'browser' : folders.has('formats') ? 'formats' : 'dropped')
   }
   return goes
 }
@@ -353,7 +359,6 @@ function document(graph: Graph, root: string): string[] {
   const modules = new Map<string, string[]>()
   const all = [...readdirSync(join(root, 'TD')).filter((name) => /\.(cpp|h)$/.test(name)).map((name) => `TD/${name}`), ...facts.files.filter((file) => /^(SDLLIB|WINVQ|port)\//.test(file))]
   for (const file of [...new Set(all)].sort()) modules.set(moduleOf(file), [...(modules.get(moduleOf(file)) ?? []), file])
-  for (const [name, to] of goes) if (!['engine', 'both', 'formats', 'browser', 'dropped'].includes(to)) complain(`files: ${name} goes to "${to}"`)
   // What is dropped says nothing about what is needed.
   const stays = (name: string) => goes.get(name) !== 'dropped'
   const staying = (map: Map<string, number> | undefined) => new Map([...(map ?? [])].filter(([name]) => stays(name)))
@@ -366,7 +371,7 @@ function document(graph: Graph, root: string): string[] {
       Lines: String(files.reduce((sum, file) => sum + codeLines(readFileSync(join(root, file), 'latin1')), 0)),
       Functions: files.some((file) => compiled.has(file)) ? String(sizes.get(name) ?? 0) : 'not compiled',
       Needs: ranked(new Map([...staying(needs.get(name))].filter(([other]) => !everywhere.has(other))), 8),
-      'Needed by': by.size || !neededBy.has(name) ? ranked(by, everywhere.has(name) ? 4 : 8) : 'only what is dropped',
+      'Needed by': by.size || !neededBy.has(name) ? ranked(by, everywhere.has(name) ? 4 : 8) : 'only what is not translated',
     })
   }
   text = refill(text, 'files', rows, complain)
@@ -422,7 +427,7 @@ function document(graph: Graph, root: string): string[] {
       const own = fn.calls.filter(({ to, guard }) => names.has(facts.fns[to]?.name ?? '') && guard !== 'never')
       if (!own.length) continue
       calls += own.length
-      const when = reached.flatMap(({ when, one, many }) => (one.has(fn.key) ? [when] : many.has(fn.key) ? [`${when} (several players)`] : [])).join(', ') || (graph.dropped(fn) ? 'dropped' : 'neither')
+      const when = reached.flatMap(({ when, one, many }) => (one.has(fn.key) ? [when] : many.has(fn.key) ? [`${when} (several players)`] : [])).join(', ') || (graph.dropped(fn) ? 'not translated' : 'neither')
       const places = [...new Map(own.map((c) => [c.line, c])).values()].map((c) => `${c.line} ${code(expression(fn.file, c.line, names).replace(/\|/g, '\\|'))}${c.guard ? ' (several players)' : ''}`)
       table.push(`| ${code(full(fn))} | ${moduleOf(fn.file)} | ${when} | ${places.join('<br>')} |`)
     }
@@ -458,7 +463,7 @@ function document(graph: Graph, root: string): string[] {
       const name = full(target)
       if (!askers.has(name)) askers.set(name, new Map())
       count(askers.get(name)!, full(fn))
-      asked.set(name, `${moduleOf(file)}${goes.get(moduleOf(file)) === 'dropped' ? ' (dropped)' : ''}`)
+      asked.set(name, `${moduleOf(file)}${goes.get(moduleOf(file)) === 'dropped' ? ' (not translated)' : ''}`)
     }
   }
   text = replace(text, 'asked', '| Function | In | Asked by |\n|---|---|---|\n' + [...asked].sort(([a, x], [b, y]) => (x < y ? -1 : x > y ? 1 : a < b ? -1 : 1)).map(([name, file]) => `| ${code(name)} | ${file} | ${ranked(askers.get(name)!, 5)} |`).join('\n'))
