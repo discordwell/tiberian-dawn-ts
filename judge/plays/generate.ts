@@ -2,7 +2,7 @@
 //
 //   node judge/plays/generate.ts SCG01EA -ticks 10000 -player 7 -out orders.txt
 //
-//   -plan chance|wild|win|lose|quit    what he is after (chance)
+//   -plan chance|wild|tinker|win|lose|quit    what he is after (chance)
 //   -player n                his seed. -seed is the one of the game
 //   -watch n                 says every n ticks how it goes
 //   -play FILE -after n      gives the orders of this play again for the first n ticks, but none that no person could give. Then the player takes over
@@ -28,9 +28,9 @@ import { Loser, Quitter } from './loser.ts'
 import { SCRIPTS } from './missions.ts'
 import { nameOf, Player } from './player.ts'
 import { RandomPlayer } from './random.ts'
-import { WildPlayer } from './wild.ts'
+import { Tinkerer, WildPlayer } from './wild.ts'
 
-const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, win: General, lose: Loser, quit: Quitter, nothing: Player }
+const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, tinker: Tinkerer, win: General, lose: Loser, quit: Quitter, nothing: Player }
 
 const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'clicks', 'script', 'look')
 const { player: seed = '1', plan = 'chance', watch, out, script, look: box } = rest
@@ -82,7 +82,7 @@ try {
       },
       () => {
         clicks?.tick()
-        if (!['chance', 'wild'].includes(plan)) end = G.PlayerWins ? 'won' : G.PlayerLoses ? 'lost' : ''
+        if (!['chance', 'wild', 'tinker'].includes(plan)) end = G.PlayerWins ? 'won' : G.PlayerLoses ? 'lost' : ''
         G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
         G.SpecialDialog = td.SDLG_NONE // the options, which nobody can close
       },

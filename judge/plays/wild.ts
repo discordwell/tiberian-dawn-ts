@@ -3,6 +3,7 @@
 
 import * as td from '../../src/engine/all.ts'
 import { weapon } from '../possible.ts'
+import { General } from './general.ts'
 import type { Hands, Mine } from './hands.ts'
 import { alive, cellOf, isAircraft, isBuilding, isInfantry, nameOf } from './player.ts'
 import { RandomPlayer, TYPES } from './random.ts'
@@ -151,5 +152,22 @@ export class WildPlayer extends RandomPlayer {
       else if (target !== undefined) hands.click([man], target, { ctrl: dice.chance(20), alt: dice.chance(20) })
     }
     if (!isAircraft(man) && dice.chance(30)) hands.give('SELL', man.As_Target())
+  }
+}
+
+/** A general with a good base, who also does whatever comes to his mind. So he lives long enough for everything that a rich base can make. */
+export class Tinkerer extends General {
+  private readonly moods: WildPlayer
+
+  constructor(hands: Hands, seed: number, mission: string) {
+    super(hands, seed, mission)
+    hands.marks = true
+    this.moods = new WildPlayer(hands, seed + 1000)
+    Object.assign(this.plan, { wave: 25, guns: 5, infantry: 20, everything: true })
+  }
+
+  override think(): void {
+    super.think()
+    if (this.dice.below(td.Frame < 12000 ? 10 : 2) === 0) this.moods.think()
   }
 }

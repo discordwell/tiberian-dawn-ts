@@ -97,7 +97,7 @@ export default function* (g: General): Script {
 | `plays/hands.ts` | The mouse and the keys of a player. Everything he does becomes a line of the file of orders |
 | `plays/player.ts` | What each player sees |
 | `plays/random.ts` | Does by chance whatever a player can do |
-| `plays/wild.ts` | Does what players rarely do, often several things to one object in one tick |
+| `plays/wild.ts` | Does what players rarely do, often several things to one object in one tick. `-plan tinker`: the same with the base and the army of the general |
 | `plays/general.ts` | Wants to win. `missions/` has his scripts for single missions, `paths.ts` finds his ways |
 | `plays/loser.ts` | Wants to lose |
 | `plays/look.ts` | Shows the map as text, and the triggers and teams of a mission |

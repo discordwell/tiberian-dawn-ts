@@ -53,6 +53,8 @@ export class General extends Player {
     order: null as readonly number[] | null,
     /** Where he may build. A mission with two bases has another place later. */
     place: (_cell: number): boolean => true,
+    /** Whether he also builds one of each kind that he does not need. */
+    everything: false,
     train: true,
     /** Whether damaged buildings are repaired. */
     repair: true,
@@ -317,7 +319,7 @@ export class General extends Player {
       if (type === undefined || this.count(...types) >= number) continue
       return house.Power < house.Drain + td.BuildingTypeClass.As_Reference(type).Drain && plant >= 0 ? plant : type
     }
-    return -1
+    return plan.everything ? (can.find((type) => this.count(type) === 0) ?? -1) : -1
   }
 
   private build(): void {
