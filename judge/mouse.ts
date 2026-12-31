@@ -120,6 +120,10 @@ export function press({ coord, object, radar }: Click): void {
   const first = CurrentObject[0]
   if (first === undefined) return
   const cell = td.Coord_Cell(coord)
+  // Somebody else at the mouse can be drawing a frame or placing a building at the same time
+  const { PendingObjectPtr, IsRubberBand, IsTentative } = map
+  map.PendingObjectPtr = null
+  map.IsRubberBand = false
   const from = OutList.Count
   ask(() => {
     const action = object ? first.What_Action_Object(object) : first.What_Action_Cell(cell)
@@ -128,4 +132,5 @@ export function press({ coord, object, radar }: Click): void {
   }, object)
   // The mark on the ground appears under the pointer, and beside the map for one on the radar map
   for (const { Type, Data } of OutList.Array.slice(from)) if (Type === td.EventClass_ANIMATION) Data.AnimWhere = radar ? 0 : coord
+  Object.assign(map, { PendingObjectPtr, IsRubberBand, IsTentative })
 }
