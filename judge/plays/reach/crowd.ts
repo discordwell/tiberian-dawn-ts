@@ -39,7 +39,7 @@ export default function* (g: General): Script {
       for (const rtti of [td.RTTI_INFANTRYTYPE, td.RTTI_UNITTYPE, td.RTTI_AIRCRAFTTYPE, td.RTTI_BUILDINGTYPE]) {
         const offers = g.offers(rtti)
         const factory = factoryOf(rtti)
-        if (factory === null && offers.length > 0) hands.give('PRODUCE', rtti, offers[i % offers.length]!)
+        if (factory === null && offers.length > 0) hands.give('PRODUCE', rtti, offers[i % offers.length])
         else if (factory?.Has_Completed()) {
           if (rtti === td.RTTI_BUILDINGTYPE) hands.give('PLACE', td.RTTI_BUILDING, g.site(factory.Get_Object() as td.BuildingClass))
           else hands.give('PLACE', rtti, -1)
@@ -48,7 +48,7 @@ export default function* (g: General): Script {
     }
     // Rockets fill the sky, and the flames that they leave
     if (i === 900) for (const gun of guns.slice(0, 60)) if (hands.room > 20) hands.click([gun], at(51 + (i % 7), 15), { ctrl: true })
-    if (i > 900 && i % 5 === 0 && i < 1500) hands.click([guns[(i / 5) % guns.length]!], at(50 + (i % 11), 16 + (i % 9)), { ctrl: true })
+    if (i > 900 && i % 5 === 0 && i < 1500) hands.click([guns[(i / 5) % guns.length]], at(50 + (i % 11), 16 + (i % 9)), { ctrl: true })
     yield
   }
 }

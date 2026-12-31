@@ -96,7 +96,7 @@ export class TurretClass extends DriveClass {
     const fire = super.Can_Fire(target, which)
 
     if (fire === FIRE_OK && this.IsActive) {
-      const weapon = Weapons[which === 0 ? this.Class.Primary : this.Class.Secondary]!
+      const weapon = Weapons[which === 0 ? this.Class.Primary : this.Class.Secondary]
 
       /*
       **	If this unit cannot fire while moving, then bail.

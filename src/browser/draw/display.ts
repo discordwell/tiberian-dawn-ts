@@ -58,7 +58,7 @@ DisplayClass.prototype.Init_Theater = function (this: DisplayClass, theater: num
   **	Load the custom palette associated with this theater.
   **	The fading palettes will have to be generated as well.
   */
-  const root = Theaters[theater]!.Root
+  const root = Theaters[theater].Root
   GamePalette.set(Retrieve(`${root}.PAL`)!.subarray(0, GamePalette.length))
   OriginalPalette.set(GamePalette)
 
@@ -153,7 +153,7 @@ DisplayClass.prototype.Draw_It = function (this: DisplayClass, forced = false): 
   **	first and then followed by all the layers in increasing altitude.
   */
   for (let layer = LAYER_GROUND; layer < LAYER_COUNT; layer++) {
-    for (const object of DisplayClass.Layer[layer]!.Objects) {
+    for (const object of DisplayClass.Layer[layer].Objects) {
       object.Render(forced)
     }
   }

@@ -78,7 +78,7 @@ const walls = (): number[] => {
   return cells
 }
 function onScreen(mine: boolean): td.ObjectClass[] {
-  return td.DisplayClass.Layer[td.LAYER_GROUND]!.Objects.filter((object) => {
+  return td.DisplayClass.Layer[td.LAYER_GROUND].Objects.filter((object) => {
     const [x, y] = place(object)
     return object.Is_Techno() && ((object as td.TechnoClass).House === G.PlayerPtr) === mine && x > 3 && x < 470 && y > 20 && y < 396
   })
@@ -179,7 +179,7 @@ try {
         next()
         for (; run.orders[0]?.tick === tick; run.orders.shift()) {
           const { type, values } = run.orders[0]
-          if (type === 'NEXT') choice = values[0]!
+          if (type === 'NEXT') choice = values[0]
           else if (impossible(type, values) === null) Give_Order(type, values)
         }
       },

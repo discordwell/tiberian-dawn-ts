@@ -20,13 +20,13 @@ export default function* (g: General): Script {
   const engineers = g.take(/^E6$/)
   const goals = g.everybody.filter((o) => o.What_Am_I() === td.RTTI_BUILDING)
   const over = td.Frame + 700
-  yield* g.together(...engineers.map((man, i) => g.press([man], goals[i]!, () => td.Frame > over)))
+  yield* g.together(...engineers.map((man, i) => g.press([man], goals[i], () => td.Frame > over)))
   // What he took he repairs, chooses, uses and sells, and then he wants to sell something twice
   const own = g.buildings
   for (const b of own) if (b.Can_Repair()) hands.give('REPAIR', b.As_Target())
   yield* g.wait(200)
   for (const b of own) hands.click([b], b)
-  for (const rtti of [td.RTTI_BUILDINGTYPE, td.RTTI_UNITTYPE, td.RTTI_INFANTRYTYPE, td.RTTI_AIRCRAFTTYPE]) hands.give('PRODUCE', rtti, g.offers(rtti)[0]!)
+  for (const rtti of [td.RTTI_BUILDINGTYPE, td.RTTI_UNITTYPE, td.RTTI_INFANTRYTYPE, td.RTTI_AIRCRAFTTYPE]) hands.give('PRODUCE', rtti, g.offers(rtti)[0])
   yield* g.wait(400)
   for (const b of g.buildings) if (b.Can_Demolish()) hands.give('SELL', b.As_Target())
   yield* g.wait(20)

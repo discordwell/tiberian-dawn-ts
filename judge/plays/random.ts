@@ -180,7 +180,7 @@ export class RandomPlayer extends Player {
     if (this.dice.chance(40)) {
       this.hands.give('TEAM', number, this.dice.pick([0, 0, 1, 3]))
       const group = this.men.filter((o) => o.IsSelected)
-      return group.length > 0 ? this.hands.click(group, this.near(cellOf(group[0]!), 20)) : undefined
+      return group.length > 0 ? this.hands.click(group, this.near(cellOf(group[0]), 20)) : undefined
     }
     const group = this.some()
     this.hands.select(group)

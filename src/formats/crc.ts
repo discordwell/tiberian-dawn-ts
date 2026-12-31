@@ -23,7 +23,7 @@
  * The original's CRCEngine can also take its data in parts, which the game never does.
  */
 export function Calculate_CRC(buffer: Uint8Array | string): number {
-  const byte = typeof buffer === 'string' ? (index: number) => buffer.charCodeAt(index) & 0xff : (index: number) => buffer[index]!
+  const byte = typeof buffer === 'string' ? (index: number) => buffer.charCodeAt(index) & 0xff : (index: number) => buffer[index]
   let crc = 0
   for (let index = 0; index < buffer.length; index += 4) {
     let composite = 0

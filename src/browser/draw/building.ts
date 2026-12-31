@@ -52,7 +52,7 @@ function Shape_Number(building: BuildingClass, shapefile: Uint8Array): number {
     **	from the end to the beginning. Reverse the shape number accordingly.
     */
     if (building.Mission === MISSION_DECONSTRUCTION) {
-      const anim = Class.Anims[BSTATE_CONSTRUCTION]!
+      const anim = Class.Anims[BSTATE_CONSTRUCTION]
       shapenum = anim.Start + anim.Count - 1 - shapenum
     }
     return shapenum
@@ -66,7 +66,7 @@ function Shape_Number(building: BuildingClass, shapefile: Uint8Array): number {
   **	the direction the turret is facing.
   */
   if (Class.IsTurretEquipped) {
-    const facing = TechnoClass.BodyShape[Facing_To_32(building.PrimaryFacing.Current())]!
+    const facing = TechnoClass.BodyShape[Facing_To_32(building.PrimaryFacing.Current())]
 
     if (Class.Type === STRUCT_SAM) {
       /*
@@ -123,7 +123,7 @@ function Shape_Number(building: BuildingClass, shapefile: Uint8Array): number {
   /*
   **	Special damage stage for pump.
   */
-  const ends = [BSTATE_IDLE, BSTATE_ACTIVE, BSTATE_AUX1, BSTATE_AUX2].map((state) => Class.Anims[state]!.Start + Class.Anims[state]!.Count)
+  const ends = [BSTATE_IDLE, BSTATE_ACTIVE, BSTATE_AUX1, BSTATE_AUX2].map((state) => Class.Anims[state].Start + Class.Anims[state].Count)
   return shapenum + Math.max(...ends)
 }
 

@@ -112,7 +112,7 @@ try {
           const line = written.shift()!
           if (given[0].type === 'NEXT') {
             hands.lines.push(line)
-            choice = given[0].values[0]!
+            choice = given[0].values[0]
             continue
           }
           if (impossible(given[0].type, given[0].values) !== null) {

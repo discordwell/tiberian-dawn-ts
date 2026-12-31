@@ -218,7 +218,7 @@ console.log(
     `${dishonest.length > 0 ? `${dishonest.length} hold orders that nobody could give (${dishonest.sort().join(' ')}), ` : ''}${((performance.now() - started) / 1000).toFixed(0)} s`,
 )
 if (values.out) {
-  const sorted = Object.fromEntries(Object.keys(results).sort().map((name) => [name, results[name]!]))
+  const sorted = Object.fromEntries(Object.keys(results).sort().map((name) => [name, results[name]]))
   mkdirSync(dirname(resolve(values.out)), { recursive: true })
   const { ticks, seed, difficulty, player } = values
   const file: Results = { date: new Date().toISOString().slice(0, 10), ticks, seed, difficulty, ...(player && { player }), missions: sorted }

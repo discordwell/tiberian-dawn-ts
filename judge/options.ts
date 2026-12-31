@@ -10,7 +10,7 @@ export function parseRun(args: readonly string[], ...more: string[]): { run: Run
   let data = process.env.TD_DATA ?? 'data'
   const rest: Record<string, string> = {}
   for (let i = 0; i < args.length; i++) {
-    const option = args[i]!
+    const option = args[i]
     if (!option.startsWith('-')) run.mission = option
     else {
       const value = args[++i]

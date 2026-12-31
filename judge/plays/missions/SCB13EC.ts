@@ -93,7 +93,7 @@ export default function* (g: General): Script {
 
   function* works(): Script {
     const [mcv] = g.take(/^MCV$/, 1)
-    for (; alive(mcv!); yield) if (td.Frame % 30 === 0) hands.click([mcv!], cellOf(mcv!) === at(15, 5) ? mcv! : at(15, 5))
+    for (; alive(mcv); yield) if (td.Frame % 30 === 0) hands.click([mcv], cellOf(mcv) === at(15, 5) ? mcv : at(15, 5))
     const plants = [[NUKE, at(15, 1)], [NUK2, at(20, 3)], [NUK2, at(5, 7)], [NUK2, at(3, 7)]] as const
     const island = [
       plants[0], [PROC, at(11, 4)], [HQ, at(17, 1)], [SILO, at(13, 1)], [SILO, at(14, 7)], plants[1], [SILO, at(9, 7)], [HAND, at(4, 5)], [SAM, at(18, 6)], plants[2], [SILO, at(17, 5)], plants[3],
@@ -231,7 +231,7 @@ export default function* (g: General): Script {
         }
         if (dock !== null) continue
         const risk = danger(enemies, h)
-        for (let cell = at(0, south); cell < td.MAP_CELL_TOTAL; cell++) risk[cell]! += 1
+        for (let cell = at(0, south); cell < td.MAP_CELL_TOTAL; cell++) risk[cell] += 1
         const to = goes(h) ? td.As_Cell(h.NavCom) : cellOf(h)
         // The game sends them to the nearest crumbs. A trip is worth it where a good part of a load lies together
         const poor = h.Mission === td.MISSION_HARVEST && crop(to) < 8
@@ -240,10 +240,10 @@ export default function* (g: General): Script {
         let [best, least] = [-1, 90]
         for (let y = 18; y < south; y++) for (let x = 3; x < (g.now > 45000 ? 62 : 32); x++) {
           const cell = at(x, y)
-          if (risk[cell] === 0 && cost[cell]! < least && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && crop(cell) > (g.now < 80000 ? 15 : 7)) [best, least] = [cell, cost[cell]!]
+          if (risk[cell] === 0 && cost[cell] < least && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && crop(cell) > (g.now < 80000 ? 15 : 7)) [best, least] = [cell, cost[cell]]
         }
         if (best >= 0) least > 20 ? go(h, best) : hands.click([h], best)
-        else if (h.Tiberium > 0 && docks.length > 0) hands.click([h], docks[0]!)
+        else if (h.Tiberium > 0 && docks.length > 0) hands.click([h], docks[0])
         else if (far(h, at(5, 34)) > 4 && apart(to, at(5, 34)) > 3) hands.click([h], at(5, 34))
       }
     }
@@ -268,9 +268,9 @@ export default function* (g: General): Script {
     let [best, least] = [-1, Infinity]
     for (let y = Math.max(1, Y(cell) - 10); y <= Math.min(62, Y(cell) + 10); y++) for (let x = Math.max(3, X(cell) - 10); x <= Math.min(62, X(cell) + 10); x++) {
       const away = far(target, at(x, y))
-      if (away < low || away > high || cost[at(x, y)]! + away >= least || towers.some((o) => far(o, at(x, y)) < (is(o, 'ATWR') ? 7.5 : 5))) continue
-      const room = [-65, -64, -63, -1, 0, 1, 63, 64, 65].filter((step) => cost[at(x, y) + step]! < Infinity).length
-      if (room >= 7) [best, least] = [at(x, y), cost[at(x, y)]! + away]
+      if (away < low || away > high || cost[at(x, y)] + away >= least || towers.some((o) => far(o, at(x, y)) < (is(o, 'ATWR') ? 7.5 : 5))) continue
+      const room = [-65, -64, -63, -1, 0, 1, 63, 64, 65].filter((step) => cost[at(x, y) + step] < Infinity).length
+      if (room >= 7) [best, least] = [at(x, y), cost[at(x, y)] + away]
     }
     return best
   }
@@ -299,9 +299,9 @@ export default function* (g: General): Script {
       const nobody = broken() && mobile.length < 4
 
       // Where he was already he goes again only at the end
-      while (buildings.length > 0 && !buildings.some((o) => inside(o, BASES[order[0]!]))) order.push(order.shift()!)
+      while (buildings.length > 0 && !buildings.some((o) => inside(o, BASES[order[0]]))) order.push(order.shift()!)
       if (order[0] !== base) {
-        base = order[0]!
+        base = order[0]
         ;[target, met, since] = [undefined, base === 'MID' || base === 'SW', td.Frame]
       }
       const here = buildings.filter((o) => inside(o, BASES[base]))
@@ -322,7 +322,7 @@ export default function* (g: General): Script {
       }
       const men = crew.filter((m) => !garrison.has(m))
       const force = men.reduce((sum, m) => sum + ((is(m, 'FTNK') ? 2.5 : 1) * m.Strength) / m.Class_Of().MaxStrength, 0)
-      const middle = men.length > 0 ? cellOf(men[men.length >> 1]!) : camp
+      const middle = men.length > 0 ? cellOf(men[men.length >> 1]) : camp
 
       // Without its yard GDI builds nothing again. If no engineer comes, it burns
       // Before that GDI still sends all it has, and the obelisks are better at that than he is

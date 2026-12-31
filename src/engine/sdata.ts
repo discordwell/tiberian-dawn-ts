@@ -67,7 +67,7 @@ export class SmudgeTypeClass extends ObjectTypeClass {
   }
 
   static As_Reference(type: number): SmudgeTypeClass {
-    return SmudgeTypeClass.Pointers[type]!
+    return SmudgeTypeClass.Pointers[type]
   }
 
   static Init(theater: number): void {
@@ -75,7 +75,7 @@ export class SmudgeTypeClass extends ObjectTypeClass {
       for (let index = SMUDGE_FIRST; index < SMUDGE_COUNT; index++) {
         const smudge = SmudgeTypeClass.As_Reference(index)
 
-        smudge.ImageData = MixFileClass.Retrieve(`${smudge.IniName}.${Theaters[theater]!.Suffix}`)
+        smudge.ImageData = MixFileClass.Retrieve(`${smudge.IniName}.${Theaters[theater].Suffix}`)
       }
     }
   }

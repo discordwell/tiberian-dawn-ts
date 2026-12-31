@@ -394,7 +394,7 @@ async function Is_Disc_There(mission: string): Promise<boolean> {
   while (!Is_Available(`${mission}.INI`)) {
     void Keep_By_Itself()
     const disc = mission.startsWith('SCG') ? 0 : 1
-    if ((await Show(In_The_Dark(Message_Box(sprintf(Text_String(TXT_CD_DIALOG_2), disc + 1, ['GDI', 'NOD'][disc]!), [TXT_OK, TXT_CANCEL])))) === 1) return false
+    if ((await Show(In_The_Dark(Message_Box(sprintf(Text_String(TXT_CD_DIALOG_2), disc + 1, ['GDI', 'NOD'][disc]), [TXT_OK, TXT_CANCEL])))) === 1) return false
     const change = await Change_Files(folder)
     if (change === 'none') location.reload()
     if (change !== 'new') continue

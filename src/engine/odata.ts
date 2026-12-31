@@ -83,7 +83,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
   }
 
   static As_Reference(type: number): OverlayTypeClass {
-    return OverlayTypeClass.Pointers[type]!
+    return OverlayTypeClass.Pointers[type]
   }
 
   static Init(theater: number): void {
@@ -92,7 +92,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
         const overlay = OverlayTypeClass.As_Reference(index)
 
         if (overlay.IsTheater) {
-          overlay.ImageData = MixFileClass.Retrieve(`${overlay.IniName}.${Theaters[theater]!.Suffix}`)
+          overlay.ImageData = MixFileClass.Retrieve(`${overlay.IniName}.${Theaters[theater].Suffix}`)
         } else {
           overlay.ImageData = MixFileClass.Retrieve(`${overlay.IniName}.SHP`)
         }

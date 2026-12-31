@@ -19,7 +19,7 @@ export const change = `${EMPTY}
 [Waypoints] 25=${at(45, 38)}
 [Waypoints] 0=${at(40, 24)}
 ${ACTIONS.map(([action, of], i) => trigger(name('C', i), 'Player Enters', action, 0, ME, of, i % 3)).join('')}
-${ACTIONS.map(([action, of], i) => trigger(name('O', i), EVENTS[i % 3]!, action, 0, FOE, of, i % 2)).join('')}
+${ACTIONS.map(([action, of], i) => trigger(name('O', i), EVENTS[i % 3], action, 0, FOE, of, i % 2)).join('')}
 ${['XXXX', 'YYYY', 'ZZZZ'].map((one) => trigger(one, 'Time', 'Lose', 100, ME)).join('')}
 ${trigger('GOAL', 'Player Enters', 'Cap=Win/Des=Lose', 0, FOE)}
 ${team('men', FOE, ['E1:2', 'E4:1'], ['Move:0', 'Guard:5', 'Loop:0'])}
@@ -44,8 +44,8 @@ export default function* (g: General): Script {
   for (let i = 0; i < ACTIONS.length; i++) {
     // Over both cells of the trigger, and back over the first
     for (const x of [30, 31, 30]) {
-      g.hands.click([jeep!], at(x + 2 * i, 40))
-      yield* until(() => !alive(jeep!) || !jeep!.NavCom, 200)
+      g.hands.click([jeep], at(x + 2 * i, 40))
+      yield* until(() => !alive(jeep) || !jeep.NavCom, 200)
     }
     for (const man of g.foes.filter((o) => o.Trigger?.Name === name('O', i))) {
       yield* until(() => {
@@ -54,6 +54,6 @@ export default function* (g: General): Script {
       }, 400)
     }
   }
-  yield* g.press([engineer!], g.find(/^SILO$/)!)
+  yield* g.press([engineer], g.find(/^SILO$/)!)
   yield* g.wait(200)
 }

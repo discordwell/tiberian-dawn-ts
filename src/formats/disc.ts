@@ -30,16 +30,16 @@ export async function Read_Disc(image: FilmSource): Promise<Map<string, FilmSour
     const view = new DataView(folder.buffer, folder.byteOffset, folder.byteLength)
     let number = 0
     for (let at = 0; at < folder.length; ) {
-      const length = folder[at]!
+      const length = folder[at]
       if (length === 0) {
         at = (Math.floor(at / SECTOR) + 1) * SECTOR
         continue
       }
-      const name = path + String.fromCharCode(...folder.subarray(at + 33, at + 33 + folder[at + 32]!)).replace(/;\d+$/, '').toUpperCase()
+      const name = path + String.fromCharCode(...folder.subarray(at + 33, at + 33 + folder[at + 32])).replace(/;\d+$/, '').toUpperCase()
       const one = new DataView(view.buffer, view.byteOffset + at, length)
       // The first two entries are the folder itself and the one above it.
       if (number++ > 1) {
-        if (folder[at + 25]! & 2) await Read_Folder(one, `${name}/`)
+        if (folder[at + 25] & 2) await Read_Folder(one, `${name}/`)
         else files.set(name, Part(image, one.getUint32(2, true) * SECTOR, one.getUint32(10, true)))
       }
       at += length
@@ -69,7 +69,7 @@ export async function Game_Files(discs: readonly Map<string, FilmSource>[]): Pro
   for (const name of OnDisc) {
     const found = All(name)
     if (found.length === 0) throw new Error(`${name} is on no disc`)
-    files.set(name, name.endsWith('.MIX') ? await Merge_Mix(found) : found[0]!)
+    files.set(name, name.endsWith('.MIX') ? await Merge_Mix(found) : found[0])
   }
   const [source] = All(ARCHIVE)
   const archive = source === undefined ? null : Read_Archive(await source.Read(0, source.Size))
@@ -93,8 +93,8 @@ function Join(parts: readonly FilmSource[]): FilmSource {
     async Read(start, end) {
       const bytes = new Uint8Array(Math.max(0, Math.min(end, Size) - start))
       for (let index = ends.findIndex((last) => last > start), at = 0; at < bytes.length; index++) {
-        const from = start + at - (ends[index]! - parts[index]!.Size)
-        const piece = await parts[index]!.Read(from, from + bytes.length - at)
+        const from = start + at - (ends[index] - parts[index].Size)
+        const piece = await parts[index].Read(from, from + bytes.length - at)
         bytes.set(piece, at)
         at += piece.length
       }
@@ -114,7 +114,7 @@ export async function Merge_Mix(mixes: readonly FilmSource[]): Promise<FilmSourc
     for (const { CRC, Offset, Size } of mix.Buffer) if (!files.has(CRC)) files.set(CRC, Part(source, mix.DataStart + Offset, Size))
     first ??= files.size
   }
-  if (files.size === first) return mixes[0]!
+  if (files.size === first) return mixes[0]
   const sorted = [...files].sort(([a], [b]) => a - b)
   const header = new DataView(new ArrayBuffer(FILE_HEADER_SIZE + sorted.length * SUB_BLOCK_SIZE))
   let offset = 0

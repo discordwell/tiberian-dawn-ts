@@ -185,7 +185,7 @@ export class VQAClass {
       Palette: new Uint8Array(Max_Pal_Size),
       PalOffset: null,
       HasPalette: false,
-      Codebook: this.CBData[0]!,
+      Codebook: this.CBData[0],
       Sound: [],
     }))
   }
@@ -243,7 +243,7 @@ export class VQAClass {
   async Next(): Promise<VQAFrame | null> {
     if (this.DrawnFrames === this.LoadedFrames) await this.Loading
     if (this.DrawnFrames === this.LoadedFrames) return null
-    const curframe = this.FrameData[this.DrawnFrames % NumFrameBufs]!
+    const curframe = this.FrameData[this.DrawnFrames % NumFrameBufs]
 
     this.Prepare_Frame(curframe)
     this.UnVQ(curframe.Codebook.Buffer, curframe.Pointers)
@@ -262,10 +262,10 @@ export class VQAClass {
   /** Loads the next frame with the sound before it. False at the end of the film, or where it is damaged. */
   private async LoadFrame(): Promise<boolean> {
     if (this.LoadedFrames >= this.Header.Frames) return false
-    const curframe = this.FrameData[this.LoadedFrames % NumFrameBufs]!
+    const curframe = this.FrameData[this.LoadedFrames % NumFrameBufs]
 
     // A codebook that ends in this frame, or is in it, is for the next one. Only the first frame uses its own.
-    curframe.Codebook = this.CBData[this.FullCB % NumCBBufs]!
+    curframe.Codebook = this.CBData[this.FullCB % NumCBBufs]
     curframe.HasPalette = false
     curframe.Sound = []
 
@@ -314,7 +314,7 @@ export class VQAClass {
   /** A codebook, a palette or pointers. Null for any other chunk. */
   private async Load_Part(curframe: VQAFrameNode, chunk: Chunk): Promise<boolean | null> {
     const padsize = Pad(chunk.Size)
-    const curcb = this.CBData[this.CurCB % NumCBBufs]!
+    const curcb = this.CBData[this.CurCB % NumCBBufs]
     switch (chunk.Id) {
       case 'CBF0':
       case 'CBFZ': {
@@ -379,13 +379,13 @@ export class VQAClass {
     if (chunk.Id === 'SND2') {
       const samples = new Int16Array(chunk.Size * 2)
       if (Channels === 1) {
-        sosCODECDecompressData(this.ADPCM_Info[0]!, data.subarray(0, chunk.Size), samples)
+        sosCODECDecompressData(this.ADPCM_Info[0], data.subarray(0, chunk.Size), samples)
       } else {
         // The bytes belong to the left and the right by turns. Of an odd number of samples the last ones take only half of their bytes.
         for (let side = 0; side < 2; side++) {
           const one = new Int16Array(chunk.Size)
-          sosCODECDecompressData(this.ADPCM_Info[side]!, data.filter((_, i) => i % 2 === side), one)
-          for (let i = 0; i < chunk.Size; i++) samples[i * 2 + side] = one[i]!
+          sosCODECDecompressData(this.ADPCM_Info[side], data.filter((_, i) => i % 2 === side), one)
+          for (let i = 0; i < chunk.Size; i++) samples[i * 2 + side] = one[i]
         }
       }
       // Of 8 bits only the upper ones are left.
@@ -396,8 +396,8 @@ export class VQAClass {
     let bytes = data.subarray(0, chunk.Size)
     if (chunk.Id === 'SND1') {
       if (data.length < 4) return false
-      const UnCompSize = data[0]! | (data[1]! << 8)
-      const CompSize = data[2]! | (data[3]! << 8)
+      const UnCompSize = data[0] | (data[1] << 8)
+      const CompSize = data[2] | (data[3] << 8)
       bytes = new Uint8Array(UnCompSize)
       if (UnCompSize === CompSize) bytes.set(data.subarray(4, 4 + UnCompSize))
       else Decompress_Frame(data.subarray(4), bytes, UnCompSize)
@@ -409,7 +409,7 @@ export class VQAClass {
     // A chunk may end in the middle of a sample.
     const all = [...this.HalfSample, ...bytes]
     this.HalfSample = all.length & 1 ? [all.pop()!] : []
-    curframe.Sound.push(Int16Array.from({ length: all.length / 2 }, (_, i) => all[i * 2]! | (all[i * 2 + 1]! << 8)))
+    curframe.Sound.push(Int16Array.from({ length: all.length / 2 }, (_, i) => all[i * 2] | (all[i * 2 + 1] << 8)))
     return true
   }
 
@@ -436,13 +436,13 @@ export class VQAClass {
     const entries = blocksperrow * Math.floor(this.Header.ImageHeight / height)
     for (let block = 0, edi = 0; block < entries; edi += bufwidth * height) {
       for (let to = edi; to < edi + blocksperrow * 4; to += 4, block++) {
-        const low = pointers[block]!
-        const high = pointers[entries + block]!
+        const low = pointers[block]
+        const high = pointers[entries + block]
         const word = ((high << 8) | low) * 4 * height
         for (let row = 0; row < height; row++) {
           const line = to + row * bufwidth
           if (high === one_color) buffer.fill(low, line, line + 4)
-          else for (let i = 0; i < 4; i++) buffer[line + i] = codebook[word + row * 4 + i]!
+          else for (let i = 0; i < 4; i++) buffer[line + i] = codebook[word + row * 4 + i]
         }
       }
     }
@@ -450,7 +450,7 @@ export class VQAClass {
 }
 
 function Join(pieces: Int16Array[]): Int16Array {
-  if (pieces.length === 1) return pieces[0]!
+  if (pieces.length === 1) return pieces[0]
   const all = new Int16Array(pieces.reduce((sum, piece) => sum + piece.length, 0))
   let at = 0
   for (const piece of pieces) {

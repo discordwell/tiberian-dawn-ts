@@ -46,15 +46,15 @@ export default function* (g: General): Script {
   yield* build(g, td.STRUCT_POWER)
   yield* until(() => g.men.some((o) => o.Class_Of().IniName === 'TRAN'), 1000)
   const [ship] = g.take(/^TRAN$/) as Foot[]
-  hands.click([ship!], at(41, 40))
+  hands.click([ship], at(41, 40))
   yield* g.wait(20)
   yield* until(() => (ship as unknown as td.AircraftClass).Altitude === 0, 900)
-  hands.click([civilian!], ship!)
-  yield* until(() => !alive(ship!), 1500)
+  hands.click([civilian], ship)
+  yield* until(() => !alive(ship), 1500)
   // Then the enemy, house by house
   for (let i = 0; i < 9000; i++) {
     if (i % 40 === 0) {
-      const foe = g.foes.filter((o) => o.House.Class.House === td.HOUSE_BAD).sort((a, b) => tanks[0]!.Distance_Abstract(a) - tanks[0]!.Distance_Abstract(b))[0]
+      const foe = g.foes.filter((o) => o.House.Class.House === td.HOUSE_BAD).sort((a, b) => tanks[0].Distance_Abstract(a) - tanks[0].Distance_Abstract(b))[0]
       if (foe) hands.click(tanks.filter((o) => alive(o) && o.TarCom !== foe.As_Target()), foe)
     }
     yield

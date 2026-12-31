@@ -193,21 +193,21 @@ export class BuildingTypeClass extends TechnoTypeClass {
     this.StartFace = sframe
     this.ToBuild = tobuild
     this.Type = type
-    this.Anims[BSTATE_CONSTRUCTION]!.Start = 0
-    this.Anims[BSTATE_CONSTRUCTION]!.Count = 1
-    this.Anims[BSTATE_CONSTRUCTION]!.Rate = 0
-    this.Anims[BSTATE_IDLE]!.Start = 0
-    this.Anims[BSTATE_IDLE]!.Count = 1
-    this.Anims[BSTATE_IDLE]!.Rate = 0
-    this.Anims[BSTATE_ACTIVE]!.Start = 0
-    this.Anims[BSTATE_ACTIVE]!.Count = 1
-    this.Anims[BSTATE_ACTIVE]!.Rate = 0
-    this.Anims[BSTATE_AUX1]!.Start = 0
-    this.Anims[BSTATE_AUX1]!.Count = 1
-    this.Anims[BSTATE_AUX1]!.Rate = 0
-    this.Anims[BSTATE_AUX2]!.Start = 0
-    this.Anims[BSTATE_AUX2]!.Count = 1
-    this.Anims[BSTATE_AUX2]!.Rate = 0
+    this.Anims[BSTATE_CONSTRUCTION].Start = 0
+    this.Anims[BSTATE_CONSTRUCTION].Count = 1
+    this.Anims[BSTATE_CONSTRUCTION].Rate = 0
+    this.Anims[BSTATE_IDLE].Start = 0
+    this.Anims[BSTATE_IDLE].Count = 1
+    this.Anims[BSTATE_IDLE].Rate = 0
+    this.Anims[BSTATE_ACTIVE].Start = 0
+    this.Anims[BSTATE_ACTIVE].Count = 1
+    this.Anims[BSTATE_ACTIVE].Rate = 0
+    this.Anims[BSTATE_AUX1].Start = 0
+    this.Anims[BSTATE_AUX1].Count = 1
+    this.Anims[BSTATE_AUX1].Rate = 0
+    this.Anims[BSTATE_AUX2].Start = 0
+    this.Anims[BSTATE_AUX2].Count = 1
+    this.Anims[BSTATE_AUX2].Rate = 0
   }
 
   override What_Am_I(): number {
@@ -287,7 +287,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
   }
 
   Init_Anim(state: number, start: number, count: number, rate: number): void {
-    const anim = this.Anims[state]!
+    const anim = this.Anims[state]
     anim.Start = start
     anim.Count = count
     anim.Rate = rate
@@ -304,7 +304,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
     */
     const offset = this.Occupy_List(true)
     for (let index = 0; offset[index] !== REFRESH_EOL; index++) {
-      const cell = ((pos + offset[index]!) << 16) >> 16
+      const cell = ((pos + offset[index]) << 16) >> 16
       if (!Map.In_Radar(cell)) return 0
       if (!Map.Cell(cell).Is_Generally_Clear()) {
         return 0
@@ -322,11 +322,11 @@ export class BuildingTypeClass extends TechnoTypeClass {
       const building = Buildings.Ptr(index)
 
       if (building && !building.IsInLimbo &&
-        building.House!.Class.House === house &&
+        building.House.Class.House === house &&
         building.Class.ToBuild === RTTI_BUILDINGTYPE &&
         building.Mission !== MISSION_DECONSTRUCTION &&
         ((1 << building.ActLike) & this.Ownable) !== 0 &&
-        (!legal || building.House!.Can_Build_Structtype_Housestype(this.Type, building.ActLike)) &&
+        (!legal || building.House.Can_Build_Structtype_Housestype(this.Type, building.ActLike)) &&
         (intheory || !building.In_Radio_Contact())) {
         return building
       }
@@ -337,7 +337,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
   /** Fetches the pictures that differ from theater to theater. */
   static Init(theater: number): void {
     if (theater !== G.LastTheater) {
-      const suffix = Theaters[theater]!.Suffix
+      const suffix = Theaters[theater].Suffix
       for (let sindex: number = STRUCT_FIRST; sindex < STRUCT_COUNT; sindex++) {
         const classptr = BuildingTypeClass.As_Reference(sindex)
 
@@ -395,7 +395,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
       */
       let src: readonly number[] | null = smudge.Occupy_List()!
       for (let index = 0; src[index] !== REFRESH_EOL; index++) {
-        _list[dest++] = ((src[index]! + cell.Value) << 16) >> 16
+        _list[dest++] = ((src[index] + cell.Value) << 16) >> 16
       }
 
       /*
@@ -403,7 +403,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
       */
       src = this.OccupyList
       for (let index = 0; src !== null && src[index] !== REFRESH_EOL; index++) {
-        _list[dest++] = src[index]!
+        _list[dest++] = src[index]
       }
       _list[dest] = REFRESH_EOL
 
@@ -428,12 +428,12 @@ export class BuildingTypeClass extends TechnoTypeClass {
 
   /** In cells. */
   Width(): number {
-    return width[this.Size]!
+    return width[this.Size]
   }
 
   /** In cells. */
   Height(): number {
-    return height[this.Size]!
+    return height[this.Size]
   }
 
   /** What one step of repair costs. */

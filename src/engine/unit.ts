@@ -53,8 +53,8 @@ const _recoil_adjust: readonly (readonly [number, number])[] = [
 /** Moves a pixel position one pixel back, against the direction, for the recoil. */
 export function Recoil_Adjust(dir: number, x: Ref<number>, y: Ref<number>): void {
   const index = Facing_To_32(dir)
-  x.Value += _recoil_adjust[index]![0]
-  y.Value += _recoil_adjust[index]![1]
+  x.Value += _recoil_adjust[index][0]
+  y.Value += _recoil_adjust[index][1]
 }
 
 /** By the 32 facings of the body: where its turret is, X and Y. */
@@ -68,8 +68,8 @@ const _turret_adjust: readonly (readonly [number, number])[] = [
 /** Moves a pixel position to where the turret of a rocket launcher (MLRS, MSAM) is, whose body faces `dir`. */
 export function Turret_Adjust(dir: number, x: Ref<number>, y: Ref<number>): void {
   const index = Facing_To_32(dir)
-  x.Value += _turret_adjust[index]![0]
-  y.Value += _turret_adjust[index]![1]
+  x.Value += _turret_adjust[index][0]
+  y.Value += _turret_adjust[index][1]
 }
 
 /*
@@ -668,7 +668,7 @@ export class UnitClass extends TarComClass {
         */
         if (
           (this.Class.Primary === WEAPON_NONE ||
-            (this.Distance_Abstract(source) < 0x0180 && BulletTypeClass.As_Reference(Weapons[this.Class.Primary]!.Fires).Warhead !== WARHEAD_FIRE)) &&
+            (this.Distance_Abstract(source) < 0x0180 && BulletTypeClass.As_Reference(Weapons[this.Class.Primary].Fires).Warhead !== WARHEAD_FIRE)) &&
           (G.GameToPlay !== GAME_NORMAL || this.Class.Type !== UNIT_HARVESTER || G.BuildLevel > 8 || Special.IsDifficult) &&
           !Special.IsEasy &&
           this.Class.IsCrusher && source.Is_Techno() && source.Class_Of().IsCrushable
@@ -838,7 +838,7 @@ export class UnitClass extends TarComClass {
               **	Place the unit on the map and start it heading in the right direction.
               */
               G.ScenarioInit++
-              if (u.Unlimbo(Coord_Add(this.Coord & 0xFF00FF00, StoppingCoordAbs[count]!), DIR_N)) {
+              if (u.Unlimbo(Coord_Add(this.Coord & 0xFF00FF00, StoppingCoordAbs[count]), DIR_N)) {
                 u.Assign_Mission(MISSION_MOVE)
                 u.NavCom = As_Target_Cell(cell)
                 u.Path[0] = Dir_Facing(u.PrimaryFacing.Current())
@@ -865,9 +865,9 @@ export class UnitClass extends TarComClass {
               this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_UNLOAD)
             }
             this.Mark(MARK_DOWN)
-            DisplayClass.Layer[LAYER_GROUND]!.Sort()
-            DisplayClass.Layer[LAYER_GROUND]!.Sort()
-            DisplayClass.Layer[LAYER_GROUND]!.Sort()
+            DisplayClass.Layer[LAYER_GROUND].Sort()
+            DisplayClass.Layer[LAYER_GROUND].Sort()
+            DisplayClass.Layer[LAYER_GROUND].Sort()
             return false
           } else {
             /*
@@ -1607,7 +1607,7 @@ export class UnitClass extends TarComClass {
 
       if (optr.IsWall) {
         if (this.Class.Primary !== WEAPON_NONE) {
-          const whead = Warheads[BulletTypeClass.As_Reference(Weapons[this.Class.Primary]!.Fires).Warhead]!
+          const whead = Warheads[BulletTypeClass.As_Reference(Weapons[this.Class.Primary].Fires).Warhead]
 
           if (whead.IsWallDestroyer || (whead.IsWoodDestroyer && optr.IsWooden)) {
             if (!this.House.IsHuman && !this.House.Is_Ally_Housestype(cellptr.Owner)) {
@@ -1628,7 +1628,7 @@ export class UnitClass extends TarComClass {
     **	If the cell is out and out impassable because of underlying terrain, then
     **	return this immutable fact.
     */
-    if (Ground[cellptr.Land_Type()]!.Cost[this.Class.Speed] === 0) {
+    if (Ground[cellptr.Land_Type()].Cost[this.Class.Speed] === 0) {
       return MOVE_NO
     }
 
@@ -1687,7 +1687,7 @@ export class UnitClass extends TarComClass {
               */
               switch (obj.What_Am_I()) {
                 case RTTI_TERRAIN:
-                  if ((obj as TerrainClass).Class.IsFlammable && BulletTypeClass.As_Reference(Weapons[this.Class.Primary]!.Fires).Warhead === WARHEAD_FIRE) {
+                  if ((obj as TerrainClass).Class.IsFlammable && BulletTypeClass.As_Reference(Weapons[this.Class.Primary].Fires).Warhead === WARHEAD_FIRE) {
                     if (retval < MOVE_DESTROYABLE) retval = MOVE_DESTROYABLE
                   } else {
                     return MOVE_NO
@@ -1849,7 +1849,7 @@ export class UnitClass extends TarComClass {
   }
 
   override Response_Select(): void {
-    let response = _select_response[Sim_Random_Pick(0, _select_response.length - 1)]!
+    let response = _select_response[Sim_Random_Pick(0, _select_response.length - 1)]
 
     if (this.Class.Type === UNIT_TRIC || this.Class.Type === UNIT_TREX || this.Class.Type === UNIT_RAPT || this.Class.Type === UNIT_STEG) {
       response = VOC_DINOYES
@@ -1861,7 +1861,7 @@ export class UnitClass extends TarComClass {
   }
 
   override Response_Move(): void {
-    let response = _move_response[Sim_Random_Pick(0, _move_response.length - 1)]!
+    let response = _move_response[Sim_Random_Pick(0, _move_response.length - 1)]
 
     if (this.Class.Type === UNIT_TRIC || this.Class.Type === UNIT_TREX || this.Class.Type === UNIT_RAPT || this.Class.Type === UNIT_STEG) {
       response = VOC_DINOMOUT
@@ -1873,7 +1873,7 @@ export class UnitClass extends TarComClass {
   }
 
   override Response_Attack(): void {
-    let response = _attack_response[Sim_Random_Pick(0, _attack_response.length - 1)]!
+    let response = _attack_response[Sim_Random_Pick(0, _attack_response.length - 1)]
 
     if (this.Class.Type === UNIT_TRIC || this.Class.Type === UNIT_TREX || this.Class.Type === UNIT_RAPT || this.Class.Type === UNIT_STEG) {
       response = VOC_DINOMOUT
@@ -2092,7 +2092,7 @@ export class UnitClass extends TarComClass {
       } else {
         const cell = Map.Cell(cellnum)
         if (
-          Ground[cell.Land_Type()]!.Cost[SPEED_FOOT] === 0 || cell.Flag & OCCUPY_BUILDING || cell.Flag & OCCUPY_VEHICLE ||
+          Ground[cell.Land_Type()].Cost[SPEED_FOOT] === 0 || cell.Flag & OCCUPY_BUILDING || cell.Flag & OCCUPY_VEHICLE ||
           cell.Flag & OCCUPY_MONOLITH || (cell.Flag & 0x01F) === 0x01F
         ) {
           value = -128
@@ -2131,7 +2131,7 @@ export class UnitClass extends TarComClass {
     moveto.Value = 0
     if (bestval > 0) {
       moveto.Value = Adjacent_Cell(Coord_Cell(this.Coord), bestdir)
-      return _desired_to_actual[bestdir]!
+      return _desired_to_actual[bestdir]
     }
     return DIR_S
   }
@@ -2225,7 +2225,7 @@ function Behind_First(list: readonly number[]): readonly number[] {
   let tail = Tails.get(list)
   if (tail === undefined) {
     const entries: PropertyDescriptorMap = {}
-    for (let index = 1; index < list.length; index++) entries[index - 1] = { get: () => list[index]!, enumerable: true }
+    for (let index = 1; index < list.length; index++) entries[index - 1] = { get: () => list[index], enumerable: true }
     tail = Object.defineProperties<number[]>([], entries)
     Tails.set(list, tail)
   }

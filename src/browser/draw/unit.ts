@@ -51,7 +51,7 @@ function Body_Shape(unit: UnitClass): number {
     */
     if (Class.Type !== UNIT_GUNBOAT) return 0
 
-    let shapenum = TechnoClass.BodyShape[Facing_To_32(unit.SecondaryFacing.Current())]!
+    let shapenum = TechnoClass.BodyShape[Facing_To_32(unit.SecondaryFacing.Current())]
     if (Sails_East(unit)) shapenum += 96
     if (unit.Health_Ratio() < 0x0080) shapenum += 32
     if (unit.Health_Ratio() < 0x0040) shapenum += 32
@@ -67,11 +67,11 @@ function Body_Shape(unit: UnitClass): number {
   **	Fetch the harvesting animation stage as appropriate.
   */
   if (unit.IsHarvesting && !unit.PrimaryFacing.Is_Rotating() && !unit.NavCom && !unit.IsDriving) {
-    return 32 + ((TechnoClass.BodyShape[facing]! + 2) >> 2) * 4 + _hstage[stage % _hstage.length]!
+    return 32 + ((TechnoClass.BodyShape[facing] + 2) >> 2) * 4 + _hstage[stage % _hstage.length]
   }
 
   if (Class.IsPieceOfEight) {
-    let shapenum = facing ? TechnoClass.BodyShape[24 + facing]! : 0
+    let shapenum = facing ? TechnoClass.BodyShape[24 + facing] : 0
     if (unit.IsDriving) shapenum = stage + 16 + shapenum * 8
     if (unit.IsFiring) shapenum = stage + 80 + shapenum * (Class.Type === UNIT_TREX || Class.Type === UNIT_RAPT ? 8 : 12)
     return shapenum
@@ -85,7 +85,7 @@ function Body_Shape(unit: UnitClass): number {
     if (body === DIR_NE) return 32 + unit.Door.Door_Stage()
     if (body === DIR_NW) return 35 + unit.Door.Door_Stage()
   }
-  return Class.IsAnimating ? stage : TechnoClass.BodyShape[facing]!
+  return Class.IsAnimating ? stage : TechnoClass.BodyShape[facing]
 }
 
 UnitClass.prototype.Draw_It = function (this: UnitClass, x, y, window) {
@@ -146,7 +146,7 @@ UnitClass.prototype.Draw_It = function (this: UnitClass, x, y, window) {
       **	Determine which turret shape to use. This depends on if there
       **	is any firing animation in progress.
       */
-      let shapenum = TechnoClass.BodyShape[Facing_To_32(turret)]! + 32
+      let shapenum = TechnoClass.BodyShape[Facing_To_32(turret)] + 32
 
       /*
       **	The shape to use for the rocket launcher is dependant on the
@@ -188,7 +188,7 @@ UnitClass.prototype.Draw_It = function (this: UnitClass, x, y, window) {
       let counter = 0
       for (let u: ObjectClass | null = this.Cargo.Attached_Object(); u !== null; u = u.Next) {
         const [x1, y1] = [{ Value: 0 }, { Value: 0 }]
-        if (Map.Coord_To_Pixel(Coord_Add(Coord_Add(this.Coord, 0xFF80FF80 | 0), StoppingCoordAbs[counter++]!), x1, y1)) {
+        if (Map.Coord_To_Pixel(Coord_Add(Coord_Add(this.Coord, 0xFF80FF80 | 0), StoppingCoordAbs[counter++]), x1, y1)) {
           u.Draw_It(x1.Value, y1.Value, WINDOW_TACTICAL)
         }
       }

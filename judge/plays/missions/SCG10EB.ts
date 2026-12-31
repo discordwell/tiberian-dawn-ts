@@ -110,7 +110,7 @@ export default function* (g: General): Script {
       }
     }
     if (phase === 'way') {
-      const [goal, last] = [WAY[leg]!, leg === WAY.length - 1]
+      const [goal, last] = [WAY[leg], leg === WAY.length - 1]
       for (const man of g.fight(men, outside, 6)) if (apart(cellOf(man), goal) > 2 && (!td.Target_Legal(man.NavCom) || apart(td.As_Cell(man.NavCom), goal) > 2)) go(man, goal, 3)
       const there = men.filter((man) => apart(cellOf(man), goal) <= (last ? 5 : 4)).length
       if (there >= men.length * (last ? 0.9 : 0.6) || td.Frame - since > 1500) {

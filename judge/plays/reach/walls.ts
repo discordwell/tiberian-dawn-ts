@@ -26,11 +26,11 @@ export default function* (g: General): Script {
   const men = g.take(/^E[2345]$/)
   // Over them, or as far as it goes, and shots at what is left
   cars.slice(0, 5).forEach((car, i) => hands.click([car], at(58, 16 + 2 * i)))
-  hands.click([cars[5]!, ...men.slice(0, 3)], at(34, 18), { ctrl: true })
+  hands.click([cars[5], ...men.slice(0, 3)], at(34, 18), { ctrl: true })
   yield* g.wait(500)
-  hands.click([cars[5]!, ...men.slice(0, 3)].filter(alive), at(40, 16), { ctrl: true })
+  hands.click([cars[5], ...men.slice(0, 3)].filter(alive), at(40, 16), { ctrl: true })
   for (let i = 0; i < 5; i++) {
-    hands.click([cars[i]!, cars[6]!, men[3 + (i % 3)]!].filter(alive), at(55, 16 + 2 * ((i + 2) % 5)), { ctrl: true })
+    hands.click([cars[i], cars[6], men[3 + (i % 3)]].filter(alive), at(55, 16 + 2 * ((i + 2) % 5)), { ctrl: true })
     yield* g.wait(250)
   }
   // His own, side by side, so that they join
@@ -38,7 +38,7 @@ export default function* (g: General): Script {
     for (const k of [0, 1]) yield* build(g, type, at(34 + 2 * i, 36 + k))
   }
   yield* g.wait(30)
-  hands.click([cars[5]!].filter(alive), at(40, 36), { ctrl: true })
+  hands.click([cars[5]].filter(alive), at(40, 36), { ctrl: true })
   yield* g.wait(200)
   for (let i = 0; i < WALLS.length; i++) for (const k of [0, 1]) hands.give('SELL', td.As_Target_Cell(at(34 + 2 * i, 36 + k)))
   yield* until(() => false, 300)

@@ -62,8 +62,8 @@ function* land(g: General): Script {
 function flee(g: General, man: Foot, foes: readonly Mine[]): void {
   const here = cellOf(man)
   const { cost } = ways(man)
-  const worth = (cell: number) => Math.min(...foes.map(cellOf).map((foe) => Math.hypot(td.Cell_X(cell) - td.Cell_X(foe), td.Cell_Y(cell) - td.Cell_Y(foe)))) - cost[cell]! * 0.2
-  const cells = Array.from({ length: 81 }, (_, i) => here + td.MAP_CELL_W * (Math.floor(i / 9) - 4) + (i % 9) - 4).filter((cell) => passable(man, cell) && cost[cell]! < 7)
+  const worth = (cell: number) => Math.min(...foes.map(cellOf).map((foe) => Math.hypot(td.Cell_X(cell) - td.Cell_X(foe), td.Cell_Y(cell) - td.Cell_Y(foe)))) - cost[cell] * 0.2
+  const cells = Array.from({ length: 81 }, (_, i) => here + td.MAP_CELL_W * (Math.floor(i / 9) - 4) + (i % 9) - 4).filter((cell) => passable(man, cell) && cost[cell] < 7)
   const best = cells.reduce((a, b) => (worth(b) > worth(a) ? b : a), here)
   if (best !== here) send(g, man, best, 1)
 }
@@ -81,7 +81,7 @@ function guard(g: General, men: readonly Foot[]): void {
   let free = fight(g, men, threats, 30)
   const tanks = threats.length > 0 ? [] : men.filter((man) => isTank(man) && man.Strength >= WEAK)
   const prey = foes.filter((foe) => td.Cell_X(cellOf(foe)) < 22 && td.Cell_Y(cellOf(foe)) >= 8 && td.Cell_Y(cellOf(foe)) < 36)
-  const next = tanks.length === 0 ? undefined : nearest(tanks[0]!, prey)
+  const next = tanks.length === 0 ? undefined : nearest(tanks[0], prey)
   if (next !== undefined) {
     for (const tank of fight(g, tanks, prey, 7)) send(g, tank, cellOf(next), 3)
     free = free.filter((man) => !tanks.includes(man))

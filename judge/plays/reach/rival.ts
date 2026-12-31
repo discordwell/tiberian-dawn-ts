@@ -44,7 +44,7 @@ export default function* (g: General): Script {
     }, 2500)
   }
   // Cars stand where the next buildings are to be
-  for (const [i, [x, y]] of [BASE[9]!, BASE[10]!, BASE[13]!].map(([, x, y]) => [x, y] as const).entries()) if (cars[i]) hands.click([cars[i]!], at(x, y))
+  for (const [i, [x, y]] of [BASE[9], BASE[10], BASE[13]].map(([, x, y]) => [x, y] as const).entries()) if (cars[i]) hands.click([cars[i]], at(x, y))
   yield* raze('GUN')
   yield* g.wait(900)
   for (const car of cars) if (alive(car)) hands.click([car], at(28, 26))

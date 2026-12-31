@@ -52,8 +52,8 @@ export class LayerClass<T extends Sortable> {
   Sort(): void {
     const list = this.Objects
     for (let index = 0; index < list.length - 1; index++) {
-      const a = list[index]!
-      const b = list[index + 1]!
+      const a = list[index]
+      const b = list[index + 1]
       if (b.Sort_Y() >>> 0 < a.Sort_Y() >>> 0) {
         list[index] = b
         list[index + 1] = a

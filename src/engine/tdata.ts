@@ -67,7 +67,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let index = TERRAIN_FIRST; index < TERRAIN_COUNT; index++) {
-        if (stricmp(name, TerrainTypeClass.Pointers[index]!.IniName) === 0) {
+        if (stricmp(name, TerrainTypeClass.Pointers[index].IniName) === 0) {
           return index
         }
       }
@@ -76,7 +76,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
   }
 
   static As_Reference(type: number): TerrainTypeClass {
-    return TerrainTypeClass.Pointers[type]!
+    return TerrainTypeClass.Pointers[type]
   }
 
   static Init(theater: number = THEATER_TEMPERATE): void {
@@ -91,7 +91,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
         terrain.ImageData = null
 
         if (terrain.Theater & (1 << theater)) {
-          terrain.ImageData = MixFileClass.Retrieve(`${terrain.IniName}.${Theaters[theater]!.Suffix}`)
+          terrain.ImageData = MixFileClass.Retrieve(`${terrain.IniName}.${Theaters[theater].Suffix}`)
 
           terrain.RadarIcon = Get_Radar_Icon(terrain.Get_Image_Data(), 0, 1, 3)
         }

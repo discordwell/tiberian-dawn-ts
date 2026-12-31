@@ -43,13 +43,13 @@ export default function* (g: General): Script {
   // ---- The base
   const [mcv] = g.take(/^MCV$/, 1)
   const site = at(35, 52)
-  while (alive(mcv!) && cellOf(mcv!) !== site) {
-    if (td.Frame % 30 === 0 && !td.Target_Legal(mcv!.NavCom)) hands.click([mcv!], site)
+  while (alive(mcv) && cellOf(mcv) !== site) {
+    if (td.Frame % 30 === 0 && !td.Target_Legal(mcv.NavCom)) hands.click([mcv], site)
     yield
   }
   const first = g.take(/^(LTNK|BGGY|BIKE)$/)
   while (g.count(td.STRUCT_CONST) === 0) {
-    if (td.Frame % 30 === 0 && alive(mcv!)) hands.click([mcv!], mcv!)
+    if (td.Frame % 30 === 0 && alive(mcv)) hands.click([mcv], mcv)
     yield
   }
   for (const [i, man] of first.entries()) hands.click([man], at(31 + (i % 3), 56 + Math.floor(i / 3)))
@@ -111,7 +111,7 @@ export default function* (g: General): Script {
   const ready = () => g.count(td.STRUCT_HAND) > 0 && g.count(td.STRUCT_AIRSTRIP, td.STRUCT_CONST, td.STRUCT_REFINERY) === 0 && g.house.Available_Money() < 100 && factoryOf(td.RTTI_INFANTRYTYPE) === null
 
   /** All ways to a cell, as if a tank stood there. */
-  const from = (cell: number, dangers: Float32Array | null = null) => ways(Object.create(first[0]!, { Center_Coord: { value: () => td.Cell_Coord(cell) } }) as Foot, dangers, 0.02)
+  const from = (cell: number, dangers: Float32Array | null = null) => ways(Object.create(first[0], { Center_Coord: { value: () => td.Cell_Coord(cell) } }) as Foot, dangers, 0.02)
   const reach = (man: Foot, foe: Mine) => man.Distance_Abstract(foe) / 256
   /**
    * Each shoots at the nearest one, within the zone if there is one. Nobody walks a long way round to somebody beyond a river or a wall. On the `march` tanks take
@@ -125,7 +125,7 @@ export default function* (g: General): Script {
       const isTank = nameOf(man) === 'LTNK'
       const near = foes.filter((foe) => {
         if (reach(man, foe) > far || (isBuilding(foe) && !(march && isTank)) || (march && isInfantry(man) && reach(man, foe) >= 4)) return false
-        return man.In_Range_Object_Int(foe, 0) || (zone(cellOf(foe)) && roads.get(foe)!.cost[cellOf(man)]! < 1.5 * far + 2)
+        return man.In_Range_Object_Int(foe, 0) || (zone(cellOf(foe)) && roads.get(foe)!.cost[cellOf(man)] < 1.5 * far + 2)
       })
       if (near.length === 0) return true
       const worth = (foe: Mine) => reach(man, foe) + (foe.As_Target() === man.TarCom ? -1 : 0) + foe.Strength / 300
@@ -146,8 +146,8 @@ export default function* (g: General): Script {
       if (td.Frame % 15 !== 0) continue
       const all = army()
       if (all.length === 0) return
-      const found = from(cell, danger(g.foes, first[0]!))
-      const left = (man: Foot) => found.cost[cellOf(man)]!
+      const found = from(cell, danger(g.foes, first[0]))
+      const left = (man: Foot) => found.cost[cellOf(man)]
       const cars = all.filter((man) => !isInfantry(man))
       const order = cars.map(left).filter((far) => far < Infinity).sort((a, b) => a - b)
       const front = order[0] ?? 0
@@ -158,7 +158,7 @@ export default function* (g: General): Script {
         const way = found.to(cellOf(man))
         const next = way[way.length - 1 - ahead] ?? cell
         if (apart(cellOf(man), next) < 2 || (td.Target_Legal(man.NavCom) && apart(td.As_Cell(man.NavCom), next) <= 3) || hands.room < 10) return
-        const beside = [next, next - 1, next + 1, next - 64, next + 64, next - 65, next + 65].filter((one) => passable(man, one) && found.cost[one]! < Infinity)
+        const beside = [next, next - 1, next + 1, next - 64, next + 64, next - 65, next + 65].filter((one) => passable(man, one) && found.cost[one] < Infinity)
         hands.click([man], g.dice.pick(beside.length > 0 ? beside : [next]))
       }
       for (const man of free) if (left(man) > (isInfantry(man) ? front + behind : most - close)) walk(man, 7)
@@ -248,7 +248,7 @@ export default function* (g: General): Script {
       for (const man of free) if (isInfantry(man)) send(man, blocked && !isOver(man) ? at(44, 26) : at(45, 20) + (men.indexOf(man) % 3))
     }
     if (away < 0) {
-      if (men.filter(isOver).length >= men.length * 0.7) cross(tanks, (car) => PLACES[tanks.indexOf(car) % PLACES.length]!)
+      if (men.filter(isOver).length >= men.length * 0.7) cross(tanks, (car) => PLACES[tanks.indexOf(car) % PLACES.length])
       calm = !met && tanks.every(isOver) ? calm + 1 : 0
       if (calm > 4 || tanks.length === 0) {
         away = td.Frame
@@ -259,18 +259,18 @@ export default function* (g: General): Script {
       const lodger = mobile.filter((foe) => isEast(foe) && /^(MTNK|HTNK)$/.test(nameOf(foe))).sort((a, b) => apart(cellOf(a), at(57, 17)) - apart(cellOf(b), at(57, 17)))[0]
       const outside = tanks.filter((o) => o !== second && yOf(o) > 12).sort((a, b) => apart(cellOf(a), HOLE) - apart(cellOf(b), HOLE) || tanks.indexOf(a) - tanks.indexOf(b))
       for (const [i, man] of tanks.entries()) {
-        const [pocket, stand] = [POCKET[i % POCKET.length]!, STANDS[i % STANDS.length]!]
+        const [pocket, stand] = [POCKET[i % POCKET.length], STANDS[i % STANDS.length]]
         if (man === second) {
           if (baited >= 0) send(man, at(48, 14), 0)
           else send(man, at(46, 20))
         } else if (entered >= 0 && lodger === undefined) {
           // One after the other: who finds the hole full drives in through the gate
           if (outside.indexOf(man) > 0) send(man, pocket, 0)
-          else if (yOf(man) > 12) send(man, INSIDE[i % INSIDE.length]!, 0)
+          else if (yOf(man) > 12) send(man, INSIDE[i % INSIDE.length], 0)
           else {
             // Three soldiers get out of a shot APC, who do more harm than it does. So that may go on shooting at the tanks
             const weakest = mobile.filter((foe) => nameOf(foe) !== 'APC' && reach(man, foe) < 5 && yOf(foe) < 13).sort((a, b) => a.Strength - b.Strength)[0]
-            if (weakest === undefined) send(man, INNER[i % INNER.length]!, 0)
+            if (weakest === undefined) send(man, INNER[i % INNER.length], 0)
             else aim(man, weakest)
           }
         } else if (!isEast(man) || (lodger === undefined && xOf(man) < 55)) send(man, closed() ? stand : pocket, 0)

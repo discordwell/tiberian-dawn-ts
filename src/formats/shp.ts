@@ -55,14 +55,14 @@ export function Extract_Shape(buffer: Uint8Array, shape: number): Uint8Array | n
 export function Uncompress_Shape(shape: Uint8Array): ShapeType | null {
   if (Word(shape, 0) !== 0) return null
   const Width = Word(shape, 3)
-  const Height = shape[5]!
+  const Height = shape[5]
   const data = new Uint8Array(Word(shape, 8))
   LCW_Uncompress(shape.subarray(SHAPE_HEADER_SIZE), data, data.length)
 
   const Pixels = new Uint8Array(Width * Height)
   for (let from = 0, to = 0; to < Pixels.length; from++) {
-    if (data[from]) Pixels[to++] = data[from]!
-    else to += data[++from]!
+    if (data[from]) Pixels[to++] = data[from]
+    else to += data[++from]
   }
   return { Width, Height, Pixels }
 }

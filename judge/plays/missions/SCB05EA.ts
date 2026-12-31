@@ -17,13 +17,13 @@ export default function* (g: General): Script {
   // The base stands beside the big field, where the soldiers can guard the harvesters
   const base = td.XY_Cell(38, 46)
   const [mcv] = g.take(/^MCV$/)
-  g.hands.click([mcv!], base)
+  g.hands.click([mcv], base)
   g.hands.click(g.men.filter((man) => /^(E\d|LTNK)$/.test(nameOf(man))), base - 1)
 
   // The fast ones meet GDI's harvester on its way home, stand in its way, and come back around GDI's tanks
   const riders = new Map<Foot, number[]>(g.take(/^(BIKE|BGGY)$/).map((man) => [man, [td.XY_Cell(25, 33), td.XY_Cell(17, 32)]]))
   for (let hunting = true; ; ) {
-    if (!alive(mcv!) || apart(cellOf(mcv!), base) <= 1) g.led.delete(mcv!)
+    if (!alive(mcv) || apart(cellOf(mcv), base) <= 1) g.led.delete(mcv)
     const harvester = g.foes.find((foe) => nameOf(foe) === 'HARV')
     if (hunting && harvester === undefined) {
       hunting = false
@@ -32,7 +32,7 @@ export default function* (g: General): Script {
     if (td.Frame % 15 === 0) for (const [man, way] of riders) {
       const near = hunting && apart(cellOf(man), cellOf(harvester!)) < 6
       if (near) way.length = 0
-      if (way.length > 0 && apart(cellOf(man), way[0]!) < 3) way.shift()
+      if (way.length > 0 && apart(cellOf(man), way[0]) < 3) way.shift()
       if (!alive(man) || (!hunting && way.length === 0)) {
         riders.delete(man)
         g.led.delete(man)

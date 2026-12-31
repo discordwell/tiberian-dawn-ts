@@ -98,7 +98,7 @@ function differences(original: RecordReader, port: RecordReader, shared: Map<str
       const at = ours.findIndex((id, i) => id !== theirs[i])
       const from = Math.max(0, (at < 0 ? ours.length : at) - 2)
       const list = (ids: number[]) => `${ids.length} objects, from place ${from}: ${ids.slice(from, from + 8).map((id) => name(kind, id)).join(', ')}`
-      add(kind, (at < 0 ? theirs[ours.length] : ours[at])!, 'order', list(ours), list(theirs))
+      add(kind, at < 0 ? theirs[ours.length] : ours[at], 'order', list(ours), list(theirs))
     }
     const alone = kind === 'GAME' || kind === 'NODE' || kind === 'CELL'
     const ids = new Set([...(original.touched.get(kind) ?? []), ...(port.touched.get(kind) ?? [])])

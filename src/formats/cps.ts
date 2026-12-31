@@ -63,10 +63,10 @@ export function Read_PCX_File(file: Uint8Array, palette?: Uint8Array): PcxType |
 
   const Pixels = new Uint8Array(Width * Height)
   for (let from = 128, to = 0; to < Pixels.length; ) {
-    const rle = file[from++]!
+    const rle = file[from++]
     // 192 itself is a color here, and not a run of none.
     if (rle > 192) {
-      Pixels.fill(file[from++]!, to, to + rle - 192)
+      Pixels.fill(file[from++], to, to + rle - 192)
       to += rle - 192
     } else Pixels[to++] = rle
   }

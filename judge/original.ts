@@ -42,7 +42,7 @@ export interface Outcome {
 /** The data for a run with these arguments, the first of which is the mission. When the play behind -orders changes it, the changed one goes into `folder`. */
 export function dataFor(args: readonly string[], folder: string): string {
   const orders = args.indexOf('-orders') + 1
-  return orders > 0 ? dataOf(readFileSync(args[orders]!, 'utf8'), args[0]!, DATA, folder) : DATA
+  return orders > 0 ? dataOf(readFileSync(args[orders], 'utf8'), args[0], DATA, folder) : DATA
 }
 
 export function run(command: string[], args: string[], seconds = 600, env: Record<string, string> = {}): Promise<Outcome> {
@@ -50,7 +50,7 @@ export function run(command: string[], args: string[], seconds = 600, env: Recor
   const changed = mkdtempSync(join(tmpdir(), 'judge-data-'))
   const data = dataFor(args, changed)
   return new Promise((done) => {
-    execFile(command[0]!, [...command.slice(1), ...args, '-data', data], { timeout: seconds * 1000, maxBuffer: 1 << 28, env: { ...process.env, ...env } }, (error, _, stderr) => {
+    execFile(command[0], [...command.slice(1), ...args, '-data', data], { timeout: seconds * 1000, maxBuffer: 1 << 28, env: { ...process.env, ...env } }, (error, _, stderr) => {
       rmSync(changed, { recursive: true })
       const lines = stderr.trim().split('\n')
       const words = lines.find((line) => /^\w*Error\b/.test(line)) ?? lines.at(-1) ?? ''
@@ -62,8 +62,8 @@ export function run(command: string[], args: string[], seconds = 600, env: Recor
 
 /** The missions in the data, or the maps for a skirmish. */
 export function missions(kind: 'mission' | 'map' = 'mission'): string[] {
-  const text = execFileSync(program('native')[0]!, ['list', '-data', DATA], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
-  return [...text.matchAll(new RegExp(`^${kind} (\\w+)$`, 'gm'))].map((match) => match[1]!)
+  const text = execFileSync(program('native')[0], ['list', '-data', DATA], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+  return [...text.matchAll(new RegExp(`^${kind} (\\w+)$`, 'gm'))].map((match) => match[1])
 }
 
 /**
@@ -72,9 +72,9 @@ export function missions(kind: 'mission' | 'map' = 'mission'): string[] {
  */
 export function playOf(path: string): { mission: string; options: string[]; ends?: string[] } | null {
   const text = readFileSync(path, 'utf8')
-  const [, mission, options, end] = /^# (\w+) (.*-ticks \d+)(?: (won|lost|over|done))?$/m.exec(text.split('\n', 1)[0]!) ?? []
+  const [, mission, options, end] = /^# (\w+) (.*-ticks \d+)(?: (won|lost|over|done))?$/m.exec(text.split('\n', 1)[0]) ?? []
   const wins = text.match(/^\d+ NEXT \d$/gm)?.map(() => 'won') ?? []
-  return mission === undefined ? null : { mission, options: options!.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), ends: end === undefined ? undefined : end === 'done' ? [] : end === 'over' ? wins : [...wins, end] }
+  return mission === undefined ? null : { mission, options: options.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), ends: end === undefined ? undefined : end === 'done' ? [] : end === 'over' ? wins : [...wins, end] }
 }
 
 /** The files of the plays in judge/orders whose mission is in the data. */
@@ -115,8 +115,8 @@ let symbols: Map<string, string> | undefined
 /** The function at an address, without its parameters. */
 function functionAt(address: string): string {
   if (!symbols) {
-    const text = execFileSync('nm', ['-C', '--defined-only', program('detail')[0]!], { encoding: 'utf8', maxBuffer: 1 << 28 })
-    symbols = new Map([...text.matchAll(/^0*([0-9a-f]+) [tTwWuV] (.*)$/gm)].map((match) => [match[1]!, shorten(match[2]!)]))
+    const text = execFileSync('nm', ['-C', '--defined-only', program('detail')[0]], { encoding: 'utf8', maxBuffer: 1 << 28 })
+    symbols = new Map([...text.matchAll(/^0*([0-9a-f]+) [tTwWuV] (.*)$/gm)].map((match) => [match[1], shorten(match[2])]))
   }
   return symbols.get(address) ?? address
 }
@@ -140,12 +140,12 @@ function read(text: string): Entry[] {
   let tick = 0
   for (const line of text.split('\n')) {
     const [what, where] = line.split(' |')
-    const [type, ...words] = what!.split(' ')
+    const [type, ...words] = what.split(' ')
     if (type === 'tick') tick = Number(words[0])
     if (where === undefined) continue
     const stack = where.trim().split(' ').map(functionAt)
-    while (stack.length > 1 && PASSES_ON.test(stack[0]!)) stack.shift()
-    if (type === 'draw') entries.push({ tick, type, words: [GENERATORS[Number(words[0])]!, '1'], stack })
+    while (stack.length > 1 && PASSES_ON.test(stack[0])) stack.shift()
+    if (type === 'draw') entries.push({ tick, type, words: [GENERATORS[Number(words[0])], '1'], stack })
     else if (type === 'pick') {
       // The steps of this pick stand before it
       let steps = 0

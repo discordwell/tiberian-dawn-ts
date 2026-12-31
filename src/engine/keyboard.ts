@@ -50,7 +50,7 @@ export class WWKeyboardClass {
 
   /** The next key without taking it, or KN_NONE. */
   Check(): number {
-    return this.Head === this.Tail ? KN_NONE : this.Buffer[this.Head]!
+    return this.Head === this.Tail ? KN_NONE : this.Buffer[this.Head]
   }
 
   /** Takes the next key. The original waits for one if there is none; a browser cannot wait, so this returns KN_NONE. */
@@ -65,7 +65,7 @@ export class WWKeyboardClass {
 
   private Fetch_Element(): number {
     if (this.Head === this.Tail) return 0
-    const value = this.Buffer[this.Head]!
+    const value = this.Buffer[this.Head]
     this.Head = (this.Head + 1) & 255
     return value
   }

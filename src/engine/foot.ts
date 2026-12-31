@@ -154,7 +154,7 @@ export class FootClass extends TechnoClass {
         const f2 = Direction_Cell(cell, Coord_Cell(this.Coord)) >> 5
 
         for (let index = 0; index < _faceadjust.length; index++) {
-          const cell2 = Adjacent_Cell(cell, (f2 + _faceadjust[index]!) & 0x7)
+          const cell2 = Adjacent_Cell(cell, (f2 + _faceadjust[index]) & 0x7)
           if (this.Can_Enter_Cell(cell2, FACING_NONE) <= MOVE_CLOAK) {
             cell = cell2
             break
@@ -435,7 +435,7 @@ export class FootClass extends TechnoClass {
         */
         for (let range = maxrange; range > 0x0080; range -= 0x0100) {
           for (let index = 0; index < _angles.length; index++) {
-            const trycoord = Coord_Move(tcoord, (dir + _angles[index]!) & 0xFF, range)
+            const trycoord = Coord_Move(tcoord, (dir + _angles[index]) & 0xFF, range)
 
             if (Distance(trycoord, tcoord) < range) {
               trycell = Coord_Cell(trycoord)
@@ -550,7 +550,7 @@ export class FootClass extends TechnoClass {
         let weap = WEAPON_NONE
         const target = As_Techno(this.TarCom)
         if (target) {
-          weap = target.Techno_Type_Class()!.Primary
+          weap = target.Techno_Type_Class().Primary
         }
         const tweap = weap !== WEAPON_NONE && weap !== WEAPON_NIKE
 
@@ -571,8 +571,8 @@ export class FootClass extends TechnoClass {
         if (
           source &&
           !this.House.Is_Ally_Object(source) &&
-          this.Techno_Type_Class()!.Primary !== WEAPON_NONE &&
-          (source.What_Am_I() !== RTTI_AIRCRAFT || BulletTypeClass.As_Reference(Weapons[this.Techno_Type_Class()!.Primary]!.Fires).IsAntiAircraft) &&
+          this.Techno_Type_Class().Primary !== WEAPON_NONE &&
+          (source.What_Am_I() !== RTTI_AIRCRAFT || BulletTypeClass.As_Reference(Weapons[this.Techno_Type_Class().Primary].Fires).IsAntiAircraft) &&
           (!Target_Legal(this.TarCom) || ((!this.House.IsHuman || Special.IsSmartDefense) && (!tweap || !this.In_Range_Target_Int(this.TarCom)))) &&
           (this.Mission === MISSION_AMBUSH ||
             this.Mission === MISSION_GUARD ||
@@ -718,7 +718,7 @@ export class FootClass extends TechnoClass {
         if (Map.In_Radar(cell)) {
           const techno = Map.Cell(cell).Cell_Techno()
 
-          if (techno && !this.House.Is_Ally_Object(techno) && techno.Techno_Type_Class()!.IsScanner) {
+          if (techno && !this.House.Is_Ally_Object(techno) && techno.Techno_Type_Class().IsScanner) {
             this.Do_Shimmer()
             break
           }
@@ -906,7 +906,7 @@ export class FootClass extends TechnoClass {
     */
     if (Target_Legal(this.TarCom)) {
       const techno = As_Techno(this.TarCom)
-      if (techno && techno.Techno_Type_Class()!.Primary !== WEAPON_NONE) {
+      if (techno && techno.Techno_Type_Class().Primary !== WEAPON_NONE) {
         return 0
       }
     }
@@ -931,7 +931,7 @@ export class FootClass extends TechnoClass {
       ** Next we need to figure out how fast the unit moves because this
       ** decreases the distance penalty.
       */
-      const speed = Math.max(this.Techno_Type_Class()!.MaxSpeed, 1)
+      const speed = Math.max(this.Techno_Type_Class().MaxSpeed, 1)
 
       const ratio = Math.max((dist / speed) | 0, 1)
 
@@ -989,11 +989,11 @@ export class FootClass extends TechnoClass {
       return TARGET_NONE
     }
 
-    const type = this.Techno_Type_Class()!
-    if (type.Primary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[type.Primary]!.Fires).IsAntiAircraft) {
+    const type = this.Techno_Type_Class()
+    if (type.Primary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[type.Primary].Fires).IsAntiAircraft) {
       method = method | THREAT_AIR
     }
-    if (type.Secondary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[type.Secondary]!.Fires).IsAntiAircraft) {
+    if (type.Secondary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[type.Secondary].Fires).IsAntiAircraft) {
       method = method | THREAT_AIR
     }
 

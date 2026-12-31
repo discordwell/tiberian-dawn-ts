@@ -417,7 +417,7 @@ export class ObjectClass extends AbstractClass {
     **	the entire selection list is cleared.
     */
     if (CurrentObject.length > 0) {
-      if (this.Owner() !== CurrentObject[0]!.Owner() || CurrentObject[0]!.Owner() !== G.PlayerPtr!.Class.House) {
+      if (this.Owner() !== CurrentObject[0].Owner() || CurrentObject[0].Owner() !== G.PlayerPtr!.Class.House) {
         Unselect_All()
       }
     }

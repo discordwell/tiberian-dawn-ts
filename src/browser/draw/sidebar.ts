@@ -37,7 +37,7 @@ SidebarClass.prototype.One_Time = function (this: SidebarClass): void {
   **	clipped at the top and bottom edges.
   */
   WindowList[WINDOW_SIDEBAR] = [
-    (this.SideX + this.PowWidth) >> 3, this.SideY + 1 + this.TopHeight, this.SideWidth >> 3, this.MaxVisible * this.Column[0]!.ObjectHeight - 1,
+    (this.SideX + this.PowWidth) >> 3, this.SideY + 1 + this.TopHeight, this.SideWidth >> 3, this.MaxVisible * this.Column[0].ObjectHeight - 1,
   ]
 }
 
@@ -54,8 +54,8 @@ SidebarClass.prototype.Draw_It = function (this: SidebarClass, complete: boolean
     /*
     **	Draw the side strip elements by calling their respective draw functions.
     */
-    this.Column[0]!.Draw_It(complete)
-    this.Column[1]!.Draw_It(complete)
+    this.Column[0].Draw_It(complete)
+    this.Column[1].Draw_It(complete)
     SidebarClass.Repair.Draw_Me(true)
     SidebarClass.Upgrade.Draw_Me(true)
     SidebarClass.Zoom.Draw_Me(true)
@@ -109,22 +109,22 @@ StripClass.prototype.Draw_It = function (this: StripClass, complete: boolean): v
   /*
   **	Redraw the scroll buttons.
   */
-  StripClass.UpButton[this.ID]!.Draw_Me(true)
-  StripClass.DownButton[this.ID]!.Draw_Me(true)
+  StripClass.UpButton[this.ID].Draw_Me(true)
+  StripClass.DownButton[this.ID].Draw_Me(true)
 
   /*
   **	Loop through all the buildable objects that are visible in the strip and render
   **	them. Their Y offset may be adjusted if the strip is in the process of scrolling.
   */
-  const window = WindowList[WINDOW_SIDEBAR]!
-  const x = this.X - window[WINDOWX]! * 8 + this.LeftEdgeOffset
+  const window = WindowList[WINDOW_SIDEBAR]
+  const x = this.X - window[WINDOWX] * 8 + this.LeftEdgeOffset
   for (let i = 0; i < MAX_VISIBLE + (this.IsScrolling ? 1 : 0); i++) {
     const index = i + this.TopIndex
     // Where nothing is to be built the picture of the strip stays as it is.
     if (index >= this.BuildableCount) break
-    const { BuildableType, BuildableID, Factory } = this.Buildables[index]!
+    const { BuildableType, BuildableID, Factory } = this.Buildables[index]
 
-    let y = this.Y + i * this.ObjectHeight - 1 - window[WINDOWY]!
+    let y = this.Y + i * this.ObjectHeight - 1 - window[WINDOWY]
     if (this.IsScrolling) {
       y -= this.ObjectHeight - this.Slid
     }

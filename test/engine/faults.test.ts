@@ -7,7 +7,7 @@ import * as td from '../../src/engine/all.ts'
 import { Open_Folder, Start_Mission } from '../../src/engine/index.ts'
 
 const data = process.env.TD_DATA ?? 'data'
-const needs = { skip: !existsSync(data.split(':')[0]!) && 'no data' }
+const needs = { skip: !existsSync(data.split(':')[0]) && 'no data' }
 
 function start(mission: string, skirmish?: readonly number[]): void {
   Open_Folder(data)
@@ -52,9 +52,9 @@ test('a base sends nobody after an attacker that is gone already', needs, () => 
     return [...td.Infantry.ActivePointers, ...td.Units.ActivePointers].some((man) => man.MissionQueue === td.MISSION_RESCUE)
   }
   const [gone, alive] = [0, 1].map((x) => put(td.InfantryClass.New(td.INFANTRY_E1, td.HOUSE_GOOD), beside - x))
-  gone!.Delete()
-  assert.ok(!called(gone!))
-  assert.ok(called(alive!))
+  gone.Delete()
+  assert.ok(!called(gone))
+  assert.ok(called(alive))
 })
 
 test('a cell outside of the map is an empty one', needs, () => {

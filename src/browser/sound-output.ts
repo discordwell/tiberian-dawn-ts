@@ -100,8 +100,8 @@ export class WebAudioOutput implements SoundOutput {
 
       const buffer = new AudioBuffer({ length: block.length, sampleRate: voice.Rate })
       const channel = buffer.getChannelData(0)
-      if (block instanceof Int16Array) for (let i = 0; i < block.length; i++) channel[i] = block[i]! / 0x8000
-      else for (let i = 0; i < block.length; i++) channel[i] = (block[i]! - 0x80) / 0x80
+      if (block instanceof Int16Array) for (let i = 0; i < block.length; i++) channel[i] = block[i] / 0x8000
+      else for (let i = 0; i < block.length; i++) channel[i] = (block[i] - 0x80) / 0x80
 
       // Unpacking has taken its time. A piece that comes too late begins at once, and the next one would not wait for its end.
       const { currentTime } = this.Context

@@ -36,8 +36,8 @@ function* shell(g: General, men: readonly Foot[], on: Mine): Script {
       if (man.In_Range_Object_Int(on, 0)) {
         if (man.TarCom !== on.As_Target()) g.hands.click([man], on)
       } else if (!td.Target_Legal(man.NavCom) || apart(td.As_Cell(man.NavCom), cellOf(man)) < 4) {
-        const way = ways(man, danger(g.foes.filter(isBuilding), man), 0.2).to(from[i]!)
-        if (way.length > 0) g.hands.click([man], way[Math.min(12, way.length - 1)]!)
+        const way = ways(man, danger(g.foes.filter(isBuilding), man), 0.2).to(from[i])
+        if (way.length > 0) g.hands.click([man], way[Math.min(12, way.length - 1)])
       }
     }
     yield* g.wait(15)
@@ -55,7 +55,7 @@ function* supply(g: General): Script {
       const guns = danger(g.foes.filter(isBuilding), man)
       const { cost } = ways(man, guns, 5)
       let best = -1
-      for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) if (cost[cell]! < (best < 0 ? Infinity : cost[best]!) && safe(cell) && guns[cell] === 0 && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM) best = cell
+      for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) if (cost[cell] < (best < 0 ? Infinity : cost[best]) && safe(cell) && guns[cell] === 0 && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM) best = cell
       if (best >= 0) g.hands.click([man], best)
     }
     if (g.house.Available_Money() > 100 && g.count(td.STRUCT_REPAIR) > 0 && g.men.filter(isInfantry).length < 8 && factoryOf(td.RTTI_INFANTRYTYPE) === null) g.hands.give('PRODUCE', td.RTTI_INFANTRYTYPE, td.INFANTRY_E1)

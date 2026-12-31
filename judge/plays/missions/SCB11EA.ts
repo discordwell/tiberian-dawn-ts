@@ -89,10 +89,10 @@ function* scout(g: General, man: Foot): Script {
   while (alive(man) && g.mine(man) && way.length > 0) {
     if (td.Frame % 15 === 0) {
       const [soldier] = g.foes.filter((foe) => isInfantry(foe) && armed(foe) && seen(foe) && apart(cellOf(foe), cellOf(man)) <= 7)
-      if (apart(cellOf(man), way[0]!) <= 3) way.shift()
+      if (apart(cellOf(man), way[0]) <= 3) way.shift()
       if (soldier !== undefined) {
         if (man.TarCom !== soldier.As_Target()) g.hands.click([man], soldier)
-      } else if (way.length > 0 && !td.Target_Legal(man.NavCom)) g.hands.click([man], way[0]!)
+      } else if (way.length > 0 && !td.Target_Legal(man.NavCom)) g.hands.click([man], way[0])
     }
     yield
   }
@@ -166,8 +166,8 @@ function* fetch(g: General): Script {
       g.led.add(car)
       if (car.Mission !== td.MISSION_GUARD || car.In_Radio_Contact() || td.Target_Legal(car.NavCom)) continue
       const { cost } = ways(car)
-      const field = g.ore.reduce((best, cell) => (best < 0 || cost[cell]! < cost[best]! ? cell : best), -1)
-      if (field >= 0 && cost[field]! < Infinity) g.hands.click([car], field)
+      const field = g.ore.reduce((best, cell) => (best < 0 || cost[cell] < cost[best] ? cell : best), -1)
+      if (field >= 0 && cost[field] < Infinity) g.hands.click([car], field)
     }
   }
 }
@@ -181,7 +181,7 @@ function* hold(g: General, men: readonly Foot[]): Script {
     if (td.Frame % 15 === 0) {
       const free = g.fight(ofThem(g, men, /^E[13]$/), g.foes.filter((foe) => armed(foe) && within(foe, 0, 26, 26, 42)), 9)
       for (const man of free) {
-        const post = POSTS[men.indexOf(man) % POSTS.length]!
+        const post = POSTS[men.indexOf(man) % POSTS.length]
         if (apart(cellOf(man), post) > 1 && !td.Target_Legal(man.NavCom)) g.hands.click([man], post)
       }
     }
@@ -240,7 +240,7 @@ function* leapfrog(g: General, men: () => Foot[], cell: number, front: RegExp, f
     if (all.length === 0) return
     if (td.Frame % 10 !== 0) continue
     const lead = all.filter((man) => front.test(nameOf(man)))
-    const first = lead.find((man) => nameOf(man) === 'ARTY') ?? lead[0] ?? all[0]!
+    const first = lead.find((man) => nameOf(man) === 'ARTY') ?? lead[0] ?? all[0]
     const close = foes().filter((foe) => apart(cellOf(foe), cellOf(first)) <= SIGHT)
     const goals = close.some(armed) ? close.filter(armed) : close.filter((foe) => apart(cellOf(foe), cellOf(first)) <= 7)
     const target = (man: Foot) => (lead.includes(man) ? next : rear)
@@ -300,8 +300,8 @@ function* battery(g: General, guns: readonly Foot[]): Script {
       } else {
         if (gun.TarCom === td.As_Target_Cell(FORD)) g.hands.key([gun], 'IDLE')
         const { cost } = ways(gun, danger(g.foes, gun), 0.5)
-        const posts = hidden ? [] : bank.filter((cell) => td.Cell_Y(cell) >= line && cost[cell]! < Infinity && !taken.has(cell) && safe(cell) && goals.some((foe) => reaches(cell, foe)))
-        const post = hidden ? VILLAGE : posts.sort((a, b) => cost[a]! - cost[b]!)[0] ?? at(11 + guns.indexOf(gun), line)
+        const posts = hidden ? [] : bank.filter((cell) => td.Cell_Y(cell) >= line && cost[cell] < Infinity && !taken.has(cell) && safe(cell) && goals.some((foe) => reaches(cell, foe)))
+        const post = hidden ? VILLAGE : posts.sort((a, b) => cost[a] - cost[b])[0] ?? at(11 + guns.indexOf(gun), line)
         taken.add(post)
         if (cellOf(gun) !== post && gun.NavCom !== td.As_Target_Cell(post) && (!hidden || apart(cellOf(gun), post) > 1)) g.hands.click([gun], post)
       }
@@ -315,7 +315,7 @@ function* army(g: General): Script {
   const guns = () => (g.men as Foot[]).filter((o) => /^(ARTY|LTNK)$/.test(nameOf(o)) && yOf(o) < 45)
   const out = new Set<Foot>(guns().filter((man) => xOf(man) > 26))
   const post = (list: readonly Foot[], places: readonly number[]) => list.forEach((man, i) => {
-    const cell = places[i % places.length]!
+    const cell = places[i % places.length]
     if (cellOf(man) !== cell && !td.Target_Legal(man.NavCom) && !td.Target_Legal(man.TarCom)) g.hands.click([man], cell)
   })
   for (let last = 99; guns().length < ARMY || (g.now - 300) % BOMBERS > CLEAR; yield) {
@@ -356,7 +356,7 @@ function* march(g: General, guns: () => Foot[]): Script {
     // How far it is from everywhere to the goal
     const { cost } = ways(first)
     const steps = new Map([[goal, 0]])
-    for (const cell of steps.keys()) for (const step of AROUND.slice(0, 4)) if (!steps.has(cell + step) && cost[cell + step]! < Infinity) steps.set(cell + step, steps.get(cell)! + 1)
+    for (const cell of steps.keys()) for (const step of AROUND.slice(0, 4)) if (!steps.has(cell + step) && cost[cell + step] < Infinity) steps.set(cell + step, steps.get(cell)! + 1)
     const from = (cell: number) => steps.get(cell) ?? Infinity
     const towers = g.foes.filter((foe) => isBuilding(foe) && armed(foe))
     const free = [...steps.keys()].filter((cell) => !towers.some((tower) => apart(cell, cellOf(tower)) < weaponsOf(tower, first).range + 1))
@@ -422,9 +422,9 @@ function* storm(g: General, guns: () => Foot[]): Script {
     }
     const aimed = goal
     const quiet = (cell: number) => !towers.some((tower) => leptons(cell, tower) < weaponsOf(tower, middle).range * 256 + 0x80 && !(whole && nameOf(tower) === 'ATWR' && leptons(cell, tower) > 0x580))
-    const stand = square(cellOf(goal), 6).filter((cell) => cost[cell]! < Infinity && leptons(cell, aimed) <= 0x5e0 && quiet(cell)).reduce((best, cell) => (best < 0 || cost[cell]! < cost[best]! ? cell : best), -1)
+    const stand = square(cellOf(goal), 6).filter((cell) => cost[cell] < Infinity && leptons(cell, aimed) <= 0x5e0 && quiet(cell)).reduce((best, cell) => (best < 0 || cost[cell] < cost[best] ? cell : best), -1)
     const way = stand < 0 ? [] : to(stand)
-    const step = way.length > 5 ? way[4]! : stand
+    const step = way.length > 5 ? way[4] : stand
     const taken = new Set<number>()
     for (const gun of all) {
       const near = foes.filter((foe) => gun.In_Range_Object_Int(foe, 0)).sort((a, b) => leptons(cellOf(gun), a) - leptons(cellOf(gun), b))
@@ -436,7 +436,7 @@ function* storm(g: General, guns: () => Foot[]): Script {
       // Who is far from the others comes back to them first
       const next = whole || apart(cellOf(gun), cellOf(middle)) < 7 ? step : cellOf(middle)
       if (next < 0 || (!whole && next === step)) continue
-      const spot = [0, ...AROUND, 2, -2, 2 * td.MAP_CELL_W, -2 * td.MAP_CELL_W].map((offset) => next + offset).find((cell) => !taken.has(cell) && cost[cell]! < Infinity && quiet(cell))
+      const spot = [0, ...AROUND, 2, -2, 2 * td.MAP_CELL_W, -2 * td.MAP_CELL_W].map((offset) => next + offset).find((cell) => !taken.has(cell) && cost[cell] < Infinity && quiet(cell))
       if (spot === undefined) continue
       taken.add(spot)
       if (cellOf(gun) !== spot && (!td.Target_Legal(gun.NavCom) || apart(td.As_Cell(gun.NavCom), spot) > 2)) g.hands.click([gun], spot)

@@ -124,7 +124,7 @@ export class WildPlayer extends RandomPlayer {
 
   private recruit(what: RegExp = RARE): void {
     for (const rtti of this.dice.some(TYPES.slice(1), 3)) {
-      const choice = this.offers(rtti).filter((id) => what.test(TABLES[rtti]!(id).IniName))
+      const choice = this.offers(rtti).filter((id) => what.test(TABLES[rtti](id).IniName))
       if (choice.length > 0 && this.house.Available_Money() >= this.saves && this.hands.give('PRODUCE', rtti, this.dice.pick(choice))) return
     }
   }
@@ -133,7 +133,7 @@ export class WildPlayer extends RandomPlayer {
   private crowd(): void {
     for (const rtti of TYPES.slice(1)) {
       const choice = this.offers(rtti)
-      if (!this.hands.give('PLACE', rtti, -1) && choice.length > 0 && this.house.Available_Money() >= this.saves) this.hands.give('PRODUCE', rtti, choice[0]!)
+      if (!this.hands.give('PLACE', rtti, -1) && choice.length > 0 && this.house.Available_Money() >= this.saves) this.hands.give('PRODUCE', rtti, choice[0])
     }
   }
 

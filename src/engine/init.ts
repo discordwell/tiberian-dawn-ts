@@ -321,7 +321,7 @@ export function Select_Game(name: string | null, difficulty: number): boolean {
   ** The original counts the games here and not the players, so only four of the eight are reset.
   */
   for (let i = 0; i < MAX_MULTI_GAMES; i++) {
-    MPlayerScore[i]!.Kills[G.MPlayerCurGame] = -1
+    MPlayerScore[i].Kills[G.MPlayerCurGame] = -1
   }
 
   /*
@@ -344,9 +344,9 @@ export function Select_Game(name: string | null, difficulty: number): boolean {
     const [, side, scenario, dir, variation] = /^SC([GBJM])(\d\d)([EW])([ABCDL])(?:\.INI)?$/i.exec(name) ?? []
     if (side === undefined) return false
     G.Scenario = Number(scenario)
-    G.ScenPlayer = [SCEN_PLAYER_GDI, SCEN_PLAYER_NOD, SCEN_PLAYER_JP, SCEN_PLAYER_MPLAYER]['GBJM'.indexOf(side.toUpperCase())]!
-    G.ScenDir = dir!.toUpperCase() === 'W' ? SCEN_DIR_WEST : SCEN_DIR_EAST
-    G.ScenVar = variation!.toUpperCase() === 'L' ? SCEN_VAR_LOSE : 'ABCD'.indexOf(variation!.toUpperCase())
+    G.ScenPlayer = [SCEN_PLAYER_GDI, SCEN_PLAYER_NOD, SCEN_PLAYER_JP, SCEN_PLAYER_MPLAYER]['GBJM'.indexOf(side.toUpperCase())]
+    G.ScenDir = dir.toUpperCase() === 'W' ? SCEN_DIR_WEST : SCEN_DIR_EAST
+    G.ScenVar = variation.toUpperCase() === 'L' ? SCEN_VAR_LOSE : 'ABCD'.indexOf(variation.toUpperCase())
     // The menus for the missions of the add-on, from 20 on, leave HOUSE_GOOD for both sides. Before those with dinosaurs the player chooses, as before a campaign.
     if (G.ScenPlayer !== SCEN_PLAYER_JP) G.Whom = G.ScenPlayer === SCEN_PLAYER_NOD && G.Scenario < 20 ? HOUSE_BAD : HOUSE_GOOD
     G.BuildLevel = 1
@@ -356,7 +356,7 @@ export function Select_Game(name: string | null, difficulty: number): boolean {
     /*
     **	What Net_New_Dialog of NETDLG.CPP and the menu leave behind when the player starts a game on the network. The original also turns the music off then.
     */
-    G.Scenario = MPlayerFilenum[G.ScenarioIdx]!
+    G.Scenario = MPlayerFilenum[G.ScenarioIdx]
     G.ScenPlayer = SCEN_PLAYER_MPLAYER
     G.ScenDir = SCEN_DIR_EAST
     G.ScenVar = SCEN_VAR_NONE

@@ -54,7 +54,7 @@ export class SpeechClass {
     // The same message once more is not read again. A missing file leaves the buffer as it was. (The discs lack ten, and the game asks for none of them.)
     let sample = this.SpeechBuffer
     if (this.SpeakQueue !== this.Last) {
-      sample = this.Game.Retrieve(`${Speech[this.SpeakQueue]!}.AUD`)
+      sample = this.Game.Retrieve(`${Speech[this.SpeakQueue]}.AUD`)
       if (sample !== null) this.SpeechBuffer = sample
       this.Last = this.SpeakQueue
     }

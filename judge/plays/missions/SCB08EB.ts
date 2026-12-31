@@ -102,7 +102,7 @@ export default function* (g: General): Script {
   let busy = true
   const [yard, mill] = ['FACT', 'PROC'].map((name) => g.foes.find((o) => nameOf(o) === name && X(o) > 40)!) as [td.BuildingClass, td.BuildingClass]
   const recruit = function* (...types: number[]): Script {
-    for (; types.length > 0; yield) if (td.Frame % 10 === 3 && hands.give('PRODUCE', td.RTTI_INFANTRYTYPE, types[0]!)) types.shift()
+    for (; types.length > 0; yield) if (td.Frame % 10 === 3 && hands.give('PRODUCE', td.RTTI_INFANTRYTYPE, types[0])) types.shift()
   }
   /** The best of the soldiers who are still up there. */
   const people = (most: number) => (g.men.filter((o) => /^E[13]$/.test(nameOf(o)) && !down(o)) as Foot[]).sort((a, b) => b.Strength - a.Strength).slice(0, most)

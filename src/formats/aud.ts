@@ -90,8 +90,8 @@ export function Decompress_Frame(source: Uint8Array, dest: Uint8Array, count: nu
   }
 
   while (to < count && from < source.length) {
-    const code = source[from]! >> 6
-    let data = source[from++]! & 0x3f
+    const code = source[from] >> 6
+    let data = source[from++] & 0x3f
 
     if (code === 2) {
       if (data & 0x20) {
@@ -100,18 +100,18 @@ export function Decompress_Frame(source: Uint8Array, dest: Uint8Array, count: nu
         dest[to++] = previous
       } else {
         // The lower 5 bits hold the number of raw samples that follow, less one.
-        for (; data >= 0; data--) dest[to++] = previous = source[from++]!
+        for (; data >= 0; data--) dest[to++] = previous = source[from++]
       }
     } else if (code === 1) {
       for (; data >= 0; data--) {
-        const deltacodes = source[from++]!
-        Add_Delta(_4bitdecode[deltacodes & 0x0f]!)
-        Add_Delta(_4bitdecode[deltacodes >> 4]!)
+        const deltacodes = source[from++]
+        Add_Delta(_4bitdecode[deltacodes & 0x0f])
+        Add_Delta(_4bitdecode[deltacodes >> 4])
       }
     } else if (code === 0) {
       for (; data >= 0; data--) {
-        const deltacodes = source[from++]!
-        for (let shift = 0; shift < 8; shift += 2) Add_Delta(_2bitdecode[(deltacodes >> shift) & 3]!)
+        const deltacodes = source[from++]
+        for (let shift = 0; shift < 8; shift += 2) Add_Delta(_2bitdecode[(deltacodes >> shift) & 3])
       }
     } else {
       // The previous sample again.
@@ -139,7 +139,7 @@ for (let index = 0; index < _steps.length; index++) {
     const next = index + (size < 4 ? -1 : (size - 3) * 2)
     IndexTable[index * 16 + token] = Math.max(0, Math.min(_steps.length - 1, next)) * 16
     // Each part is rounded down by itself. The SDL port rounds their sum, and its sound drifts.
-    const step = _steps[index]!
+    const step = _steps[index]
     let diff = step >> 3
     if (size & 1) diff += step >> 2
     if (size & 2) diff += step >> 1
@@ -160,10 +160,10 @@ export function sosCODECDecompressData(info: _SOS_COMPRESS_INFO, source: Uint8Ar
   let sample = info.dwPredicted
   const count = Math.min(source.length * 2, dest.length)
   for (let i = 0; i < count; i++) {
-    const token = source[i >> 1]!
+    const token = source[i >> 1]
     fastindex += i & 1 ? token >> 4 : token & 0x0f
-    sample += DiffTable[fastindex]!
-    fastindex = IndexTable[fastindex]!
+    sample += DiffTable[fastindex]
+    fastindex = IndexTable[fastindex]
     if (sample > 32767) sample = 32767
     if (sample < -32768) sample = -32768
     dest[i] = sample

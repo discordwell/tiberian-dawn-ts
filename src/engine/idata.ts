@@ -117,7 +117,7 @@ export class InfantryTypeClass extends TechnoTypeClass {
     /*
     **	Set the animation sequence custom values.
     */
-    do_table.forEach(([Frame, Count, Jump], i) => Object.assign(this.DoControls[i]!, { Frame, Count, Jump }))
+    do_table.forEach(([Frame, Count, Jump], i) => Object.assign(this.DoControls[i], { Frame, Count, Jump }))
   }
 
   override What_Am_I(): number {
@@ -125,7 +125,7 @@ export class InfantryTypeClass extends TechnoTypeClass {
   }
 
   static As_Reference(type: number): InfantryTypeClass {
-    return InfantryTypeClass.Pointers[type]!
+    return InfantryTypeClass.Pointers[type]
   }
 
   override Dimensions(width: Ref<number>, height: Ref<number>): void {
@@ -157,7 +157,7 @@ export class InfantryTypeClass extends TechnoTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let classid = INFANTRY_FIRST; classid < INFANTRY_COUNT; classid++) {
-        if (stricmp(InfantryTypeClass.Pointers[classid]!.IniName, name) === 0) {
+        if (stricmp(InfantryTypeClass.Pointers[classid].IniName, name) === 0) {
           return classid
         }
       }
@@ -188,7 +188,7 @@ export class InfantryTypeClass extends TechnoTypeClass {
         for (let index = INFANTRY_FIRST; index < INFANTRY_COUNT; index++) {
           const uclass = InfantryTypeClass.As_Reference(index)
 
-          uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}ICNH.${Theaters[theater]!.Suffix}`)
+          uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}ICNH.${Theaters[theater].Suffix}`)
         }
       }
     }

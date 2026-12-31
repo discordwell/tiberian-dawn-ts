@@ -572,7 +572,7 @@ export class AircraftClass extends FootClass {
             this.Status = UNLOAD_PASSENGERS
           } else {
             if (!this.Is_LZ_Clear(this.NavCom)) {
-              this.Assign_Destination(this.New_LZ(As_Target_Cell(Waypoint[WAYPT_REINF]!)))
+              this.Assign_Destination(this.New_LZ(As_Target_Cell(Waypoint[WAYPT_REINF])))
             } else {
               if (this.Altitude === FLIGHT_LEVEL) {
                 this.Status = FLY_TO_LZ
@@ -777,7 +777,7 @@ export class AircraftClass extends FootClass {
     let cell = 0
     let face: number
     for (face = FACING_N; face < FACING_COUNT; face++) {
-      cell = Adjacent_Cell(Coord_Cell(this.Coord), _toface[face]!)
+      cell = Adjacent_Cell(Coord_Cell(this.Coord), _toface[face])
       if (unit!.Can_Enter_Cell(cell) === MOVE_OK) break
     }
 
@@ -789,7 +789,7 @@ export class AircraftClass extends FootClass {
     **	to make sure that the transport waits until the passenger is clear before
     **	unloading the next passenger or taking off.
     */
-    if (unit!.Unlimbo(this.Coord, Facing_Dir(_toface[face]!))) {
+    if (unit!.Unlimbo(this.Coord, Facing_Dir(_toface[face]))) {
       unit!.Assign_Mission(MISSION_MOVE)
       unit!.Assign_Destination(As_Target_Cell(cell))
       if (this.Transmit_Message_Radiomessagetype_Radio(RADIO_HELLO, unit) === RADIO_ROGER) {
@@ -807,7 +807,7 @@ export class AircraftClass extends FootClass {
       /*
       **	Play the sound effect associated with this weapon.
       */
-      const weapon = which === 0 ? Weapons[this.Class.Primary]! : Weapons[this.Class.Secondary]! // Never: no aircraft has a second weapon
+      const weapon = which === 0 ? Weapons[this.Class.Primary] : Weapons[this.Class.Secondary] // Never: no aircraft has a second weapon
       Sound_Effect_Voctype_Coordinate_Int(weapon.Sound, this.Coord)
 
       /*
@@ -2028,21 +2028,21 @@ export class AircraftClass extends FootClass {
   }
 
   override Response_Select(): void {
-    const response = _response_select[Sim_Random_Pick(0, _response_select.length - 1)]!
+    const response = _response_select[Sim_Random_Pick(0, _response_select.length - 1)]
     if (G.AllowVoice) {
       Sound_Effect_Voctype_Coordinate_Int(response, 0, -(Aircraft.ID(this) + 1))
     }
   }
 
   override Response_Move(): void {
-    const response = _response_move[Sim_Random_Pick(0, _response_move.length - 1)]!
+    const response = _response_move[Sim_Random_Pick(0, _response_move.length - 1)]
     if (G.AllowVoice) {
       Sound_Effect_Voctype_Coordinate_Int(response, 0, -(Aircraft.ID(this) + 1))
     }
   }
 
   override Response_Attack(): void {
-    const response = _response_attack[Sim_Random_Pick(0, _response_attack.length - 1)]!
+    const response = _response_attack[Sim_Random_Pick(0, _response_attack.length - 1)]
     if (G.AllowVoice) {
       Sound_Effect_Voctype_Coordinate_Int(response, 0, -(Aircraft.ID(this) + 1))
     }

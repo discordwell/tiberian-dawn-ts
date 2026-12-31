@@ -108,9 +108,9 @@ export class RadarTacticalClass extends GadgetClass {
         */
         if (CurrentObject.length) {
           if (object) {
-            action = CurrentObject[0]!.What_Action_Object(object)
+            action = CurrentObject[0].What_Action_Object(object)
           } else {
-            action = CurrentObject[0]!.What_Action_Cell(cell)
+            action = CurrentObject[0].What_Action_Cell(cell)
           }
 
           /*
@@ -430,7 +430,7 @@ export class RadarClass extends DisplayClass {
             **	Render all pixels in the "to redraw" stack.
             */
             for (let index = 0; index < this.PixelPtr; index++) {
-              const cell = this.PixelStack[index]!
+              const cell = this.PixelStack[index]
               if (this.Cell_On_Radar(cell)) {
                 this.Cell(cell).IsPlot = false
               }

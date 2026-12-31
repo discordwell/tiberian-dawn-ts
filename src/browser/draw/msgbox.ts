@@ -53,7 +53,7 @@ export function* Message_Box(msg: number | string, texts: readonly (number | str
   */
   Fancy_Text_Print(TXT_NONE, 0, 0, TBLACK, TBLACK, PLAIN)
   const bheight = Font.FontHeight + Font.FontYSpacing + 4
-  const outer = labels.length > 2 ? [labels[0]!, labels[2]!] : labels
+  const outer = labels.length > 2 ? [labels[0], labels[2]] : labels
   const bwidth = Math.max(...outer.map((label) => String_Pixel_Width(label) + 16), 60)
 
   /*

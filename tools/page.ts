@@ -57,7 +57,7 @@ export function Serve(port: number, data: string | null, files = data === null ?
     if (path === '/page.js') {
       // A mistake in a file is told, and the next load tries it again.
       const made = await build({ ...Settings(files, true), write: false, sourcemap: 'inline' }).catch(() => null)
-      if (made !== null) return Send('text/javascript', made.outputFiles![0]!.contents)
+      if (made !== null) return Send('text/javascript', made.outputFiles[0].contents)
     }
     if (path === '/data/index.json' && data !== null) {
       names = readdirSync(data, { recursive: true, encoding: 'utf8' }).map((name) => name.replaceAll(sep, '/'))

@@ -55,8 +55,8 @@ export function Start_Mission(name: string, seed: number, difficulty: number, sk
   G.CustomSeed = seed
   if (skirmish) {
     const [Side, Color, Credits, Bases, Tiberium, Crates, Units, Level, Computers, Flags] = skirmish
-    Choose_Skirmish({ Map: MPlayerFilenum.indexOf(Number(name.slice(3, 5))), Name: 'Player', Side: Side!, Color: Color!, Credits: Credits!, Bases: Bases === 1, Tiberium: Tiberium === 1,
-      Crates: Crates === 1, Units: Units!, Level: Level!, Computers: Computers!, Flags: Flags === 1 })
+    Choose_Skirmish({ Map: MPlayerFilenum.indexOf(Number(name.slice(3, 5))), Name: 'Player', Side: Side, Color: Color, Credits: Credits, Bases: Bases === 1, Tiberium: Tiberium === 1,
+      Crates: Crates === 1, Units: Units, Level: Level, Computers: Computers, Flags: Flags === 1 })
   }
   if (!Main_Game(skirmish ? null : name, difficulty)) throw new Error(`the mission ${name} does not load`)
   // Here judge.cpp leaves the original in another state than its menus and its command line do: nothing was won yet, and the hard game keeps the health bars.
@@ -66,13 +66,13 @@ export function Start_Mission(name: string, seed: number, difficulty: number, sk
 
 type Make = (type: number, values: readonly number[]) => EventClass
 const type_only: Make = (type) => EventClass_Type(type)
-const target: Make = (type, [whom]) => EventClass_Target(type, whom!)
-const int: Make = (type, [value]) => EventClass_Int(type, value!)
-const rtti_int: Make = (type, [rtti, id = 0]) => EventClass_Rtti_Int(type, rtti!, id)
+const target: Make = (type, [whom]) => EventClass_Target(type, whom)
+const int: Make = (type, [value]) => EventClass_Int(type, value)
+const rtti_int: Make = (type, [rtti, id = 0]) => EventClass_Rtti_Int(type, rtti, id)
 
 /** How the values of an order, in the order of parseOrders() in judge/format.ts, go into its event. tools/original/judge.cpp does the same. */
 const EVENTS: Record<string, Make> = {
-  MEGAMISSION: (_, [whom, mission, tarcom, navcom]) => EventClass_Mission(whom!, mission!, tarcom!, navcom!),
+  MEGAMISSION: (_, [whom, mission, tarcom, navcom]) => EventClass_Mission(whom, mission, tarcom, navcom),
   IDLE: target,
   SCATTER: target,
   PRIMARY: target,
@@ -83,9 +83,9 @@ const EVENTS: Record<string, Make> = {
   PRODUCE: rtti_int,
   SUSPEND: rtti_int,
   ABANDON: rtti_int,
-  PLACE: (type, [rtti, cell]) => EventClass_Rtti_Cell(type, rtti!, cell!),
-  SPECIAL_PLACE: (type, [weapon, cell]) => EventClass_Int_Cell(type, weapon!, cell!),
-  ANIMATION: (_, [anim, house, coord]) => EventClass_Anim(anim!, house!, coord! | 0),
+  PLACE: (type, [rtti, cell]) => EventClass_Rtti_Cell(type, rtti, cell),
+  SPECIAL_PLACE: (type, [weapon, cell]) => EventClass_Int_Cell(type, weapon, cell),
+  ANIMATION: (_, [anim, house, coord]) => EventClass_Anim(anim, house, coord | 0),
   DESTRUCT: type_only,
   DEPLOY: type_only,
   OPTIONS: type_only,
@@ -93,7 +93,7 @@ const EVENTS: Record<string, Make> = {
   SPECIAL: (_, [bits]) => {
     const special = new SpecialClass()
     const flags = Object.keys(special) as (keyof SpecialClass)[]
-    return EventClass_Special(Object.assign(special, Object.fromEntries(flags.map((flag, i) => [flag, ((bits! >> i) & 1) !== 0]))))
+    return EventClass_Special(Object.assign(special, Object.fromEntries(flags.map((flag, i) => [flag, ((bits >> i) & 1) !== 0]))))
   },
 }
 
@@ -113,15 +113,15 @@ function Click(coord: number, keys: number): void {
 /** What the player does without an event: it takes effect at once. */
 const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
   SELECT: ([whom]) => {
-    const object = As_Object(whom!)
+    const object = As_Object(whom)
     if (object?.IsActive) object.Select()
   },
   UNSELECT: () => Unselect_All(),
-  TEAM: ([team, action]) => Handle_Team(team!, action!),
-  CLICK: ([coord, keys]) => Click(coord!, keys!),
+  TEAM: ([team, action]) => Handle_Team(team, action),
+  CLICK: ([coord, keys]) => Click(coord, keys),
   // Not the player: the judge wants to see the next mission.
   WIN: () => void (G.PlayerWins = true),
-  LEAVES: ([building, ioned]) => void ([G.SabotagedType, G.TempleIoned] = [building!, ioned !== 0]),
+  LEAVES: ([building, ioned]) => void ([G.SabotagedType, G.TempleIoned] = [building, ioned !== 0]),
 }
 
 /** An order of the player, as the game would queue it after a click. */

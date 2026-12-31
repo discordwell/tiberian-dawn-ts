@@ -157,7 +157,7 @@ export class CellClass {
     if (override) {
       return TBLACK
     }
-    return Ground[this.Land_Type()]!.Color
+    return Ground[this.Land_Type()].Color
   }
 
   /** The techno object in this cell that is closest to the pixel given, counted from the corner of the cell. */
@@ -272,7 +272,7 @@ export class CellClass {
       return false
     }
 
-    return Ground[this.Land_Type()]!.Build
+    return Ground[this.Land_Type()].Build
   }
 
   /** Determines the land type anew from the overlay and the template. */
@@ -491,7 +491,7 @@ export class CellClass {
     */
     let index = 0
     for (let i = 0; i < ptr.length; i++) {
-      if (this.Adjacent_Cell(ptr[i]!).Overlay === OVERLAY_CONCRETE) {
+      if (this.Adjacent_Cell(ptr[i]).Overlay === OVERLAY_CONCRETE) {
         index |= 1 << i
       }
     }
@@ -656,7 +656,7 @@ export class CellClass {
         **	cells.
         */
         for (let i = 0; i < 4; i++) {
-          if (newcell.Adjacent_Cell(_offsets[i]!).Overlay === newcell.Overlay) {
+          if (newcell.Adjacent_Cell(_offsets[i]).Overlay === newcell.Overlay) {
             icon |= 1 << i
           }
         }
@@ -805,7 +805,7 @@ export class CellClass {
     **	then just return with the stopping coordinate value.
     */
     if (any || this.Is_Spot_Free(spot_index)) {
-      return Coord_Add(coord, StoppingCoordAbs[spot_index]!)
+      return Coord_Add(coord, StoppingCoordAbs[spot_index])
     }
 
     /*
@@ -813,10 +813,10 @@ export class CellClass {
     **	the closest one to the coordinate requested. Use precalculated table so that
     **	when the first free position is found, bail.
     */
-    const sequence = spot_index === 0 ? _alternate[Random_Pick(0, 3)]! : _sequence[spot_index]!
+    const sequence = spot_index === 0 ? _alternate[Random_Pick(0, 3)] : _sequence[spot_index]
     for (const pos of sequence) {
       if (this.Is_Spot_Free(pos)) {
-        return Coord_Add(coord, StoppingCoordAbs[pos]!)
+        return Coord_Add(coord, StoppingCoordAbs[pos])
       }
     }
 
@@ -853,7 +853,7 @@ export class CellClass {
     }
 
     const number = this.Cell_Number()
-    const cell = number + AdjacentCell[face]!
+    const cell = number + AdjacentCell[face]
     if (number === -1 || cell & 0xF000) return this
     return Map.Cell(cell)
   }
@@ -896,7 +896,7 @@ export class CellClass {
           }
         }
 
-        this.OverlayData = _adj[count]!
+        this.OverlayData = _adj[count]
         return (this.OverlayData + 1) * UnitTypeClass_TIBERIUM_STEP
       }
     }
@@ -956,7 +956,7 @@ export class CellClass {
           }
 
           while (what === -1) {
-            what = _what[Random_Pick(0, _what.length - 1)]!
+            what = _what[Random_Pick(0, _what.length - 1)]
 
             if (what === REVEAL && object.House.IsVisionary) what = -1
             if (what === AIR_STRIKE && object.House.AirStrike.Is_Present()) what = -1
@@ -979,7 +979,7 @@ export class CellClass {
         /*
         **	Create the effect requested.
         */
-        const ground = DisplayClass.Layer[LAYER_GROUND]!
+        const ground = DisplayClass.Layer[LAYER_GROUND]
         switch (what) {
           /*
           **	Give the player money.
@@ -1009,7 +1009,7 @@ export class CellClass {
                 }
               }
               for (let index = 0; index < ground.Count(); index++) {
-                const obj = ground.Objects[index]!
+                const obj = ground.Objects[index]
                 if (obj.Is_Techno() && (obj as TechnoClass).House === G.PlayerPtr) {
                   obj.Look()
                 }
@@ -1092,7 +1092,7 @@ export class CellClass {
           */
           case SQUAD:
             for (let index = 0; index < 5; index++) {
-              InfantryTypeClass.As_Reference(_inf[Random_Pick(0, _inf.length - 1)]!).Create_And_Place(this.Cell_Number(), object.Owner())
+              InfantryTypeClass.As_Reference(_inf[Random_Pick(0, _inf.length - 1)]).Create_And_Place(this.Cell_Number(), object.Owner())
             }
             return false
 
@@ -1118,7 +1118,7 @@ export class CellClass {
             if (object.House.NukeStrike.Enable(true)) {
               if (object.IsOwnedByPlayer) {
                 Map.Add(RTTI_SPECIAL, SPC_NUCLEAR_BOMB)
-                Map.Column[1]!.Flag_To_Redraw()
+                Map.Column[1].Flag_To_Redraw()
               }
             }
             break
@@ -1131,7 +1131,7 @@ export class CellClass {
             if (object.House.IonCannon.Enable(true)) {
               if (object.IsOwnedByPlayer) {
                 Map.Add(RTTI_SPECIAL, SPC_ION_CANNON)
-                Map.Column[1]!.Flag_To_Redraw()
+                Map.Column[1].Flag_To_Redraw()
               }
             }
             break
@@ -1144,7 +1144,7 @@ export class CellClass {
             if (object.House.AirStrike.Enable(true)) {
               if (object.IsOwnedByPlayer) {
                 Map.Add(RTTI_SPECIAL, SPC_AIR_STRIKE)
-                Map.Column[1]!.Flag_To_Redraw()
+                Map.Column[1].Flag_To_Redraw()
               }
             }
             break
@@ -1191,7 +1191,7 @@ export class CellClass {
           case CLOAK:
             AnimClass.New(ANIM_CRATE_STEALTH, this.Cell_Coord())
             for (let index = 0; index < ground.Count(); index++) {
-              const obj = ground.Objects[index]!
+              const obj = ground.Objects[index]
 
               if (obj.Is_Techno() && Distance(this.Cell_Coord(), obj.Center_Coord()) < 0x0300) {
                 (obj as TechnoClass).IsCloakable = true
@@ -1205,7 +1205,7 @@ export class CellClass {
           case HEAL_BASE:
             AnimClass.New(ANIM_CRATE_INVUN, this.Cell_Coord())
             for (let index = 0; index < Logic.Count(); index++) {
-              const obj = Logic.Objects[index]!
+              const obj = Logic.Objects[index]
 
               // The original asks here whether the finder of the crate is a techno object, and not obj.
               if (object.Is_Techno() && object.House.Class.House === obj.Owner()) {

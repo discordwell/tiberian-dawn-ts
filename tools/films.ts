@@ -99,9 +99,9 @@ function Decode(packed: Uint8Array, isOriginal: boolean): Int16Array {
   let index = 0
   let sample = 0
   for (let i = 0; i < samples.length; i++) {
-    const code = i & 1 ? packed[i >> 1]! >> 4 : packed[i >> 1]! & 15
+    const code = i & 1 ? packed[i >> 1] >> 4 : packed[i >> 1] & 15
     const size = code & 7
-    const step = _steps[index]!
+    const step = _steps[index]
     const parts = (size & 4 ? step : 0) + (size & 2 ? step >> 1 : 0) + (size & 1 ? step >> 2 : 0) + (step >> 3)
     const difference = isOriginal ? parts : ((size * 2 + 1) * step) >> 3
     sample = Math.max(-32768, Math.min(32767, code & 8 ? sample - difference : sample + difference))
@@ -133,16 +133,16 @@ function FFmpeg(film: Piece, { ImageWidth, ImageHeight, SampleRate, Channels }: 
     Pictures: (async function* () {
       for await (const record of Records(child.stdout!, pixels + 1024)) {
         // The colours lie behind the picture: blue, green, red and one more, with 8 bits.
-        yield { Image: record.subarray(0, pixels), Palette: Uint8Array.from({ length: 768 }, (_, i) => record[pixels + Math.floor(i / 3) * 4 + 2 - (i % 3)]! >> 2) }
+        yield { Image: record.subarray(0, pixels), Palette: Uint8Array.from({ length: 768 }, (_, i) => record[pixels + Math.floor(i / 3) * 4 + 2 - (i % 3)] >> 2) }
       }
     })(),
     async Sound() {
-      const theirs = Samples(await plain!)
-      const bytes = await packed!
+      const theirs = Samples(await plain)
+      const bytes = await packed
       if (!isMono) return null
       return Equal(theirs, Decode(bytes, false)) ? Decode(bytes, true) : theirs
     },
-    Complaint: () => complaint.trim().split('\n')[0]!,
+    Complaint: () => complaint.trim().split('\n')[0],
     End: async () => void child.kill('SIGKILL'),
   }
 }
@@ -217,7 +217,7 @@ for (const folder of positionals) {
   const general = names.find((name) => /^GENERAL\.MIX$/i.test(name))
   if (general !== undefined) {
     const missions = (await readFile(join(folder, general))).toString('latin1')
-    for (const [, name] of missions.matchAll(/^(?:Intro|Brief|Win|Lose|Action)=(\w+)/gm)) Names.set(Calculate_CRC(`${name!.toUpperCase()}.VQA`), `${name!.toUpperCase()}.VQA`)
+    for (const [, name] of missions.matchAll(/^(?:Intro|Brief|Win|Lose|Action)=(\w+)/gm)) Names.set(Calculate_CRC(`${name.toUpperCase()}.VQA`), `${name.toUpperCase()}.VQA`)
   }
   for (const name of names) {
     const path = resolve(folder, name)
@@ -239,7 +239,7 @@ if (found.size === 0) {
   console.log('There is no film')
   process.exit(1)
 }
-const share = shares[part - 1]!
+const share = shares[part - 1]
 const all = [...found.values()].reduce((sum, film) => sum + film.Size, 0)
 console.log(`${found.size} films with ${(all / 1e6).toFixed(0)} MB, to be split into --part 1/${Math.ceil(all / MINUTE)} and so on for about a minute each. This run has ${share.Films.length} with ${(share.Size / 1e6).toFixed(0)} MB.`)
 

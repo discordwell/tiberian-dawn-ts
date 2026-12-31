@@ -14,7 +14,7 @@ export default function* (g: General): Script {
   // The first buggies come at once. They are met here, where everybody stands together
   yield* g.wait(900)
   for (const [i, car] of g.take(/^APC$/).entries()) {
-    yield* g.walk([car], STOPS[i]!, { near: 0 })
+    yield* g.walk([car], STOPS[i], { near: 0 })
     const late = td.Frame + 600
     yield* g.press(g.take(/^E[12]$/, 4), car, () => td.Frame > late || !alive(car))
   }

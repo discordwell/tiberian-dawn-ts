@@ -14,7 +14,7 @@ const car = (o: Techno): boolean => /^(JEEP|MTNK|MSAM)$/.test(nameOf(o))
 const plane = (o: Techno): boolean => /^(A10|ORCA)$/.test(nameOf(o))
 const tower = (o: Techno): boolean => /^[AG]TWR$/.test(nameOf(o))
 const cells = (a: td.ObjectClass, b: td.ObjectClass): number => a.Distance_Abstract(b) / 256
-const range = (o: Techno): number => td.Weapons[o.Techno_Type_Class().Primary]!.Range / 256
+const range = (o: Techno): number => td.Weapons[o.Techno_Type_Class().Primary].Range / 256
 const near = (x: number, y: number, far: number, kind = /./) => (o: Techno): boolean => !isBuilding(o) && !civil(o) && kind.test(nameOf(o)) && apart(cellOf(o), at(x, y)) <= far
 const goesTo = (man: Foot, cell: number, far: number): boolean => td.Target_Legal(man.NavCom) && apart(td.As_Cell(man.NavCom), cell) <= far
 
@@ -73,7 +73,7 @@ function* opening(g: General, commando: Foot): Script {
       engineers.push(...g.take(/^E6$/))
     }
     while (!ford) yield
-    yield* g.walk(rockets, at(24, 33), { near: 2, until: () => apart(cellOf(rockets[0]!), cellOf(guard)) < 6 })
+    yield* g.walk(rockets, at(24, 33), { near: 2, until: () => apart(cellOf(rockets[0]), cellOf(guard)) < 6 })
     // The tank comes after the commando, who runs to the rockets
     for (; alive(guard); yield) {
       if (td.Frame % 10 !== 0) continue
@@ -124,7 +124,7 @@ function* opening(g: General, commando: Foot): Script {
     yield* g.walk(engineers, at(14, 52), { near: 0, fear: 1, shoot: false })
     ready = true
     while (harvester() !== undefined) yield
-    for (const [i, on] of [refinery, plant].entries()) if (alive(engineers[i]!)) hands.click([engineers[i]!], on)
+    for (const [i, on] of [refinery, plant].entries()) if (alive(engineers[i])) hands.click([engineers[i]], on)
     yield* g.wait(100)
     done = true
   }
@@ -174,7 +174,7 @@ function* war(g: General, commando: Foot): Script {
     for (let y = -2; y <= 2; y++) {
       for (let x = -2; x <= 2; x++) {
         const here = cell + td.MAP_CELL_W * y + x
-        if (!taken.has(here) && cost[here]! < Infinity && Math.hypot(x, y) < least) [best, least] = [here, Math.hypot(x, y)]
+        if (!taken.has(here) && cost[here] < Infinity && Math.hypot(x, y) < least) [best, least] = [here, Math.hypot(x, y)]
       }
     }
     return best
@@ -200,12 +200,12 @@ function* war(g: General, commando: Foot): Script {
       const refuge = middle === undefined ? at(20, 51) : post
       const { cost } = ways(commando)
       const foes = g.foes.filter((o) => (soldier(o) || car(o) || tower(o)) && cells(commando, o) < 16)
-      if (middle === undefined && g.now > BOMBERS && g.now % BOMBERS < 600 && !foes.some((o) => soldier(o) && cost[cellOf(o)]! < 12)) {
+      if (middle === undefined && g.now > BOMBERS && g.now % BOMBERS < 600 && !foes.some((o) => soldier(o) && cost[cellOf(o)] < 12)) {
         if (apart(cellOf(commando), at(20, 53)) > 2) go(at(20, 53), 1)
         continue
       }
       // Cars are too much for him: others have to be between him and them
-      if (foes.some((o) => car(o) && cost[cellOf(o)]! < 14) && apart(cellOf(commando), refuge) > 2) {
+      if (foes.some((o) => car(o) && cost[cellOf(o)] < 14) && apart(cellOf(commando), refuge) > 2) {
         go(room(refuge, commando), 2)
         continue
       }
@@ -214,7 +214,7 @@ function* war(g: General, commando: Foot): Script {
         for (let y = -3; y <= 3; y++) {
           for (let x = -3; x <= 3; x++) {
             const cell = cellOf(commando) + td.MAP_CELL_W * y + x
-            if (!(cost[cell]! < 4.5)) continue
+            if (!(cost[cell] < 4.5)) continue
             const free = Math.min(...foes.map((o) => Math.min(9, Math.hypot(td.Cell_X(cellOf(o)) - td.Cell_X(cell), td.Cell_Y(cellOf(o)) - td.Cell_Y(cell)) - range(o))))
             const worth = free - apart(cell, post) * 0.2
             if (worth > most) [best, most] = [cell, worth]
@@ -223,7 +223,7 @@ function* war(g: General, commando: Foot): Script {
         if (best >= 0) go(best)
         continue
       }
-      const [foe] = foes.filter((o) => soldier(o) && (commando.In_Range_Object_Int(o, 0) || (cost[cellOf(o)]! < 30 && apart(cellOf(o), post) < 22))).sort((a, b) => cells(commando, a) - cells(commando, b))
+      const [foe] = foes.filter((o) => soldier(o) && (commando.In_Range_Object_Int(o, 0) || (cost[cellOf(o)] < 30 && apart(cellOf(o), post) < 22))).sort((a, b) => cells(commando, a) - cells(commando, b))
       if (foe !== undefined) {
         if (commando.TarCom !== foe.As_Target()) hands.click([commando], foe)
         continue
@@ -284,7 +284,7 @@ function* war(g: General, commando: Foot): Script {
         let [best, least] = [-1, 20]
         for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) {
           const far = apart(cell, cellOf(home))
-          if (far < least && cost[cell]! < Infinity && map.In_Radar(cell) && map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && !map.Cell(cell).Cell_Unit()) [best, least] = [cell, far]
+          if (far < least && cost[cell] < Infinity && map.In_Radar(cell) && map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && !map.Cell(cell).Cell_Unit()) [best, least] = [cell, far]
         }
         if (best >= 0 && apart(td.As_Cell(man.NavCom), cellOf(home)) > least + 6) hands.click([man], best)
       }

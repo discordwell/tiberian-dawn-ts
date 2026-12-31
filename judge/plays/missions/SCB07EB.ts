@@ -38,7 +38,7 @@ function* advance(g: General, tanks: readonly Foot[], cell: number): Script {
       if (together && apart(cellOf(middle), cell) <= 4) return
       const found = ways(middle, danger(g.foes, middle), 0.1)
       // Nobody drives after somebody who stands behind a river
-      const near = (foe: td.TechnoClass) => !isBuilding(foe) && apart(cellOf(foe), cellOf(middle)) < 9 && found.cost[beside(found, cellOf(foe), 2)]! < 12
+      const near = (foe: td.TechnoClass) => !isBuilding(foe) && apart(cellOf(foe), cellOf(middle)) < 9 && found.cost[beside(found, cellOf(foe), 2)] < 12
       const free = g.fight(men, g.foes.filter((foe) => foe.Is_Weapon_Equipped() && (near(foe) || men.some((man) => man.In_Range_Object_Int(foe, 0)))), 8)
       const way = found.to(beside(found, cell, 1))
       const next = way[Math.min(way.length - 1, together ? 7 : 1)] ?? cellOf(middle)
@@ -63,7 +63,7 @@ function* storm(g: General, tanks: readonly Foot[]): Script {
         }
         if (villagers.some((one) => one.As_Target() === man.TarCom)) continue
         const { cost } = ways(man)
-        const [one] = villagers.filter((o) => villagers.length < men.length || !hunted.has(o.As_Target())).sort((a, b) => cost[cellOf(a)]! - cost[cellOf(b)]!)
+        const [one] = villagers.filter((o) => villagers.length < men.length || !hunted.has(o.As_Target())).sort((a, b) => cost[cellOf(a)] - cost[cellOf(b)])
         if (one === undefined) continue
         hunted.add(one.As_Target())
         g.hands.click([man], one)

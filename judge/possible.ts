@@ -65,12 +65,12 @@ function ordered(at: number): Set<string> {
 
 /** SelectClass::Action: a click on an icon of the sidebar. */
 function sidebar(type: string, [rtti, id]: readonly number[]): string | null {
-  const icons = map.Column.flatMap((strip) => strip!.Buildables.slice(0, strip!.BuildableCount)).filter((icon) => icon.BuildableType === rtti)
+  const icons = map.Column.flatMap((strip) => strip.Buildables.slice(0, strip.BuildableCount)).filter((icon) => icon.BuildableType === rtti)
   const icon = type === 'PRODUCE' ? icons.find((one) => one.BuildableID === id) : icons.find((one) => one.Factory !== -1)
   if (!map.IsSidebarActive || icon === undefined) return 'the sidebar does not offer it'
   const factory = icon.Factory === -1 ? null : td.Factories.Raw_Ptr(icon.Factory)
   switch (type) {
-    case 'PRODUCE': return factory === null ? (factoryOf(rtti!) === null ? null : 'the factory is busy') : factory.Is_Building() || factory.Has_Completed() ? 'it is at work' : null
+    case 'PRODUCE': return factory === null ? (factoryOf(rtti) === null ? null : 'the factory is busy') : factory.Is_Building() || factory.Has_Completed() ? 'it is at work' : null
     case 'SUSPEND': return factory!.Is_Building() ? null : 'nothing is being built'
     case 'ABANDON': return factory!.Is_Building() ? 'it is not on hold' : null
     default: return !factory!.Has_Completed() ? 'nothing is finished' : factory!.Get_Object()?.Who_Can_Build_Me(false, false) ? null : 'without a free door the click calls it off instead'

@@ -64,7 +64,7 @@ export class AircraftTypeClass extends TechnoTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let classid = AIRCRAFT_FIRST; classid < AIRCRAFT_COUNT; classid++) {
-        if (stricmp(AircraftTypeClass.Pointers[classid]!.IniName, name) === 0) {
+        if (stricmp(AircraftTypeClass.Pointers[classid].IniName, name) === 0) {
           return classid
         }
       }
@@ -73,7 +73,7 @@ export class AircraftTypeClass extends TechnoTypeClass {
   }
 
   static As_Reference(a: number): AircraftTypeClass {
-    return AircraftTypeClass.Pointers[a]!
+    return AircraftTypeClass.Pointers[a]
   }
 
   static Init(theater: number): void {
@@ -84,7 +84,7 @@ export class AircraftTypeClass extends TechnoTypeClass {
 
           uclass.CameoData = null
 
-          const cameo_ptr = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}ICNH.${Theaters[theater]!.Suffix}`)
+          const cameo_ptr = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}ICNH.${Theaters[theater].Suffix}`)
           if (cameo_ptr !== null) {
             uclass.CameoData = cameo_ptr
           }

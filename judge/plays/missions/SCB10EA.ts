@@ -26,8 +26,8 @@ export default function* (g: General): Script {
   g.plan.goal = (foe) => foe.Is_Weapon_Equipped() && (inside(foe, 0, 0, 12, 48) || inside(foe, 0, 0, 48, 16) || inside(foe, 38, 34, 46, 46))
   // The base beyond the river
   g.plan.spare = (foe) => inside(foe, 13, 11, 34, 47)
-  const commando = g.take(/^RMBO$/, 1)[0]!
-  let runner = g.take(/^BGGY$/, 1)[0]!
+  const commando = g.take(/^RMBO$/, 1)[0]
+  let runner = g.take(/^BGGY$/, 1)[0]
   let [running, waiting] = [false, true]
 
   /** The one of the army with the most others around him. */
@@ -42,8 +42,8 @@ export default function* (g: General): Script {
     if (guns[cellOf(man)] === 0) return td.Target_Legal(man.NavCom)
     const { cost } = ways(man, guns, 1)
     let best = -1
-    for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) if (guns[cell] === 0 && cost[cell]! < (best < 0 ? Infinity : cost[best]!)) best = cell
-    if (best >= 0 && (!td.Target_Legal(man.NavCom) || guns[td.As_Cell(man.NavCom)]! > 0)) g.hands.click([man], best)
+    for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) if (guns[cell] === 0 && cost[cell] < (best < 0 ? Infinity : cost[best])) best = cell
+    if (best >= 0 && (!td.Target_Legal(man.NavCom) || guns[td.As_Cell(man.NavCom)] > 0)) g.hands.click([man], best)
     return best >= 0
   }
   /** The commando shoots farther than any soldier. True when somebody is in his reach. */
@@ -53,8 +53,8 @@ export default function* (g: General): Script {
     const { cost } = ways(commando)
     let best = cellOf(commando)
     for (let cell = td.MAP_CELL_W + 1; cell < td.MAP_CELL_TOTAL - td.MAP_CELL_W - 1; cell++) {
-      if (cost[cell]! < 2 || (cost[best]! > 0 && cost[cell]! >= cost[best]!)) continue
-      if (AROUND.every((offset) => cost[cell + offset]! < Infinity)) best = cell
+      if (cost[cell] < 2 || (cost[best] > 0 && cost[cell] >= cost[best])) continue
+      if (AROUND.every((offset) => cost[cell + offset] < Infinity)) best = cell
     }
     return best
   }
@@ -63,7 +63,7 @@ export default function* (g: General): Script {
     const first = middle()
     if (first === undefined || !inside(first, 0, 11, 12, 48) || apart(cellOf(first), cellOf(man)) <= 5 || !idle(man)) return
     const way = ways(man, danger(g.foes, man), 1).to(cellOf(first))
-    if (way.length > 4) g.hands.click([man], way[Math.min(5, way.length - 4)]!)
+    if (way.length > 4) g.hands.click([man], way[Math.min(5, way.length - 4)])
   }
 
   const hide = function* (): Script {

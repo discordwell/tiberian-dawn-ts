@@ -123,10 +123,10 @@ export const Direction_Cell = (cell1: CELL, cell2: CELL): DirType =>
   Desired_Facing8(Cell_X(cell1), Cell_Y(cell1), Cell_X(cell2), Cell_Y(cell2))
 
 /** C++ `Adjacent_Cell(CELL, FacingType)`. For a DirType, pass `Dir_Facing(dir)`. */
-export const Adjacent_Cell = (cell: CELL, facing: FacingType): CELL => ((cell + AdjacentCell[facing]!) << 16) >> 16
+export const Adjacent_Cell = (cell: CELL, facing: FacingType): CELL => ((cell + AdjacentCell[facing]) << 16) >> 16
 /** C++ `Adjacent_Cell(COORDINATE, FacingType)`: the center of the cell beside. For a DirType, pass `Dir_Facing(dir)`. */
 export const Adjacent_Coord = (coord: COORDINATE, facing: FacingType): COORDINATE =>
-  Coord_Snap(Coord_Add(AdjacentCoord[facing & 0x07]!, coord))
+  Coord_Snap(Coord_Add(AdjacentCoord[facing & 0x07], coord))
 
 /** The longer side and half of the shorter. */
 function Distance_XY(x1: number, y1: number, x2: number, y2: number): number {
@@ -213,7 +213,7 @@ export function Coord_Spillage_List(coord: COORDINATE, maxsize: number): readonl
   /*
   **	Determine the number of leptons "leeway" allowed this unit.
   */
-  const posval = Pixel2Lepton[(ICON_PIXEL_W - maxsize) >> 1]!
+  const posval = Pixel2Lepton[(ICON_PIXEL_W - maxsize) >> 1]
 
   let index = 0
   const x = Coord_XLepton(coord) - 0x0080
@@ -223,7 +223,7 @@ export function Coord_Spillage_List(coord: COORDINATE, maxsize: number): readonl
   if (x > posval) index |= 0x02 // Spilling East.
   if (x < -posval) index |= 0x01 // Spilling West.
 
-  return _MoveSpillage[_SpillTable[index]!]!
+  return _MoveSpillage[_SpillTable[index]]
 }
 
 /** How far east a direction goes, in 127ths. How far north is the entry a quarter turn further on, so the C++ SinTable is not here. */
@@ -254,8 +254,8 @@ const CosTable = Int8Array.of(
  */
 export function Coord_Move(start: COORDINATE, dir: DirType, distance: number): COORDINATE {
   distance = (distance << 16) >> 16
-  const east = CosTable[dir & 0xFF]!
-  const north = CosTable[(dir + 64) & 0xFF]!
+  const east = CosTable[dir & 0xFF]
+  const north = CosTable[(dir + 64) & 0xFF]
   return XY_Coord(start + ((east * distance) >> 7), (start >> 16) - ((north * distance) >> 7))
 }
 

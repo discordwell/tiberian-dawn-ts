@@ -35,20 +35,20 @@ export function LCW_Uncompress(source: Uint8Array, dest: Uint8Array, length: num
   let from = 0
   let to = 0
   while (to < length && from < source.length) {
-    const op_code = source[from++]!
+    const op_code = source[from++]
     let count: number
     let copy: number
     if (op_code < 0x80) {
       count = Math.min((op_code >> 4) + 3, length - to)
-      copy = to - (((op_code & 0x0f) << 8) | source[from++]!)
+      copy = to - (((op_code & 0x0f) << 8) | source[from++])
     } else if (op_code === 0x80) {
       break
     } else if (op_code < 0xc0) {
-      for (count = op_code & 0x3f; count > 0; count--) dest[to++] = source[from++]!
+      for (count = op_code & 0x3f; count > 0; count--) dest[to++] = source[from++]
       continue
     } else if (op_code === 0xfe) {
       count = Math.min(Word(source, from), length - to)
-      dest.fill(source[from + 2]!, to, to + count)
+      dest.fill(source[from + 2], to, to + count)
       from += 3
       to += count
       continue
@@ -61,7 +61,7 @@ export function LCW_Uncompress(source: Uint8Array, dest: Uint8Array, length: num
       copy = Word(source, from)
       from += 2
     }
-    while (count-- > 0) dest[to++] = dest[copy++]!
+    while (count-- > 0) dest[to++] = dest[copy++]
   }
   return to
 }

@@ -53,7 +53,7 @@ export default function* (g: General): Script {
     const close = soldiers.length > 0 && man.Arm > 6 && far(man, nearest(man, soldiers)) < 4.8
     if (close || foes.some((foe) => !isInfantry(foe) && far(man, foe) < 4.5)) {
       const way = ways(man).to(rear)
-      if (way.length > 0 && td.Frame % 10 === 0) g.hands.click([man], way[Math.min(way.length - 1, 2)]!)
+      if (way.length > 0 && td.Frame % 10 === 0) g.hands.click([man], way[Math.min(way.length - 1, 2)])
     } else if (soldiers.length > 0) aim(man, nearest(man, soldiers))
   }
 
@@ -65,7 +65,7 @@ export default function* (g: General): Script {
       const all = men()
       const [first] = all as [Foot]
       const { cost, to } = ways(first)
-      const reach = (foe: Mine) => Math.min(...[0, 1, -1, td.MAP_CELL_W, -td.MAP_CELL_W].map((step) => cost[cellOf(foe) + step]!))
+      const reach = (foe: Mine) => Math.min(...[0, 1, -1, td.MAP_CELL_W, -td.MAP_CELL_W].map((step) => cost[cellOf(foe) + step]))
       const hits = (man: Foot, foe: Mine) => man.In_Range_Object_Int(foe, 0) && seen(foe) && (reach(foe) < 40 || !isInfantry(foe))
       const foes = g.foes.filter((foe) => !isBuilding(foe) && foe.Is_Weapon_Equipped() && !asleep(foe)
         && (foe === patrol ? all.some((man) => apart(cellOf(man), cellOf(foe)) < 6) : reach(foe) < 12 || all.some((man) => hits(man, foe))))
@@ -107,8 +107,8 @@ export default function* (g: General): Script {
         if (!asleep(tank) || (safe(cellOf(man)) && man.In_Range_Object_Int(tank, 0))) return aim(man, tank)
         const { cost } = ways(man)
         const range = nameOf(man) === 'ARTY' ? 5.5 : 3.5
-        const posts = Array.from({ length: td.MAP_CELL_TOTAL }, (_, cell) => cell).filter((cell) => cost[cell]! < 40 && safe(cell) && td.Distance(td.Cell_Coord(cell), tank.Center_Coord()) / 256 <= range)
-        const post = posts.sort((a, b) => cost[a]! - cost[b]!)[i % 3]
+        const posts = Array.from({ length: td.MAP_CELL_TOTAL }, (_, cell) => cell).filter((cell) => cost[cell] < 40 && safe(cell) && td.Distance(td.Cell_Coord(cell), tank.Center_Coord()) / 256 <= range)
+        const post = posts.sort((a, b) => cost[a] - cost[b])[i % 3]
         if (post !== undefined && (td.Target_Legal(man.TarCom) || !td.Target_Legal(man.NavCom))) g.hands.click([man], post)
       })
     }

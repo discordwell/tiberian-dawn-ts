@@ -75,5 +75,5 @@ HelpClass.prototype.Set_Text = function (this: HelpClass, text: number): void {
     if (this.DrawX < this.TacPixelX + 1) this.DrawX = this.TacPixelX + 1
     if (this.DrawY < this.TacPixelY + 1) this.DrawY = this.TacPixelY + 1
   }
-  HelpClass.OverlapList = [...this.Text_Overlap_List(Text_String(this.Text), this.DrawX - 1, this.DrawY, this.Cost ? 2 : 1)!]
+  HelpClass.OverlapList = [...this.Text_Overlap_List(Text_String(this.Text), this.DrawX - 1, this.DrawY, this.Cost ? 2 : 1)]
 }

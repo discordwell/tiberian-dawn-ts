@@ -38,8 +38,8 @@ PowerClass.prototype.Draw_It = function (this: PowerClass, complete = false): vo
     ** 1st get the height of the filled section of the power bar
     */
     const bottom = PowY + PowHeight - 1
-    let power_height = this.PowerHeight === this.DesiredPowerHeight ? this.PowerHeight + _modtable[this.PowerBounce]! * this.PowerDir : this.PowerHeight
-    let drain_height = this.DrainHeight === this.DesiredDrainHeight ? this.DrainHeight + _modtable[this.DrainBounce]! * this.DrainDir : this.DrainHeight
+    let power_height = this.PowerHeight === this.DesiredPowerHeight ? this.PowerHeight + _modtable[this.PowerBounce] * this.PowerDir : this.PowerHeight
+    let drain_height = this.DrainHeight === this.DesiredDrainHeight ? this.DrainHeight + _modtable[this.DrainBounce] * this.DrainDir : this.DrainHeight
     power_height = Bound(power_height, 0, PowHeight - 2)
     drain_height = Bound(drain_height, 0, PowHeight - 2)
 

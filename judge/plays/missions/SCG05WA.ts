@@ -54,11 +54,11 @@ export default function* (g: General): Script {
     groups = groups.map((group) => group.filter((man) => alive(man) && g.led.has(man))).filter((group) => group.length > 0)
     // Who catches up with the first ones goes on with them
     const [first, second] = groups
-    if (second !== undefined && first!.some((man) => second.filter((other) => apart(cellOf(man), cellOf(other)) < 5).length > 3)) groups.splice(0, 2, [...first!, ...second])
+    if (second !== undefined && first.some((man) => second.filter((other) => apart(cellOf(man), cellOf(other)) < 5).length > 3)) groups.splice(0, 2, [...first, ...second])
     for (const group of groups) {
       if (mobile > 4 && group.filter(isInfantry).length < 5) withdraw(g, group)
       else {
-        const found = ways(group[0]!)
+        const found = ways(group[0])
         const near = foes.filter((foe) => nameOf(foe) !== 'SAM' || beside(found, cellOf(foe), 1) >= 0)
         g.march(group, near, near.filter(plan.goal))
       }
@@ -83,7 +83,7 @@ function shell(g: General, man: Foot): void {
     if (nameOf(foe) !== 'SAM') continue
     for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
       const cell = cellOf(foe) + td.MAP_CELL_W * y + x
-      if (td.Distance(td.Cell_Coord(cell), foe.Center_Coord()) < man.Weapon_Range(0) + 100 && cost[cell]! < (from < 0 ? Infinity : cost[from]!)) [goal, from] = [foe, cell]
+      if (td.Distance(td.Cell_Coord(cell), foe.Center_Coord()) < man.Weapon_Range(0) + 100 && cost[cell] < (from < 0 ? Infinity : cost[from])) [goal, from] = [foe, cell]
     }
   }
   if (goal === null || man.TarCom === goal.As_Target()) return

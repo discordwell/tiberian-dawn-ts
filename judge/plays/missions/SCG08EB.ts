@@ -154,7 +154,7 @@ class Defence {
         const near = (cell: number) => (found.cost[beside(found, cell, 2)] ?? Infinity) < 70
         if (near(td.As_Cell(harvester.NavCom))) continue
         const home = g.buildings.find((b) => isRefinery(b) && !b.In_Radio_Contact() && near(cellOf(b)))
-        const [ore] = g.ore.filter((cell) => found.cost[cell]! < 70).sort((a, b) => found.cost[a]! - found.cost[b]!)
+        const [ore] = g.ore.filter((cell) => found.cost[cell] < 70).sort((a, b) => found.cost[a] - found.cost[b])
         if (home !== undefined && (harvester as td.UnitClass).Tiberium > 14) g.hands.click([harvester], home)
         else g.hands.click([harvester], ore ?? cellOf(harvester) + 1)
       }
@@ -225,7 +225,7 @@ class Defence {
       if (td.Frame % 15 !== 0) continue
       for (const [i, men] of squads.entries()) {
         const free = g.fight([...men], g.foes.filter((foe) => !isBuilding(foe) && inWest(foe) && pastFence(foe) === (i === 1)), 7)
-        for (const man of free) if (apart(cellOf(man), LANDINGS[i]!) > 2 && !td.Target_Legal(man.NavCom)) g.hands.click([man], LANDINGS[i]!)
+        for (const man of free) if (apart(cellOf(man), LANDINGS[i]) > 2 && !td.Target_Legal(man.NavCom)) g.hands.click([man], LANDINGS[i])
       }
     }
   }

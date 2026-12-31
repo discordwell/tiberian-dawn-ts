@@ -32,8 +32,8 @@ function line(from: number, to: number): number[] {
 function wallBefore(cost: Float32Array, foe: Mine): number {
   const around = (cell: number) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x) => cell + td.MAP_CELL_W * y + x))
   const beside = around(cellOf(foe))
-  if (!/^(GUN|GTWR)$/.test(nameOf(foe)) || beside.some((cell) => cost[cell]! < Infinity)) return -1
-  return beside.find((cell) => td.Map.Cell(cell).Land_Type() === td.LAND_WALL && around(cell).some((next) => cost[next]! < Infinity)) ?? -1
+  if (!/^(GUN|GTWR)$/.test(nameOf(foe)) || beside.some((cell) => cost[cell] < Infinity)) return -1
+  return beside.find((cell) => td.Map.Cell(cell).Land_Type() === td.LAND_WALL && around(cell).some((next) => cost[next] < Infinity)) ?? -1
 }
 
 /**
@@ -52,7 +52,7 @@ export default function* (g: General): Script {
   const pack = () => mine().filter((o) => isRaptor(o) && !away.has(o))
   const herd = () => mine().filter((o) => !isRaptor(o))
   const foes = () => g.foes.filter((foe) => g.plan.goal(foe))
-  const obelisks = () => foes().filter((o) => isObelisk(o) && o.House!.Power >= o.House!.Drain)
+  const obelisks = () => foes().filter((o) => isObelisk(o) && o.House.Power >= o.House.Drain)
   const under = (cell: number, guns: readonly Mine[]) => guns.some((o) => Math.hypot(td.Cell_X(cell) - td.Cell_X(cellOf(o)), td.Cell_Y(cell) - td.Cell_Y(cellOf(o))) < 8)
 
   function worth(foe: Mine, man: Foot): number {
@@ -66,9 +66,9 @@ export default function* (g: General): Script {
     const jobs = group.flatMap((man) => {
       const { cost } = ways(man)
       const speed = isRaptor(man) ? 15 : nameOf(man) === 'TREX' ? 32 : 73
-      const { Attack, Fires } = td.Weapons[man.Techno_Type_Class().Primary]!
+      const { Attack, Fires } = td.Weapons[man.Techno_Type_Class().Primary]
       return targets.flatMap((foe) => {
-        const bite = (Attack * td.Warheads[td.BulletTypeClass.As_Reference(Fires).Warhead]!.Modifier[foe.Class_Of().Armor]!) / 256
+        const bite = (Attack * td.Warheads[td.BulletTypeClass.As_Reference(Fires).Warhead].Modifier[foe.Class_Of().Armor]) / 256
         let way = Infinity
         for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) way = Math.min(way, cost[cellOf(foe) + td.MAP_CELL_W * y + x] ?? Infinity)
         const price = ((way * speed + (foe.Strength / bite) * 5) / worth(foe, man)) * (man.TarCom === foe.As_Target() ? 0.6 : 1)
@@ -98,8 +98,8 @@ export default function* (g: General): Script {
       const fear = danger(foes().filter((o) => !isObelisk(o)), man).map((hurt, place) => hurt * (careful ? 1 : 0.02) + (guns.length > 0 && under(place, guns) ? 100 : 0))
       const way = ways(man, fear, 1).to(cell)
       let step = Math.min(9, way.length - 1)
-      while (step > 1 && line(cellOf(man), way[step]!).some((place) => under(place, guns))) step--
-      if (step >= 0) hands.click([man], way[step]!)
+      while (step > 1 && line(cellOf(man), way[step]).some((place) => under(place, guns))) step--
+      if (step >= 0) hands.click([man], way[step])
     }
     return far.length <= group.length / 4
   }
@@ -130,7 +130,7 @@ export default function* (g: General): Script {
   }
 
   function* raid(): Script {
-    yield* g.together(visit(pack()[8]!, SOUTH), gather())
+    yield* g.together(visit(pack()[8], SOUTH), gather())
     for (; ; yield) {
       if (td.Frame % 10 !== 0) continue
       const guns = obelisks()

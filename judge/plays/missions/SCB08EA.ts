@@ -18,7 +18,7 @@ const far = (cell: number, man: Mine): number => td.Distance(td.Cell_Coord(cell)
 /** Where the helicopter lands: at Nod's ruins in the south-east, and at GDI's old base in the south-west. */
 const [HOME, WEST] = [at(56, 56), at(21, 60)]
 /** Where the soldiers stand in the west, so that the harvester does not run over them. */
-const CAMP = [[17, 56], [18, 56], [19, 56], [19, 53], [16, 60], [15, 60], [14, 60], [16, 59], [15, 59], [14, 59], [13, 60], [12, 60]].map(([x, y]) => at(x!, y!))
+const CAMP = [[17, 56], [18, 56], [19, 56], [19, 53], [16, 60], [15, 60], [14, 60], [16, 59], [15, 59], [14, 59], [13, 60], [12, 60]].map(([x, y]) => at(x, y))
 /** GDI's buildings that could make up for a loss, or shoot. */
 const FIRST = /^(FACT|WEAP|PYLE|PROC|GTWR|ATWR)$/
 
@@ -152,7 +152,7 @@ export default function* (g: General): Script {
       if (td.Frame % 5 !== 0) continue
       const foes = g.foes.filter((foe) => !isBuilding(foe) && nameOf(foe) !== 'HARV' && x(foe) < 27 && y(foe) > 44 && inReach(foe))
       squad.filter((man) => alive(man) && !inEast(man)).forEach((man, i) => {
-        const post = CAMP[i % CAMP.length]!
+        const post = CAMP[i % CAMP.length]
         const target = td.As_Object(man.TarCom) as Mine | null
         const near = foes.filter((foe) => weaponsOf(man, foe).hurt > 1 && (man.In_Range_Object_Int(foe, 0) || quiet(foe) || (x(foe) === 22 && y(foe) > 52)))
         if (!quiet(man) || (target !== null && !man.In_Range_Object_Int(target, 0) && !quiet(target))) {
@@ -203,7 +203,7 @@ export default function* (g: General): Script {
       yield* ferry(g, ship, [...engineers, ...left.slice(0, 2)])
       squad.push(...left.slice(0, 2))
       // The harvester goes along with the refinery while it unloads there
-      yield* g.together(capture(engineers[0]!, 'FACT'), capture(engineers[1]!, 'NUKE'), capture(engineers[2]!, 'PROC', (b) => b.Cargo.How_Many() > 0), follow())
+      yield* g.together(capture(engineers[0], 'FACT'), capture(engineers[1], 'NUKE'), capture(engineers[2], 'PROC', (b) => b.Cargo.How_Many() > 0), follow())
     })())
   })())
 }

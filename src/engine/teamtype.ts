@@ -199,7 +199,7 @@ export class TeamTypeClass extends AbstractTypeClass {
     for (let i = 0; i < this.MissionCount; i++) {
       const p1 = strtok(',:')
       const p2 = strtok(',:')
-      const mission = this.MissionList[i]!
+      const mission = this.MissionList[i]
       mission.Mission = TeamTypeClass.Mission_From_Name(p1)
       mission.Argument = Number_In(p2)
     }
@@ -297,7 +297,7 @@ export class TeamTypeClass extends AbstractTypeClass {
 
   /** A new team of this type without members, or null if there are as many as are allowed. */
   Create_One_Of(): TeamClass | null {
-    if (G.ScenarioInit || TeamClass.Number[TeamTypes.ID(this)]! < this.MaxAllowed) {
+    if (G.ScenarioInit || TeamClass.Number[TeamTypes.ID(this)] < this.MaxAllowed) {
       return TeamClass.New(this, HouseClass.As_Pointer(this.House))
     }
     return null
@@ -317,7 +317,7 @@ export class TeamTypeClass extends AbstractTypeClass {
   static Mission_From_Name(name: string | null): number {
     if (name !== null) {
       for (let order = TMISSION_FIRST as number; order < TMISSION_COUNT; order++) {
-        if (stricmp(TeamTypeClass.TMissions[order]!, name) === 0) {
+        if (stricmp(TeamTypeClass.TMissions[order], name) === 0) {
           return order
         }
       }
@@ -342,7 +342,7 @@ export class TeamTypeClass extends AbstractTypeClass {
       if (
         ttype !== null &&
         ttype.House === house!.Class.House &&
-        TeamClass.Number[index]! < (alerted || !ttype.IsAutocreate ? ttype.MaxAllowed : 0)
+        TeamClass.Number[index] < (alerted || !ttype.IsAutocreate ? ttype.MaxAllowed : 0)
       ) {
         /*
         **	Determine what kind of units this team requires.

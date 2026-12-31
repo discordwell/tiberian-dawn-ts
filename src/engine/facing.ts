@@ -39,7 +39,7 @@ const Facing32 = Uint8Array.of(
 )
 
 /** The nearest of the 32 facings that a unit is drawn in. */
-export const Facing_To_32 = (facing: DirType): number => Facing32[facing & 0xFF]!
+export const Facing_To_32 = (facing: DirType): number => Facing32[facing & 0xFF]
 
 /** The nearest of 8 facings. Also the C++ table Facing8. */
 export const Dir_Facing = (facing: DirType): FacingType => ((facing + 0x10) & 0xFF) >> 5

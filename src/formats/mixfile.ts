@@ -118,7 +118,7 @@ function bsearch(blocks: readonly SubBlock[], crc: number): SubBlock | null {
   let high = blocks.length
   while (low < high) {
     const middle = (low + high) >> 1
-    const block = blocks[middle]!
+    const block = blocks[middle]
     if (block.CRC === crc) return block
     if (block.CRC < crc) low = middle + 1
     else high = middle

@@ -134,9 +134,9 @@ export function Keyboard_Process(input: Ref<number>): void {
     */
     case VK_N:
       if (action) {
-        obj = Map.Prev_Object(CurrentObject.length ? CurrentObject[0]! : null)
+        obj = Map.Prev_Object(CurrentObject.length ? CurrentObject[0] : null)
       } else {
-        obj = Map.Next_Object(CurrentObject.length ? CurrentObject[0]! : null)
+        obj = Map.Next_Object(CurrentObject.length ? CurrentObject[0] : null)
       }
       if (obj !== null) {
         Unselect_All()
@@ -162,8 +162,8 @@ export function Keyboard_Process(input: Ref<number>): void {
     case VK_A:
       if (G.GameToPlay !== GAME_NORMAL) {
         if (CurrentObject.length && !G.PlayerPtr!.IsDefeated) {
-          if (CurrentObject[0]!.Owner() !== G.PlayerPtr!.Class.House) {
-            OutList.Add(EventClass_Int(EventClass_ALLY, CurrentObject[0]!.Owner()))
+          if (CurrentObject[0].Owner() !== G.PlayerPtr!.Class.House) {
+            OutList.Add(EventClass_Int(EventClass_ALLY, CurrentObject[0].Owner()))
           }
         }
       }
@@ -204,7 +204,7 @@ export function Keyboard_Process(input: Ref<number>): void {
     */
     case VK_S:
       for (let index = 0; index < CurrentObject.length; index++) {
-        const tech = CurrentObject[index]!
+        const tech = CurrentObject[index]
 
         if (tech.Can_Player_Move() || (tech.Can_Player_Fire() && tech.What_Am_I() !== RTTI_BUILDING)) {
           OutList.Add(EventClass_Target(EventClass_IDLE, tech.As_Target()))
@@ -217,7 +217,7 @@ export function Keyboard_Process(input: Ref<number>): void {
     */
     case VK_X:
       for (let index = 0; index < CurrentObject.length; index++) {
-        const tech = CurrentObject[index]!
+        const tech = CurrentObject[index]
 
         if (tech.Can_Player_Move()) {
           OutList.Add(EventClass_Target(EventClass_SCATTER, tech.As_Target()))
@@ -230,7 +230,7 @@ export function Keyboard_Process(input: Ref<number>): void {
     */
     case VK_G:
       for (let index = 0; index < CurrentObject.length; index++) {
-        const tech = CurrentObject[index]!
+        const tech = CurrentObject[index]
 
         if (tech.Can_Player_Move() && tech.Can_Player_Fire()) {
           OutList.Add(EventClass_Mission(tech.As_Target(), MISSION_GUARD_AREA))
@@ -259,7 +259,7 @@ export const Language_Name = (basename: string): string => `${basename}.ENG`
 export function Source_From_Name(name: string | null): number {
   if (name !== null) {
     for (let source = SOURCE_FIRST; source < SOURCE_COUNT; source++) {
-      if (stricmp(SourceName[source]!, name) === 0) {
+      if (stricmp(SourceName[source], name) === 0) {
         return source
       }
     }
@@ -271,7 +271,7 @@ export function Source_From_Name(name: string | null): number {
 export function Theater_From_Name(name: string | null): number {
   if (name !== null) {
     for (let index = THEATER_FIRST; index < THEATER_COUNT; index++) {
-      if (stricmp(name, Theaters[index]!.Name) === 0) {
+      if (stricmp(name, Theaters[index].Name) === 0) {
         return index
       }
     }
@@ -334,7 +334,7 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
   ** layer in the same way, and any processing done that's based on
   ** the order of this layer will sync on different machines.
   */
-  DisplayClass.Layer[LAYER_GROUND]!.Sort()
+  DisplayClass.Layer[LAYER_GROUND].Sort()
 
   /*
   **	AI logic operations are performed here.
@@ -447,7 +447,7 @@ export function Play_Movie(name: string | null, theme: number = THEME_NONE, _clr
 /** Causes all selected objects to become unselected. */
 export function Unselect_All(): void {
   while (CurrentObject.length) {
-    CurrentObject[0]!.Unselect()
+    CurrentObject[0].Unselect()
   }
 }
 
@@ -518,7 +518,7 @@ export function Get_Radar_Icon(shapefile: Uint8Array | null, shapenum: number, f
             if (getx < pixel_width && gety < pixel_height) {
               for (let lp = 0; lp < 9; lp++) {
                 // Outside of the picture the original reads what lies beside it in memory.
-                pixel = ptr[(gety - _offy[lp]!) * pixel_width + getx - _offx[lp]!] ?? 0
+                pixel = ptr[(gety - _offy[lp]) * pixel_width + getx - _offx[lp]] ?? 0
                 if (pixel === LTGREEN) pixel = 0
                 if (pixel) {
                   break
@@ -592,7 +592,7 @@ export function Handle_Team(team: number, action: number = 0): void {
       **	before selecting this team.
       */
       if (CurrentObject.length) {
-        switch (CurrentObject[0]!.What_Am_I()) {
+        switch (CurrentObject[0].What_Am_I()) {
           case RTTI_UNIT:
           case RTTI_INFANTRY:
           case RTTI_AIRCRAFT:
@@ -640,7 +640,7 @@ export function Handle_Team(team: number, action: number = 0): void {
 export function Handle_View(view: number, action: number = 0): void {
   if (view >>> 0 < Views.length) {
     if (action === 0) {
-      Map.Set_Tactical_Position(Cell_Coord(Views[view]!) & 0xFF00FF00)
+      Map.Set_Tactical_Position(Cell_Coord(Views[view]) & 0xFF00FF00)
       Map.Flag_To_Redraw(true)
     } else {
       Views[view] = Coord_Cell(Map.TacticalCoord)
@@ -703,7 +703,7 @@ export class MessageListClass {
     const { List } = this
     const before = List.length
     for (let index = before - 1; index >= 0; index--) {
-      const { Ends } = List[index]!
+      const { Ends } = List[index]
       if (Ends !== 0 && SystemTicks > Ends) List.splice(index, 1)
     }
     return List.length < before
@@ -730,7 +730,7 @@ function Computer_Message(): void {
       IRandom(0, 2)
     } else {
       const txt = `${Text_String(TXT_FROM_COMPUTER)} ${Text_String(TXT_COMP_MSG1 + IRandom(0, 12))}`
-      Messages.Add_Message(txt, MPlayerTColors[ptr.RemapColor]!, TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW, 600, 0, 0)
+      Messages.Add_Message(txt, MPlayerTColors[ptr.RemapColor], TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW, 600, 0, 0)
     }
     return
   }
@@ -752,7 +752,7 @@ export function Text_String(string: number): string {
 
 function Extract_String(data: Uint8Array | null, string: number): string {
   if (!data || string < 0) return ''
-  const Offset = (index: number) => data[index * 2]! | (data[index * 2 + 1]! << 8)
+  const Offset = (index: number) => data[index * 2] | (data[index * 2 + 1] << 8)
   // The first text begins where the table of the offsets ends
   if (string >= Offset(0) >> 1) return ''
   const start = Offset(string)

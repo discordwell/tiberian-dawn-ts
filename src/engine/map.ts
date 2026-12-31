@@ -196,11 +196,11 @@ export class MapClass extends GScreenClass {
     **	Incremental scans only scan the outer rings. Full scans
     **	scan all internal cells as well.
     */
-    const count = MapClass.RadiusCount[sightrange]!
+    const count = MapClass.RadiusCount[sightrange]
     let ptr = 0
     if (incremental) {
       if (sightrange > 1) {
-        ptr = MapClass.RadiusCount[sightrange - 2]!
+        ptr = MapClass.RadiusCount[sightrange - 2]
       }
     }
 
@@ -208,7 +208,7 @@ export class MapClass extends GScreenClass {
     **	Process all offsets required for the desired scan.
     */
     for (; ptr < count; ptr++) {
-      const newcell = ((cell + MapClass.RadiusOffset[ptr]!) << 16) >> 16
+      const newcell = ((cell + MapClass.RadiusOffset[ptr]) << 16) >> 16
 
       /*
       **	Determine if the map edge has been wrapped. If so,
@@ -257,7 +257,7 @@ export class MapClass extends GScreenClass {
 
     let list = object.Occupy_List_Bool()!
     for (let index = 0; list[index] !== REFRESH_EOL; index++) {
-      const newcell = ((cell + list[index]!) << 16) >> 16
+      const newcell = ((cell + list[index]) << 16) >> 16
       if (newcell >>> 0 < MAP_CELL_TOTAL) {
         this.Cell(newcell).Occupy_Down(object)
         this.Cell(newcell).Recalc_Attributes()
@@ -267,7 +267,7 @@ export class MapClass extends GScreenClass {
 
     list = object.Overlap_List()!
     for (let index = 0; list[index] !== REFRESH_EOL; index++) {
-      const newcell = ((cell + list[index]!) << 16) >> 16
+      const newcell = ((cell + list[index]) << 16) >> 16
       if (newcell >>> 0 < MAP_CELL_TOTAL) {
         this.Cell(newcell).Overlap_Down(object)
         this.Cell(newcell).Redraw_Objects()
@@ -280,7 +280,7 @@ export class MapClass extends GScreenClass {
 
     let list = object.Occupy_List_Bool()!
     for (let index = 0; list[index] !== REFRESH_EOL; index++) {
-      const newcell = ((cell + list[index]!) << 16) >> 16
+      const newcell = ((cell + list[index]) << 16) >> 16
       if (newcell >>> 0 < MAP_CELL_TOTAL) {
         this.Cell(newcell).Occupy_Up(object)
         this.Cell(newcell).Recalc_Attributes()
@@ -290,7 +290,7 @@ export class MapClass extends GScreenClass {
 
     list = object.Overlap_List()!
     for (let index = 0; list[index] !== REFRESH_EOL; index++) {
-      const newcell = ((cell + list[index]!) << 16) >> 16
+      const newcell = ((cell + list[index]) << 16) >> 16
       if (newcell >>> 0 < MAP_CELL_TOTAL) {
         this.Cell(newcell).Overlap_Up(object)
         this.Cell(newcell).Redraw_Objects()
@@ -304,7 +304,7 @@ export class MapClass extends GScreenClass {
 
     const list = object.Overlap_List()!
     for (let index = 0; list[index] !== REFRESH_EOL; index++) {
-      const newcell = ((cell + list[index]!) << 16) >> 16
+      const newcell = ((cell + list[index]) << 16) >> 16
       if (newcell >>> 0 < MAP_CELL_TOTAL) {
         this.Cell(newcell).Overlap_Down(object)
         this.Cell(newcell).Redraw_Objects()
@@ -317,7 +317,7 @@ export class MapClass extends GScreenClass {
 
     const list = object.Overlap_List()!
     for (let index = 0; list[index] !== REFRESH_EOL; index++) {
-      const newcell = ((cell + list[index]!) << 16) >> 16
+      const newcell = ((cell + list[index]) << 16) >> 16
       if (newcell >>> 0 < MAP_CELL_TOTAL) {
         this.Cell(newcell).Overlap_Up(object)
         this.Cell(newcell).Redraw_Objects()
@@ -358,8 +358,8 @@ export class MapClass extends GScreenClass {
       const cellptr = Map.Cell(i)
 
       if (file.length < (i + 1) * 2) break
-      let TType = file[i * 2]! // 255 is TEMPLATE_NONE
-      let TIcon = file[i * 2 + 1]!
+      let TType = file[i * 2] // 255 is TEMPLATE_NONE
+      let TIcon = file[i * 2 + 1]
 
       /*
       **	Verify that the template type actually contains the template number specified. If
@@ -443,7 +443,7 @@ export class MapClass extends GScreenClass {
       */
       if (this.TiberiumGrowthCount !== 0) {
         for (let i = 0; i < tries; i++) {
-          const cell = this.TiberiumGrowth[Random_Pick(0, this.TiberiumGrowthCount - 1)]!
+          const cell = this.TiberiumGrowth[Random_Pick(0, this.TiberiumGrowthCount - 1)]
           const newcell = this.Cell(cell)
           if (newcell.Land_Type() === LAND_TIBERIUM && newcell.OverlayData < 12 - 1) {
             newcell.OverlayData++
@@ -457,7 +457,7 @@ export class MapClass extends GScreenClass {
       */
       if (this.TiberiumSpreadCount !== 0) {
         for (let i = 0; i < tries; i++) {
-          const cell = this.TiberiumSpread[Random_Pick(0, this.TiberiumSpreadCount - 1)]!
+          const cell = this.TiberiumSpread[Random_Pick(0, this.TiberiumSpreadCount - 1)]
 
           /*
           **	Find a pseudo-random adjacent cell that doesn't contain any tiberium.
@@ -500,7 +500,7 @@ export class MapClass extends GScreenClass {
 
   /** How dangerous a cell is for a house. */
   Cell_Threat(cell: number, house: number): number {
-    let threat = HouseClass.As_Pointer(house)!.Regions[Map.Cell_Region(Map.Cell(cell).Cell_Number())]!.Threat_Value()
+    let threat = HouseClass.As_Pointer(house)!.Regions[Map.Cell_Region(Map.Cell(cell).Cell_Number())].Threat_Value()
     if (threat === 0 && Map.Cell(cell).IsVisible) {
       threat = 1
     }

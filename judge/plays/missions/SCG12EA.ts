@@ -63,7 +63,7 @@ export default function* (g: General): Script {
 
     /** Shoots at the SAM as soon as it is in reach. */
     const siege = (man: Foot, n: number, place: number) => {
-      const sam = sams[n]!
+      const sam = sams[n]
       if (!td.Map.Cell(cellOf(sam)).IsVisible || !man.In_Range_Object_Int(sam, 0)) go(man, place)
       else if (man.TarCom !== sam.As_Target()) hands.click([man], sam)
     }
@@ -71,17 +71,17 @@ export default function* (g: General): Script {
     tanks.filter(alive).forEach((tank, i) => {
       // The first SAM has to fall in time, and Nod repairs it: nothing else counts for the tanks until then
       const free = next === 0 ? [tank] : g.fight([tank], seen.filter((foe) => tank.In_Range_Object_Int(foe, 0)), 7)
-      if (free.length > 0 && next >= 0) siege(tank, next, SAMS[next]!.tanks[i % 4]!)
+      if (free.length > 0 && next >= 0) siege(tank, next, SAMS[next].tanks[i % 4])
     })
 
     // The soldiers go up all together: one by one the flame tank there burns them
     const all = men.filter(alive)
     ready ||= g.now > 800 || all.filter((man) => apart(cellOf(man), MEETING) <= 3).length >= 14
     const free = g.fight(all, seen, ready ? 5 : 3)
-    const aim = next === 0 && alive(sams[1]!) ? 1 : next
+    const aim = next === 0 && alive(sams[1]) ? 1 : next
     for (const man of free) {
       if (!ready) { if (apart(cellOf(man), MEETING) > 1) go(man, MEETING) }
-      else if (aim >= 0) siege(man, aim, SAMS[aim]!.men)
+      else if (aim >= 0) siege(man, aim, SAMS[aim].men)
     }
 
     const [bird] = [...g.led].filter((o) => nameOf(o) === 'TRAN').concat(g.take(/^TRAN$/))

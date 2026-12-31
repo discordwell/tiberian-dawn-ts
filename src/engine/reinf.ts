@@ -114,7 +114,7 @@ export function Do_Reinforcements(teamtype: TeamTypeClass | null): boolean {
   for (let index = 0; index < teamtype.ClassCount; index++) {
     const tclass = teamtype.Class[index]!
 
-    for (let sub = 0; sub < teamtype.DesiredNum[index]!; sub++) {
+    for (let sub = 0; sub < teamtype.DesiredNum[index]; sub++) {
       G.ScenarioInit++
       const temp = tclass.Create_One_Of(HouseClass.As_Pointer(teamtype.House)) as FootClass | null
       G.ScenarioInit--
@@ -471,12 +471,12 @@ export function Create_Special_Reinforcement(house: HouseClass | null, type: Tec
         // With a hover lander the first mission of the list stays as it is.
         // Never: only a plane is asked for in this way
         if (another !== null && (another.What_Am_I() !== RTTI_UNITTYPE || (another as UnitTypeClass).Type !== UNIT_HOVER)) {
-          team.MissionList[0]!.Mission = TMISSION_UNLOAD
-          team.MissionList[0]!.Argument = WAYPT_REINF
+          team.MissionList[0].Mission = TMISSION_UNLOAD
+          team.MissionList[0].Argument = WAYPT_REINF
         }
       } else {
-        team.MissionList[0]!.Mission = mission
-        team.MissionList[0]!.Argument = argument
+        team.MissionList[0].Mission = mission
+        team.MissionList[0].Argument = argument
       }
       team.House = house.Class.House
       if (another !== null) {

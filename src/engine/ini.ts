@@ -102,7 +102,7 @@ export function Set_Scenario_Name(scenario: number, player: number, dir: number 
     if (i === SCEN_VAR_FIRST) {
       c_var = 'X' // indicates an error
     } else {
-      c_var = 'ABCD'[Random_Pick(0, i - 1)]!
+      c_var = 'ABCD'[Random_Pick(0, i - 1)]
     }
   } else {
     c_var = 'ABCD'[var_] ?? 'L'
@@ -436,8 +436,8 @@ function Assign_Houses(): void {
     **	get a pointer to the house instance
     */
     const house = j + HOUSE_MULTI1
-    const pref_house = MPlayerID[i]! & 0x0F
-    const color = MPlayerID[i]! >> 4
+    const pref_house = MPlayerID[i] & 0x0F
+    const color = MPlayerID[i] >> 4
     const housep = HouseClass.As_Pointer(house)!
     MPlayerHouses[i] = house
 
@@ -450,7 +450,7 @@ function Assign_Houses(): void {
     /*
     **	Set the house's IsHuman, Credits, ActLike, & RemapTable
     */
-    housep.Name = MPlayerNames[i]!.slice(0, MPLAYER_NAME_MAX - 1)
+    housep.Name = MPlayerNames[i].slice(0, MPLAYER_NAME_MAX - 1)
     housep.IsHuman = true
     housep.Init_Data(color, pref_house, G.MPlayerCredits)
 
@@ -541,7 +541,7 @@ function Deal_Out(total: number, limit: number): number[] {
   const count: number[] = new Array(limit + 1).fill(0)
   let j = 0
   for (let i = 0; i < total; i++) {
-    count[j]!++
+    count[j]++
     j++
     if (j > limit) {
       j = 0
@@ -563,10 +563,10 @@ function Create_Units(): void {
   let u_limit = 0 // last allowable index of units for this BuildLevel
   let i_limit = 0 // last allowable index of infantry for this BuildLevel
   for (let i = 0; i < utable.length; i++) {
-    if (G.BuildLevel >= utable[i]!.MinLevel) u_limit = i
+    if (G.BuildLevel >= utable[i].MinLevel) u_limit = i
   }
   for (let i = 0; i < itable.length; i++) {
-    if (G.BuildLevel >= utable[i]!.MinLevel) i_limit = i // An error of the original: the levels are those of the units.
+    if (G.BuildLevel >= utable[i].MinLevel) i_limit = i // An error of the original: the levels are those of the units.
   }
 
   /*------------------------------------------------------------------------
@@ -592,7 +592,7 @@ function Create_Units(): void {
   const sorted_waypts = new Int16Array(26)
   for (let i = 0; i < 26; i++) {
     if (Waypoint[i] !== -1) {
-      waypts[num_waypts] = Waypoint[i]!
+      waypts[num_waypts] = Waypoint[i]
       num_waypts++
     }
   }
@@ -623,7 +623,7 @@ function Create_Units(): void {
     while (true) {
       const j = IRandom(0, G.MPlayerMax - 1)
       if (sorted_waypts[j] !== -1) {
-        centroid = sorted_waypts[j]!
+        centroid = sorted_waypts[j]
         sorted_waypts[j] = -1
         break
       }
@@ -729,8 +729,8 @@ function Create_Units(): void {
       /*..................................................................
       Place objects; loop through all unit in this category
       ..................................................................*/
-      const { GDICount, GDIType, NODCount, NODType } = utable[i]!
-      for (let j = 0; j < num_units[i]! * scaleval; j++) {
+      const { GDICount, GDIType, NODCount, NODType } = utable[i]
+      for (let j = 0; j < num_units[i] * scaleval; j++) {
         if (hptr.ActLike === HOUSE_GOOD) {
           for (let k = 0; k < GDICount; k++) {
             Place(UnitClass.New(GDIType, h)!, centerpt)
@@ -755,8 +755,8 @@ function Create_Units(): void {
       /*..................................................................
       Place objects; loop through all unit in this category
       ..................................................................*/
-      const { GDICount, GDIType, NODCount, NODType } = itable[i]!
-      for (let j = 0; j < num_infantry[i]! * scaleval; j++) {
+      const { GDICount, GDIType, NODCount, NODType } = itable[i]
+      for (let j = 0; j < num_infantry[i] * scaleval; j++) {
         if (hptr.ActLike === HOUSE_GOOD) {
           for (let k = 0; k < GDICount; k++) {
             Place(InfantryClass.New(GDIType, h)!, centerpt)
@@ -853,11 +853,11 @@ function Sort_Cells(cells: Int16Array, numcells: number, outcells: Int16Array): 
   Pick the first cell at random
   ------------------------------------------------------------------------*/
   let j = Random_Pick(0, numcells - 1)
-  outcells[0] = cells[j]!
+  outcells[0] = cells[j]
   num_sorted++
 
   for (let k = j; k < num_unsorted - 1; k++) {
-    cells[k] = cells[k + 1]!
+    cells[k] = cells[k + 1]
   }
   num_unsorted--
 
@@ -868,11 +868,11 @@ function Sort_Cells(cells: Int16Array, numcells: number, outcells: Int16Array): 
   ------------------------------------------------------------------------*/
   for (let i = 0; i < numcells; i++) {
     j = Furthest_Cell(outcells, num_sorted, cells, num_unsorted)
-    outcells[num_sorted] = cells[j]!
+    outcells[num_sorted] = cells[j]
     num_sorted++
 
     for (let k = j; k < num_unsorted - 1; k++) {
-      cells[k] = cells[k + 1]!
+      cells[k] = cells[k + 1]
     }
     num_unsorted--
   }
@@ -893,7 +893,7 @@ function Furthest_Cell(cells: Int16Array, numcells: number, tcells: Int16Array, 
     .....................................................................*/
     let mindist = 0xFFFF
     for (let j = 0; j < numcells; j++) {
-      const dist = Distance_Cell(tcells[i]!, cells[j]!)
+      const dist = Distance_Cell(tcells[i], cells[j])
       if (dist <= mindist) {
         mindist = dist
       }

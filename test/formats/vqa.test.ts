@@ -24,7 +24,7 @@ function Make_Film(channels: number, sounds: Uint8Array[]): Uint8Array {
   const frames = Array.from({ length: 8 }, (_, i) =>
     Chunk('VQFR', ...(i === 0 ? [book, Chunk('CPL0', new Uint8Array(768).fill(9))] : []), Chunk('VPT0', Uint8Array.of(0, 1, i, 1, 0, 0, 15, 0))),
   )
-  return Chunk('FORM', Buffer.from('WVQA'), Chunk('VQHD', new Uint8Array(header.buffer)), Chunk('FINF', new Uint8Array(32)), ...frames.flatMap((frame, i) => [Chunk('SND2', sounds[i]!), frame]))
+  return Chunk('FORM', Buffer.from('WVQA'), Chunk('VQHD', new Uint8Array(header.buffer)), Chunk('FINF', new Uint8Array(32)), ...frames.flatMap((frame, i) => [Chunk('SND2', sounds[i]), frame]))
 }
 
 // GDI3LOSE is the only film in stereo, and its first piece of sound has an odd size. The hash is that of what the original's player makes of this film.

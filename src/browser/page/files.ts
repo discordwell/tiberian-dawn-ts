@@ -53,7 +53,7 @@ export class PlayerFolder implements FolderType {
   async Load(): Promise<void> {
     const store = await Store('files', 'readonly')
     const [names, files] = await Promise.all([Finished(store.getAllKeys()), Finished<Uint8Array[]>(store.getAll())])
-    names.forEach((name, index) => this.Files.set(String(name), files[index]!))
+    names.forEach((name, index) => this.Files.set(String(name), files[index]))
     if (this.Names.some((name) => name.endsWith('.MIX'))) this.IsKept = true // And not only the settings.
     await this.Films.Load()
   }

@@ -354,12 +354,12 @@ export class InfantryClass extends FootClass {
     let response: number
     if (this.Class.Type === INFANTRY_RAMBO) {
       const _response = [VOC_RAMBO_YEA, VOC_RAMBO_YES, VOC_RAMBO_YO]
-      response = _response[Sim_Random_Pick(0, _response.length - 1)]!
+      response = _response[Sim_Random_Pick(0, _response.length - 1)]
     } else {
       if (this.Class.IsCivilian) {
         if (this.Class.Type === INFANTRY_MOEBIUS) {
           const _response = [VOC_YES, VOC_COMMANDER, VOC_HELLO, VOC_HMMM]
-          response = _response[Sim_Random_Pick(0, _response.length - 1)]!
+          response = _response[Sim_Random_Pick(0, _response.length - 1)]
         } else {
           if (this.Class.IsFemale) {
             response = VOC_GIRL_YEAH
@@ -369,7 +369,7 @@ export class InfantryClass extends FootClass {
         }
       } else {
         const _response = [VOC_ACKNOWL, VOC_REPORT, VOC_REPORT, VOC_YESSIR, VOC_YESSIR, VOC_READY, VOC_AWAIT]
-        response = _response[Sim_Random_Pick(0, _response.length - 1)]!
+        response = _response[Sim_Random_Pick(0, _response.length - 1)]
       }
     }
     if (G.AllowVoice) {
@@ -381,12 +381,12 @@ export class InfantryClass extends FootClass {
     let response: number
     if (this.Class.Type === INFANTRY_RAMBO) {
       const _response = [VOC_RAMBO_UGOTIT, VOC_RAMBO_ONIT, VOC_RAMBO_NOPROB]
-      response = _response[Sim_Random_Pick(0, _response.length - 1)]!
+      response = _response[Sim_Random_Pick(0, _response.length - 1)]
     } else {
       if (this.Class.IsCivilian) {
         if (this.Class.Type === INFANTRY_MOEBIUS) {
           const _response = [VOC_OF_COURSE, VOC_YESYES]
-          response = _response[Sim_Random_Pick(0, _response.length - 1)]!
+          response = _response[Sim_Random_Pick(0, _response.length - 1)]
         } else {
           if (this.Class.IsFemale) {
             response = VOC_GIRL_OKAY
@@ -396,7 +396,7 @@ export class InfantryClass extends FootClass {
         }
       } else {
         const _response = [VOC_MOVEOUT, VOC_MOVEOUT, VOC_MOVEOUT, VOC_ROGER, VOC_RIGHT_AWAY, VOC_UGOTIT, VOC_AFFIRM, VOC_AFFIRM]
-        response = _response[Sim_Random_Pick(0, _response.length - 1)]!
+        response = _response[Sim_Random_Pick(0, _response.length - 1)]
       }
     }
     if (G.AllowVoice) {
@@ -408,7 +408,7 @@ export class InfantryClass extends FootClass {
     let response: number
     if (this.Class.Type === INFANTRY_RAMBO) {
       const _response = [VOC_RAMBO_NOPROB, VOC_RAMBO_UGOTIT, VOC_RAMBO_NOPROB, VOC_RAMBO_ONIT]
-      response = _response[Sim_Random_Pick(0, _response.length - 1)]!
+      response = _response[Sim_Random_Pick(0, _response.length - 1)]
     } else {
       if (this.Class.IsCivilian) {
         if (this.Class.IsFemale) {
@@ -418,7 +418,7 @@ export class InfantryClass extends FootClass {
         }
       } else {
         const _response = [VOC_RIGHT_AWAY, VOC_AFFIRM, VOC_AFFIRM, VOC_UGOTIT, VOC_NO_PROB, VOC_YESSIR, VOC_YESSIR, VOC_YESSIR]
-        response = _response[Sim_Random_Pick(0, _response.length - 1)]!
+        response = _response[Sim_Random_Pick(0, _response.length - 1)]
       }
     }
 
@@ -533,7 +533,7 @@ export class InfantryClass extends FootClass {
         }
       }
 
-      const weapon = which === 0 ? Weapons[this.Class.Primary]! : Weapons[this.Class.Secondary]! // Never: no soldier has a second weapon
+      const weapon = which === 0 ? Weapons[this.Class.Primary] : Weapons[this.Class.Secondary] // Never: no soldier has a second weapon
       Sound_Effect_Voctype_Coordinate_Int(weapon.Sound, this.Coord)
     }
     return bullet
@@ -695,7 +695,7 @@ export class InfantryClass extends FootClass {
     /*
     **	If this unit cannot fire while moving, then bail.
     */
-    if ((this.IsDriving && Special.IsDefenderAdvantage) || (this.Doing !== DO_NOTHING && !InfantryClass.MasterDoControls[this.Doing]!.Interrupt)) {
+    if ((this.IsDriving && Special.IsDefenderAdvantage) || (this.Doing !== DO_NOTHING && !InfantryClass.MasterDoControls[this.Doing].Interrupt)) {
       return FIRE_MOVING
     }
 
@@ -752,7 +752,7 @@ export class InfantryClass extends FootClass {
       */
       // Never: nobody boxes, in the original neither
       case RADIO_KICK: {
-        const damage = { Value: Infantry_Kick_Damage[Random_Pick(0, 2)]! }
+        const damage = { Value: Infantry_Kick_Damage[Random_Pick(0, 2)] }
         if (this.Take_Damage(damage, 0, WARHEAD_FOOT, this) === RESULT_DESTROYED) return RADIO_STATIC
         return RADIO_ROGER
       }
@@ -762,7 +762,7 @@ export class InfantryClass extends FootClass {
       */
       // Never: nobody boxes, in the original neither
       case RADIO_PUNCH: {
-        const damage = { Value: Infantry_Punch_Damage[Random_Pick(0, 2)]! }
+        const damage = { Value: Infantry_Punch_Damage[Random_Pick(0, 2)] }
         if (this.Take_Damage(damage, 0, WARHEAD_FIST, this) === RESULT_DESTROYED) return RADIO_STATIC
         return RADIO_ROGER
       }
@@ -892,7 +892,7 @@ export class InfantryClass extends FootClass {
     /*
     **	Act on new orders if the unit is at a good position to do so.
     */
-    if (!this.IsDriving && (this.Doing === DO_NOTHING || InfantryClass.MasterDoControls[this.Doing]!.Interrupt)) {
+    if (!this.IsDriving && (this.Doing === DO_NOTHING || InfantryClass.MasterDoControls[this.Doing].Interrupt)) {
       this.Commence()
     }
 
@@ -950,7 +950,7 @@ export class InfantryClass extends FootClass {
       this.Do_Action(Random_Pick(0, 1) === 0 ? DO_GESTURE1 : DO_GESTURE2)
       if (this.Class.Type === INFANTRY_RAMBO) {
         const _response = [VOC_RAMBO_LEFTY, VOC_RAMBO_LAUGH, VOC_RAMBO_COMIN, VOC_RAMBO_TUFF]
-        Sound_Effect_Voctype_Coordinate_Int(_response[Sim_Random_Pick(0, _response.length - 1)]!, this.Coord)
+        Sound_Effect_Voctype_Coordinate_Int(_response[Sim_Random_Pick(0, _response.length - 1)], this.Coord)
       }
     }
 
@@ -1009,7 +1009,7 @@ export class InfantryClass extends FootClass {
     /*
     **	Handle the completion of the animation sequence.
     */
-    if (this.Doing === DO_NOTHING || this.Stage.Fetch_Stage() >= this.Class.DoControls[this.Doing]!.Count) {
+    if (this.Doing === DO_NOTHING || this.Stage.Fetch_Stage() >= this.Class.DoControls[this.Doing].Count) {
       switch (this.Doing) {
         default:
           if (this.IsDriving) {
@@ -1068,7 +1068,7 @@ export class InfantryClass extends FootClass {
           **	to be entered. If not, then abort the path and try
           **	again.
           */
-          if (this.Path[0] !== FACING_NONE && this.Can_Enter_Cell(Adjacent_Cell(Coord_Cell(this.Center_Coord()), this.Path[0]!)) !== MOVE_OK) {
+          if (this.Path[0] !== FACING_NONE && this.Can_Enter_Cell(Adjacent_Cell(Coord_Cell(this.Center_Coord()), this.Path[0])) !== MOVE_OK) {
             this.Path[0] = FACING_NONE
           }
 
@@ -1118,7 +1118,7 @@ export class InfantryClass extends FootClass {
           **	Determine the coordinate to head to based on the infantry's
           **	current location and the next location in the path.
           */
-          const acoord = { Value: Adjacent_Coord(this.Coord, this.Path[0]!) }
+          const acoord = { Value: Adjacent_Coord(this.Coord, this.Path[0]) }
           const acell = Coord_Cell(acoord.Value)
 
           if (this.Can_Enter_Cell(acell) !== MOVE_OK) {
@@ -1237,7 +1237,7 @@ export class InfantryClass extends FootClass {
       */
       default:
         // The first release does not ask for WEAPON_NONE. For the engineer it reads the 0 in front of the table, a sniper's bullet: no THREAT_AIR either.
-        if (this.Class.Primary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[this.Class.Primary]!.Fires).IsAntiAircraft) {
+        if (this.Class.Primary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[this.Class.Primary].Fires).IsAntiAircraft) {
           threat = threat | THREAT_AIR
         }
         break
@@ -1306,7 +1306,7 @@ export class InfantryClass extends FootClass {
             /*
             **	5th token: cell sub-location.
             */
-            coord = Coord_Add(coord & 0xFF00FF00, StoppingCoordAbs[atoi(strtok(',\n\r')!)]!)
+            coord = Coord_Add(coord & 0xFF00FF00, StoppingCoordAbs[atoi(strtok(',\n\r')!)])
 
             /*
             **	Fetch the mission and facing.
@@ -1348,13 +1348,13 @@ export class InfantryClass extends FootClass {
    * needs. Returns whether it was started.
    */
   Do_Action(todo: number, force: boolean = false): boolean {
-    if (todo !== this.Doing && (this.Doing === DO_NOTHING || force || InfantryClass.MasterDoControls[this.Doing]!.Interrupt)) {
+    if (todo !== this.Doing && (this.Doing === DO_NOTHING || force || InfantryClass.MasterDoControls[this.Doing].Interrupt)) {
       this.Mark(MARK_CHANGE)
       this.Doing = todo
       if (todo === DO_IDLE1 || todo === DO_IDLE2) {
-        this.Stage.Set_Rate(Options.Normalize_Delay(InfantryClass.MasterDoControls[this.Doing]!.Rate))
+        this.Stage.Set_Rate(Options.Normalize_Delay(InfantryClass.MasterDoControls[this.Doing].Rate))
       } else {
-        this.Stage.Set_Rate(InfantryClass.MasterDoControls[this.Doing]!.Rate)
+        this.Stage.Set_Rate(InfantryClass.MasterDoControls[this.Doing].Rate)
       }
       this.Stage.Set_Stage(0)
 
@@ -1456,7 +1456,7 @@ export class InfantryClass extends FootClass {
           this.PrimaryFacing.Set(Facing_Dir(Random_Pick(FACING_N, FACING_NW)))
           if (Sim_Random_Pick(1, 20) === 1 && !this.IsSelected && this.Class.Type === INFANTRY_MOEBIUS && this.IsDiscoveredByPlayer) {
             const _response = [VOC_EXCELLENT3, VOC_QUIP1]
-            Sound_Effect_Voctype_Coordinate_Int(_response[Sim_Random_Pick(0, _response.length - 1)]!, this.Coord)
+            Sound_Effect_Voctype_Coordinate_Int(_response[Sim_Random_Pick(0, _response.length - 1)], this.Coord)
           }
           break
 
@@ -1597,7 +1597,7 @@ export class InfantryClass extends FootClass {
               */
               switch (obj.What_Am_I()) {
                 case RTTI_TERRAIN:
-                  if ((obj as TerrainClass).Class.IsFlammable && BulletTypeClass.As_Reference(Weapons[this.Class.Primary]!.Fires).Warhead === WARHEAD_FIRE) {
+                  if ((obj as TerrainClass).Class.IsFlammable && BulletTypeClass.As_Reference(Weapons[this.Class.Primary].Fires).Warhead === WARHEAD_FIRE) {
                     if (retval < MOVE_DESTROYABLE) retval = MOVE_DESTROYABLE
                   } else {
                     return MOVE_NO
@@ -1624,7 +1624,7 @@ export class InfantryClass extends FootClass {
     /*
     **	If foot soldiers cannot travel on the cell -- consider it impassible.
     */
-    if (retval === MOVE_OK && !this.IsTethered && !Ground[cellptr.Land_Type()]!.Cost[SPEED_FOOT]) {
+    if (retval === MOVE_OK && !this.IsTethered && !Ground[cellptr.Land_Type()].Cost[SPEED_FOOT]) {
       return MOVE_NO
     }
 
@@ -1809,7 +1809,7 @@ export class InfantryClass extends FootClass {
     /*
     **	Don't scatter if performing an action that can't be interrupted.
     */
-    if (this.Doing !== DO_NOTHING && !InfantryClass.MasterDoControls[this.Doing]!.Interrupt) return
+    if (this.Doing !== DO_NOTHING && !InfantryClass.MasterDoControls[this.Doing].Interrupt) return
 
     /*
     **	For human players, don't scatter the infantry, if the special

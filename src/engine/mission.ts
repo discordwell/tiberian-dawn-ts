@@ -211,7 +211,7 @@ export class MissionClass extends ObjectClass {
   static Mission_From_Name(name: string | null): number {
     if (name !== null) {
       for (let order = MISSION_FIRST; order < MISSION_COUNT; order++) {
-        if (stricmp(MissionClass.Missions[order]!, name) === 0) {
+        if (stricmp(MissionClass.Missions[order], name) === 0) {
           return order
         }
       }

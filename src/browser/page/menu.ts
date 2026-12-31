@@ -64,7 +64,7 @@ function* Choose_Mission(list: readonly MissionType[], caption: number | string)
     Add: (commands, x, y, w) => void (level = new DifficultyButtons(210, x + ((w - 184) >> 1), y, commands)),
     Act: (id) => level?.Act(id),
   })
-  return choice === null ? null : { Name: list[choice]!.Name, Difficulty: Difficulty.Level }
+  return choice === null ? null : { Name: list[choice].Name, Difficulty: Difficulty.Level }
 }
 
 type Choice = GameChoice | 'loaded' | 'skirmish' | 'files' | 'intro'
@@ -91,7 +91,7 @@ export function* Select_Game(movies: MoviesClass): Screen<Choice> {
   ]
   for (let current = 0; ; ) {
     current = yield* Main_Menu(entries, current, Version)
-    const choice = yield* entries[current]!.Choose()
+    const choice = yield* entries[current].Choose()
     if (choice !== null) return choice
   }
 }

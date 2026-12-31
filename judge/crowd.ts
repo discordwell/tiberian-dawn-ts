@@ -65,15 +65,15 @@ function crowd(ground: Ground, house: string, side: Side, x: number, y: number):
   for (const name of dice.some(BUILDINGS[side], 99)) {
     const type = td.BuildingTypeClass.As_Reference(td.BuildingTypeClass.From_Name(name))
     const cell = ground.take(x, y, type.Width(), type.Height())
-    if (cell >= 0) lines.STRUCTURES!.push(`${house},${name},${strength()},${cell},0,None`)
+    if (cell >= 0) lines.STRUCTURES.push(`${house},${name},${strength()},${cell},0,None`)
   }
   for (const name of dice.some(VEHICLES, 14)) {
     const cell = ground.take(x, y, 1, 1)
-    if (cell >= 0) lines.UNITS!.push(`${name === 'VICE' ? 'Neutral' : house},${name},${strength()},${cell},${facing()},${dice.pick(['Guard', 'Area Guard', 'Hunt'])},None`)
+    if (cell >= 0) lines.UNITS.push(`${name === 'VICE' ? 'Neutral' : house},${name},${strength()},${cell},${facing()},${dice.pick(['Guard', 'Area Guard', 'Hunt'])},None`)
   }
   for (const name of dice.some(MEN, 9)) {
     const cell = ground.take(x, y, 1, 1)
-    if (cell >= 0) for (let i = dice.below(4) + 1; i >= 0; i--) lines.INFANTRY!.push(`${house},${name},${strength()},${cell},${i},${dice.pick(['Guard', 'Area Guard', 'Hunt'])},${facing()},None`)
+    if (cell >= 0) for (let i = dice.below(4) + 1; i >= 0; i--) lines.INFANTRY.push(`${house},${name},${strength()},${cell},${i},${dice.pick(['Guard', 'Area Guard', 'Hunt'])},${facing()},None`)
   }
   return lines
 }
@@ -92,7 +92,7 @@ function change(name: string): string {
   const more: Record<string, string[]> = {
     TRIGGERS: [`zn1=Time,Nuclear Missile,2,${foe},None,0`, `zn2=Time,Nuclear Missile,2,${mine},None,0`, `zi1=Time,Ion Cannon,3,${foe},None,0`, `za1=Time,Airstrike,1,${mine},None,0`, `za2=Time,Airstrike,4,${foe},None,0`],
   }
-  for (const part of ['STRUCTURES', 'UNITS', 'INFANTRY']) more[part] = sides.flatMap((lines) => lines[part]!).map((line, i) => `x${i}=${line}`)
+  for (const part of ['STRUCTURES', 'UNITS', 'INFANTRY']) more[part] = sides.flatMap((lines) => lines[part]).map((line, i) => `x${i}=${line}`)
   const lines: string[] = []
   let section = ''
   for (const line of text) {

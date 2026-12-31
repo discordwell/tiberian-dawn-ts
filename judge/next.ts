@@ -35,7 +35,7 @@ function place(n: number): [x: number, y: number] {
   const [choices, row] = [Country_Choices(), Country_Row()]
   G.Scenario = scenario
   if (n >= choices) throw new Error(`the map has no country ${n} behind ${G.ScenarioName}`)
-  const color = CountryArray[row]![2][G.ScenDir as 0 | 1][n as 0 | 1 | 2]
+  const color = CountryArray[row][2][G.ScenDir as 0 | 1][n as 0 | 1 | 2]
   const page = new GraphicBufferClass(320, 200)
   Load_Picture(nod ? (scenario === 12 ? 'CLICK_SA.CPS' : 'CLICK_A.CPS') : scenario === 14 ? 'CLICK_EB.CPS' : 'CLICK_E.CPS', page)
   const at = page.Buffer.findIndex((pixel) => pixel === color || (color === 0xa0 && (pixel === 0x80 || pixel === 0x81)))
@@ -59,7 +59,7 @@ export function next(n: number, turn: (pointing: boolean) => void = () => {}): v
     for (const pointing of screen) {
       turn(pointing === true)
       Set_System_Ticks(SystemTicks + 1)
-      if (done < Math.floor(++turns / 3)) hand[done++ % hand.length]!()
+      if (done < Math.floor(++turns / 3)) hand[done++ % hand.length]()
     }
   }
   show(Victory(stage, () => false))

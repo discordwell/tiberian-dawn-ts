@@ -60,7 +60,7 @@ export class Clicks {
   read(): void {
     td.Set_System_Ticks(td.SystemTicks + 1)
     for (this.step++; Number(this.lines[this.next]?.[0]) <= this.step; this.next++) {
-      const [, what, a, b] = this.lines[this.next]!
+      const [, what, a, b] = this.lines[this.next]
       const key = Number(a)
       if (what === 'move') {
         Keyboard.MouseX = key
@@ -77,7 +77,7 @@ export class Clicks {
   private input(): void {
     if (!this.HasDialogs) td.G.SpecialDialog = td.SDLG_NONE // the key R asks whether to give up
     for (; this.orders < OutList.Count; this.orders++) {
-      const order = OutList.Array[this.orders]!
+      const order = OutList.Array[this.orders]
       const name = NAMES.find(([, value]) => value === order.Type)![0].slice('EventClass_'.length)
       this.text += `${[this.step, name, ...valuesOf(order).map((value) => value | 0)].join(' ')}\n`
     }

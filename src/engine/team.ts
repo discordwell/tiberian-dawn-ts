@@ -44,11 +44,11 @@ function Waypoint_At(index: number): number {
   const triggers = HouseTriggers[HOUSE_COUNT + vector]
   const word = index - vector * 12
   if (triggers === undefined || word < 8) throw new Error(`waypoint ${index}: the original reads a part of a pointer here`)
-  return [(triggers.length << 16) >> 16, triggers.length >> 16, GROWTH_STEP, 0][word - 8]!
+  return [(triggers.length << 16) >> 16, triggers.length >> 16, GROWTH_STEP, 0][word - 8]
 }
 
 /** C++ `Class->MissionList[index].Mission`. The index can be 20, one behind the last mission of a full list. There lies ClassCount. */
-const Mission_At = (teamtype: TeamTypeClass, index: number): number => (index === teamtype.MissionList.length ? teamtype.ClassCount : teamtype.MissionList[index]!.Mission)
+const Mission_At = (teamtype: TeamTypeClass, index: number): number => (index === teamtype.MissionList.length ? teamtype.ClassCount : teamtype.MissionList[index].Mission)
 
 export class TeamClass extends AbstractClass {
   Class: TeamTypeClass = null!
@@ -112,12 +112,12 @@ export class TeamClass extends AbstractClass {
     this.TimeOut.Set(0)
     this.SuspendTimer.Clear()
     this.Suspended = false
-    TeamClass.Number[TeamTypes.ID(this.Class)]!++
+    TeamClass.Number[TeamTypes.ID(this.Class)]++
   }
 
   Destruct_Team(): void {
     if (G.GameActive && this.Class !== null) {
-      TeamClass.Number[TeamTypes.ID(this.Class)]!--
+      TeamClass.Number[TeamTypes.ID(this.Class)]--
       while (this.Member !== null) {
         this.Remove(this.Member)
       }
@@ -196,7 +196,7 @@ export class TeamClass extends AbstractClass {
     **	Decrement the counter for the team class. There is now one less of this object type.
     */
     if (typeindex >>> 0 < this.Class.ClassCount) {
-      this.Quantity[typeindex]!--
+      this.Quantity[typeindex]--
     }
 
     /*
@@ -293,7 +293,7 @@ export class TeamClass extends AbstractClass {
     */
     if (this.IsAltered) {
       for (let index = 0; index < this.Class.ClassCount; index++) {
-        desired += this.Class.DesiredNum[index]!
+        desired += this.Class.DesiredNum[index]
       }
 
       if (this.Total) {
@@ -443,7 +443,7 @@ export class TeamClass extends AbstractClass {
     */
     if (!this.IsMoving || (!this.IsFullStrength && this.Class.IsReinforcable && !this.House.IsHuman)) {
       for (let index = 0; index < this.Class.ClassCount; index++) {
-        if (this.Quantity[index]! < this.Class.DesiredNum[index]!) {
+        if (this.Quantity[index] < this.Class.DesiredNum[index]) {
           this.Recruit(index)
         }
       }
@@ -467,7 +467,7 @@ export class TeamClass extends AbstractClass {
       this.IsNextMission = false
       this.CurrentMission++
       if (this.CurrentMission < this.Class.MissionCount) {
-        const mission = this.Class.MissionList[this.CurrentMission]!
+        const mission = this.Class.MissionList[this.CurrentMission]
 
         this.TimeOut.Set(Math.imul(mission.Argument, TICKS_PER_MINUTE / 10))
         this.Target = TARGET_NONE
@@ -514,7 +514,7 @@ export class TeamClass extends AbstractClass {
       **	mission in the list or disband the team. TMISSION_MOVECELL is not here:
       **	a team whose list comes to it gets no orders any more, and never goes on to the next entry.
       */
-      const mission = this.Class.MissionList[this.CurrentMission]!
+      const mission = this.Class.MissionList[this.CurrentMission]
       switch (mission.Mission) {
         case TMISSION_ATTACKBASE:
           this.Attack_Greatest_Threat(THREAT_BUILDINGS)
@@ -691,7 +691,7 @@ export class TeamClass extends AbstractClass {
     /*
     **	Actually add the object to the team.
     */
-    this.Quantity[typeindex]!++
+    this.Quantity[typeindex]++
     obj.IsInitiated = this.Member === null
     obj.Member = this.Member
     this.Member = obj
@@ -984,7 +984,7 @@ export class TeamClass extends AbstractClass {
     /*
     **	Quick check to see if recruiting is really allowed for this index or not.
     */
-    if (this.Class.DesiredNum[typeindex]! > this.Quantity[typeindex]!) {
+    if (this.Class.DesiredNum[typeindex] > this.Quantity[typeindex]) {
       /*
       **	For infantry objects, sweep through the infantry in the game looking for
       **	ones owned by the house that owns the team. When found, try to add.
@@ -1003,7 +1003,7 @@ export class TeamClass extends AbstractClass {
           **	If there is sufficient quantity of this type of object recruited to the
           **	team, then abort further scanning for members.
           */
-          if (this.Quantity[typeindex]! >= this.Class.DesiredNum[typeindex]!) {
+          if (this.Quantity[typeindex] >= this.Class.DesiredNum[typeindex]) {
             break
           }
         }
@@ -1033,7 +1033,7 @@ export class TeamClass extends AbstractClass {
           **	If there is sufficient quantity of this type of object recruited to the
           **	team, then abort further scanning for members.
           */
-          if (this.Quantity[typeindex]! >= this.Class.DesiredNum[typeindex]!) {
+          if (this.Quantity[typeindex] >= this.Class.DesiredNum[typeindex]) {
             break
           }
         }

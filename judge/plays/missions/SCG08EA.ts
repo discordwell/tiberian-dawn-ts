@@ -76,7 +76,7 @@ export default function* (g: General): Script {
     let range = IsVisible ? Math.floor(weaponsOf(man, foe).range) : 0
     while (range < 7 && beside(from(man), cellOf(foe), range) < 0) range++
     const steps = from(man).to(beside(from(man), cellOf(foe), range))
-    hands.click([man], steps.length > 12 ? steps[12]! : (!IsVisible && steps.at(-1)) || foe)
+    hands.click([man], steps.length > 12 ? steps[12] : (!IsVisible && steps.at(-1)) || foe)
   }
   /** Tanks drive over soldiers. All others shoot at whom they hurt the most and who hurts them the most. Says who found nobody within so many cells. */
   const fight = (group: readonly Foot[], foes: readonly Mine[], far: number): Foot[] =>
@@ -166,7 +166,7 @@ export default function* (g: General): Script {
       for (const man of free) {
         // Each one goes for what is nearest, a part of the way at a time
         const reach = (foe: Mine) => (weaponsOf(man, foe).hurt < 2 ? Infinity : way(man, foe, weaponsOf(man, foe).range))
-        const foe = goals.reduce((best, other) => (reach(other) < reach(best) ? other : best), goals[0]!)
+        const foe = goals.reduce((best, other) => (reach(other) < reach(best) ? other : best), goals[0])
         if (foe !== undefined && man.TarCom !== foe.As_Target() && news(man, foe.As_Target(), 150)) attack(man, foe)
       }
     },

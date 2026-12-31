@@ -108,7 +108,7 @@ export class EventClass {
         const house = Houses.Raw_Ptr(this.ID)
 
         const txt = Text_String(TXT_SPECIAL_WARNING).replace('%s', () => house.Name)
-        Messages.Add_Message(txt, MPlayerTColors[house.RemapColor]!, TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW, 1200, 0, 0)
+        Messages.Add_Message(txt, MPlayerTColors[house.RemapColor], TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW, 1200, 0, 0)
         Map.Flag_To_Redraw(false)
         break
       }

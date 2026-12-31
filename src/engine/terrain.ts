@@ -150,7 +150,7 @@ export class TerrainClass extends ObjectClass {
 
     const offset = this.Occupy_List_Bool()! // Cell offset list.
     for (let index = 0; offset[index] !== REFRESH_EOL; index++) {
-      if (!Map.Cell(((cell + offset[index]!) << 16) >> 16).Is_Generally_Clear()) {
+      if (!Map.Cell(((cell + offset[index]) << 16) >> 16).Is_Generally_Clear()) {
         return MOVE_NO
       }
     }
@@ -189,8 +189,8 @@ export class TerrainClass extends ObjectClass {
   /** The 9 pixels that make up the radar icon of this terrain object at the cell. */
   Radar_Icon(cell: number): Uint8Array | null {
     const icon = this.Class.Get_Radar_Data()! // get a pointer to radar icons
-    const width = icon[0]! // extract the width from data
-    const height = icon[1]! // extract the height from data
+    const width = icon[0] // extract the width from data
+    const height = icon[1] // extract the height from data
 
     /*
     ** Icon number that we need can be found by converting the cell and base

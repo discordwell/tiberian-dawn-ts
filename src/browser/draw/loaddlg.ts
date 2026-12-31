@@ -102,7 +102,7 @@ export function* Load_Dialog<T extends GameEntry>(store: GameStore<T>, style: Lo
   yield* Fill_List()
   if (games.length === 0) {
     const answer = yield* Message_Box(TXT_NO_SAVES, [TXT_OK, ...more.filter((_, index) => style === 'load' && index === 0).map(({ Text }) => Text)])
-    return answer === 1 ? yield* more[0]!.Act(null, '') : false
+    return answer === 1 ? yield* more[0].Act(null, '') : false
   }
 
   const commands = button

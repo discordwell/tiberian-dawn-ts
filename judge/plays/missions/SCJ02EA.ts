@@ -26,7 +26,7 @@ export default function* (g: General): Script {
   yield* g.together(orcas(g), (function* () {
     while (carrier.Altitude > 0) yield
     // Over the river
-    yield* hop(g, carrier, men, cellOf(wounded), () => td.Cell_X(cellOf(men[0]!)) < 28)
+    yield* hop(g, carrier, men, cellOf(wounded), () => td.Cell_X(cellOf(men[0])) < 28)
     yield* g.walk(men.slice(1), td.XY_Cell(17, 4))
     yield* g.press(men.slice(1), wounded)
     for (; g.foes.length > 0; yield) {

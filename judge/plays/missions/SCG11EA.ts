@@ -96,7 +96,7 @@ export default function* (g: General): Script {
   // Two boats bring grenadiers, and a light tank drives along the beach to meet them. Behind the cliff no gun reaches them
   while (g.men.filter((o) => nameOf(o) === 'E2').length < 6) yield
   crew = g.take(/^E2$/)
-  crew.forEach((man, i) => hands.click([man], [at(18, 55), at(19, 56), at(18, 56), at(19, 55), at(20, 56), at(18, 57)][i]!))
+  crew.forEach((man, i) => hands.click([man], [at(18, 55), at(19, 56), at(18, 56), at(19, 55), at(20, 56), at(18, 57)][i]))
   // Whoever steps off the beach has called the construction vehicle. It drives past the tank to the open land in the middle
   const mcv = yield* g.meet(/^MCV$/)
   function* unfold(): Script {

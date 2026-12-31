@@ -33,7 +33,7 @@ export function Load_Title_Screen(): void {
   const title = Load_Alloc_Data('HTITLE.PCX')
   const picture = title && Read_PCX_File(title, Palette)
   if (picture) HiddenPage.Buffer.set(picture.Pixels)
-  for (let gun = 0; gun < Palette.length; gun++) Palette[gun]! &= 63 // Its reader leaves the sign of a byte in there, and the colours would flicker while they come.
+  for (let gun = 0; gun < Palette.length; gun++) Palette[gun] &= 63 // Its reader leaves the sign of a byte in there, and the colours would flicker while they come.
   HidPage.Blit(SeenBuff)
 }
 
@@ -54,7 +54,7 @@ export function* Main_Menu(entries: readonly MenuEntry[], current: number, versi
     const [bx, bw] = IsShort ? [256, 126] : [196, 250]
     return new TextButtonClass(BUTTON_FIRST + index, Text, TPF_CENTER | GRAD, bx, 50 + step * index, bw, 18)
   })
-  const commands = buttons[0]!
+  const commands = buttons[0]
   for (const button of buttons.slice(1)) button.Add_Tail(commands)
   const row = new ButtonsClass(buttons, current)
 
@@ -87,7 +87,7 @@ export function* Main_Menu(entries: readonly MenuEntry[], current: number, versi
         break
 
       case KN_RETURN: {
-        const button = buttons[row.Current]!
+        const button = buttons[row.Current]
         button.IsPressed = true
         button.Draw_Me(true)
         return row.Current

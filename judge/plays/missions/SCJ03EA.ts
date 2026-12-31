@@ -101,10 +101,10 @@ export default function* (g: General): Script {
     }
     if (td.Frame % 6 !== 0 || far > (isInfantry(man) ? 0x240 : 0x300) || (goal(man) >= 0 && from(foe, goal(man)) > 0x400)) return
     const danger = field.slice()
-    for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) danger[cellOf(foe) + SIDE * y + x]! += 20
+    for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) danger[cellOf(foe) + SIDE * y + x] += 20
     const { cost } = ways(man, danger, 1)
-    const worth = (cell: number) => Math.min(from(foe, cell) / 256, 6) - cost[cell]! * 0.4
-    const free = cells.filter((cell) => cost[cell]! <= 14 && danger[cell] === 0 && td.Map.Cell(cell).Cell_Unit() === null)
+    const worth = (cell: number) => Math.min(from(foe, cell) / 256, 6) - cost[cell] * 0.4
+    const free = cells.filter((cell) => cost[cell] <= 14 && danger[cell] === 0 && td.Map.Cell(cell).Cell_Unit() === null)
     if (free.length > 0) hands.click([man], free.reduce((best, cell) => (worth(cell) > worth(best) ? cell : best)))
   }
 
@@ -125,9 +125,9 @@ export default function* (g: General): Script {
 
   /** Where those with rockets stand to shoot at a sleeping one, the nearest cell first. */
   function around(foe: Mine, field: Float32Array): { cells: number[]; cost: number } {
-    const { cost } = ways(rockets()[0] ?? men()[0]!, field, 1)
-    const good = cells.filter((cell) => cost[cell]! < 200 && field[cell] === 0 && from(foe, cell) <= REACH).sort((a, b) => cost[a]! - cost[b]!)
-    return { cells: good.filter((cell) => apart(cell, good[0]!) < 4), cost: good.length > 0 ? cost[good[0]!]! : Infinity }
+    const { cost } = ways(rockets()[0] ?? men()[0], field, 1)
+    const good = cells.filter((cell) => cost[cell] < 200 && field[cell] === 0 && from(foe, cell) <= REACH).sort((a, b) => cost[a] - cost[b])
+    return { cells: good.filter((cell) => apart(cell, good[0]) < 4), cost: good.length > 0 ? cost[good[0]] : Infinity }
   }
 
   function* kill(foe: Mine): Script {
@@ -146,7 +146,7 @@ export default function* (g: General): Script {
         crew = [...places.keys()]
         // The others leave the way free
         const rear = shut.has(FORDS[0][0]) ? td.XY_Cell(24, 29) : td.XY_Cell(30, 41)
-        const room = cells.filter((cell) => apart(cell, rear) < 5 && td.Cell_Y(cell) !== 41 && passable(cars()[0] ?? men()[0]!, cell))
+        const room = cells.filter((cell) => apart(cell, rear) < 5 && td.Cell_Y(cell) !== 41 && passable(cars()[0] ?? men()[0], cell))
         settle(men().filter((man) => !places.has(man)), room.sort((a, b) => apart(a, rear) - apart(b, rear)))
       }
       go(field, scout)
@@ -163,16 +163,16 @@ export default function* (g: General): Script {
       if (scout === undefined || goal(scout) >= 0) continue
       const other = fears(foe)
       const { cost } = ways(scout, other, 1)
-      const near = cells.filter((cell) => cost[cell]! < Infinity && other[cell] === 0 && Math.hypot(td.Cell_X(cell) - td.Cell_X(cellOf(foe)), td.Cell_Y(cell) - td.Cell_Y(cellOf(foe))) < 2.3)
-      if (near.length > 0) step(scout, near.reduce((best, cell) => (cost[cell]! < cost[best]! ? cell : best)), other, 20)
+      const near = cells.filter((cell) => cost[cell] < Infinity && other[cell] === 0 && Math.hypot(td.Cell_X(cell) - td.Cell_X(cellOf(foe)), td.Cell_Y(cell) - td.Cell_Y(cellOf(foe))) < 2.3)
+      if (near.length > 0) step(scout, near.reduce((best, cell) => (cost[cell] < cost[best] ? cell : best)), other, 20)
     }
   }
 
   /** A car steps on a ford and comes back, while the others wait for whom that calls. */
   function* call(ford: number, post: number): Script {
-    const { cost } = ways(rockets()[0] ?? men()[0]!, fears(), 1)
+    const { cost } = ways(rockets()[0] ?? men()[0], fears(), 1)
     places.clear()
-    settle([...new Set([...rockets(), ...cars()])], cells.filter((cell) => apart(cell, post) < 6 && cost[cell]! < 300).sort((a, b) => apart(a, post) - apart(b, post)))
+    settle([...new Set([...rockets(), ...cars()])], cells.filter((cell) => apart(cell, post) < 6 && cost[cell] < 300).sort((a, b) => apart(a, post) - apart(b, post)))
     const late = () => [...places].filter(([man, cell]) => alive(man) && apart(cellOf(man), cell) > 1).length
     for (let t = 0; t < 2000 && late() > places.size * 0.2; t++, yield) if (td.Frame % 5 === 0 && !defend()) go(fears())
     shut.delete(ford)

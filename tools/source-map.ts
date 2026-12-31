@@ -97,7 +97,7 @@ class Graph {
 /** Where each module goes: the table in the document, which a person fills in. */
 function destinations(): Map<string, string> {
   const goes = new Map<string, string>()
-  for (const line of /<!-- derived:files -->([\s\S]*?)<!-- end -->/.exec(readFileSync(DOC, 'utf8'))![1]!.split('\n')) {
+  for (const line of /<!-- derived:files -->([\s\S]*?)<!-- end -->/.exec(readFileSync(DOC, 'utf8'))![1].split('\n')) {
     const [, first, , to] = line.split('|').map((cell) => cell.trim())
     const name = /^`([^`]+)`$/.exec(first ?? '')?.[1]
     if (name) goes.set(name, /^\w+/.exec(to ?? '')?.[0] ?? '')
@@ -143,7 +143,7 @@ function tables(graph: Graph, into: string) {
 
   const globals = [row(['file', 'line', 'name', 'type', 'array', 'static', 'initial value', 'in function'])]
   for (const g of Object.values(facts.globals).sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line))) {
-    globals.push(row([g.file, g.line, g.name, g.type, g.array, g.static, g.init, g.within ? full(facts.fns[g.within]!) : '']))
+    globals.push(row([g.file, g.line, g.name, g.type, g.array, g.static, g.init, g.within ? full(facts.fns[g.within]) : '']))
   }
   writeFileSync(join(into, 'globals.tsv'), globals.join('\n') + '\n')
   const used = uses(graph, root)
@@ -172,7 +172,7 @@ function uses(graph: Graph, root: string): string[] {
   const texts = new Map<string, string[]>()
   const spelled = (file: string, line: number, col: number) => {
     if (!texts.has(file)) texts.set(file, readFileSync(join(root, file), 'latin1').split(/\r?\n/))
-    const rest = texts.get(file)![line - 1]!.slice(col - 1)
+    const rest = texts.get(file)![line - 1].slice(col - 1)
     return /^(?:(?:::)?~?\w+|[-+*/%&|^!<>=~]+|\[)/.exec(rest)?.[0] ?? rest.slice(0, 20)
   }
   const found = new Map<string, [string, number, number, string]>()
@@ -284,7 +284,7 @@ function refill(text: string, region: string, derived: Map<string, Record<string
         return line
       }
       const own = cells(line)
-      const name = /`([^`]+)`/.exec(own[0]!)?.[1] ?? own[0]!
+      const name = /`([^`]+)`/.exec(own[0])?.[1] ?? own[0]
       const values = derived.get(name)
       if (!values) {
         complain(`${region}: ${name} is not in the C++`)
@@ -292,7 +292,7 @@ function refill(text: string, region: string, derived: Map<string, Record<string
       }
       placed.add(name)
       columns.forEach((column, c) => {
-        if (column in values) own[c] = values[column]!
+        if (column in values) own[c] = values[column]
         else if (!own[c]) complain(`${region}: ${name} has no "${column}"`)
       })
       return `| ${own.join(' | ')} |`
@@ -373,15 +373,15 @@ function document(graph: Graph, root: string): string[] {
   text = replace(text, 'everywhere', [...everywhere].join(', ') + '.')
 
   // Classes as trees.
-  const kept = (name: string) => stays(moduleOf(facts.classes[name]!.file)) && !facts.classes[name]!.instance && !facts.classes[name]!.file.startsWith('WINVQ') && !name.includes('::') && !name.startsWith('(')
+  const kept = (name: string) => stays(moduleOf(facts.classes[name].file)) && !facts.classes[name].instance && !facts.classes[name].file.startsWith('WINVQ') && !name.includes('::') && !name.startsWith('(')
   const drawn = new Set<string>()
   const tree = (name: string, depth: number): string[] => {
-    const { file, bases } = facts.classes[name]!
+    const { file, bases } = facts.classes[name]
     drawn.add(name)
-    const heirs = (graph.heirs.get(name) ?? []).filter((heir) => facts.classes[heir]!.bases[0] === name && kept(heir)).sort()
+    const heirs = (graph.heirs.get(name) ?? []).filter((heir) => facts.classes[heir].bases[0] === name && kept(heir)).sort()
     return ['  '.repeat(depth) + `${name}${bases.length > 1 ? ` + ${bases.slice(1).join(' + ')}` : ''}  (${file.replace(/^TD\//, '')})`, ...heirs.flatMap((heir) => tree(heir, depth + 1))]
   }
-  const tops = Object.keys(facts.classes).filter((name) => kept(name) && !facts.classes[name]!.bases.some((base) => facts.classes[base])).sort()
+  const tops = Object.keys(facts.classes).filter((name) => kept(name) && !facts.classes[name].bases.some((base) => facts.classes[base])).sort()
   const trees = tops.filter((name) => graph.heirs.has(name)).flatMap((name) => tree(name, 0))
   text = replace(text, 'classes', '```\n' + trees.join('\n') + '\n```\n\nWithout a base and without heirs: ' + tops.filter((name) => !drawn.has(name)).join(', ') + '.')
 
@@ -398,10 +398,10 @@ function document(graph: Graph, root: string): string[] {
   const source = new Map<string, string[]>()
   const expression = (file: string, number: number, names: Set<string>): string => {
     if (!source.has(file)) source.set(file, readFileSync(join(root, file), 'latin1').split(/\r?\n/))
-    const line = source.get(file)![number - 1]!
+    const line = source.get(file)![number - 1]
     const found: string[] = []
     for (const match of line.matchAll(/\b(\w+)\s*\(/g)) {
-      if (!names.has(match[1]!.replace(/^Random_Pick$/, 'Random_Picky'))) continue
+      if (!names.has(match[1].replace(/^Random_Pick$/, 'Random_Picky'))) continue
       let end = match.index + match[0].length
       for (let open = 1; open && end < line.length; end++) open += line[end] === '(' ? 1 : line[end] === ')' ? -1 : 0
       found.push(line.slice(match.index, end))
@@ -433,7 +433,7 @@ function document(graph: Graph, root: string): string[] {
   text = replace(text, 'scatter', [...fns].sort(byPlace).flatMap((fn) => fn.calls.filter(({ to }) => facts.fns[to]?.name === 'Coord_Scatter').map(({ line }) => `${code(full(fn))} ${line}`)).join(', ') + '.')
   const twice = facts.operands.map(({ calls, ...rest }) => ({ ...rest, calls: calls.map((each) => each.map((to) => facts.fns[to]?.name ?? '').filter((name) => DRAWS_HIDDEN.has(name))).filter((each) => each.length) })).filter(({ calls }) => calls.length > 1)
   text = replace(text, 'operands', '| Place | Function | Draws, from left to right |\n|---|---|---|\n' +
-    twice.map(({ file, line, fn, calls }) => `| ${file.replace(/^TD\//, '')}:${line} | ${code(full(facts.fns[fn]!))} | ${calls.map((each) => code(each.join(' + '))).join(', then ')} |`).join('\n'))
+    twice.map(({ file, line, fn, calls }) => `| ${file.replace(/^TD\//, '')}:${line} | ${code(full(facts.fns[fn]))} | ${calls.map((each) => code(each.join(' + '))).join(', then ')} |`).join('\n'))
 
   // A full heap gives no object, and then the arguments of `new` are not evaluated: no draw.
   const unmade = fns.filter((fn) => !fn.instance).sort(byPlace).flatMap((fn) => {
@@ -449,7 +449,7 @@ function document(graph: Graph, root: string): string[] {
   const asked = new Map<string, string>()
   const askers = new Map<string, Map<string, number>>()
   for (const key of engine) {
-    const fn = facts.fns[key]!
+    const fn = facts.fns[key]
     if (!fn.file || across(fn.file) || CONTAINERS.has(moduleOf(fn.file))) continue
     for (const { to, guard } of fn.calls) {
       const target = facts.fns[to]

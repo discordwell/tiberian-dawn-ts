@@ -156,7 +156,7 @@ export class UnitTypeClass extends TechnoTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let classid = UNIT_FIRST; classid < UNIT_COUNT; classid++) {
-        if (stricmp(UnitTypeClass.Pointers[classid]!.IniName, name) === 0) {
+        if (stricmp(UnitTypeClass.Pointers[classid].IniName, name) === 0) {
           return classid
         }
       }
@@ -215,7 +215,7 @@ export class UnitTypeClass extends TechnoTypeClass {
           uclass.CameoData = null
 
           if (uclass.IsBuildable) {
-            uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName}ICNH.${Theaters[theater]!.Suffix}`)
+            uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName}ICNH.${Theaters[theater].Suffix}`)
           }
         }
       }
@@ -253,7 +253,7 @@ export class UnitTypeClass extends TechnoTypeClass {
   }
 
   static As_Reference(type: number): UnitTypeClass {
-    return UnitTypeClass.Pointers[type]!
+    return UnitTypeClass.Pointers[type]
   }
 
   /** Of the selection rectangle and the health bar. */

@@ -35,7 +35,7 @@ TechnoClass.prototype.Draw_It = function (this: TechnoClass, x, y, window) {
   this.Door.Clear_Redraw_Flag()
   if (!this.IsSelected && !Special.IsBarOn) return
 
-  const [wx, wy, ww, wh] = WindowList[window]!
+  const [wx, wy, ww, wh] = WindowList[window]
   const draw_window = new GraphicViewPortClass(LogicPage.Get_Graphic_Buffer(), wx << (3 + LogicPage.Get_XPos()), wy + LogicPage.Get_YPos(), ww << 3, wh)
 
   /*
@@ -153,7 +153,7 @@ TechnoClass.prototype.Draw_Pips = function (this: TechnoClass, x, y, window) {
   **	Transporter type objects have a different graphic representation for the pips. The
   **	pip color represents the type of occupant.
   */
-  if (this.Techno_Type_Class()!.IsTransporter) {
+  if (this.Techno_Type_Class().IsTransporter) {
     let object: ObjectClass | null = this.Cargo.Attached_Object()
     for (let index = 0; index < maxpips; index++) {
       let pip = PIP_EMPTY

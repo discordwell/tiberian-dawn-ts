@@ -27,5 +27,5 @@ function text({ type, words }: Entry): string {
   if (type === 'draw') return words.length > 2 ? `draw ${words[2]}..${words[3]} = ${words[4]}, ${words[1]} steps` : `draw by ${words[0]}()`
   if (type !== 'write') return `${type} ${words.join(' ')}`
   const [kind, id, field, from, to] = words
-  return `${kind} ${id} ${field}: ${show(kind!, field!, Number(from))} -> ${show(kind!, field!, Number(to))}`
+  return `${kind} ${id} ${field}: ${show(kind, field, Number(from))} -> ${show(kind, field, Number(to))}`
 }

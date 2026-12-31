@@ -154,7 +154,7 @@ export class OverlayClass extends ObjectClass {
               return false
             }
           } else {
-            if ((cellptr.Overlay === OVERLAY_NONE || cellptr.Overlay === OVERLAY_SQUISH) && cellptr.Cell_Terrain() === null && Ground[cellptr.Land_Type()]!.Build) {
+            if ((cellptr.Overlay === OVERLAY_NONE || cellptr.Overlay === OVERLAY_SQUISH) && cellptr.Cell_Terrain() === null && Ground[cellptr.Land_Type()].Build) {
               /*
               **	Increment the global crate counter. This is used to regulate
               **	the crate generation.
@@ -204,7 +204,7 @@ export class OverlayClass extends ObjectClass {
                   **	concrete at this location.
                   */
                   for (let index = 0; index < _face.length; index++) {
-                    cellptr.Adjacent_Cell(_face[index]!).Concrete_Calc()
+                    cellptr.Adjacent_Cell(_face[index]).Concrete_Calc()
                   }
                 }
               }

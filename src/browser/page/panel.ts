@@ -36,7 +36,7 @@ export function Ask<T extends string>(title: string, content: Content[], answers
     dialog.showModal()
     if (document.pointerLockElement !== null) document.exitPointerLock()
     // The first field would get the focus, and on a phone the keyboard with it.
-    buttons[0]!.focus()
+    buttons[0].focus()
   })
 }
 

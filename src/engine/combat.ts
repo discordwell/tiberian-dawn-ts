@@ -31,9 +31,9 @@ export function Modify_Damage(damage: number, warhead: number, armor: number, di
   */
   if (Special.IsInert || !damage || warhead === WARHEAD_NONE) return 0 // Never: nobody can switch weapons off
 
-  const whead = Warheads[warhead]!
+  const whead = Warheads[warhead]
 
-  damage = Fixed_To_Cardinal(damage, whead.Modifier[armor]!)
+  damage = Fixed_To_Cardinal(damage, whead.Modifier[armor])
 
   /*
   **	Reduce damage according to the distance from the impact point.
@@ -54,7 +54,7 @@ const MAX_OBJECTS = 32
 export function Explosion_Damage(coord: number, strength: number, source: TechnoClass | null, warhead: number): void {
   if (!strength || Special.IsInert || warhead === WARHEAD_NONE) return // Never: nobody can switch weapons off
 
-  const whead = Warheads[warhead]!
+  const whead = Warheads[warhead]
   const range = ICON_LEPTON_W + (ICON_LEPTON_W >> 1) // Damage effect radius.
   const cell = Coord_Cell(coord) // Cell number under explosion.
   if (cell >>> 0 >= MAP_CELL_TOTAL) return

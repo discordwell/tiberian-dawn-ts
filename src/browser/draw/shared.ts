@@ -154,7 +154,7 @@ export function CC_Texture_Fill(shapefile: Uint8Array | null, shapenum: number, 
   if (!shape) return
   for (let y = 0; y < height; y++) {
     const line = (y % file.Height) * file.Width
-    for (let x = 0; x < width; x++) LogicPage.Put_Pixel(xpos + x, ypos + y, shape[line + (x % file.Width)]!)
+    for (let x = 0; x < width; x++) LogicPage.Put_Pixel(xpos + x, ypos + y, shape[line + (x % file.Width)])
   }
 }
 
@@ -179,7 +179,7 @@ export function Dialog_Box(x: number, y: number, w: number, h: number): void {
 }
 
 export function Draw_Box(x: number, y: number, w: number, h: number, up: number, filled: boolean): void {
-  const [Filler, Shadow, Highlight, Corner] = ButtonColors[up]!
+  const [Filler, Shadow, Highlight, Corner] = ButtonColors[up]
 
   w--
   h--
@@ -219,14 +219,14 @@ const _border = [0, 4, 1, 1, 0, 0, 0, 4, 0, 0, 1, 0]
 
 /** Draws a box as large as a window. */
 export function Window_Box(window: number, style: number): void {
-  const place = WindowList[window]!
+  const place = WindowList[window]
   const x = place[WINDOWX] << 3
   const y = place[WINDOWY]
   const w = place[WINDOWWIDTH] << 3
   const h = place[WINDOWHEIGHT]
 
   Draw_Box(x, y, w, h, style, true)
-  const border = _border[style]!
+  const border = _border[style]
   if (border) {
     Draw_Box(x + border, y + border, w - (border << 1), h - (border << 1), style, false)
   }
@@ -256,7 +256,7 @@ export function Format_Window_String(string: string, maxlinelen: number): Format
 
     // While the current line is less then the max length...
     while (linelen < maxlinelen && text[at] !== '\r' && text[at]) {
-      linelen += Char_Pixel_Width(text[at++]!.charCodeAt(0))
+      linelen += Char_Pixel_Width(text[at++].charCodeAt(0))
     }
 
     // if the line is to long...
@@ -265,7 +265,7 @@ export function Format_Window_String(string: string, maxlinelen: number): Format
       **	Back up to an appropriate location to break.
       */
       while (text[at] !== ' ' && text[at] !== '\r' && text[at]) {
-        linelen -= Char_Pixel_Width(text[at--]!.charCodeAt(0))
+        linelen -= Char_Pixel_Width(text[at--].charCodeAt(0))
       }
     }
 
@@ -330,7 +330,7 @@ export function Simple_Text_Print(text: string | null, x: number, y: number, for
     **	according to the color index specified.
     */
     if (flag & TPF_USE_GRAD_PAL) {
-      fontpalette.set(_textfontpal[fore & 0x0f]!)
+      fontpalette.set(_textfontpal[fore & 0x0f])
     } else {
       /*
       **	Special adjustment for fonts that have gradient artwork. When there is
@@ -341,13 +341,13 @@ export function Simple_Text_Print(text: string | null, x: number, y: number, for
     }
 
     if (flag & TPF_MEDIUM_COLOR) {
-      fore = _textpalmedium[fore & 0x0f]!
+      fore = _textpalmedium[fore & 0x0f]
       fontpalette.fill(fore, 4)
     } else if (flag & TPF_BRIGHT_COLOR) {
-      fore = _textpalbright[fore & 0x0f]!
+      fore = _textpalbright[fore & 0x0f]
       fontpalette.fill(fore, 4)
     } else {
-      fore = fontpalette[1]!
+      fore = fontpalette[1]
     }
   }
 
@@ -541,10 +541,10 @@ export function Conquer_Clip_Text_Print(
     **	to the next tabstop.
     */
     if (tabs) {
-      while (offset > tabs[tab]!) {
+      while (offset > tabs[tab]) {
         tab++
       }
-      offset = tabs[tab]!
+      offset = tabs[tab]
     } else {
       // The original means the next multiple of 50, and writes (offset + 1 / 50 + 1) * 50.
       offset = (offset + 1) * 50

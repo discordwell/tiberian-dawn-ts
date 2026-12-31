@@ -224,7 +224,7 @@ class Writer {
     const fields = (this.Classes[name] ??= keys)
     let text = ''
     for (let index = 0; index < Math.max(keys.length, fields.length); index++) {
-      const key = keys[index]!
+      const key = keys[index]
       if (key !== fields[index]) this.Refuse(`not every ${name} has the field ${fields[index] ?? key}`)
       text += (index === 0 ? '' : ',') + this.Value((object as Fields)[key], key)
     }
@@ -351,12 +351,12 @@ class Reader {
       case 'view': {
         // It was numbered before its buffer.
         const number = this.Read.push(stored) - 1
-        return (this.Read[number] = new Views[first as string]!(this.Value(second!) as ArrayBuffer, third as number, fourth as number))
+        return (this.Read[number] = new Views[first as string](this.Value(second!) as ArrayBuffer, third as number, fourth as number))
       }
       case 'new': {
         const made = Classes.get(first as string)
         const object = this.Note(made ? new made() : Gone)
-        this.Instance(object === Gone ? {} : (object as object), first as string, stored.slice(2))
+        this.Instance(object === Gone ? {} : object, first as string, stored.slice(2))
         return object
       }
       default:
@@ -387,7 +387,7 @@ class Reader {
 
   Instance(object: object, name: string, content: readonly Stored[]): void {
     const keys = this.Classes[name] ?? []
-    content.forEach((stored, index) => this.Field(object, name, keys[index] ?? '', stored, keys[index]! in object))
+    content.forEach((stored, index) => this.Field(object, name, keys[index] ?? '', stored, keys[index] in object))
   }
 
   Fixed(path: string, content: Stored[] | Named): void {
@@ -455,7 +455,7 @@ function Put(game: SavedGame, keep_end: boolean): Reader {
     heap['FreeFlag'].fill(0)
     for (const id of there) heap['FreeFlag'][id] = 1
   }
-  for (const [name, Set] of Object.entries(VARIABLES)) if (name in game.Variables) Set(game.Variables[name]!)
+  for (const [name, Set] of Object.entries(VARIABLES)) if (name in game.Variables) Set(game.Variables[name])
   return reader
 }
 

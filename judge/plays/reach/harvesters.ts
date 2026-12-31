@@ -36,7 +36,7 @@ export default function* (g: General): Script {
   const sell = (b: td.BuildingClass) => hands.give('SELL', b.As_Target())
   /** Brings a harvester with something in it to its refinery, and does something at a moment on the way. */
   const scene = function* (i: number, moment: (car: Foot & td.UnitClass, b: td.BuildingClass) => boolean, deed: (car: Foot & td.UnitClass, b: td.BuildingClass) => void): Script {
-    const [car, b] = [harvesters[i]!, refineries[i]!]
+    const [car, b] = [harvesters[i], refineries[i]]
     yield* until(() => car.Tiberium > 6 + 3 * i, 3000)
     hands.click([car], b)
     yield* until(() => moment(car, b), 2000)
@@ -53,13 +53,13 @@ export default function* (g: General): Script {
     scene(2, (_, b) => inside(b), (_, b) => sell(b)),
     scene(3, (_, b) => inside(b), (_, b) => hands.click(tanks, b, { ctrl: true })),
     scene(4, (car) => car.IsTethered, (car) => hands.click([car], at(38, 40))),
-    scene(5, (_, b) => inside(b), () => hands.click([harvesters[6]!], refineries[5]!)),
-    spy(spies[0]!, theirs[0]!, () => inside(theirs[0]!)),
-    spy(spies[1]!, theirs[1]!, () => theirs[1]!.In_Radio_Contact() && !inside(theirs[1]!)),
+    scene(5, (_, b) => inside(b), () => hands.click([harvesters[6]], refineries[5])),
+    spy(spies[0], theirs[0], () => inside(theirs[0])),
+    spy(spies[1], theirs[1], () => theirs[1].In_Radio_Contact() && !inside(theirs[1])),
   )
   // Those that are left have nowhere to go
   for (const b of g.buildings) if (b.Class.Type === td.STRUCT_REFINERY) sell(b)
   yield* g.wait(800)
-  for (const car of harvesters) if (alive(car)) hands.click([car], g.ore[0]!)
+  for (const car of harvesters) if (alive(car)) hands.click([car], g.ore[0])
   yield* g.wait(800)
 }

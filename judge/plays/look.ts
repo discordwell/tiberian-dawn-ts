@@ -61,5 +61,5 @@ export function rules(): void {
     console.log(`team ${t.IniName} of ${house(t.House)}: ${people}; ${t.MissionList.slice(0, t.MissionCount).map((m) => `${missions.get(m.Mission)} ${m.Argument}`).join(', ')}${t.IsAutocreate ? ' (by itself)' : ''}`)
   }
   const { Waypoint } = td
-  console.log(`waypoints ${Array.from(Waypoint, (cell, i) => `${i}: ${where(cell)}`).filter((_, i) => Waypoint[i]! > 0).join('  ')}`)
+  console.log(`waypoints ${Array.from(Waypoint, (cell, i) => `${i}: ${where(cell)}`).filter((_, i) => Waypoint[i] > 0).join('  ')}`)
 }

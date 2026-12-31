@@ -46,12 +46,12 @@ export default function* (g: General): Script {
   }
   const posted = (posts: Posts) => (man: Foot) => {
     const own = posts[nameOf(man)] ?? [REAR]
-    return own[men().filter((o) => nameOf(o) === nameOf(man)).indexOf(man) % own.length]!
+    return own[men().filter((o) => nameOf(o) === nameOf(man)).indexOf(man) % own.length]
   }
 
   yield* hold(posted(CLIFF), () => !guns.some(alive))
   const [jeep] = men(/^JEEP$/)
-  const drive = (cell: number, posts: Posts) => hold((man) => (man === jeep ? cell : posted(posts)(man)), () => !alive(jeep!) || apart(cellOf(jeep!), cell) <= 1)
+  const drive = (cell: number, posts: Posts) => hold((man) => (man === jeep ? cell : posted(posts)(man)), () => !alive(jeep) || apart(cellOf(jeep), cell) <= 1)
   yield* drive(at(30, 48), CLIFF)
   yield* drive(at(31, 40), MOUTH)
   const end = td.Frame + 5800
@@ -59,7 +59,7 @@ export default function* (g: General): Script {
 
   // Where the first ones went all others follow
   const trail = [at(26, 52), at(26, 51), at(27, 50), at(28, 49), at(29, 48)]
-  const place = (man: Foot) => trail[Math.max(0, trail.length - 1 - BEHIND[nameOf(man)]!)]!
+  const place = (man: Foot) => trail[Math.max(0, trail.length - 1 - BEHIND[nameOf(man)])]
   const late = (man: Foot) => apart(cellOf(man), place(man)) > 2
   let rest = 0
   for (let since = td.Frame; men().length > 0; yield) {
@@ -76,7 +76,7 @@ export default function* (g: General): Script {
     const [car] = men(/^[A-Z]{3}/).sort((a, b) => apart(cellOf(a), front) - apart(cellOf(b), front))
     if (car === undefined) return
     const { cost, to } = ways(car)
-    const [goal] = g.foes.map(cellOf).filter((cell) => cost[cell]! < Infinity).sort((a, b) => cost[a]! - cost[b]!)
+    const [goal] = g.foes.map(cellOf).filter((cell) => cost[cell] < Infinity).sort((a, b) => cost[a] - cost[b])
     if (goal === undefined) continue
     const way = to(goal)
     const next = way.findLastIndex((cell) => apart(cell, front) <= 1) + 1

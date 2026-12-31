@@ -245,7 +245,7 @@ class MovieClass {
     const buffer = new AudioBuffer({ length: samples.length / Channels, numberOfChannels: Channels, sampleRate: SampleRate })
     for (let side = 0; side < Channels; side++) {
       const channel = buffer.getChannelData(side)
-      for (let i = 0; i < channel.length; i++) channel[i] = samples[i * Channels + side]! / 0x8000
+      for (let i = 0; i < channel.length; i++) channel[i] = samples[i * Channels + side] / 0x8000
     }
     const source = new AudioBufferSourceNode(this.Context, { buffer })
     source.connect(this.Volume)
@@ -255,7 +255,7 @@ class MovieClass {
   /** Shows the picture that is due now. */
   private Show(): void {
     let image: Uint8Array | null = null
-    while (!this.IsWaiting && this.Pictures.length > 0 && this.Pictures[0]!.Time <= this.Position) {
+    while (!this.IsWaiting && this.Pictures.length > 0 && this.Pictures[0].Time <= this.Position) {
       const { Image, Colors } = this.Pictures.shift()!
       image = Image
       if (Colors === null) continue

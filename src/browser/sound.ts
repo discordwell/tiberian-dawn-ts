@@ -159,7 +159,7 @@ export class SoundClass {
 
     let id: number
     for (id = MAX_SFX - 1; id >= 0; id--) {
-      const st = this.SampleTracker[id]!
+      const st = this.SampleTracker[id]
       if (st.Active) continue
       if (this.StartingFileStream || !st.IsScore) break
       // Meant to keep the voice of the last song for the next one. The flag stays up until a song starts, so only the first sound after a song leaves it alone.
@@ -172,7 +172,7 @@ export class SoundClass {
       this.Stop_Sample(id)
     }
 
-    const st = this.SampleTracker[id]!
+    const st = this.SampleTracker[id]
     if (!st.IsScore) st.Original = null
     st.IsScore = false
     return id
@@ -187,7 +187,7 @@ export class SoundClass {
     if (sample === null || id === -1) return -1
     this.Maintenance()
 
-    const st = this.SampleTracker[id]!
+    const st = this.SampleTracker[id]
     st.Active = true
     st.Original = sample
     st.Priority = priority
@@ -203,7 +203,7 @@ export class SoundClass {
     if (sample === null) return -1
     const handle = this.Get_Free_Sample_Handle(0xff)
     if (handle === -1) return -1
-    this.SampleTracker[handle]!.IsScore = true
+    this.SampleTracker[handle].IsScore = true
     this.StartingFileStream = false
     return this.Play_Sample_Handle(sample, 0xff, volume, 0, handle)
   }
@@ -223,7 +223,7 @@ export class SoundClass {
   Fade_Sample(handle: number, ticks: number): void {
     if (!this.Sample_Status(handle)) return
     if (ticks === 0) return this.Stop_Sample(handle)
-    const st = this.SampleTracker[handle]!
+    const st = this.SampleTracker[handle]
     st.Reducer = ((Math.trunc(st.Volume / ticks) + 1) << 16) >> 16
   }
 }

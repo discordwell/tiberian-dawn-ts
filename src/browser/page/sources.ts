@@ -101,12 +101,12 @@ export async function Open_Disc(disc: Source): Promise<[path: string, source: So
     const data = await Read_Whole(place)
     const inside: Promise<[string, Source][]>[] = []
     for (let at = 0; at < data.length; ) {
-      const length = data[at]!
+      const length = data[at]
       if (length === 0) {
         at = (Math.floor(at / SECTOR) + 1) * SECTOR
         continue
       }
-      const name = Text(data.subarray(at + 33, at + 33 + data[at + 32]!)).replace(/;\d+$/, '')
+      const name = Text(data.subarray(at + 33, at + 33 + data[at + 32])).replace(/;\d+$/, '')
       if (name > '\x01') inside.push(Files(new DataView(data.buffer, data.byteOffset + at, length), path === '' ? name : `${path}/${name}`))
       at += length
     }

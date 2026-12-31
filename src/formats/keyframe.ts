@@ -37,7 +37,7 @@ const KF_KEYFRAME = 0x80 // Complete. Anything else is a key delta: XOR onto the
 
 /** Where a frame's data lies, without the flags in the upper 8 bits. */
 function Offset(data: Uint8Array, at: number): number {
-  return Word(data, at) | (data[at + 2]! << 16)
+  return Word(data, at) | (data[at + 2] << 16)
 }
 
 /**
@@ -50,7 +50,7 @@ export function Build_Frame(dataptr: Uint8Array, framenumber: number, buffptr: U
   const buffsize = (Get_Build_Frame_Width(dataptr) * Get_Build_Frame_Height(dataptr)) & 0xffff
   const skip = Word(dataptr, 12) & 1 ? 768 : 0
   const entry = HEADER_SIZE + framenumber * 8
-  const frameflags = dataptr[entry + 3]!
+  const frameflags = dataptr[entry + 3]
 
   if (frameflags & KF_KEYFRAME) {
     LCW_Uncompress(dataptr.subarray(Offset(dataptr, entry) + skip), buffptr, buffsize)

@@ -253,7 +253,7 @@ export class DriveClass extends FootClass {
           **	occupation (such as a building).
           */
           const cell = Coord_Cell(b.Center_Coord()) + (MAP_CELL_W - 1)
-          if (Ground[Map.Cell(cell).Land_Type()]!.Cost[this.Class.Speed]) {
+          if (Ground[Map.Cell(cell).Land_Type()].Cost[this.Class.Speed]) {
             if (this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_DOCKING) === RADIO_ROGER) {
               super.Assign_Destination(target)
               this.Path[0] = FACING_NONE
@@ -411,11 +411,11 @@ export class DriveClass extends FootClass {
         ** If we have not passed the per cell process point we need
         ** to deal with it.
         */
-        const tracknum = TrackControl[this.TrackNumber]!.Track
+        const tracknum = TrackControl[this.TrackNumber].Track
         if (tracknum) {
-          const { Track, Cell } = RawTracks[tracknum - 1]!
+          const { Track, Cell } = RawTracks[tracknum - 1]
           if (Cell > -1 && this.TrackIndex < Cell) {
-            const [offset, facing] = Track[Cell]!
+            const [offset, facing] = Track[Cell]
             Occupy_Vehicle(this.Smooth_Turn(offset, { Value: facing }), value)
           }
         }
@@ -460,12 +460,12 @@ export class DriveClass extends FootClass {
     **	there is no problem to resolve -- abort.
     */
     const command = path.Command!
-    let facediff = this.PrimaryFacing.Difference(Facing_Dir(command[0]!)) >> 5 // The facing difference value (0..4 | 0..-4).
+    let facediff = this.PrimaryFacing.Difference(Facing_Dir(command[0])) >> 5 // The facing difference value (0..4 | 0..-4).
 
     if (!facediff) return
 
-    const adjust = (Dir_Facing(this.PrimaryFacing.Current()) & FACING_NE ? _dpath : _path)[Math.abs(facediff) - FACING_NE]!
-    let counter = adjust[0]! // Path addition
+    const adjust = (Dir_Facing(this.PrimaryFacing.Current()) & FACING_NE ? _dpath : _path)[Math.abs(facediff) - FACING_NE]
+    let counter = adjust[0] // Path addition
 
     /** Builds the prefix. False if the unit can't enter a cell of it. */
     const veer = (beside: (cell: number, facing: number) => number): boolean => {
@@ -476,7 +476,7 @@ export class DriveClass extends FootClass {
         **	Determine next path element and add it to the
         **	working path list.
         */
-        nextpath = (facediff > 0 ? nextpath + adjust[1 + index]! : nextpath - adjust[1 + index]!) & 0x07
+        nextpath = (facediff > 0 ? nextpath + adjust[1 + index] : nextpath - adjust[1 + index]) & 0x07
         stage[index] = nextpath
         cell = beside(cell, nextpath)
         if (this.Can_Enter_Cell(cell, nextpath) !== MOVE_OK) return false
@@ -513,7 +513,7 @@ export class DriveClass extends FootClass {
         */
         if (counter) {
           counter--
-          command[0] = stage[counter]!
+          command[0] = stage[counter]
           Optimize_Moves(this, path, MOVE_OK)
         }
 
@@ -550,9 +550,9 @@ export class DriveClass extends FootClass {
     let actual = this.SpeedAccum + Fixed_To_Cardinal(maxspeed, this.Speed) // Working movement addition value.
 
     if (actual > PIXEL_LEPTON_W) {
-      let track = TrackControl[this.TrackNumber]!
-      let raw = RawTracks[(this.IsOnShortTrack ? track.StartTrack : track.Track) - 1]!
-      const nextface = this.Path[0]! // Next facing queued in path.
+      let track = TrackControl[this.TrackNumber]
+      let raw = RawTracks[(this.IsOnShortTrack ? track.StartTrack : track.Track) - 1]
+      const nextface = this.Path[0] // Next facing queued in path.
 
       /*
       **	Determine if there is a turn coming up. If there is
@@ -569,7 +569,7 @@ export class DriveClass extends FootClass {
       while (actual > PIXEL_LEPTON_W) {
         actual -= PIXEL_LEPTON_W
 
-        const [offset, facing] = raw.Track[this.TrackIndex]!
+        const [offset, facing] = raw.Track[this.TrackIndex]
         if (offset || !this.TrackIndex) {
           const dir = { Value: facing }
           this.Coord = this.Smooth_Turn(offset, dir)
@@ -592,8 +592,8 @@ export class DriveClass extends FootClass {
           */
           if (this.Class.Type !== UNIT_GUNBOAT && nextface !== FACING_NONE && adj && raw.Jump === this.TrackIndex && this.TrackIndex) {
             const tnum = Dir_Facing(track.Facing) * FACING_COUNT + nextface
-            const newtrack = TrackControl[tnum]! // Proposed jump-to track.
-            if (newtrack.Track && RawTracks[newtrack.Track - 1]!.Entry) {
+            const newtrack = TrackControl[tnum] // Proposed jump-to track.
+            if (newtrack.Track && RawTracks[newtrack.Track - 1].Entry) {
               const oldspeed = this.Speed
               const c = Adjacent_Coord(this.Head_To_Coord(), nextface)
 
@@ -603,7 +603,7 @@ export class DriveClass extends FootClass {
                   this.TrackNumber = tnum
                   track = newtrack
 
-                  raw = RawTracks[track.Track - 1]!
+                  raw = RawTracks[track.Track - 1]
                   this.TrackIndex = raw.Entry - 1 // Anticipate increment.
                   adj = false
 
@@ -666,7 +666,7 @@ export class DriveClass extends FootClass {
 
   /** Tries to start toward the next cell of the path. Returns whether it should be called again because the start is delayed. */
   Start_Of_Move(): boolean {
-    let facing = this.Path[0]! // Direction movement will commence.
+    let facing = this.Path[0] // Direction movement will commence.
 
     if (!Target_Legal(this.NavCom) && facing === FACING_NONE) {
       this.IsTurretLockedDown = false
@@ -687,7 +687,7 @@ export class DriveClass extends FootClass {
 
         if (dist < CONQUER_PATH_MAX) {
           this.Path[dist] = FACING_NONE
-          facing = this.Path[0]! // Maybe needed.
+          facing = this.Path[0] // Maybe needed.
         }
       }
     }
@@ -725,10 +725,10 @@ export class DriveClass extends FootClass {
         return false
       }
 
-      this.Scatter_Friend(Adjacent_Cell(Coord_Cell(this.Center_Coord()), this.Path[0]!))
+      this.Scatter_Friend(Adjacent_Cell(Coord_Cell(this.Center_Coord()), this.Path[0]))
 
       this.TryTryAgain = FootClass_PATH_RETRY
-      facing = this.Path[0]!
+      facing = this.Path[0]
     }
 
     if (this.Class.IsLockTurret || !this.Class.IsTurretEquipped) {
@@ -794,7 +794,7 @@ export class DriveClass extends FootClass {
     **	Determine the speed that the unit can travel to the desired square.
     */
     const ground = Map.Cell(destcell).Land_Type() // Ground unit is entering.
-    let speed = Ground[ground]!.Cost[this.Class.Speed]!
+    let speed = Ground[ground].Cost[this.Class.Speed]
     if (!speed) speed = 128
 
     /*
@@ -820,18 +820,18 @@ export class DriveClass extends FootClass {
     /*
     **	Determine which track to use (based on recorded path).
     */
-    let nextface = this.Path[1]!
+    let nextface = this.Path[1]
     if (nextface === FACING_NONE) nextface = facing
 
     this.IsOnShortTrack = false
     this.TrackNumber = facing * FACING_COUNT + nextface
-    if (TrackControl[this.TrackNumber]!.Track === 0) {
+    if (TrackControl[this.TrackNumber].Track === 0) {
       this.Path[0] = FACING_NONE
       this.TrackNumber = -1
       return true
     }
 
-    if (TrackControl[this.TrackNumber]!.Flag & F_D) {
+    if (TrackControl[this.TrackNumber].Flag & F_D) {
       /*
       **	If the middle cell of a two cell track contains a crate,
       **	the check for goodies before movement starts.

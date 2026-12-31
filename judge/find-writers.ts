@@ -21,7 +21,7 @@ const count = (field: string, functions: string[]) => {
   const isConstructor = (name: string | undefined) => /^(\w+)::~?\1$/.test(name ?? '')
   let at = 0
   while (isConstructor(functions[at]) && isConstructor(functions[at + 1])) at++
-  const name = functions[at]!
+  const name = functions[at]
   counts.set(name, (counts.get(name) ?? 0) + 1)
 }
 

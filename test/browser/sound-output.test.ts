@@ -25,5 +25,5 @@ test('no two pieces of a song sound at once, though the browser tells the time t
   const second = new Int16Array(SAMPLE_RATE)
   new WebAudioOutput({ currentTime: 1, destination: null } as never).Play(0, { Rate: SAMPLE_RATE, Length: SONG + 1, Blocks: () => Array(11).fill(second) }, 1, 0)
   assert.ok(sounds.length > 1)
-  sounds.forEach(({ begin }, index) => assert.ok(index === 0 || Math.abs(begin - sounds[index - 1]!.end) < 1e-9, `piece ${index} begins at ${begin}, and the one before ends at ${sounds[index - 1]?.end}`))
+  sounds.forEach(({ begin }, index) => assert.ok(index === 0 || Math.abs(begin - sounds[index - 1].end) < 1e-9, `piece ${index} begins at ${begin}, and the one before ends at ${sounds[index - 1]?.end}`))
 })

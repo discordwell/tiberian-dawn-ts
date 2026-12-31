@@ -407,7 +407,7 @@ Test('the images of both discs give the whole game with its films, and the brows
   }
   try {
     await page.goto(Address(own))
-    await Add(discs[0]!)
+    await Add(discs[0])
     await Says('those of the GDI disc')
     await Says('The game: complete')
     await page.click('text=Use these')
@@ -419,7 +419,7 @@ Test('the images of both discs give the whole game with its films, and the brows
     assert.match(await page.evaluate('Engine.Text_String(Engine.TXT_SCENARIO_WON)'), /^accomplished/i)
 
     await To_Files()
-    await Add(discs[1]!)
+    await Add(discs[1])
     await Says('those of both discs')
     await page.click('dialog >> text=Back')
     await To_Menu(page)
@@ -445,7 +445,7 @@ Test('a campaign asks for the other disc before the first mission that is not on
   const Add = (disc: string): Promise<void> => page.locator('dialog label:has-text("Files") input').setInputFiles(disc)
   try {
     await page.goto(Address(own))
-    await Add(discs[1]!)
+    await Add(discs[1])
     await page.waitForSelector('dialog:has-text("The game: complete")', { timeout: 120_000 })
     await page.click('text=Use these')
     await To_Menu(page)
@@ -458,7 +458,7 @@ Test('a campaign asks for the other disc before the first mission that is not on
     await Win(page)
     await To_Estonia(page, Dialog('insert CD 1 (GDI)'))
     await Click(page, 'OK')
-    await Add(discs[0]!)
+    await Add(discs[0])
     await page.waitForSelector('dialog:has-text("Nothing has to be chosen again") >> text=/The game: complete/', { timeout: 120_000 })
     await page.click('dialog >> text=Back')
     await Pass(page, Dialog('Mission Objective'))

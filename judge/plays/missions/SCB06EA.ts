@@ -18,7 +18,7 @@ export default function* (g: General): Script {
   const [bike] = all.filter((o) => nameOf(o) === 'BIKE')
   // Two groups start apart from each other, and no way leads from one to the other
   const [tank, ...soldiers] = all.filter((o) => td.Cell_X(cellOf(o)) > 23 && o !== bike).sort((a, b) => b.What_Am_I() - a.What_Am_I())
-  const east = [tank!, ...soldiers]
+  const east = [tank, ...soldiers]
   const west = all.filter((o) => td.Cell_X(cellOf(o)) <= 23)
 
   /** The enemies around a place that can move. */
@@ -48,12 +48,12 @@ export default function* (g: General): Script {
   }
   /** Shoots a hole into a fence. */
   function* open(x: number, y: number): Script {
-    while (alive(bike!) && td.Map.Cell(XY_Cell(x, y)).Overlay !== td.OVERLAY_NONE) {
-      if (td.Frame % 10 === 0 && !td.Target_Legal(bike!.TarCom)) g.hands.click([bike!], XY_Cell(x, y))
+    while (alive(bike) && td.Map.Cell(XY_Cell(x, y)).Overlay !== td.OVERLAY_NONE) {
+      if (td.Frame % 10 === 0 && !td.Target_Legal(bike.TarCom)) g.hands.click([bike], XY_Cell(x, y))
       yield
     }
   }
-  const ride = (x: number, y: number) => g.walk([bike!], XY_Cell(x, y), { near: 0, fear: 0, shoot: false })
+  const ride = (x: number, y: number) => g.walk([bike], XY_Cell(x, y), { near: 0, fear: 0, shoot: false })
 
   /** They keep the western valley against the patrol and the teams that come. */
   function* hold(): Script {
@@ -65,11 +65,11 @@ export default function* (g: General): Script {
   /** Along the north of the map to the base. There the others draw the guards to the wall, and the bike goes in. */
   function* steal(): Script {
     yield* go(soldiers, 26, 23, 1)
-    yield* crush([tank!], () => troops(24, 28, 3).filter(isInfantry))
-    yield* clear([...east, bike!], 27, 29, () => troops(26, 32, 6))
+    yield* crush([tank], () => troops(24, 28, 3).filter(isInfantry))
+    yield* clear([...east, bike], 27, 29, () => troops(26, 32, 6))
     // The first one sets the pace
-    yield* go([...soldiers, tank!, bike!], 53, 27, 1)
-    yield* clear([...east, bike!], 58, 27, () => troops(59, 25, 3))
+    yield* go([...soldiers, tank, bike], 53, 27, 1)
+    yield* clear([...east, bike], 58, 27, () => troops(59, 25, 3))
     yield* g.together(lure(), fetch())
   }
   /** Whoever defends the yard leaves the way of the bike. */

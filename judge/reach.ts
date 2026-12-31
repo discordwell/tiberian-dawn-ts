@@ -48,7 +48,7 @@ function add(coverage: Coverage): void {
     if (all === undefined) continue
     const now = new Uint8Array(all.length)
     for (const { ranges } of functions) for (const { startOffset, endOffset, count } of ranges) now.fill(count > 0 ? 1 : 0, startOffset, endOffset)
-    for (let i = 0; i < all.length; i++) all[i]! |= now[i]!
+    for (let i = 0; i < all.length; i++) all[i] |= now[i]
   }
 }
 
@@ -66,7 +66,7 @@ function addKept(path: string): void {
     const hits = new Uint8Array(text.length)
     for (let i = 0; i < turns.length; i += 2) hits.fill(1, turns[i], turns[i + 1] ?? text.length)
     // Where the engine has changed since, a line counts if it is still there
-    for (const [from, to, length] of now === text ? [[0, 0, text.length] as const] : kept(text, now)) for (let i = 0; i < length; i++) all[to + i]! |= hits[from + i]!
+    for (const [from, to, length] of now === text ? [[0, 0, text.length] as const] : kept(text, now)) for (let i = 0; i < length; i++) all[to + i] |= hits[from + i]
   }
 }
 
@@ -78,14 +78,14 @@ function kept(old: string, now: string): (readonly [from: number, to: number, le
   const width = b.length + 1
   /** The longest list of common lines from line i of the one and line j of the other on. */
   const best = new Uint16Array((a.length + 1) * width)
-  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) best[i * width + j] = a[i] === b[j] ? best[(i + 1) * width + j + 1]! + 1 : Math.max(best[(i + 1) * width + j]!, best[i * width + j + 1]!)
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) best[i * width + j] = a[i] === b[j] ? best[(i + 1) * width + j + 1] + 1 : Math.max(best[(i + 1) * width + j], best[i * width + j + 1])
   const found: (readonly [number, number, number])[] = []
   for (let i = 0, j = 0, from = 0, to = 0; i < a.length && j < b.length; ) {
     const same = a[i] === b[j]
-    const [left, right] = [same || best[(i + 1) * width + j]! >= best[i * width + j + 1]!, same || best[(i + 1) * width + j]! < best[i * width + j + 1]!]
-    if (same) found.push([from, to, a[i]!.length])
-    if (left) from += a[i++]!.length + 1
-    if (right) to += b[j++]!.length + 1
+    const [left, right] = [same || best[(i + 1) * width + j] >= best[i * width + j + 1], same || best[(i + 1) * width + j] < best[i * width + j + 1]]
+    if (same) found.push([from, to, a[i].length])
+    if (left) from += a[i++].length + 1
+    if (right) to += b[j++].length + 1
   }
   KEPT.set(old, found)
   return found
@@ -141,7 +141,7 @@ const SIGNS = new Set([
 ])
 /** What does nothing when the game runs, or only throws. */
 const silent = (node: ts.Node): boolean =>
-  (ts.isMethodDeclaration(node) && node.body?.statements.length === 1 && ts.isThrowStatement(node.body.statements[0]!)) ||
+  (ts.isMethodDeclaration(node) && node.body?.statements.length === 1 && ts.isThrowStatement(node.body.statements[0])) ||
   ts.isTypeNode(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isThrowStatement(node) ||
   ts.isBreakStatement(node) || ts.isModifier(node)
 /** The answer to a null pointer, in an `if` or between `?` and `:`, and what stands behind `??`. */
@@ -151,7 +151,7 @@ const spare = (node: ts.Node): boolean => {
   if (ts.isBinaryExpression(parent)) return parent.right === node && parent.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
   const nothing = /^[\w.]+ (=|!)== null$/
   if (ts.isConditionalExpression(parent) && nothing.test(parent.condition.getText())) return node === (parent.condition.getText().includes('===') ? parent.whenTrue : parent.whenFalse)
-  const only = ts.isBlock(node) && node.statements.length === 1 ? node.statements[0]! : node
+  const only = ts.isBlock(node) && node.statements.length === 1 ? node.statements[0] : node
   return ts.isIfStatement(parent) && parent.thenStatement === node && ts.isReturnStatement(only) && /^[\w.]+ === null( \|\| [\w.]+ === null)*$/.test(parent.expression.getText())
 }
 const nameOf = (node: ts.Node, within: string): string => {
@@ -224,7 +224,7 @@ function show(file: ts.SourceFile, line: number, words: readonly { start: number
   let [shown, at, inside] = ['', file.getPositionOfLineAndCharacter(line, 0), false]
   for (const { start, open } of [...words, { start: text.indexOf('\n', at), open: false }]) {
     const [, code, space] = /^(.*?)(\s*)$/s.exec(text.slice(at, start))!
-    shown += open === inside ? code! + space! : inside ? `${code}»${space}` : `${code}${space}«`
+    shown += open === inside ? code + space : inside ? `${code}»${space}` : `${code}${space}«`
     ;[at, inside] = [start, open]
   }
   return shown.trim()
@@ -242,7 +242,7 @@ for (const [name, file] of files) {
     kind.open += open.length
     if (kind !== ours || open.length === 0) continue
     const whole = open.length === words.size && open.every(([, tokens]) => tokens.every((token) => token.open))
-    list.push(`  ${piece.name || 'while it loads'}${whole ? `: never called, ${open.length} lines from ${open[0]![0] + 1}` : ''}`)
+    list.push(`  ${piece.name || 'while it loads'}${whole ? `: never called, ${open.length} lines from ${open[0][0] + 1}` : ''}`)
     if (!whole) for (const [line, tokens] of open) list.push(`    ${line + 1} ${show(file, line, tokens)}`)
   }
   if (list.length > 0 && (!values.only || values.only.split(' ').includes(basename(name, '.ts')))) console.log(`${name}\n${list.join('\n')}`)

@@ -65,13 +65,13 @@ if (enums.length === 0) throw new Error('no enum found')
 // Macros without parameters whose value is a constant number. The compiler decides which those are.
 const seen = new Set<string>()
 const macros: { name: string; file: string }[] = []
-const defined = new Set([...run('g++', [...flags, '-dM', '-E', main]).matchAll(/^#define (\w+) \S/gm)].map((m) => m[1]!))
-const used = [...new Set([...run('g++', [...flags, '-E', main]).matchAll(/^# \d+ "(.*?)"/gm)].map((m) => m[1]!))].filter((f) => HEADERS.test(f) && !f.endsWith('/memcheck.h'))
+const defined = new Set([...run('g++', [...flags, '-dM', '-E', main]).matchAll(/^#define (\w+) \S/gm)].map((m) => m[1]))
+const used = [...new Set([...run('g++', [...flags, '-E', main]).matchAll(/^# \d+ "(.*?)"/gm)].map((m) => m[1]))].filter((f) => HEADERS.test(f) && !f.endsWith('/memcheck.h'))
 for (const f of used) {
   for (const m of readFileSync(f, 'latin1').matchAll(/^\s*#\s*define\s+([A-Za-z]\w*)[ \t]+\S/gm)) {
-    if (!defined.has(m[1]!) || seen.has(m[1]!)) continue
-    seen.add(m[1]!)
-    macros.push({ name: m[1]!, file: f.slice(root.length + 1) })
+    if (!defined.has(m[1]) || seen.has(m[1])) continue
+    seen.add(m[1])
+    macros.push({ name: m[1], file: f.slice(root.length + 1) })
   }
 }
 
@@ -134,7 +134,7 @@ for (const e of enums) {
     out.push(`export type ${type} = number`)
     table.push([type, bytes, signed ? 'signed' : max < 2 ** (8 * bytes - 1) ? 'either' : 'unsigned', min, max, value.get(`sizeof:${e.path}::${e.name}`), e.file].join('\t'))
   }
-  e.members.forEach((n, i) => put(e.scope ? `${e.scope}_${n}` : n, values[i]!))
+  e.members.forEach((n, i) => put(e.scope ? `${e.scope}_${n}` : n, values[i]))
   out.push('')
 }
 let from = ''

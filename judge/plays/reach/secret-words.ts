@@ -23,7 +23,7 @@ ${lines('INFANTRY', [
 ${lines('UNITS', [
   ...['JEEP', 'BGGY', 'BIKE', 'TRUK', 'MLRS', 'JEEP', 'BGGY'].map((type, i) => unit(ME, type, 32 + 2 * i, 28, 'Guard', 256, 'None', 32 * i)), unit(ME, 'HTNK', 42, 31), unit(ME, 'FTNK', 43, 32), unit(FOE, 'BGGY', 53, 24, 'Hunt'), unit(FOE, 'LTNK', 54, 22),
   // Around this yard the vehicle finds no room
-  ...[[43, 38], [43, 39], [43, 40], [42, 41], [41, 41], [40, 41]].map(([x, y]) => unit(ME, 'HARV', x!, y!, 'Sleep')),
+  ...[[43, 38], [43, 39], [43, 40], [42, 41], [41, 41], [40, 41]].map(([x, y]) => unit(ME, 'HARV', x, y, 'Sleep')),
 ])}
 `
 

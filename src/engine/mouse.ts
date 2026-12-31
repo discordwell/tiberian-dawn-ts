@@ -112,7 +112,7 @@ export class MouseClass extends ScrollClass {
 
   /** Returns whether the pointer changed. Its movement then starts anew. */
   override Override_Mouse_Shape(mouse: number, wwsmall: boolean = false): boolean {
-    const [StartFrame, , FrameRate, SmallFrame, X, Y] = MouseControl[mouse]!
+    const [StartFrame, , FrameRate, SmallFrame, X, Y] = MouseControl[mouse]
 
     /*
     **	Only certain mouse shapes have a small counterpart. If the requested mouse
@@ -144,7 +144,7 @@ export class MouseClass extends ScrollClass {
 
   /** Moves the pictures of the pointer on. */
   override AI(input: Ref<number>, x: number, y: number): void {
-    const [StartFrame, FrameCount, FrameRate, SmallFrame, X, Y] = MouseControl[this.CurrentMouseShape]!
+    const [StartFrame, FrameCount, FrameRate, SmallFrame, X, Y] = MouseControl[this.CurrentMouseShape]
 
     if (FrameRate && MouseClass.Timer.Time() === 0) {
       this.Frame++

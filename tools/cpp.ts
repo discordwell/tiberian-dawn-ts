@@ -37,7 +37,7 @@ export const FLAGS = [...COMMON, '-DPORTABLE=1', '-DTD=1', '-ITD', '-IRA', '-ISD
 /** What the build of the original compiles, from its CMakeLists.txt, with the flags given there. `sdl` is a folder with an SDL.h. */
 export function units(root: string, sdl: string): Unit[] {
   const of = (folder: string, flags: string[]) => [...readFileSync(join(root, folder, 'CMakeLists.txt'), 'latin1').matchAll(/^\s+((?:\.\.\/)?[\w/]+\.cpp)\s*$/gm)]
-    .map((m) => join(folder, m[1]!)).filter((f) => existsSync(join(root, f)) && !/(^|\/)(dde|ccdde)\.cpp$/.test(f)).map((file) => ({ file, flags: [...flags, `-I${sdl}`] }))
+    .map((m) => join(folder, m[1])).filter((f) => existsSync(join(root, f)) && !/(^|\/)(dde|ccdde)\.cpp$/.test(f)).map((file) => ({ file, flags: [...flags, `-I${sdl}`] }))
   return [
     ...of('TD', FLAGS), ...of('SDLLIB', [...COMMON, '-ISDLLIB/include', '-UWIN32']), ...of('WINVQ/VQA32', [...COMMON, '-DPORTABLE=1', '-Iport', '-IWINVQ/INCLUDE']),
     ...of('port', [...COMMON, '-DPORTABLE=1', '-Iport']),
@@ -292,8 +292,8 @@ function parse(unit: Unit, root: string, tree: Node): Facts {
       case 'SwitchStmt': {
         const known = evaluate(inner[0])
         if (!known || !known.why) return children(scope)
-        walk(inner[0]!, scope)
-        const block = inner[1]!
+        walk(inner[0], scope)
+        const block = inner[1]
         pass(block.range?.begin)
         pass(block.range?.end)
         let guard: Guard = ''
@@ -397,7 +397,7 @@ function parse(unit: Unit, root: string, tree: Node): Facts {
     if (to.startsWith('!~')) return destructors.get(to.slice(2)) ?? destructors.get(to.slice(2).replace(/<.*/, ''))
     const [cls, type] = to.slice(1).split('|') as [string, string]
     const all = constructors.get(cls) ?? constructors.get(cls.replace(/<.*/, '')) ?? []
-    return all.find((key) => facts.fns[key]!.type === type.replace(/ noexcept$/, '')) ?? (all.length === 1 && !/^void \((const )?[\w:<>]+ &&?\)/.test(type) ? all[0] : undefined)
+    return all.find((key) => facts.fns[key].type === type.replace(/ noexcept$/, '')) ?? (all.length === 1 && !/^void \((const )?[\w:<>]+ &&?\)/.test(type) ? all[0] : undefined)
   }
   for (const fn of Object.values(facts.fns)) {
     fn.fields = [...new Set(fn.calls.flatMap(({ to }) => (to.startsWith('#') && fields.has(to.slice(1)) ? [fields.get(to.slice(1))!] : [])))]
@@ -411,7 +411,7 @@ function parse(unit: Unit, root: string, tree: Node): Facts {
     if (!field) continue
     const cut = field.lastIndexOf('.')
     const f = facts.classes[field.slice(0, cut)]?.fields.find((x) => x.name === field.slice(cut + 1))
-    if (f && value && value !== facts.fns[by]!.name) f.made += `${f.made ? ' | ' : ''}(${facts.fns[by]!.params.map((p) => p.type).join(', ')}) ${value}`
+    if (f && value && value !== facts.fns[by].name) f.made += `${f.made ? ' | ' : ''}(${facts.fns[by].params.map((p) => p.type).join(', ')}) ${value}`
   }
   facts.files = [...files].filter(ours)
   return facts

@@ -62,7 +62,7 @@ export function Mission_Name(name: string): string {
   const file = Number(number) < 20 ? null : Load_Alloc_Data(`${name}.INI`)
   const own = file === null ? 'x' : WWGetPrivateProfileString('Basic', 'Name', 'x', 128, Read_Profile(file, SHAPE_BUFFER_SIZE))
   if (own !== 'x') return `${Sides[side]}: ${own}`
-  return `${Sides[side]} ${Number(number)}${direction === 'W' ? ' west' : ''}${variation === 'A' ? '' : ` ${variation!.toLowerCase()}`}`
+  return `${Sides[side]} ${Number(number)}${direction === 'W' ? ' west' : ''}${variation === 'A' ? '' : ` ${variation.toLowerCase()}`}`
 }
 
 const Current_Mission = (): string => (G.GameToPlay === GAME_NORMAL ? Mission_Name(G.ScenarioName) : 'Skirmish')
@@ -73,7 +73,7 @@ async function Games(): Promise<GameList> {
   await Take_In_Left()
   const store = await Store('games', 'readonly')
   const [times, games] = await Promise.all([Finished(store.getAllKeys()), Finished<SavedGame[]>(store.getAll())])
-  return times.map((time, index): GameList[number] => [Number(time), games[index]!]).reverse()
+  return times.map((time, index): GameList[number] => [Number(time), games[index]]).reverse()
 }
 
 /** The time by which a game is known, with a fraction that no other tab has. */
@@ -167,7 +167,7 @@ export async function Keep_By_Itself(is_leaving = false): Promise<void> {
     if (!Is_Newest()) return
     Put(store, game, time, replaced)
     const [times, games] = await Promise.all([Finished(store.getAllKeys()), Finished<SavedGame[]>(store.getAll())])
-    for (const old of times.filter((_, index) => games[index]!.IsAutomatic).slice(0, -MOST_AUTOMATIC)) store.delete(old)
+    for (const old of times.filter((_, index) => games[index].IsAutomatic).slice(0, -MOST_AUTOMATIC)) store.delete(old)
     await Written(store)
     if (!Is_Newest()) return
     automatic = time

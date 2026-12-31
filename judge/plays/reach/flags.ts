@@ -12,13 +12,13 @@ export default function* (g: General): Script {
   yield* g.wait(10)
   // The flag drives about, and then its carrier unfolds, which leaves it on the ground
   const [mcv] = g.take(/^MCV$/) as Foot[]
-  yield* g.walk([mcv!], cellOf(mcv!) + 5, { until: () => g.now > 300 })
+  yield* g.walk([mcv], cellOf(mcv) + 5, { until: () => g.now > 300 })
   const [jeep] = g.take(/^JEEP$/) as Foot[]
-  g.led.delete(mcv!)
-  yield* until(() => !mcv!.IsActive, 4000)
+  g.led.delete(mcv)
+  yield* until(() => !mcv.IsActive, 4000)
   // His own car drives over it
   for (let i = 0; i < 6 && jeep && alive(jeep); i++) {
-    g.hands.click([jeep], cellOf(mcv!) + i - 3)
+    g.hands.click([jeep], cellOf(mcv) + i - 3)
     yield* g.wait(60)
   }
   yield* until(() => !g.foes.some((foe) => nameOf(foe) === 'MHQ'), 25000)

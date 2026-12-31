@@ -73,7 +73,7 @@ export function selectable(o: td.ObjectClass): boolean {
   const building = o.What_Am_I() === td.RTTI_BUILDING
   if (!building && (o as td.FootClass).Group < 9) return true
   const framed = !building && map.In_Radar(td.Coord_Cell(o.Center_Coord()))
-  return ((framed || IsDiscoveredByPlayer) && td.DisplayClass.Layer[td.LAYER_GROUND]!.Objects.includes(o)) || inReach(o)
+  return ((framed || IsDiscoveredByPlayer) && td.DisplayClass.Layer[td.LAYER_GROUND].Objects.includes(o)) || inReach(o)
 }
 
 /** The bit of a cell's Flag for a vehicle. */

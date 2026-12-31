@@ -142,9 +142,9 @@ const OTHERWISE: Record<string, (object: any) => number> = {
   'HOUSE.Regions': (house) => hash(house.Regions.map((region: { Threat: number }) => region.Threat)),
   'ANIM.Owner': (anim) => anim.OwnerHouse, // Owner is a function there
   'FACTORY.House': (factory) => factory.House?.Class.House ?? HOUSE_NONE, // it has none when there was no room for what it was to produce
-  'HOUSE.HouseTriggers': (house) => hash(td.HouseTriggers[house.Class.House]!),
-  'TEAMTYPE.Number': (type) => td.TeamClass.Number[td.TeamTypes.ID(type)]!,
-  'TEAMTYPE.Success': (type) => td.TeamClass.Success[td.TeamTypes.ID(type)]!,
+  'HOUSE.HouseTriggers': (house) => hash(td.HouseTriggers[house.Class.House]),
+  'TEAMTYPE.Number': (type) => td.TeamClass.Number[td.TeamTypes.ID(type)],
+  'TEAMTYPE.Success': (type) => td.TeamClass.Success[td.TeamTypes.ID(type)],
 }
 
 /** The member that a field names. */
@@ -179,10 +179,10 @@ const readers = new Map(KINDS.map((kind) => [kind, reader(kind)]))
 const inUse = (heap: Heap) => heap.ActivePointers.length
 function game(): Record<(typeof FIELDS.GAME)[number], number | boolean> {
   const { G, Options, Special, Score, Map } = td
-  const { Wins, Kills } = td.MPlayerScore[0]!
+  const { Wins, Kills } = td.MPlayerScore[0]
   return {
     PlayerPtr: value(G.PlayerPtr), GameSpeed: Options.GameSpeed, BuildLevel: G.BuildLevel, ScenarioInit: G.ScenarioInit, EndCountDown: G.EndCountDown, SabotagedType: G.SabotagedType,
-    TempleIoned: G.TempleIoned, MPlayerBlitz: G.MPlayerBlitz, MPlayerCount: G.MPlayerCount, MPlayerMaxAhead: G.MPlayerMaxAhead, MPlayerObiWan: G.MPlayerObiWan, Wins, Kills: Kills[0]!,
+    TempleIoned: G.TempleIoned, MPlayerBlitz: G.MPlayerBlitz, MPlayerCount: G.MPlayerCount, MPlayerMaxAhead: G.MPlayerMaxAhead, MPlayerObiWan: G.MPlayerObiWan, Wins, Kills: Kills[0],
     Special: Object.values(Special).reduce<number>((bits, flag, i) => bits | (Number(flag) << i), 0),
     CrateCount: G.CrateCount, CrateTimer: value(td.CrateTimer), CrateMaker: G.CrateMaker, Overlays: inUse(td.Overlays), Smudges: inUse(td.Smudges), Templates: inUse(td.Templates),
     TotalValue: Map.TotalValue, TiberiumScan: Map.TiberiumScan, IsForwardScan: Map.IsForwardScan, TiberiumGrowth: hash(Map.TiberiumGrowth, Map.TiberiumGrowthCount),
@@ -200,14 +200,14 @@ const ROWS: Partial<Record<Kind, () => (number | boolean)[][]>> = {
   NODE: () => td.Base.Nodes.map(readers.get('NODE')!),
 }
 const strip = (column: number) => {
-  const { Buildables, BuildableCount } = td.Map.Column[column]!
+  const { Buildables, BuildableCount } = td.Map.Column[column]
   return Buildables.slice(0, BuildableCount).map(({ BuildableType, BuildableID }) => BuildableType * 256 + BuildableID)
 }
 const LISTS: Partial<Record<Kind, () => number[]>> = {
   LOGIC: () => td.Logic.Objects.map(value),
-  GROUND: () => td.DisplayClass.Layer[0]!.Objects.map(value),
-  AIR: () => td.DisplayClass.Layer[1]!.Objects.map(value),
-  TOP: () => td.DisplayClass.Layer[2]!.Objects.map(value),
+  GROUND: () => td.DisplayClass.Layer[0].Objects.map(value),
+  AIR: () => td.DisplayClass.Layer[1].Objects.map(value),
+  TOP: () => td.DisplayClass.Layer[2].Objects.map(value),
   SELECTED: () => td.CurrentObject.map(value),
   LEFT: () => strip(0),
   RIGHT: () => strip(1),
@@ -247,7 +247,7 @@ const { next: goOn } = run.orders.some(({ type }) => type === 'NEXT') ? await im
 td.Open_Folder(data)
 const asked = dialogs === undefined && run.mission !== 'menu' ? undefined : new (await import('./dialogs-port.ts')).Dialogs(games, data)
 if (run.mission === 'menu') {
-  const player = new (await import('./clicks-port.ts')).Clicks(clicks!, given, true)
+  const player = new (await import('./clicks-port.ts')).Clicks(clicks, given, true)
   td.Start_Mission('SCG01EA', 1, 1)
   asked!.menu(() => {
     shown?.turn(true)
@@ -276,12 +276,12 @@ for (let tick = 0; tick < run.ticks; tick++) {
     const [keys, scores] = structuredClone([{ ...td.Keyboard }, td.MPlayerScore])
     const { MPlayerNumScores, MPlayerCurGame } = td.G
     const [game, sprang, redraw] = [td.Save_Game(), [...td.Sprung], td.Map.IsToRedraw]
-    const { Wins, Kills } = structuredClone(td.MPlayerScore[0]!) // of all battles since the program started, so they are not saved
+    const { Wins, Kills } = structuredClone(td.MPlayerScore[0]) // of all battles since the program started, so they are not saved
     td.Start_Mission(run.mission === 'SCB05EA' ? 'SCG03EA' : 'SCB05EA', 1 + tick, 2)
     for (let i = 0; i < 100; i++) td.Main_Loop(() => {}, () => {})
     td.Load_Game(game)
-    td.MPlayerScore[0]!.Wins = Wins
-    td.MPlayerScore[0]!.Kills.set(Kills)
+    td.MPlayerScore[0].Wins = Wins
+    td.MPlayerScore[0].Kills.set(Kills)
     // The player sees a new page. To draw a vehicle at the door of a building asks both by radio, which only LastMessage tells
     if (!shown) td.Map.IsToRedraw = redraw
     td.Sprung.splice(0, Infinity, ...sprang)
@@ -294,9 +294,9 @@ for (let tick = 0; tick < run.ticks; tick++) {
     () => {
       player?.begin()
       for (; run.orders[next]?.tick === tick; next++) {
-        const { type, values } = run.orders[next]!
+        const { type, values } = run.orders[next]
         if (type === 'NEXT') {
-          choice = values[0]!
+          choice = values[0]
           continue
         }
         const why = impossible?.(type, values)

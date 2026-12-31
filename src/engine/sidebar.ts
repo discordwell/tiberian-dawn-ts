@@ -61,9 +61,9 @@ export class SelectClass extends ControlClass {
     const strip = this.Strip!
     const player = G.PlayerPtr!
     const index = strip.TopIndex + this.Index
-    const otype = strip.Buildables[index]!.BuildableType
-    const oid = strip.Buildables[index]!.BuildableID
-    const fnumber = strip.Buildables[index]!.Factory
+    const otype = strip.Buildables[index].BuildableType
+    const oid = strip.Buildables[index].BuildableID
+    const fnumber = strip.Buildables[index].Factory
 
     let factory: FactoryClass | null = null
     let choice: ObjectTypeClass | null = null
@@ -280,12 +280,12 @@ export class SelectClass extends ControlClass {
                 **	normally.
                 */
                 Speak(VOX_BUILDING)
-                OutList.Add(EventClass_Rtti_Int(EventClass_PRODUCE, strip.Buildables[index]!.BuildableType, strip.Buildables[index]!.BuildableID))
+                OutList.Add(EventClass_Rtti_Int(EventClass_PRODUCE, strip.Buildables[index].BuildableType, strip.Buildables[index].BuildableID))
               }
             }
           } else {
             Speak(VOX_BUILDING)
-            OutList.Add(EventClass_Rtti_Int(EventClass_PRODUCE, strip.Buildables[index]!.BuildableType, strip.Buildables[index]!.BuildableID))
+            OutList.Add(EventClass_Rtti_Int(EventClass_PRODUCE, strip.Buildables[index].BuildableType, strip.Buildables[index].BuildableID))
           }
         }
       } else {
@@ -363,9 +363,9 @@ export class StripClass {
     this.Slid = 0
     this.BuildableCount = 0
     for (let index = 0; index < StripClass_MAX_BUILDABLES; index++) {
-      this.Buildables[index]!.BuildableID = 0
-      this.Buildables[index]!.BuildableType = RTTI_NONE
-      this.Buildables[index]!.Factory = -1
+      this.Buildables[index].BuildableID = 0
+      this.Buildables[index].BuildableType = RTTI_NONE
+      this.Buildables[index].Factory = -1
     }
   }
 
@@ -382,7 +382,7 @@ export class StripClass {
     StripClass.ClockShapes = Hires_Retrieve('CLOCK.SHP')
 
     for (let lp = 0; lp < 3; lp++) {
-      StripClass.SpecialShapes[lp] = Retrieve(`${_file[lp]!}${factor ? 'ICNH' : 'ICON'}.SHP`) // Never: the screen has 640 pixels
+      StripClass.SpecialShapes[lp] = Retrieve(`${_file[lp]}${factor ? 'ICNH' : 'ICON'}.SHP`) // Never: the screen has 640 pixels
     }
   }
 
@@ -404,9 +404,9 @@ export class StripClass {
     ** Since we're resetting the strips, clear out all the buildables & factory pointers.
     */
     for (let index = 0; index < StripClass_MAX_BUILDABLES; index++) {
-      this.Buildables[index]!.BuildableID = 0
-      this.Buildables[index]!.BuildableType = RTTI_NONE
-      this.Buildables[index]!.Factory = -1
+      this.Buildables[index].BuildableID = 0
+      this.Buildables[index].BuildableType = RTTI_NONE
+      this.Buildables[index].Factory = -1
     }
   }
 
@@ -414,7 +414,7 @@ export class StripClass {
   Init_IO(id: number): void {
     this.ID = id
 
-    const up = StripClass.UpButton[this.ID]!
+    const up = StripClass.UpButton[this.ID]
     up.IsSticky = true
     up.ID = StripClass_BUTTON_UP + id
     up.X = this.X + this.ButtonSpacingOffset + 1
@@ -422,7 +422,7 @@ export class StripClass {
 
     up.Set_Shape(Hires_Retrieve('STRIPUP.SHP'))
 
-    const down = StripClass.DownButton[this.ID]!
+    const down = StripClass.DownButton[this.ID]
     down.IsSticky = true
     down.ID = StripClass_BUTTON_DOWN + id
     down.X = up.X + up.Width + this.ButtonSpacingOffset - RESFACTOR
@@ -431,7 +431,7 @@ export class StripClass {
     down.Set_Shape(Hires_Retrieve('STRIPDN.SHP'))
 
     for (let index = 0; index < StripClass_MAX_VISIBLE; index++) {
-      const g = StripClass.SelectButton[this.ID]![index]!
+      const g = StripClass.SelectButton[this.ID][index]
       g.ID = StripClass_BUTTON_SELECT
       g.X = this.X
       g.Y = this.Y + this.ObjectHeight * index
@@ -444,7 +444,7 @@ export class StripClass {
   /** The original also reads ClockTranslucentTable here. src/browser/remap.ts does that. */
   Init_Theater(theater: number): void {
     for (let lp = 0; lp < 3; lp++) {
-      const cameo_ptr = Retrieve(`${_file[lp]!}${Get_Resolution_Factor() ? 'ICNH' : 'ICON'}.${Theaters[theater]!.Suffix}`) // Never: the screen has 640 pixels
+      const cameo_ptr = Retrieve(`${_file[lp]}${Get_Resolution_Factor() ? 'ICNH' : 'ICON'}.${Theaters[theater].Suffix}`) // Never: the screen has 640 pixels
       if (cameo_ptr) {
         StripClass.SpecialShapes[lp] = cameo_ptr
       }
@@ -453,23 +453,23 @@ export class StripClass {
 
   /** Adds the strip's buttons to the input system. */
   Activate(): void {
-    StripClass.UpButton[this.ID]!.Zap()
-    Map.Add_A_Button(StripClass.UpButton[this.ID]!)
+    StripClass.UpButton[this.ID].Zap()
+    Map.Add_A_Button(StripClass.UpButton[this.ID])
 
-    StripClass.DownButton[this.ID]!.Zap()
-    Map.Add_A_Button(StripClass.DownButton[this.ID]!)
+    StripClass.DownButton[this.ID].Zap()
+    Map.Add_A_Button(StripClass.DownButton[this.ID])
 
     for (let index = 0; index < StripClass_MAX_VISIBLE; index++) {
-      StripClass.SelectButton[this.ID]![index]!.Zap()
-      Map.Add_A_Button(StripClass.SelectButton[this.ID]![index]!)
+      StripClass.SelectButton[this.ID][index].Zap()
+      Map.Add_A_Button(StripClass.SelectButton[this.ID][index])
     }
   }
 
   Deactivate(): void {
-    Map.Remove_A_Button(StripClass.UpButton[this.ID]!)
-    Map.Remove_A_Button(StripClass.DownButton[this.ID]!)
+    Map.Remove_A_Button(StripClass.UpButton[this.ID])
+    Map.Remove_A_Button(StripClass.DownButton[this.ID])
     for (let index = 0; index < StripClass_MAX_VISIBLE; index++) {
-      Map.Remove_A_Button(StripClass.SelectButton[this.ID]![index]!)
+      Map.Remove_A_Button(StripClass.SelectButton[this.ID][index])
     }
   }
 
@@ -482,15 +482,15 @@ export class StripClass {
   Add(type: number, id: number): boolean {
     if (this.BuildableCount <= StripClass_MAX_BUILDABLES) {
       for (let index = 0; index < this.BuildableCount; index++) {
-        if (this.Buildables[index]!.BuildableType === type && this.Buildables[index]!.BuildableID === id) {
+        if (this.Buildables[index].BuildableType === type && this.Buildables[index].BuildableID === id) {
           return false
         }
       }
       if (!G.ScenarioInit && type !== RTTI_SPECIAL) {
         Speak(VOX_NEW_CONSTRUCT)
       }
-      this.Buildables[this.BuildableCount]!.BuildableType = type
-      this.Buildables[this.BuildableCount]!.BuildableID = id
+      this.Buildables[this.BuildableCount].BuildableType = type
+      this.Buildables[this.BuildableCount].BuildableID = id
       this.BuildableCount++
       this.IsToRedraw = true
       return true
@@ -521,12 +521,12 @@ export class StripClass {
     **	If this is scroll button for this side strip, then scroll the strip as
     **	indicated.
     */
-    if (input.Value === (StripClass.UpButton[this.ID]!.ID | KN_BUTTON)) {
-      StripClass.UpButton[this.ID]!.IsPressed = false
+    if (input.Value === (StripClass.UpButton[this.ID].ID | KN_BUTTON)) {
+      StripClass.UpButton[this.ID].IsPressed = false
       this.Scroll(true)
     }
-    if (input.Value === (StripClass.DownButton[this.ID]!.ID | KN_BUTTON)) {
-      StripClass.DownButton[this.ID]!.IsPressed = false
+    if (input.Value === (StripClass.DownButton[this.ID].ID | KN_BUTTON)) {
+      StripClass.DownButton[this.ID].IsPressed = false
       this.Scroll(false)
     }
 
@@ -608,7 +608,7 @@ export class StripClass {
     */
     if (this.IsBuilding) {
       for (let index = 0; index < this.BuildableCount; index++) {
-        const factoryid = this.Buildables[index]!.Factory
+        const factoryid = this.Buildables[index].Factory
 
         if (factoryid !== -1) {
           const factory = Factories.Raw_Ptr(factoryid)
@@ -660,8 +660,8 @@ export class StripClass {
     if (this.IsToRedraw || complete) {
       this.IsToRedraw = false
 
-      StripClass.UpButton[this.ID]!.Draw_Me(true)
-      StripClass.DownButton[this.ID]!.Draw_Me(true)
+      StripClass.UpButton[this.ID].Draw_Me(true)
+      StripClass.DownButton[this.ID].Draw_Me(true)
     }
   }
 
@@ -681,11 +681,11 @@ export class StripClass {
     let redraw = false
     for (let index = 0; index < this.BuildableCount; index++) {
       let ok: boolean
-      const tech = Fetch_Techno_Type(this.Buildables[index]!.BuildableType, this.Buildables[index]!.BuildableID)
+      const tech = Fetch_Techno_Type(this.Buildables[index].BuildableType, this.Buildables[index].BuildableID)
       if (tech) {
         ok = tech.Who_Can_Build_Me(true, false, player.Class.House) !== null
       } else {
-        switch (this.Buildables[index]!.BuildableID) {
+        switch (this.Buildables[index].BuildableID) {
           case SPC_ION_CANNON:
             ok = player.IonCannon.Is_Present()
             break
@@ -709,7 +709,7 @@ export class StripClass {
         **	Removes this entry from the list. The last one stays behind the end, with its factory.
         */
         for (let next = index + 1; next < this.BuildableCount; next++) {
-          Object.assign(this.Buildables[next - 1]!, this.Buildables[next]!)
+          Object.assign(this.Buildables[next - 1], this.Buildables[next])
         }
         this.TopIndex = 0
         this.IsToRedraw = true
@@ -725,8 +725,8 @@ export class StripClass {
   /** Shows the progress of a factory at the object that it makes. Returns false if that is not in the list. */
   Factory_Link(factory: number, type: number, id: number): boolean {
     for (let index = 0; index < this.BuildableCount; index++) {
-      if (this.Buildables[index]!.BuildableType === type && this.Buildables[index]!.BuildableID === id) {
-        this.Buildables[index]!.Factory = factory
+      if (this.Buildables[index].BuildableType === type && this.Buildables[index].BuildableID === id) {
+        this.Buildables[index].Factory = factory
         this.IsBuilding = true
 
         /*
@@ -743,12 +743,12 @@ export class StripClass {
     let noprod = true
     let abandon = false
     for (let index = 0; index < this.BuildableCount; index++) {
-      if (this.Buildables[index]!.Factory === factory) {
+      if (this.Buildables[index].Factory === factory) {
         Factories.Raw_Ptr(factory).Abandon()
-        this.Buildables[index]!.Factory = -1
+        this.Buildables[index].Factory = -1
         abandon = true
       } else {
-        if (this.Buildables[index]!.Factory !== -1) {
+        if (this.Buildables[index].Factory !== -1) {
           noprod = false
         }
       }
@@ -815,8 +815,8 @@ export class SidebarClass extends PowerClass {
     this.IsRepairActive = false
     this.IsToRedraw_Sidebar = true
 
-    this.Column[0]!.Construct_Strip()
-    this.Column[1]!.Construct_Strip()
+    this.Column[0].Construct_Strip()
+    this.Column[1].Construct_Strip()
   }
 
   /** The original also sets up WINDOW_SIDEBAR here, which cuts off the strips at the top and the bottom when they are drawn. src/browser/draw/sidebar.ts does that. */
@@ -851,13 +851,13 @@ export class SidebarClass extends PowerClass {
     const width = this.SideWidth - this.PowWidth - ((StripClass_STRIP_WIDTH * factor) << 1)
     const spacing = (width / 3) | 0
 
-    this.Column[0]!.X = this.SideX + this.PowWidth + spacing
-    this.Column[0]!.Y = this.SideY + this.TopHeight + 1
-    this.Column[1]!.X = this.Column[0]!.X + StripClass_STRIP_WIDTH * factor + spacing - (factor - 1)
-    this.Column[1]!.Y = this.SideY + this.TopHeight + 1
+    this.Column[0].X = this.SideX + this.PowWidth + spacing
+    this.Column[0].Y = this.SideY + this.TopHeight + 1
+    this.Column[1].X = this.Column[0].X + StripClass_STRIP_WIDTH * factor + spacing - (factor - 1)
+    this.Column[1].Y = this.SideY + this.TopHeight + 1
 
-    this.Column[0]!.One_Time(0)
-    this.Column[1]!.One_Time(1)
+    this.Column[0].One_Time(0)
+    this.Column[1].One_Time(1)
 
     SidebarClass.SidebarShape1 = Hires_Retrieve('SIDE1.SHP')
     SidebarClass.SidebarShape2 = Hires_Retrieve('SIDE2.SHP')
@@ -869,8 +869,8 @@ export class SidebarClass extends PowerClass {
     this.IsToRedraw_Sidebar = true
     this.IsRepairActive = false
 
-    this.Column[0]!.Init_Clear()
-    this.Column[1]!.Init_Clear()
+    this.Column[0].Init_Clear()
+    this.Column[1].Init_Clear()
 
     this.Activate(0)
   }
@@ -915,8 +915,8 @@ export class SidebarClass extends PowerClass {
       Zoom.Disable()
     }
 
-    this.Column[0]!.Init_IO(0)
-    this.Column[1]!.Init_IO(1)
+    this.Column[0].Init_IO(0)
+    this.Column[1].Init_IO(1)
 
     /*
     ** If a game was loaded & the sidebar was enabled, pop it up now
@@ -930,8 +930,8 @@ export class SidebarClass extends PowerClass {
   override Init_Theater(theater: number): void {
     super.Init_Theater(theater)
 
-    this.Column[0]!.Init_Theater(theater)
-    this.Column[1]!.Init_Theater(theater)
+    this.Column[0].Init_Theater(theater)
+    this.Column[1].Init_Theater(theater)
   }
 
   Which_Column(type: number): number {
@@ -942,14 +942,14 @@ export class SidebarClass extends PowerClass {
   }
 
   Factory_Link(factory: number, type: number, id: number): boolean {
-    return this.Column[this.Which_Column(type)]!.Factory_Link(factory, type, id)
+    return this.Column[this.Which_Column(type)].Factory_Link(factory, type, id)
   }
 
   override Refresh_Cells(cell: number, list: readonly number[] | null): void {
     if (list![0] === REFRESH_SIDEBAR) {
       this.IsToRedraw_Sidebar = true
-      this.Column[0]!.IsToRedraw = true
-      this.Column[1]!.IsToRedraw = true
+      this.Column[0].IsToRedraw = true
+      this.Column[1].IsToRedraw = true
       this.Flag_To_Redraw(false)
     }
     super.Refresh_Cells(cell, list)
@@ -979,7 +979,7 @@ export class SidebarClass extends PowerClass {
   Add(type: number, id: number): boolean {
     const column = this.Which_Column(type)
 
-    if (this.Column[column]!.Add(type, id)) {
+    if (this.Column[column].Add(type, id)) {
       this.Activate(1)
       this.IsToRedraw_Sidebar = true
       this.Flag_To_Redraw(false)
@@ -990,7 +990,7 @@ export class SidebarClass extends PowerClass {
 
   // Page: the wheel of the mouse
   Scroll(up: boolean, column: number): boolean {
-    if (this.Column[column]!.Scroll(up)) {
+    if (this.Column[column].Scroll(up)) {
       this.IsToRedraw_Sidebar = true
       this.Flag_To_Redraw(false)
       return true
@@ -1002,8 +1002,8 @@ export class SidebarClass extends PowerClass {
     super.Draw_It(complete)
 
     if (this.IsSidebarActive) {
-      this.Column[0]!.Draw_It(complete)
-      this.Column[1]!.Draw_It(complete)
+      this.Column[0].Draw_It(complete)
+      this.Column[1].Draw_It(complete)
       SidebarClass.Repair.Draw_Me(true)
       SidebarClass.Upgrade.Draw_Me(true)
       SidebarClass.Zoom.Draw_Me(true)
@@ -1022,18 +1022,18 @@ export class SidebarClass extends PowerClass {
       this.Activate(-1)
     }
 
-    this.Column[0]!.AI(input, x, y)
-    this.Column[1]!.AI(input, x, y)
+    this.Column[0].AI(input, x, y)
+    this.Column[1].AI(input, x, y)
 
     if (this.IsSidebarActive) {
       if (input.Value === KN_DOWN) {
-        redraw = this.Column[0]!.Scroll(false) || redraw
-        redraw = this.Column[1]!.Scroll(false) || redraw
+        redraw = this.Column[0].Scroll(false) || redraw
+        redraw = this.Column[1].Scroll(false) || redraw
         input.Value = KN_NONE
       }
       if (input.Value === KN_UP) {
-        redraw = this.Column[0]!.Scroll(true) || redraw
-        redraw = this.Column[1]!.Scroll(true) || redraw
+        redraw = this.Column[0].Scroll(true) || redraw
+        redraw = this.Column[1].Scroll(true) || redraw
         input.Value = KN_NONE
       }
     }
@@ -1083,8 +1083,8 @@ export class SidebarClass extends PowerClass {
       }
 
       if (redraw) {
-        this.Column[0]!.Flag_To_Redraw()
-        this.Column[1]!.Flag_To_Redraw()
+        this.Column[0].Flag_To_Redraw()
+        this.Column[1].Flag_To_Redraw()
 
         this.Flag_To_Redraw(false)
       }
@@ -1105,8 +1105,8 @@ export class SidebarClass extends PowerClass {
   Recalc(): void {
     let redraw = false
 
-    redraw = this.Column[0]!.Recalc() || redraw
-    redraw = this.Column[1]!.Recalc() || redraw
+    redraw = this.Column[0].Recalc() || redraw
+    redraw = this.Column[1].Recalc() || redraw
 
     if (redraw) {
       this.IsToRedraw_Sidebar = true
@@ -1160,8 +1160,8 @@ export class SidebarClass extends PowerClass {
         this.Add_A_Button(Upgrade)
         Zoom.Zap()
         this.Add_A_Button(Zoom)
-        this.Column[0]!.Activate()
-        this.Column[1]!.Activate()
+        this.Column[0].Activate()
+        this.Column[1].Activate()
         Background.Zap()
         this.Add_A_Button(Background)
         RadarClass.RadarButton.Zap()
@@ -1175,8 +1175,8 @@ export class SidebarClass extends PowerClass {
         this.Remove_A_Button(Upgrade)
         this.Remove_A_Button(Zoom)
         this.Remove_A_Button(Background)
-        this.Column[0]!.Deactivate()
-        this.Column[1]!.Deactivate()
+        this.Column[0].Deactivate()
+        this.Column[1].Deactivate()
         this.Remove_A_Button(RadarClass.RadarButton)
         this.Remove_A_Button(PowerClass.PowerButton)
       }
@@ -1192,6 +1192,6 @@ export class SidebarClass extends PowerClass {
   }
 
   Abandon_Production(type: number, factory: number): boolean {
-    return this.Column[this.Which_Column(type)]!.Abandon_Production(factory)
+    return this.Column[this.Which_Column(type)].Abandon_Production(factory)
   }
 }

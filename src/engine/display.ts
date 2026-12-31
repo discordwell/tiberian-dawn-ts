@@ -87,7 +87,7 @@ function Mouse_Over_Shadow(action: number): number {
     case ACTION_NUKE_BOMB: return MOUSE_NUCLEAR_BOMB
     case ACTION_AIR_STRIKE: return MOUSE_AIR_STRIKE
     case ACTION_NOMOVE:
-      if (CurrentObject.length && CurrentObject[0]!.What_Am_I() === RTTI_AIRCRAFT) return MOUSE_NO_MOVE
+      if (CurrentObject.length && CurrentObject[0].What_Am_I() === RTTI_AIRCRAFT) return MOUSE_NO_MOVE
       return MOUSE_CAN_MOVE
     default: return MOUSE_CAN_MOVE
   }
@@ -179,9 +179,9 @@ export class TacticalClass extends GadgetClass {
       */
       if (CurrentObject.length) {
         if (object) {
-          action = CurrentObject[0]!.What_Action_Object(object)
+          action = CurrentObject[0].What_Action_Object(object)
         } else {
-          action = CurrentObject[0]!.What_Action_Cell(cell)
+          action = CurrentObject[0].What_Action_Cell(cell)
         }
       } else {
         if (object && object.Class_Of().IsSelectable) {
@@ -438,7 +438,7 @@ export class DisplayClass extends MapClass {
     ** Empty all the display's layers
     */
     for (let layer = LAYER_FIRST; layer < LAYER_COUNT; layer++) {
-      DisplayClass.Layer[layer]!.Init()
+      DisplayClass.Layer[layer].Init()
     }
   }
 
@@ -465,7 +465,7 @@ export class DisplayClass extends MapClass {
     ** Unload old mixfiles, and cache the new ones
     */
     if (this.Theater !== G.LastTheater) {
-      const root = Theaters[this.Theater]!.Root
+      const root = Theaters[this.Theater].Root
       G.TheaterData?.Unlink()
       G.TheaterData = New_MixFile(`${root}.MIX`)
       G.TheaterData.Cache()
@@ -550,7 +550,7 @@ export class DisplayClass extends MapClass {
     **	have been a success.
     */
     for (let index = 0; this.CursorSize[index] !== REFRESH_EOL; index++) {
-      const cell = As_CELL(this.ZoneCell + this.ZoneOffset + this.CursorSize[index]!)
+      const cell = As_CELL(this.ZoneCell + this.ZoneOffset + this.CursorSize[index])
 
       for (let facing = FACING_N; facing < FACING_COUNT; facing++) {
         const newcell = Adjacent_Cell(cell, facing)
@@ -659,7 +659,7 @@ export class DisplayClass extends MapClass {
     **	toggle its IsCursorHere flag
     */
     for (let index = 0; this.CursorSize![index] !== REFRESH_EOL; index++) {
-      const cell = As_CELL(pos + this.CursorSize![index]!)
+      const cell = As_CELL(pos + this.CursorSize![index])
       if (this.In_Radar(cell)) {
         const cellptr = this.Cell(cell)
         cellptr.Redraw_Objects()
@@ -674,7 +674,7 @@ export class DisplayClass extends MapClass {
     if (this.PendingObjectPtr) {
       const list = this.PendingObjectPtr.Overlap_List()!
       for (let index = 0; list[index] !== REFRESH_EOL; index++) {
-        const cell = As_CELL(pos + list[index]!)
+        const cell = As_CELL(pos + list[index])
         if (this.In_Radar(cell)) {
           this.Cell(cell).Redraw_Objects()
         }
@@ -698,13 +698,13 @@ export class DisplayClass extends MapClass {
 
   Submit(object: ObjectClass | null, layer: number): void {
     if (object) {
-      DisplayClass.Layer[layer]!.Submit(object, layer === LAYER_GROUND)
+      DisplayClass.Layer[layer].Submit(object, layer === LAYER_GROUND)
     }
   }
 
   Remove(object: ObjectClass | null, layer: number): void {
     if (object) {
-      DisplayClass.Layer[layer]!.Delete(object)
+      DisplayClass.Layer[layer].Delete(object)
     }
   }
 
@@ -740,7 +740,7 @@ export class DisplayClass extends MapClass {
     **	is custom to this data. Load the custom data (as it related to terrain)
     **	at this point.
     */
-    const name = WWGetPrivateProfileString('MAP', 'Theater', Theaters[THEATER_DESERT]!.Name, 13, buffer)
+    const name = WWGetPrivateProfileString('MAP', 'Theater', Theaters[THEATER_DESERT].Name, 13, buffer)
     this.Theater = Theater_From_Name(name)
 
     /*
@@ -772,7 +772,7 @@ export class DisplayClass extends MapClass {
       buf = String(i)
       Waypoint[i] = WWGetPrivateProfileInt('Waypoints', buf, -1, buffer)
       if (Waypoint[i] !== -1) {
-        this.Cell(Waypoint[i]!).IsWaypoint = true
+        this.Cell(Waypoint[i]).IsWaypoint = true
       }
     }
 
@@ -783,8 +783,8 @@ export class DisplayClass extends MapClass {
     if (Waypoint[WAYPT_HOME] === -1) {
       Waypoint[WAYPT_HOME] = XY_Cell(this.MapCellX, this.MapCellY)
     }
-    this.Set_Tactical_Position(Cell_Coord(Waypoint[WAYPT_HOME]!) & 0xFF00FF00)
-    Views.fill(Waypoint[WAYPT_HOME]!)
+    this.Set_Tactical_Position(Cell_Coord(Waypoint[WAYPT_HOME]) & 0xFF00FF00)
+    Views.fill(Waypoint[WAYPT_HOME])
 
     /*
     **	Read the cell trigger names, and assign TriggerClass pointers.
@@ -896,7 +896,7 @@ export class DisplayClass extends MapClass {
   Refresh_Cells(cell: number, list: readonly number[] | null): void {
     let index = list![0] === REFRESH_SIDEBAR ? 1 : 0
     while (list![index] !== REFRESH_EOL) {
-      const newcell = As_CELL(cell + list![index++]!)
+      const newcell = As_CELL(cell + list![index++])
       if (this.In_Radar(newcell)) {
         this.Cell(newcell).Redraw_Objects()
       }
@@ -930,7 +930,7 @@ export class DisplayClass extends MapClass {
       if (Is_Mapped(cell + MAP_CELL_W)) index |= 0x04
       if (Is_Mapped(cell + 1)) index |= 0x02
       if (Is_Mapped(cell - MAP_CELL_W)) index |= 0x01
-      value = CardShadow[index]!
+      value = CardShadow[index]
 
       /*
       **	The diagonals must be checked, since the cardinal directions
@@ -942,7 +942,7 @@ export class DisplayClass extends MapClass {
         if (Is_Mapped(cell + MAP_CELL_W - 1)) index |= 0x04
         if (Is_Mapped(cell + MAP_CELL_W + 1)) index |= 0x02
         if (Is_Mapped(cell - MAP_CELL_W + 1)) index |= 0x01
-        value = DiagShadow[index]!
+        value = DiagShadow[index]
       }
     }
     return value
@@ -1230,7 +1230,7 @@ export class DisplayClass extends MapClass {
       */
       const [x, y] = [{ Value: 0 }, { Value: 0 }]
       for (let layer = LAYER_GROUND; layer < LAYER_COUNT; layer++) {
-        for (const object of DisplayClass.Layer[layer]!.Objects) {
+        for (const object of DisplayClass.Layer[layer].Objects) {
           if (object.What_Am_I() === RTTI_ANIM) {
             if ((object as AnimClass).Delay) continue
             object.IsToDisplay = true
@@ -1269,9 +1269,9 @@ export class DisplayClass extends MapClass {
     if (!object) {
       foundmatch = true
     }
-    const ground = DisplayClass.Layer[LAYER_GROUND]!
+    const ground = DisplayClass.Layer[LAYER_GROUND]
     for (let uindex = 0; uindex < ground.Count(); uindex++) {
-      const obj = ground.Objects[uindex]!
+      const obj = ground.Objects[uindex]
 
       /*
       **	Verify that the object can be selected by and is owned by the player.
@@ -1293,9 +1293,9 @@ export class DisplayClass extends MapClass {
     if (!object) {
       foundmatch = true
     }
-    const ground = DisplayClass.Layer[LAYER_GROUND]!
+    const ground = DisplayClass.Layer[LAYER_GROUND]
     for (let uindex = ground.Count() - 1; uindex >= 0; uindex--) {
-      const obj = ground.Objects[uindex]!
+      const obj = ground.Objects[uindex]
 
       /*
       **	Verify that the object can be selected by and is owned by the player.
@@ -1401,7 +1401,7 @@ export class DisplayClass extends MapClass {
         **	Drop in at a random location.
         */
         case SOURCE_AIR:
-          cell = Waypoint[WAYPT_REINF]!
+          cell = Waypoint[WAYPT_REINF]
           if (cell < 1) {
             cell = Coord_Cell(this.TacticalCoord)
             return cell
@@ -1474,24 +1474,24 @@ export class DisplayClass extends MapClass {
           **	units.
           */
           for (let index = 1; index < cells.length - 1; index++) {
-            if (Cell_X(cells[index - 1]!) + 1 === Cell_X(cells[index]!) && Cell_X(cells[index + 1]!) - 1 === Cell_X(cells[index]!)) {
-              alternate.push(cells[index]!)
+            if (Cell_X(cells[index - 1]) + 1 === Cell_X(cells[index]) && Cell_X(cells[index + 1]) - 1 === Cell_X(cells[index])) {
+              alternate.push(cells[index])
             }
           }
 
           let cell = 0
           if (alternate.length) {
             if (alternate.length < 4) {
-              cell = alternate[alternate.length - 1]!
+              cell = alternate[alternate.length - 1]
             } else {
-              cell = alternate[alternate.length - ((alternate.length / 4) | 0)]!
+              cell = alternate[alternate.length - ((alternate.length / 4) | 0)]
             }
           } else {
             if (cells.length) {
               if (cells.length < 4) {
-                cell = cells[cells.length - 1]!
+                cell = cells[cells.length - 1]
               } else {
-                cell = cells[cells.length - ((cells.length / 4) | 0)]!
+                cell = cells[cells.length - ((cells.length / 4) | 0)]
               }
             }
           }
@@ -1545,9 +1545,9 @@ export class DisplayClass extends MapClass {
     */
     Unselect_All()
     G.AllowVoice = true
-    const ground = DisplayClass.Layer[LAYER_GROUND]!
+    const ground = DisplayClass.Layer[LAYER_GROUND]
     for (let index = 0; index < ground.Count(); index++) {
-      const obj = ground.Objects[index]!
+      const obj = ground.Objects[index]
       const ocoord = obj.Center_Coord()
       const x = Coord_X(ocoord)
       const y = Coord_Y(ocoord)
@@ -1729,7 +1729,7 @@ export class DisplayClass extends MapClass {
         **	Toggle the select state of the object.
         */
         if (action === ACTION_TOGGLE_SELECT) {
-          if (!object || !CurrentObject.length || CurrentObject[0]!.Owner() !== G.PlayerPtr!.Class.House) {
+          if (!object || !CurrentObject.length || CurrentObject[0].Owner() !== G.PlayerPtr!.Class.House) {
             action = ACTION_SELECT
           } else {
             if (object.IsSelected) {
@@ -1762,7 +1762,7 @@ export class DisplayClass extends MapClass {
           */
           G.AllowVoice = true
           for (let index = 0; index < CurrentObject.length; index++) {
-            const tobject = CurrentObject[index]!
+            const tobject = CurrentObject[index]
             if (object) {
               tobject.Active_Click_With_Actiontype_Object(tobject.What_Action_Object(object), object)
             } else {
@@ -2042,7 +2042,7 @@ export class DisplayClass extends MapClass {
       let y = 0
 
       for (let index = 0; index < CurrentObject.length; index++) {
-        const coord = CurrentObject[index]!.Center_Coord()
+        const coord = CurrentObject[index].Center_Coord()
 
         x += Coord_X(coord)
         y += Coord_Y(coord)

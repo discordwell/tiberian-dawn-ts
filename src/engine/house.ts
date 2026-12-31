@@ -237,7 +237,7 @@ export class HouseClass {
     this.FlagHome = 0
     this.FlagLocation = TARGET_NONE
     this.HarvestedCredits = 0
-    HouseTriggers[house]!.length = 0
+    HouseTriggers[house].length = 0
     this.IGaveUp = false
     this.InfantryFactories = 0
     this.InfantryFactory = -1
@@ -358,8 +358,8 @@ export class HouseClass {
     */
     if (G.PlayerPtr === this) {
       Map.IsToRedraw_Sidebar = true
-      Map.Column[0]!.IsToRedraw = true
-      Map.Column[1]!.IsToRedraw = true
+      Map.Column[0].IsToRedraw = true
+      Map.Column[1].IsToRedraw = true
       Map.Flag_To_Redraw(false)
     }
 
@@ -905,7 +905,7 @@ export class HouseClass {
         **	that fighting will most likely stop when the cease fire begins.
         */
         for (let index = 0; index < Logic.Count(); index++) {
-          const object = Logic.Objects[index]!
+          const object = Logic.Objects[index]
 
           // Only a TechnoClass has an owner, so the cast is safe.
           if (!object.IsInLimbo && object.Owner() === this.Class.House) {
@@ -919,7 +919,7 @@ export class HouseClass {
         }
 
         const buffer = sprintf(Text_String(TXT_HAS_ALLIED), this.Name, HouseClass.As_Pointer(house)!.Name)
-        Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor]!, MESSAGE_STYLE, 1200, 0, 0)
+        Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor], MESSAGE_STYLE, 1200, 0, 0)
         Map.Flag_To_Redraw(false)
       }
     }
@@ -935,7 +935,7 @@ export class HouseClass {
 
       if (G.GameToPlay !== GAME_NORMAL && !G.ScenarioInit) {
         const buffer = sprintf(Text_String(TXT_AT_WAR), this.Name, enemy!.Name)
-        Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor]!, MESSAGE_STYLE, 600, 0, 0)
+        Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor], MESSAGE_STYLE, 600, 0, 0)
         Map.Flag_To_Redraw(false)
       }
     }
@@ -1246,7 +1246,7 @@ export class HouseClass {
         **	Note that this will not remove the one time created ion cannon.
         */
         if (this.IonCannon.Remove()) {
-          if (this === G.PlayerPtr) Map.Column[1]!.Flag_To_Redraw()
+          if (this === G.PlayerPtr) Map.Column[1].Flag_To_Redraw()
           this.IsRecalcNeeded = true
         }
       } else {
@@ -1261,7 +1261,7 @@ export class HouseClass {
         **	the sidebar, then flag the sidebar to be redrawn.
         */
         if (this.IonCannon.AI(this === G.PlayerPtr)) {
-          if (this === G.PlayerPtr) Map.Column[1]!.Flag_To_Redraw()
+          if (this === G.PlayerPtr) Map.Column[1].Flag_To_Redraw()
         }
       }
 
@@ -1288,7 +1288,7 @@ export class HouseClass {
         */
         if (this === G.PlayerPtr) {
           Map.Add(RTTI_SPECIAL, SPC_ION_CANNON)
-          Map.Column[1]!.Flag_To_Redraw()
+          Map.Column[1].Flag_To_Redraw()
         }
       }
     }
@@ -1306,7 +1306,7 @@ export class HouseClass {
         */
         if (this.NukeStrike.Remove(true)) {
           this.IsRecalcNeeded = true
-          if (this === G.PlayerPtr) Map.Column[1]!.Flag_To_Redraw()
+          if (this === G.PlayerPtr) Map.Column[1].Flag_To_Redraw()
         }
       } else {
         /*
@@ -1320,7 +1320,7 @@ export class HouseClass {
         **	the sidebar, then flag the sidebar to be redrawn.
         */
         if (this.NukeStrike.AI(this === G.PlayerPtr)) {
-          if (this === G.PlayerPtr) Map.Column[1]!.Flag_To_Redraw()
+          if (this === G.PlayerPtr) Map.Column[1].Flag_To_Redraw()
         }
       }
 
@@ -1343,7 +1343,7 @@ export class HouseClass {
         */
         if (this === G.PlayerPtr) {
           Map.Add(RTTI_SPECIAL, SPC_NUCLEAR_BOMB)
-          Map.Column[1]!.Flag_To_Redraw()
+          Map.Column[1].Flag_To_Redraw()
         }
       }
     }
@@ -1354,7 +1354,7 @@ export class HouseClass {
     */
     if (this.AirStrike.Is_Present()) {
       if (this.AirStrike.AI(this === G.PlayerPtr)) {
-        if (this === G.PlayerPtr) Map.Column[1]!.Flag_To_Redraw()
+        if (this === G.PlayerPtr) Map.Column[1].Flag_To_Redraw()
       }
 
       /*
@@ -1374,7 +1374,7 @@ export class HouseClass {
         this.AirStrike.Forced_Charge(this === G.PlayerPtr)
         if (this === G.PlayerPtr) {
           Map.Add(RTTI_SPECIAL, SPC_AIR_STRIKE)
-          Map.Column[1]!.Flag_To_Redraw()
+          Map.Column[1].Flag_To_Redraw()
         }
       }
     }
@@ -1389,9 +1389,9 @@ export class HouseClass {
       this.MPlayer_Defeated()
     }
 
-    const triggers = HouseTriggers[this.Class.House]!
+    const triggers = HouseTriggers[this.Class.House]
     for (let index = 0; index < triggers.length; index++) {
-      const t = triggers[index]!
+      const t = triggers[index]
 
       /*
       **	Check for just built the building trigger event.
@@ -1749,7 +1749,7 @@ export class HouseClass {
               for (let subindex = 0; subindex < team.ClassCount; subindex++) {
                 if (team.Class[subindex]!.What_Am_I() === RTTI_UNITTYPE) {
                   const subtype = (team.Class[subindex] as UnitTypeClass).Type
-                  counter[subtype] = Math.max(counter[subtype]!, team.DesiredNum[subindex]!)
+                  counter[subtype] = Math.max(counter[subtype], team.DesiredNum[subindex])
                 }
               }
             }
@@ -1769,7 +1769,7 @@ export class HouseClass {
               unit.Mission !== MISSION_STICKY &&
               unit.Mission !== MISSION_SLEEP
             ) {
-              counter[unit.Class.Type]!--
+              counter[unit.Class.Type]--
             }
           }
 
@@ -1782,12 +1782,12 @@ export class HouseClass {
           const bestlist = new Int8Array(UNIT_COUNT)
           for (let utype = UNIT_FIRST; utype < UNIT_COUNT; utype++) {
             if (
-              counter[utype]! > 0 &&
+              counter[utype] > 0 &&
               this.Can_Build_Unittype_Housestype(utype, this.Class.House) &&
               UnitTypeClass.As_Reference(utype).Cost_Of() <= this.Available_Money()
             ) {
-              if (bestval === -1 || bestval < counter[utype]!) {
-                bestval = counter[utype]!
+              if (bestval === -1 || bestval < counter[utype]) {
+                bestval = counter[utype]
                 bestcount = 0
               }
               bestlist[bestcount++] = utype
@@ -1798,7 +1798,7 @@ export class HouseClass {
           **	The unit type to build is now known. Fetch a pointer to the techno type class.
           */
           if (bestcount) {
-            techno = UnitTypeClass.As_Reference(bestlist[Random_Pick(0, bestcount - 1)]!)
+            techno = UnitTypeClass.As_Reference(bestlist[Random_Pick(0, bestcount - 1)])
           }
         }
         break
@@ -1833,7 +1833,7 @@ export class HouseClass {
             if ((team.IsReinforcable || !tptr.IsFullStrength) && team.House === this.Class.House) {
               for (let subindex = 0; subindex < team.ClassCount; subindex++) {
                 if (team.Class[subindex]!.What_Am_I() === RTTI_INFANTRYTYPE) {
-                  counter[(team.Class[subindex] as InfantryTypeClass).Type]! += team.DesiredNum[subindex]! + 1
+                  counter[(team.Class[subindex] as InfantryTypeClass).Type] += team.DesiredNum[subindex] + 1
                 }
               }
             }
@@ -1850,8 +1850,8 @@ export class HouseClass {
               for (let subindex = 0; subindex < team.ClassCount; subindex++) {
                 if (team.Class[subindex]!.What_Am_I() === RTTI_INFANTRYTYPE) {
                   const subtype = (team.Class[subindex] as InfantryTypeClass).Type
-                  counter[subtype] = Math.max(counter[subtype]!, team.DesiredNum[subindex]!)
-                  counter[subtype] = Math.min(counter[subtype]!, 5)
+                  counter[subtype] = Math.max(counter[subtype], team.DesiredNum[subindex])
+                  counter[subtype] = Math.min(counter[subtype], 5)
                 }
               }
             }
@@ -1871,7 +1871,7 @@ export class HouseClass {
               infantry.Mission !== MISSION_STICKY &&
               infantry.Mission !== MISSION_SLEEP
             ) {
-              counter[infantry.Class.Type]!--
+              counter[infantry.Class.Type]--
             }
           }
 
@@ -1884,12 +1884,12 @@ export class HouseClass {
           const bestlist = new Int8Array(INFANTRY_COUNT)
           for (let utype = INFANTRY_FIRST; utype < INFANTRY_COUNT; utype++) {
             if (
-              counter[utype]! > 0 &&
+              counter[utype] > 0 &&
               this.Can_Build_Infantrytype_Housestype(utype, this.Class.House) &&
               InfantryTypeClass.As_Reference(utype).Cost_Of() <= this.Available_Money()
             ) {
-              if (bestval === -1 || bestval < counter[utype]!) {
-                bestval = counter[utype]!
+              if (bestval === -1 || bestval < counter[utype]) {
+                bestval = counter[utype]
                 bestcount = 0
               }
               bestlist[bestcount++] = utype
@@ -1900,7 +1900,7 @@ export class HouseClass {
           **	The infantry type to build is now known. Fetch a pointer to the techno type class.
           */
           if (bestcount) {
-            techno = InfantryTypeClass.As_Reference(bestlist[Random_Pick(0, bestcount - 1)]!)
+            techno = InfantryTypeClass.As_Reference(bestlist[Random_Pick(0, bestcount - 1)])
           }
         }
         break
@@ -1963,9 +1963,9 @@ export class HouseClass {
       **	If there is a trigger event associated with being attacked, process it
       **	now.
       */
-      const triggers = HouseTriggers[this.Class.House]!
+      const triggers = HouseTriggers[this.Class.House]
       for (let index = 0; index < triggers.length; index++) {
-        triggers[index]!.Spring_Eventtype_Housestype_Long(EVENT_ATTACKED, this.Class.House)
+        triggers[index].Spring_Eventtype_Housestype_Long(EVENT_ATTACKED, this.Class.House)
       }
     }
   }
@@ -2033,7 +2033,7 @@ export class HouseClass {
     }
 
     for (let lp = 0; lp < 9; lp++) {
-      this.Regions[region + ThreatRegion[lp]!]!.Adjust_Threat(threat >> ThreatShift[lp]!, neg)
+      this.Regions[region + ThreatRegion[lp]].Adjust_Threat(threat >> ThreatShift[lp], neg)
     }
   }
 
@@ -2041,7 +2041,7 @@ export class HouseClass {
     Houses.Free_All()
 
     for (let index = HOUSE_FIRST; index < HOUSE_COUNT; index++) {
-      HouseTriggers[index]!.length = 0
+      HouseTriggers[index].length = 0
     }
   }
 
@@ -2060,7 +2060,7 @@ export class HouseClass {
 
   static Read_INI(buffer: string): void {
     for (let index = HOUSE_FIRST; index < HOUSE_COUNT; index++) {
-      const hname = HouseTypeClass.As_Reference(index).IniName!
+      const hname = HouseTypeClass.As_Reference(index).IniName
       let maxunit = WWGetPrivateProfileInt(hname, 'MaxUnit', EACH_UNIT_MAX, buffer)
 
       maxunit = Math.max(maxunit, 150)
@@ -2300,7 +2300,7 @@ export class HouseClass {
       **	Pop up a message showing that I was defeated
       */
       const txt = sprintf(Text_String(TXT_PLAYER_DEFEATED), G.MPlayerName)
-      Messages.Add_Message(txt, MPlayerTColors[G.MPlayerColorIdx]!, MESSAGE_STYLE, 600, 0, 0)
+      Messages.Add_Message(txt, MPlayerTColors[G.MPlayerColorIdx], MESSAGE_STYLE, 600, 0, 0)
       Map.Flag_To_Redraw(false)
     } else {
       /*
@@ -2311,14 +2311,14 @@ export class HouseClass {
         let txt = sprintf(Text_String(TXT_PLAYER_DEFEATED), Text_String(TXT_UNKNOWN))
         let id = 0
         for (let i = 0; i < G.MPlayerCount; i++) {
-          const house = MPlayerHouses[i]!
+          const house = MPlayerHouses[i]
           if (HouseClass.As_Pointer(house) === this) {
-            txt = sprintf(Text_String(TXT_PLAYER_DEFEATED), MPlayerNames[i]!)
-            id = MPlayerID[i]!
+            txt = sprintf(Text_String(TXT_PLAYER_DEFEATED), MPlayerNames[i])
+            id = MPlayerID[i]
           }
         }
 
-        Messages.Add_Message(txt, MPlayerTColors[MPlayerID_To_ColorIndex(id)]!, MESSAGE_STYLE, 600, 0, 0)
+        Messages.Add_Message(txt, MPlayerTColors[MPlayerID_To_ColorIndex(id)], MESSAGE_STYLE, 600, 0, 0)
         Map.Flag_To_Redraw(false)
       }
     }
@@ -2394,7 +2394,7 @@ export class HouseClass {
         */
         // Page: test/browser/page.test.ts, several battles in a row
         for (let j = 0; j < G.MPlayerNumScores; j++) {
-          if (stricmp(MPlayerNames[i]!, MPlayerScore[j]!.Name) === 0) {
+          if (stricmp(MPlayerNames[i], MPlayerScore[j].Name) === 0) {
             score_index[i] = j
             break
           }
@@ -2421,7 +2421,7 @@ export class HouseClass {
             for (let j = 0; j < G.MPlayerNumScores; j++) {
               let count = 0
               for (let k = G.MPlayerNumScores - 1; k >= 0; k--) {
-                if (MPlayerScore[j]!.Kills[k] === -1) {
+                if (MPlayerScore[j].Kills[k] === -1) {
                   count++
                 } else {
                   break
@@ -2438,9 +2438,9 @@ export class HouseClass {
           /*
           **	Initialize this score entry
           */
-          const score = MPlayerScore[score_index[i]!]!
+          const score = MPlayerScore[score_index[i]]
           score.Wins = 0
-          score.Name = MPlayerNames[i]!
+          score.Name = MPlayerNames[i]
           for (let j = 0; j < MAX_MULTI_GAMES; j++) score.Kills[j] = -1
         }
 
@@ -2448,12 +2448,12 @@ export class HouseClass {
         **	Init this player's Kills to 0 (-1 means he didn't play this round;
         **	0 means he played but got no kills).
         */
-        MPlayerScore[score_index[i]!]!.Kills[G.MPlayerCurGame] = 0
+        MPlayerScore[score_index[i]].Kills[G.MPlayerCurGame] = 0
 
         /*
         **	Init this player's color to his last-used color index
         */
-        MPlayerScore[score_index[i]!]!.Color = MPlayerID_To_ColorIndex(MPlayerID[i]!)
+        MPlayerScore[score_index[i]].Color = MPlayerID_To_ColorIndex(MPlayerID[i])
       }
 
       /*
@@ -2463,8 +2463,8 @@ export class HouseClass {
       **	  - Each player's Kills value is the sum of the unit's they killed
       */
       for (let i = 0; i < G.MPlayerCount; i++) {
-        const hptr = HouseClass.As_Pointer(MPlayerHouses[i]!)!
-        const score = MPlayerScore[score_index[i]!]!
+        const hptr = HouseClass.As_Pointer(MPlayerHouses[i])!
+        const score = MPlayerScore[score_index[i]]
 
         /*
         **	If this house was undefeated, it must have been the winner.  (If
@@ -2478,8 +2478,8 @@ export class HouseClass {
         **	Tally up all kills for this player
         */
         for (let house = HOUSE_FIRST; house < HOUSE_COUNT; house++) {
-          score.Kills[G.MPlayerCurGame] = (score.Kills[G.MPlayerCurGame]! + hptr.UnitsKilled[house]!) | 0
-          score.Kills[G.MPlayerCurGame] = (score.Kills[G.MPlayerCurGame]! + hptr.BuildingsKilled[house]!) | 0
+          score.Kills[G.MPlayerCurGame] = (score.Kills[G.MPlayerCurGame] + hptr.UnitsKilled[house]) | 0
+          score.Kills[G.MPlayerCurGame] = (score.Kills[G.MPlayerCurGame] + hptr.BuildingsKilled[house]) | 0
         }
       }
 

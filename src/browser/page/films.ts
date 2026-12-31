@@ -148,7 +148,7 @@ export class FilmsClass {
   /** Keeps the way to files and folders that the player has chosen. */
   async Remember(ways: readonly FileSystemHandle[]): Promise<void> {
     const known = await Promise.all(ways.map((way) => Promise.all(this.Ways.map((other) => way.isSameEntry(other)))))
-    const more = ways.filter((_, index) => !known[index]!.includes(true))
+    const more = ways.filter((_, index) => !known[index].includes(true))
     const store = await Store('films', 'readwrite')
     for (const way of more) store.put(way, Math.random())
     await Written(store)

@@ -62,6 +62,6 @@ export class Player {
   /** What the sidebar offers of a kind, by the numbers of its types. */
   offers(rtti: number): number[] {
     if (!map.IsSidebarActive) return []
-    return map.Column.flatMap((strip) => strip!.Buildables.slice(0, strip!.BuildableCount)).filter((icon) => icon.BuildableType === rtti).map((icon) => icon.BuildableID)
+    return map.Column.flatMap((strip) => strip.Buildables.slice(0, strip.BuildableCount)).filter((icon) => icon.BuildableType === rtti).map((icon) => icon.BuildableID)
   }
 }

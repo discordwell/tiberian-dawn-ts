@@ -45,7 +45,7 @@ export default function* (g: General): Script {
     const [scout] = [...orcas].filter(ready)
     const last = g.foes.filter(island)
     if (!smoke || scout === undefined || last.length === 0 || last.some(seen) || td.Target_Legal(scout.NavCom)) return
-    const at = cellOf(last[0]!)
+    const at = cellOf(last[0])
     for (let far = 1; far < 6; far++) {
       const cell = [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x) => at + far * (y * td.MAP_CELL_W + x))).find((c) => c !== cellOf(scout) && td.Map.In_Radar(c) && td.Map.Cell(c).IsVisible)
       if (cell !== undefined) return hands.click([scout], cell)

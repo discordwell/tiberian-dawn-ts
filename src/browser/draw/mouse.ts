@@ -38,7 +38,7 @@ export function Draw_Mouse(page: GraphicViewPortClass, x = Get_Mouse_X(), y = Ge
   }
   if (Shape === null) return
   for (let at = 0; at < Shape.Pixels.length; at++) {
-    const pixel = Shape.Pixels[at]!
+    const pixel = Shape.Pixels[at]
     if (pixel) page.Put_Pixel(x - MouseCursor.HotX + (at % Shape.Width), y - MouseCursor.HotY + Math.trunc(at / Shape.Width), pixel)
   }
 }

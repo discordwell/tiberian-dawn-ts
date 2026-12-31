@@ -132,7 +132,7 @@ function* storm(g: General): Script {
     const men = living(g, army)
     if (td.Frame % 5 === 0) g.dodge(men)
     if (td.Frame % 15 !== 0 || men.length === 0) continue
-    const middle = men[men.length >> 1]!
+    const middle = men[men.length >> 1]
     if (goal === undefined || !alive(goal) || g.mine(goal)) [goal, way] = [next(g, middle), []]
     if (goal === undefined) continue
     // The game's own way to a target stops at the first wall

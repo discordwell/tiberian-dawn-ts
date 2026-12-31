@@ -45,7 +45,7 @@ export class LogicClass extends LayerClass<ObjectClass> {
     **	AI for all sentient objects is processed.
     */
     for (let index = 0; index < this.Count(); index++) {
-      const obj = this.Objects[index]!
+      const obj = this.Objects[index]
 
       obj.AI()
 

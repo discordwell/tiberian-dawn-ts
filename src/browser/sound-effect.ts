@@ -87,7 +87,7 @@ export function Sound_Effect_Coord(sound: SoundClass, game: SoundGame, voc: numb
 export function Sound_Effect(sound: SoundClass, game: SoundGame, voc: number, volume: number, variation = 1, pan_value = 0): number {
   if (game.Volume === 0 || voc === VOC_NONE) return -1
 
-  const [name, priority, where] = SoundEffectName[voc]!
+  const [name, priority, where] = SoundEffectName[voc]
   let ext = 'AUD'
   if (where === IN_JUV && game.IsJuvenile) {
     ext = 'JUV'

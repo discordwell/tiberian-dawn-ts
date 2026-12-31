@@ -31,13 +31,13 @@ export default function* (g: General): Script {
   const buildings = g.everybody.filter((o): o is td.BuildingClass => o.What_Am_I() === td.RTTI_BUILDING)
   const near = (man: Foot, own: boolean) => buildings.filter((b) => g.mine(b) === own).reduce((best, b) => (man.Distance_Abstract(b) < man.Distance_Abstract(best) ? b : best))
   const first = men.slice(0, TYPES.length)
-  yield* g.together(...first.map((man, i) => g.press([man], buildings[i]!, () => td.Frame > 900)))
+  yield* g.together(...first.map((man, i) => g.press([man], buildings[i], () => td.Frame > 900)))
   yield* g.wait(100)
   // At one door: one alone and an engineer, and two
   const [one, two, three, ...home] = men.slice(TYPES.length)
-  hands.click([one!], near(one!, false))
-  hands.click([engineer!], near(engineer!, false))
-  hands.click([two!, three!], near(two!, false))
+  hands.click([one], near(one, false))
+  hands.click([engineer], near(engineer, false))
+  hands.click([two, three], near(two, false))
   yield* g.wait(300)
   // His own: one is sold and one repaired while the charge burns, the others are lost, the refinery with whoever is in it
   for (const man of home.slice(0, 4)) hands.click([man], near(man, true), { ctrl: true })
@@ -45,7 +45,7 @@ export default function* (g: General): Script {
   for (const b of g.buildings) if (b.IsGoingToBlow && b.Can_Demolish()) hands.give(b.Class.Type === td.STRUCT_STORAGE ? 'SELL' : 'REPAIR', b.As_Target())
   yield* g.wait(300)
   // He cannot do it to a vehicle
-  const last = home[4]!
+  const last = home[4]
   for (const name of [/^LTNK$/, /^APC$/, /^HARV$/]) {
     const car = g.foes.find((o) => name.test(o.Class_Of().IniName))
     if (car !== undefined && alive(last)) hands.click([last], car)

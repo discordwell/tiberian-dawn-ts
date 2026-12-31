@@ -59,7 +59,7 @@ async function Play_By(clock: { Now: number }, step: (count: number) => void, Re
   let last = 0
   await new MoviesClass(folder as never, { Context: context, InMovie: false } as never, async (screen) => {
     for (let count = 0; !screen.next().done; count++) {
-      const picture = VisiblePage.Buffer[200 * 640 + 320]!
+      const picture = VisiblePage.Buffer[200 * 640 + 320]
       if (picture > 0) {
         const heard = sounds.reduce((sum, { at, length }) => sum + Math.max(0, Math.min(length, clock.Now - at)), 0)
         const ahead = heard - (picture - 1) / FPS
@@ -73,7 +73,7 @@ async function Play_By(clock: { Now: number }, step: (count: number) => void, Re
     }
   }).Play('MADEUP')
   assert.equal(last, SECONDS * FPS)
-  result.gaps = sounds.filter(({ at }, index) => index > 0 && at > sounds[index - 1]!.at + sounds[index - 1]!.length + 1e-6).length
+  result.gaps = sounds.filter(({ at }, index) => index > 0 && at > sounds[index - 1].at + sounds[index - 1].length + 1e-6).length
   return result
 }
 const NEAR = 1.5 / FPS

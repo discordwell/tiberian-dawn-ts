@@ -35,7 +35,7 @@ export function Get_Icon_Set_Map(iconset: Uint8Array): Uint8Array {
 
 /** The 24 by 24 colors that Buffer_Draw_Stamp draws for a cell of the template, or null if it draws nothing. */
 export function Get_Stamp(icondata: Uint8Array, icon: number): Uint8Array | null {
-  const stamp = Get_Icon_Set_Map(icondata)[icon]!
+  const stamp = Get_Icon_Set_Map(icondata)[icon]
   if (!(stamp < Word(icondata, 4))) return null
   const at = Long(icondata, 12) + stamp * (24 * 24)
   return icondata.subarray(at, at + 24 * 24)

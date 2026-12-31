@@ -54,7 +54,7 @@ function skirmish(g: General, cars: readonly Foot[]): void {
       const margin = enough && !whole(car) ? 2 : 0.7
       const heat = (cell: number) => armed.reduce((sum, foe) => sum + (straight(cell, cellOf(foe)) <= weaponsOf(foe, car).range + margin ? weaponsOf(foe, car).hurt : 0), 0)
       if ((targets.length > 0 && heat(here) === 0) || (td.Target_Legal(car.NavCom) && td.Frame % 10 !== 0)) continue
-      const price = (cell: number) => heat(cell) + (straight(cell, cellOf(goal)) <= 3.7 ? 0 : Math.min(back.cost[cell]!, 200) * 3) + straight(cell, here) * 0.3
+      const price = (cell: number) => heat(cell) + (straight(cell, cellOf(goal)) <= 3.7 ? 0 : Math.min(back.cost[cell], 200) * 3) + straight(cell, here) * 0.3
       let [best, least] = [here, price(here)]
       for (let i = 0; i < 49; i++) {
         const cell = here + td.MAP_CELL_W * (Math.floor(i / 7) - 3) + (i % 7) - 3

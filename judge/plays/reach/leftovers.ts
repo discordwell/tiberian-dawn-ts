@@ -44,7 +44,7 @@ export default function* (g: General): Script {
         for (const cell of [at(x, y), at(x + 1, y)]) {
           for (let i = 0; i < 6 && wall(cell); i++) {
             const some = guns.filter(alive)
-            hands.click([some[(i + x) % some.length]!, some[(i + x + 5) % some.length]!], cell, { ctrl: true })
+            hands.click([some[(i + x) % some.length], some[(i + x + 5) % some.length]], cell, { ctrl: true })
             yield* g.wait(70)
           }
         }

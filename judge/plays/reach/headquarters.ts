@@ -30,7 +30,7 @@ export default function* (g: General): Script {
   yield* g.wait(20)
   const tanks = g.take(/^HTNK$/)
   const [carrier] = g.take(/^APC$/)
-  hands.click(g.take(/^E3$/), carrier!)
+  hands.click(g.take(/^E3$/), carrier)
   yield* g.wait(500)
   for (let i = 0; i < 3; i++) {
     const [goal] = (i < 2 ? g.foes : g.men).filter((o) => o.Class_Of().IniName === 'MHQ') as Foot[]

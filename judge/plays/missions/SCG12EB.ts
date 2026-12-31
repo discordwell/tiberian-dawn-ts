@@ -81,11 +81,11 @@ export default function* (g: General): Script {
   }
   const evacuate = function* (): Script {
     // Beside the place where the helicopter lands
-    yield* g.walk([doctor!], at(9, 53), { shoot: false })
+    yield* g.walk([doctor], at(9, 53), { shoot: false })
     for (;;) {
       const heli = (yield* g.meet(/^TRAN$/)) as td.FootClass as td.AircraftClass
       while (alive(heli) && heli.Altitude > 0) yield
-      yield* g.press([doctor!], heli)
+      yield* g.press([doctor], heli)
     }
   }
   const sell = function* (): Script {

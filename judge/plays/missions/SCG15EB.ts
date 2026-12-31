@@ -289,7 +289,7 @@ export default function* (g: General): Script {
       plan.ore = () => true
       yield* storm(at(36, 7), 'HAND', at(29, 13))
       for (part = 0; ; yield) {
-        const goals = there(parts[part]!).filter((foe) => goal(foe) && !plan.spare(foe))
+        const goals = there(parts[part]).filter((foe) => goal(foe) && !plan.spare(foe))
         if (goals.length === 0 && part < parts.length - 1) part++
         else if (td.Frame % 15 === 4) g.march([...army].filter(alive), g.foes, goals)
       }

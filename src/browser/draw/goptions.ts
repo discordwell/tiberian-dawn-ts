@@ -94,7 +94,7 @@ function* Options_Dialog<T extends GameEntry>(stage: OptionsStage<T>): Screen {
   resume.Width = restate.Width = 180
   restate.X = OptionX + OptionWidth - (restate.Width + Margin)
 
-  const buttons = list[0]!
+  const buttons = list[0]
   for (const button of list.slice(1)) button.Add_Tail(buttons)
   Add_Background(buttons, BUTTON_RESUME, OptionX, OptionY, OptionWidth, OptionHeight)
   const row = new ButtonsClass(list, list.indexOf(resume))
@@ -117,7 +117,7 @@ function* Options_Dialog<T extends GameEntry>(stage: OptionsStage<T>): Screen {
       /*
       **	Display the version number at the bottom of the screen
       */
-      const window = WindowList[WINDOW_EDITOR]!
+      const window = WindowList[WINDOW_EDITOR]
       Fancy_Text_Print(
         '%s\rV.%s', ((window[WINDOWX] + window[WINDOWWIDTH]) << 3) - 6, window[WINDOWY] + window[WINDOWHEIGHT] - (normal ? 64 : 48), DKGREY, TBLACK, TPF_6POINT | TPF_NOSHADOW | TPF_RIGHT,
         G.ScenarioName, stage.Version,
@@ -146,7 +146,7 @@ function* Options_Dialog<T extends GameEntry>(stage: OptionsStage<T>): Screen {
         continue
 
       case KN_RETURN: {
-        const button = list[row.Current]!
+        const button = list[row.Current]
         button.IsPressed = true
         button.Draw_Me(true)
         selection = button.ID
@@ -215,7 +215,7 @@ function* Options_Dialog<T extends GameEntry>(stage: OptionsStage<T>): Screen {
         process = false
         break
     }
-    const button = list[row.Current]!
+    const button = list[row.Current]
     button.IsPressed = false
     button.Turn_On()
   }
@@ -464,7 +464,7 @@ function* Sound_Controls(): Screen {
 
       case KN_SPACE:
       case BUTTON_PLAY | KN_BUTTON:
-        if (listbox.Count()) Theme.Queue_Song(themes[listbox.Current_Index()]!)
+        if (listbox.Count()) Theme.Queue_Song(themes[listbox.Current_Index()])
         break
 
       case BUTTON_SHUFFLE | KN_BUTTON:
@@ -582,7 +582,7 @@ function* Visual_Controls(): Screen {
         Set(128)
       }
     } else if (input !== KN_RETURN) {
-      const { Slider, Set } = gauges[selection - BUTTON_BRIGHTNESS]!
+      const { Slider, Set } = gauges[selection - BUTTON_BRIGHTNESS]
       Set(Slider.Get_Value())
     }
   }

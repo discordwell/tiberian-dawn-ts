@@ -40,7 +40,7 @@ export default function* (g: General): Script {
         const offers = g.offers(rtti)
         const factory = factoryOf(rtti)
         // Refineries first: each one comes with a harvester
-        const next = rtti === td.RTTI_BUILDINGTYPE && offers.includes(td.STRUCT_REFINERY) && i < 2500 ? td.STRUCT_REFINERY : offers[(i / 40) % offers.length]!
+        const next = rtti === td.RTTI_BUILDINGTYPE && offers.includes(td.STRUCT_REFINERY) && i < 2500 ? td.STRUCT_REFINERY : offers[(i / 40) % offers.length]
         if (factory === null && offers.length > 0) hands.give('PRODUCE', rtti, next)
         else if (factory?.Has_Completed()) {
           if (rtti === td.RTTI_BUILDINGTYPE) hands.give('PLACE', td.RTTI_BUILDING, g.site(factory.Get_Object() as td.BuildingClass))

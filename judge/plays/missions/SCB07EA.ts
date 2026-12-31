@@ -40,7 +40,7 @@ function shoot(g: General, men: readonly Foot[], foes: readonly Mine[], steps = 
       const { hurt, range } = weaponsOf(man, foe)
       const far = man.Distance_Abstract(foe) / 256 - range
       if (hurt < 1 || (far > steps && !man.In_Range_Object_Int(foe, 0))) continue
-      const way = cost !== null && isInfantry(foe) && !taken.has(foe) ? cost[cellOf(foe)]! : Infinity
+      const way = cost !== null && isInfantry(foe) && !taken.has(foe) ? cost[cellOf(foe)] : Infinity
       const crush = way < 1.5 * (steps + range) && way * 0.15 + 0.1 < foe.Strength / hurt
       const price = threat.get(foe)! / (crush ? way * 0.15 + 0.1 : foe.Strength / hurt + Math.max(0, far) * 0.2 + 0.3) * (foe.As_Target() === man.TarCom ? 1.5 : 1)
       if (price > worth) [best, worth, over] = [foe, price, crush]
@@ -60,7 +60,7 @@ function follow(g: General, men: readonly Foot[], free: readonly Foot[], cell: n
   const middle = men.reduce((best, man) => (around(man) > around(best) ? man : best))
   if (apart(cellOf(middle), cell) <= near && free.length === men.length) return true
   const found = ways(middle, danger(g.foes, middle), fear)
-  const goal = found.cost[cell]! < Infinity ? cell : beside(found, cell, 3)
+  const goal = found.cost[cell] < Infinity ? cell : beside(found, cell, 3)
   const way = found.to(goal)
   const next = way[Math.min(way.length - 1, around(middle) >= men.length * 0.7 ? 6 : 3)] ?? goal
   for (const man of free) if (apart(cellOf(man), next) > 1 && (!td.Target_Legal(man.NavCom) || td.Frame % 40 === 0)) tell(g, man, next)
@@ -102,7 +102,7 @@ function* arrive(g: General): Script {
     const posts = new Map(tanks.map((man, i) => [man, at(12 + i, 45)]))
     yield* hold(g, posts, inside(3, 40, 30, 50), 9)
     // One cell of the ford lights a flare at the old base, which is unknown until then. The harvester drives off, and that calls two tanks of GDI's
-    yield* go(g, living(g, tanks)[0]!, at(11, 42))
+    yield* go(g, living(g, tanks)[0], at(11, 42))
     yield* g.together(...tanks.map((man, i) => march(g, [man], at(21 + i, 46), { near: 0 })))
   })()
   const walk = (function* () {
@@ -124,10 +124,10 @@ function* arrive(g: General): Script {
     yield* g.together(...engineers.map((man) => go(g, man, at(20, 46))))
     yield* until(() => !towers.slice(0, 2).some(alive) && !guards(g).some((foe) => isInfantry(foe) && inside(14, 48, 24, 56)(foe)))
     const [yard, barracks] = ['FACT', 'PYLE'].map((name) => g.foes.find((o) => nameOf(o) === name)!)
-    yield* g.together(sell(g, engineers[0]!, yard!), (function* () {
-      yield* capture(g, engineers[1]!, barracks!)
+    yield* g.together(sell(g, engineers[0], yard), (function* () {
+      yield* capture(g, engineers[1], barracks)
       // Who is trained comes out in the middle of their base
-      if (g.mine(barracks!)) g.hands.click([barracks!], barracks!)
+      if (g.mine(barracks)) g.hands.click([barracks], barracks)
     })())
   })()
   while (take.next().done !== true) {
@@ -149,7 +149,7 @@ function* storm(g: General, tanks: readonly Foot[], soldiers: readonly Foot[], t
       const near = front.length === 0 || front.some((man) => apart(cellOf(man), cellOf(target)) <= 3)
       const free = shoot(g, back, foes, 3)
       if (near) attack(free)
-      else for (const man of free) if (apart(cellOf(man), cellOf(front[0]!)) > 6 && !td.Target_Legal(man.NavCom)) tell(g, man, cellOf(front[0]!))
+      else for (const man of free) if (apart(cellOf(man), cellOf(front[0])) > 6 && !td.Target_Legal(man.NavCom)) tell(g, man, cellOf(front[0]))
     }
   }
 }
@@ -208,7 +208,7 @@ function* finish(g: General): Script {
     const north = guards(g).filter((foe) => y(foe) < 40)
     const free = shoot(g, home, north, 3)
     const [lead] = home
-    const prey = north.filter((foe) => nameOf(foe) === 'MTNK').sort((a, b) => apart(cellOf(a), cellOf(lead!)) - apart(cellOf(b), cellOf(lead!)))[0]
+    const prey = north.filter((foe) => nameOf(foe) === 'MTNK').sort((a, b) => apart(cellOf(a), cellOf(lead)) - apart(cellOf(b), cellOf(lead)))[0]
     if (lead !== undefined && prey !== undefined) follow(g, home, free, cellOf(prey))
     else east.clear()
 

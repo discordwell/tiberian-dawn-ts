@@ -174,7 +174,7 @@ export class General extends Player {
    * `fear` is how many cells of detour a point of danger is worth.
    */
   *walk(who: readonly Foot[], cell: number, { near = 1, fear = 0.2, shoot = true, until = () => false }: Walk = {}): Generator<void, boolean, void> {
-    const first = who[0]!
+    const first = who[0]
     for (let next = -1; ; ) {
       if (!alive(first)) return false
       if (apart(cellOf(first), cell) <= near || until()) return true
@@ -273,11 +273,11 @@ export class General extends Player {
       const way = near === undefined ? 1 : 0.01
       let least = Infinity
       for (let cell = td.MAP_CELL_W + 1; cell < td.MAP_CELL_TOTAL; cell++) {
-        if (cost[cell]! * way >= least || !yard.Legal_Placement(cell - td.MAP_CELL_W - 1)) continue
+        if (cost[cell] * way >= least || !yard.Legal_Placement(cell - td.MAP_CELL_W - 1)) continue
         // Room for the rest of the base
         let tight = 0
         for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) if (!passable(mcv, cell + td.MAP_CELL_W * y + x)) tight++
-        const price = cost[cell]! * way + (near === undefined ? tight + ore.reduce((min, other) => Math.min(min, apart(cell, other)), 20) / 2 : apart(cell, near))
+        const price = cost[cell] * way + (near === undefined ? tight + ore.reduce((min, other) => Math.min(min, apart(cell, other)), 20) / 2 : apart(cell, near))
         if (price < least) [least, this.home] = [price, cell]
       }
       if (this.home >= 0 && this.home !== cellOf(mcv)) this.hands.click([mcv], this.home)
@@ -289,7 +289,7 @@ export class General extends Player {
     const harvesters = this.men.filter((o) => nameOf(o) === 'HARV' && !this.led.has(o)) as Foot[]
     if (harvesters.length === 0) return
     // Gunboats pass by, and do a harvester little harm
-    const guns = danger(this.foes.filter((foe) => nameOf(foe) !== 'BOAT'), harvesters[0]!)
+    const guns = danger(this.foes.filter((foe) => nameOf(foe) !== 'BOAT'), harvesters[0])
     const fields = this.ore.filter((cell) => this.plan.ore(cell))
     for (const harvester of harvesters) {
       const [place, since] = this.stood.get(harvester) ?? [-1, 0]
@@ -300,12 +300,12 @@ export class General extends Player {
       if (jammed) this.stood.delete(harvester)
       const lost = harvester.Mission === td.MISSION_GUARD && idle(harvester)
       const goal = td.Is_Target_Cell(harvester.NavCom) ? td.As_Cell(harvester.NavCom) : cellOf(harvester)
-      const astray = harvester.Mission === td.MISSION_HARVEST && (guns[goal]! > 0 || (goal !== cellOf(harvester) && !this.plan.ore(goal)))
+      const astray = harvester.Mission === td.MISSION_HARVEST && (guns[goal] > 0 || (goal !== cellOf(harvester) && !this.plan.ore(goal)))
       if (!jammed && !lost && !astray) continue
       const { cost } = ways(harvester, guns, 1)
       // Away from the guns only to a field that is not far
-      const fit = (cell: number) => cost[cell]! < Infinity && !(jammed && apart(cell, cellOf(harvester)) < 5) && (!astray || (guns[cell] === 0 && cost[cell]! < 50))
-      const [ore] = fields.filter(fit).sort((a, b) => cost[a]! - cost[b]!)
+      const fit = (cell: number) => cost[cell] < Infinity && !(jammed && apart(cell, cellOf(harvester)) < 5) && (!astray || (guns[cell] === 0 && cost[cell] < 50))
+      const [ore] = fields.filter(fit).sort((a, b) => cost[a] - cost[b])
       const refinery = this.buildings.find((b) => b.Class.Type === td.STRUCT_REFINERY)
       if (ore !== undefined) this.hands.click([harvester], ore)
       else if (astray && refinery !== undefined) this.hands.click([harvester], refinery)
@@ -369,7 +369,7 @@ export class General extends Player {
     const own = this.buildings.filter((b) => this.plan.place(cellOf(b)))
     if (own.length === 0) return -1
     const { Type } = building.Class
-    const middle = cellOf(own.find((b) => b.Class.Type === td.STRUCT_CONST) ?? own[0]!)
+    const middle = cellOf(own.find((b) => b.Class.Type === td.STRUCT_CONST) ?? own[0])
     const cells = new Set(own.flatMap((b) => Array.from({ length: 121 }, (_, i) => cellOf(b) + td.MAP_CELL_W * (Math.floor(i / 11) - 5) + (i % 11) - 5)))
     const near = this.plan.near[Type]
     const goals = near !== undefined ? [near] : Type === td.STRUCT_REFINERY ? this.ore : GUNS.includes(Type as never) ? this.foes.filter((foe) => this.plan.goal(foe)).map(cellOf) : []
@@ -383,9 +383,9 @@ export class General extends Player {
       for (let y = -1; y <= h + 1; y++) for (let x = -1; x <= w; x++) {
         const at = cell + td.MAP_CELL_W * y + x
         // Not under the enemy's guns
-        if (guns[at]! > 0) tight += 5
+        if (guns[at] > 0) tight += 5
         if (!map.In_Radar(at) || map.Cell(at).Cell_Building() !== null) tight += 2
-        else if (td.Ground[map.Cell(at).Land_Type()]!.Cost[td.SPEED_TRACK] === 0) tight++
+        else if (td.Ground[map.Cell(at).Land_Type()].Cost[td.SPEED_TRACK] === 0) tight++
       }
       const score = tight * 2 + (goals.length > 0 ? 2 * goals.reduce((min, other) => Math.min(min, apart(cell, other)), 60) : apart(cell, middle))
       if (score < least) [best, least] = [cell, score]
@@ -492,7 +492,7 @@ export class General extends Player {
       if (tank === undefined || this.hands.room < 10) continue
       const ahead = td.Coord_Move(tank.Center_Coord(), tank.PrimaryFacing.Current(), 0x180)
       const far = (cell: number) => Math.min(td.Distance(td.Cell_Coord(cell), ahead), td.Distance(td.Cell_Coord(cell), tank.Center_Coord()))
-      const cells = [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [2, -2], [-2, 2], [-2, -2]].map(([x, y]) => cellOf(man) + td.MAP_CELL_W * y! + x!).filter((cell) => passable(man, cell))
+      const cells = [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [2, -2], [-2, 2], [-2, -2]].map(([x, y]) => cellOf(man) + td.MAP_CELL_W * y + x).filter((cell) => passable(man, cell))
       if (cells.length === 0) continue
       const best = cells.reduce((one, other) => (far(other) > far(one) ? other : one))
       if (!td.Target_Legal(man.NavCom) || apart(td.As_Cell(man.NavCom), best) >= 2) this.hands.click([man], best)
@@ -507,9 +507,9 @@ export class General extends Player {
     const taken = new Set<number>()
     return group.filter((car) => {
       const { cost } = ways(car)
-      const cells = foes.filter(isInfantry).map(cellOf).filter((cell) => cost[cell]! <= far && !taken.has(cell))
+      const cells = foes.filter(isInfantry).map(cellOf).filter((cell) => cost[cell] <= far && !taken.has(cell))
       if (cells.length === 0) return true
-      const cell = cells.reduce((best, other) => (cost[other]! < cost[best]! ? other : best))
+      const cell = cells.reduce((best, other) => (cost[other] < cost[best] ? other : best))
       taken.add(cell)
       if (cell !== this.told.get(car) || !td.Target_Legal(car.NavCom)) this.hands.click([car], cell)
       this.told.set(car, cell)
@@ -530,7 +530,7 @@ export class General extends Player {
       // So near that he sees it
       const { hurt, range } = weaponsOf(middle, foe)
       const cell = hurt > 1 ? beside(found, cellOf(foe), Math.max(1, Math.min(4, Math.floor(range) - 1))) : -1
-      if (cell >= 0 && (goal < 0 || found.cost[cell]! < found.cost[goal]!)) goal = cell
+      if (cell >= 0 && (goal < 0 || found.cost[cell] < found.cost[goal])) goal = cell
     }
     if (goal < 0) return false
     const way = found.to(goal)

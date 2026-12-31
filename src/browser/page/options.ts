@@ -152,7 +152,7 @@ export function* More_Options(is_menu: boolean): Screen<boolean> {
     }
     // The browser may take its time for the full screen, or end it.
     for (const [index, { IsOn }] of switches.entries()) {
-      const box = boxes[index]!
+      const box = boxes[index]
       if (box.IsOn === IsOn()) continue
       box.IsOn = IsOn()
       box.Flag_To_Redraw()

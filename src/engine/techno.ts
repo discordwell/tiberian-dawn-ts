@@ -343,7 +343,7 @@ export class TechnoClass extends RadioClass {
   /** In ticks. Those that fire single shots always count theirs as the second one. */
   Rearm_Delay(second: boolean = true): number {
     if (second) {
-      return Weapons[this.Techno_Type_Class().Primary]!.ROF + 3
+      return Weapons[this.Techno_Type_Class().Primary].ROF + 3
     }
     return 9
   }
@@ -444,7 +444,7 @@ export class TechnoClass extends RadioClass {
     }
 
     if (this.IsOwnedByPlayer && this.Techno_Type_Class().Primary !== WEAPON_NONE && (ctrldown || (optr && optr.IsLegalTarget))) {
-      const whead = Warheads[BulletTypeClass.As_Reference(Weapons[this.Techno_Type_Class().Primary]!.Fires).Warhead]!
+      const whead = Warheads[BulletTypeClass.As_Reference(Weapons[this.Techno_Type_Class().Primary].Fires).Warhead]
       if (!optr || (optr.IsWall && (whead.IsWallDestroyer || (whead.IsWoodDestroyer && optr.IsWooden)))) {
         if (this.Can_Player_Move() || this.In_Range_Target_Int(As_Target_Cell(cell), 0)) {
           return ACTION_ATTACK
@@ -689,7 +689,7 @@ export class TechnoClass extends RadioClass {
             }
             // An error of the C++: it compares value[count], behind the end of the array, where the original's program keeps `index`.
             if (index < newweakest) {
-              newweakest = value[lp]!
+              newweakest = value[lp]
             }
           }
           weakest = newweakest
@@ -704,17 +704,17 @@ export class TechnoClass extends RadioClass {
       */
       for (let lp = 0; lp < count - 1; lp++) {
         for (let lp2 = lp + 1; lp2 < count; lp2++) {
-          if (value[lp]! < value[lp2]!) {
-            ;[value[lp], value[lp2]] = [value[lp2]!, value[lp]!]
-            ;[defender[lp], defender[lp2]] = [defender[lp2]!, defender[lp]!]
+          if (value[lp] < value[lp2]) {
+            ;[value[lp], value[lp2]] = [value[lp2], value[lp]]
+            ;[defender[lp], defender[lp2]] = [defender[lp2], defender[lp]]
           }
         }
       }
 
       for (let lp = 0; lp < count; lp++) {
-        defender[lp]!.Assign_Mission(MISSION_RESCUE)
-        defender[lp]!.Assign_Target(enemy.As_Target())
-        risktotal += defender[lp]!.Risk()
+        defender[lp].Assign_Mission(MISSION_RESCUE)
+        defender[lp].Assign_Target(enemy.As_Target())
+        risktotal += defender[lp].Risk()
         if (risktotal > desired) {
           break
         }
@@ -765,7 +765,7 @@ export class TechnoClass extends RadioClass {
           this.House.BuildingsLost = (this.House.BuildingsLost + 1) >>> 0
         }
         if (source) {
-          source.House.BuildingsKilled[this.Owner()]!++
+          source.House.BuildingsKilled[this.Owner()]++
         }
 
         /*
@@ -782,7 +782,7 @@ export class TechnoClass extends RadioClass {
       case RTTI_UNIT:
         this.House.UnitsLost = (this.House.UnitsLost + 1) >>> 0
         if (source) {
-          source.House.UnitsKilled[this.Owner()]!++
+          source.House.UnitsKilled[this.Owner()]++
         }
 
         /*
@@ -902,7 +902,7 @@ export class TechnoClass extends RadioClass {
     */
     if (
       object && object.What_Am_I() === RTTI_AIRCRAFT &&
-      !BulletTypeClass.As_Reference(Weapons[weap]!.Fires).IsAntiAircraft &&
+      !BulletTypeClass.As_Reference(Weapons[weap].Fires).IsAntiAircraft &&
       (object as AircraftClass).Altitude > 0
     ) {
       return FIRE_CANT
@@ -1083,9 +1083,9 @@ export class TechnoClass extends RadioClass {
       **	Now scan through the entire ground layer. This is painful, but what other
       **	choice is there?
       */
-      const ground = DisplayClass.Layer[LAYER_GROUND]!
+      const ground = DisplayClass.Layer[LAYER_GROUND]
       for (let index = 0; index < ground.Count(); index++) {
-        const object = ground.Objects[index]!
+        const object = ground.Objects[index]
 
         const value = { Value: 0 }
         if (object.Is_Techno() && this.Evaluate_Object(method, mask, -1, object as TechnoClass, value)) {
@@ -1153,7 +1153,7 @@ export class TechnoClass extends RadioClass {
   /** Fires at the target. Returns the projectile, also when it is already gone again, or null when there is none. */
   Fire_At(target: number, which: number = 0): BulletClass | null {
     const tclass = this.Techno_Type_Class()
-    const weapon = which === 0 ? Weapons[tclass.Primary]! : Weapons[tclass.Secondary]!
+    const weapon = which === 0 ? Weapons[tclass.Primary] : Weapons[tclass.Secondary]
     const btype = BulletTypeClass.As_Reference(weapon.Fires)
 
     /*
@@ -1303,9 +1303,9 @@ export class TechnoClass extends RadioClass {
     }
     if (weapon !== WEAPON_NONE) {
       if (weapon === WEAPON_NIKE && G.GameToPlay === GAME_NORMAL) {
-        return Weapons[weapon]!.Range * 2
+        return Weapons[weapon].Range * 2
       }
-      return Weapons[weapon]!.Range
+      return Weapons[weapon].Range
     }
     return 0
   }
@@ -1333,13 +1333,13 @@ export class TechnoClass extends RadioClass {
       */
       switch (this.What_Am_I()) {
         case RTTI_BUILDING:
-          if (newowner) newowner.BuildingsKilled[this.Owner()]!++
+          if (newowner) newowner.BuildingsKilled[this.Owner()]++
           break
 
         case RTTI_AIRCRAFT:
         case RTTI_INFANTRY:
         case RTTI_UNIT:
-          if (newowner) newowner.UnitsKilled[this.Owner()]!++
+          if (newowner) newowner.UnitsKilled[this.Owner()]++
           break
 
         default:

@@ -20,7 +20,7 @@ const MOST_COMPUTERS = 5
 
 /** As the original's dialog opens for the first time, but with the most of the computer's houses that it has without a line in CONQUER.INI. */
 const First: SkirmishType = {
-  Map: 0, Name: 'Player', Side: HOUSE_GOOD, Color: 0, Credits: 3000, Bases: true, Tiberium: false, Crates: false, Units: (MPlayerCountMin[1]! + MPlayerCountMax[1]!) / 2,
+  Map: 0, Name: 'Player', Side: HOUSE_GOOD, Color: 0, Credits: 3000, Bases: true, Tiberium: false, Crates: false, Units: (MPlayerCountMin[1] + MPlayerCountMax[1]) / 2,
   Level: MPLAYER_BUILD_LEVEL_MAX, Computers: 3,
 }
 
@@ -36,13 +36,13 @@ function Read_Choice(): SkirmishType {
 }
 
 /** The computer builds nothing. So with a base and no units, which the original allows, it has nobody, and the battle is won at once. */
-const Least_Units = (bases: boolean): number => Math.max(1, MPlayerCountMin[Number(bases)]!)
+const Least_Units = (bases: boolean): number => Math.max(1, MPlayerCountMin[Number(bases)])
 
 /** As many units stay as many when the bases come or go: 6 of 12 beside a base are 26 of 50 without one. */
 function Other_Units(units: number, bases: boolean): number {
   const [now, before] = [Number(bases), Number(!bases)]
-  const Room = (bases: number): number => MPlayerCountMax[bases]! - MPlayerCountMin[bases]!
-  return Fixed_To_Cardinal(Room(now), Cardinal_To_Fixed(Room(before), units - MPlayerCountMin[before]!)) + MPlayerCountMin[now]!
+  const Room = (bases: number): number => MPlayerCountMax[bases] - MPlayerCountMin[bases]
+  return Fixed_To_Cardinal(Room(now), Cardinal_To_Fixed(Room(before), units - MPlayerCountMin[before])) + MPlayerCountMin[now]
 }
 
 /** One of the colours to choose from. */
@@ -87,7 +87,7 @@ export function* Skirmish_Dialog(): Screen<boolean> {
   const name_edt = Named(new EditClass(BUTTON_NAME, choice.Name, MPLAYER_NAME_MAX, GRAD, left, name_y, 130, 18), TXT_YOUR_NAME)
   const gdibtn = new TextButtonClass(BUTTON_GDI, TXT_G_D_I, TPF_CENTER | GRAD, left, side_y, 60, 18)
   const nodbtn = new TextButtonClass(BUTTON_NOD, TXT_N_O_D, TPF_CENTER | GRAD, left + 60, side_y, 60, 18)
-  const colors = MPlayerGColors.map((color, index) => Named(new ColorClass(BUTTON_COLOR + index, left + 20 * index, color_y, color), Colours[index]!))
+  const colors = MPlayerGColors.map((color, index) => Named(new ColorClass(BUTTON_COLOR + index, left + 20 * index, color_y, color), Colours[index]))
   const credit_edt = Named(new EditClass(BUTTON_CREDITS, String(choice.Credits), CREDITSBUF_MAX, GRAD, left, credits_y, 64, 18), TXT_START_CREDITS_COLON)
   const maps = Named(new ListClass(BUTTON_MAPS, x + 340, name_y + 14, w - 360, 146, GRAD, ...List_Arrows()), TXT_SCENARIOS)
   const Switch = (id: number, column: number): TextButtonClass => new TextButtonClass(id, '', TPF_CENTER | GRAD, x + 20 + column * 182, y + h - 68, 170, 18)
@@ -101,14 +101,14 @@ export function* Skirmish_Dialog(): Screen<boolean> {
     return { Slider, Text, Least }
   }
   const computers = Gauge(0, TXT_AI_PLAYERS_COLON, 1, MOST_COMPUTERS, choice.Computers)
-  const units = Gauge(1, TXT_COUNT, Least_Units(choice.Bases), MPlayerCountMax[Number(choice.Bases)]!, choice.Units)
+  const units = Gauge(1, TXT_COUNT, Least_Units(choice.Bases), MPlayerCountMax[Number(choice.Bases)], choice.Units)
   const level = Gauge(2, TXT_LEVEL, 1, MPLAYER_BUILD_LEVEL_MAX, choice.Level)
   const gauges = [computers, units, level]
   const Value = ({ Slider, Least }: GaugeType): number => Slider.Get_Value() + Least
 
   Set_Logic_Page(SeenBuff)
   const list: GadgetClass[] = [name_edt, gdibtn, nodbtn, ...colors, ...gauges.map(({ Slider }) => Slider), credit_edt, maps, basesbtn, cratesbtn, tiberiumbtn, okbtn, cancelbtn]
-  const commands = list[0]!
+  const commands = list[0]
   for (const gadget of list.slice(1)) gadget.Add_Tail(commands)
   for (const map of MPlayerScenarios) maps.Add_Item(map.toUpperCase())
   maps.Set_Selected_Index(choice.Map)
@@ -129,7 +129,7 @@ export function* Skirmish_Dialog(): Screen<boolean> {
       color.IsOn = index === choice.Color
       color.Flag_To_Redraw()
     }
-    name_edt.Color = MPlayerTColors[choice.Color]!
+    name_edt.Color = MPlayerTColors[choice.Color]
     name_edt.Flag_To_Redraw()
   }
   Show_Choice()
@@ -181,7 +181,7 @@ export function* Skirmish_Dialog(): Screen<boolean> {
       choice.Bases = !choice.Bases
       const now = Other_Units(Value(units), choice.Bases)
       units.Least = Least_Units(choice.Bases)
-      units.Slider.Set_Maximum(MPlayerCountMax[Number(choice.Bases)]! - units.Least + 1)
+      units.Slider.Set_Maximum(MPlayerCountMax[Number(choice.Bases)] - units.Least + 1)
       units.Slider.Set_Value(now - units.Least)
       display = true
     } else {

@@ -35,8 +35,8 @@ export default function* (g: General): Script {
   for (let i = 0; i < 40; i++) {
     for (const man of men) if (alive(man)) hands.click([man], at(29 + ((i * 3 + man.Coord) >>> 0) % 8, 34 + (i % 6)))
     // The stealth tanks pass by a soldier, and then they shoot
-    if (i === 2) hands.click([ghosts[0]!], at(56, 31))
-    if (i === 4) hands.click([ghosts[1]!], at(54, 33))
+    if (i === 2) hands.click([ghosts[0]], at(56, 31))
+    if (i === 4) hands.click([ghosts[1]], at(54, 33))
     if (i === 8) for (const ghost of ghosts) if (alive(ghost)) hands.click([ghost], g.find(/^SILO$/) ?? at(55, 34))
     if (i === 14) for (const ghost of ghosts) if (alive(ghost)) hands.click([ghost], at(50, 36))
     if (i === 20 && ghosts[2] && alive(ghosts[2])) hands.click([ghosts[2]], ghosts[2])

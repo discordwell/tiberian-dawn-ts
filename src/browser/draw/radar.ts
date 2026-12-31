@@ -90,7 +90,7 @@ RadarClass.prototype.Draw_It = function (this: RadarClass, forced = false): void
       **	Render all pixels in the "to redraw" stack.
       */
       for (let index = 0; index < this.PixelPtr; index++) {
-        const cell = this.PixelStack[index]!
+        const cell = this.PixelStack[index]
         if (this.Cell_On_Radar(cell)) {
           this.Cell(cell).IsPlot = false
           this.Plot_Radar_Pixel(cell)
@@ -170,9 +170,9 @@ RadarClass.prototype.Render_Terrain = function (this: RadarClass, cell: number, 
   */
   for (let lp = 0; lp < list.length - 1; lp++) {
     for (let lp2 = lp + 1; lp2 < list.length; lp2++) {
-      const terrain = list[lp]!
-      if (terrain.Sort_Y() >>> 0 > list[lp2]!.Sort_Y() >>> 0) {
-        list[lp] = list[lp2]!
+      const terrain = list[lp]
+      if (terrain.Sort_Y() >>> 0 > list[lp2].Sort_Y() >>> 0) {
+        list[lp] = list[lp2]
         list[lp2] = terrain
       }
     }
@@ -194,9 +194,9 @@ RadarClass.prototype.Render_Infantry = function (this: RadarClass, cell: number,
     if (!obj.Is_Techno()) continue
 
     const { Cloak, House } = obj as TechnoClass
-    if (Cloak === CLOAKED && !House!.Is_Ally_House(G.PlayerPtr)) continue
+    if (Cloak === CLOAKED && !House.Is_Ally_House(G.PlayerPtr)) continue
 
-    const { BrightColor } = House!.Class!
+    const { BrightColor } = House.Class
     switch (obj.What_Am_I()) {
       case RTTI_INFANTRY: {
         // Where in the cell he stands, in thirds. This is one pixel, whatever the size.
@@ -479,7 +479,7 @@ RadarClass.prototype.Draw_Names = function (this: RadarClass): void {
     /*
     **	Decode this house's color
     */
-    const color = ptr.IsDefeated ? GREY : MPlayerTColors[ptr.RemapColor]!
+    const color = ptr.IsDefeated ? GREY : MPlayerTColors[ptr.RemapColor]
 
     /*
     **	A human player is found by the ID that color and side make (Build_MPlayerID).
@@ -488,7 +488,7 @@ RadarClass.prototype.Draw_Names = function (this: RadarClass): void {
     if (ptr.IsHuman) {
       const id = (ptr.RemapColor << 4) | ptr.ActLike
       const i = MPlayerID.subarray(0, G.MPlayerCount).indexOf(id)
-      txt = i === -1 ? '' : MPlayerNames[i]!
+      txt = i === -1 ? '' : MPlayerNames[i]
     }
 
     /*
@@ -500,8 +500,8 @@ RadarClass.prototype.Draw_Names = function (this: RadarClass): void {
 
       let kills = 0
       for (let h = HOUSE_FIRST; h < HOUSE_COUNT; h++) {
-        kills += ptr.UnitsKilled[h]!
-        kills += ptr.BuildingsKilled[h]!
+        kills += ptr.UnitsKilled[h]
+        kills += ptr.BuildingsKilled[h]
       }
       Fancy_Text_Print('%2d', right - 2, y, color, BLACK, style | TPF_RIGHT, kills)
 

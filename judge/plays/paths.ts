@@ -15,10 +15,10 @@ export function weaponsOf(who: Mine, against: Mine): { hurt: number; range: numb
   for (const id of [Primary, Secondary]) {
     // A SAM site shoots only at what flies
     if (id === td.WEAPON_NONE || (id === td.WEAPON_NIKE && !(isAircraft(against) && against.Altitude > 0))) continue
-    const { Attack, ROF, Range, Fires } = td.Weapons[id]!
+    const { Attack, ROF, Range, Fires } = td.Weapons[id]
     const bullet = td.BulletTypeClass.As_Reference(Fires)
     if (isAircraft(against) && against.Altitude > 0 && !bullet.IsAntiAircraft) continue
-    const effect = td.Warheads[bullet.Warhead]!.Modifier[against.Class_Of().Armor]! / 256
+    const effect = td.Warheads[bullet.Warhead].Modifier[against.Class_Of().Armor] / 256
     hurt = Math.max(hurt, (Attack * effect * 100) / Math.max(20, ROF))
     range = Math.max(range, Range / 256)
   }
@@ -37,7 +37,7 @@ export function danger(foes: readonly Mine[], against: Mine): Float32Array {
     const range = reach + (isBuilding(foe) ? 0 : 1.5)
     const [cx, cy, far] = [td.Cell_X(cellOf(foe)), td.Cell_Y(cellOf(foe)), Math.ceil(range)]
     for (let y = Math.max(0, cy - far); y <= Math.min(SIDE - 1, cy + far); y++) {
-      for (let x = Math.max(0, cx - far); x <= Math.min(SIDE - 1, cx + far); x++) if (Math.hypot(x - cx, y - cy) <= range + 0.5) field[y * SIDE + x]! += hurt
+      for (let x = Math.max(0, cx - far); x <= Math.min(SIDE - 1, cx + far); x++) if (Math.hypot(x - cx, y - cy) <= range + 0.5) field[y * SIDE + x] += hurt
     }
   }
   return field
@@ -49,7 +49,7 @@ export function passable(who: Mine, cell: number): boolean {
   if (isAircraft(who)) return true
   const at = map.Cell(cell)
   const speed = isInfantry(who) ? td.SPEED_FOOT : (who as td.UnitClass).Class.Speed
-  return td.Ground[at.Land_Type()]!.Cost[speed]! > 0 && at.Cell_Building() === null && at.Cell_Terrain() === null
+  return td.Ground[at.Land_Type()].Cost[speed] > 0 && at.Cell_Building() === null && at.Cell_Terrain() === null
 }
 
 export interface Ways {
@@ -70,12 +70,12 @@ export function ways(who: Mine, dangers: Float32Array | null = null, fear = 0.2,
   const poisoned = isInfantry(who) && nameOf(who) !== 'E5'
   for (let price = 0; price < edge.length; price++) {
     for (const cell of edge[price] ?? []) {
-      if (Math.floor(4 * cost[cell]!) < price) continue
+      if (Math.floor(4 * cost[cell]) < price) continue
       for (const [step, length] of STEPS) {
         const next = cell + step
         const poison = poisoned && map.In_Radar(next) && map.Cell(next).Land_Type() === td.LAND_TIBERIUM ? 4 : 0
-        const now = Math.fround(cost[cell]! + length * (1 + poison + (dangers?.[next] ?? 0) * fear))
-        if (!(now < cost[next]!) || !passable(who, next)) continue
+        const now = Math.fround(cost[cell] + length * (1 + poison + (dangers?.[next] ?? 0) * fear))
+        if (!(now < cost[next]) || !passable(who, next)) continue
         cost[next] = now
         from[next] = cell
         ;(edge[Math.floor(4 * now)] ??= []).push(next)
@@ -86,7 +86,7 @@ export function ways(who: Mine, dangers: Float32Array | null = null, fear = 0.2,
     cost,
     to: (cell) => {
       const way: number[] = []
-      for (let at = cell; at !== start && at >= 0; at = from[at]!) way.push(at)
+      for (let at = cell; at !== start && at >= 0; at = from[at]) way.push(at)
       return way.reverse()
     },
   }
@@ -97,7 +97,7 @@ export function beside({ cost }: Ways, cell: number, far: number): number {
   let best = -1
   const [cx, cy] = [td.Cell_X(cell), td.Cell_Y(cell)]
   for (let y = Math.max(0, cy - far); y <= Math.min(SIDE - 1, cy + far); y++) {
-    for (let x = Math.max(0, cx - far); x <= Math.min(SIDE - 1, cx + far); x++) if (cost[y * SIDE + x]! < (best < 0 ? Infinity : cost[best]!)) best = y * SIDE + x
+    for (let x = Math.max(0, cx - far); x <= Math.min(SIDE - 1, cx + far); x++) if (cost[y * SIDE + x] < (best < 0 ? Infinity : cost[best])) best = y * SIDE + x
   }
   return best
 }

@@ -54,6 +54,6 @@ export default function* (g: General): Script {
   yield* g.wait(200)
   hands.give('PRODUCE', td.RTTI_UNITTYPE, td.UNIT_BUGGY)
   yield* g.wait(60)
-  if (strips()[0]) hands.give('SELL', strips()[0]!.As_Target())
+  if (strips()[0]) hands.give('SELL', strips()[0].As_Target())
   yield* g.wait(800)
 }

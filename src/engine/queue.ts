@@ -199,7 +199,7 @@ function Execute_DoList(): void {
   //	array is stored in the same order on all systems.
   //------------------------------------------------------------------------
   for (let i = 0; i < G.MPlayerCount; i++) {
-    const housep = HouseClass.As_Pointer(MPlayerHouses[i]!)
+    const housep = HouseClass.As_Pointer(MPlayerHouses[i])
 
     //.....................................................................
     // If for some reason this house doesn't exist, skip it.
@@ -235,7 +235,7 @@ function Execute_DoList(): void {
             // Never: a skirmish has one person
             for (let player = 0; player < G.MPlayerCount; player++) {
               if (MPlayerID[player] === event.MPlayerID) {
-                HouseClass.As_Pointer(MPlayerHouses[player]!)!.IGaveUp = true
+                HouseClass.As_Pointer(MPlayerHouses[player])!.IGaveUp = true
                 break
               }
             }

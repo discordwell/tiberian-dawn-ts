@@ -77,7 +77,7 @@ export class TFixedIHeapClass<T extends object> {
     const index = this.FreeFlag.indexOf(0)
     if (index === -1) return null
     this.FreeFlag[index] = 1
-    const object = Object.assign(this.Buffer[index]!, this.Blank())
+    const object = Object.assign(this.Buffer[index], this.Blank())
     this.List[this.ActivePointers.length] = object
     this.ActivePointers.push(object)
     return object
@@ -98,7 +98,7 @@ export class TFixedIHeapClass<T extends object> {
 
   /** The object at position `index` of the active ones. HouseClass::Blowup_All also asks behind the last one, and finds who stood there before. */
   Ptr(index: number): T {
-    return this.ActivePointers[index] ?? this.List[index]!
+    return this.ActivePointers[index] ?? this.List[index]
   }
 
   /**

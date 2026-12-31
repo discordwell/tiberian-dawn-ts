@@ -34,8 +34,8 @@ export default function* (g: General): Script {
   yield* g.wait(20)
   const women = g.take(/^C[35]$/) as Foot[]
   const cars = g.take(/^JEEP$/) as Foot[]
-  hands.click([women[0]!], at(32, 38))
-  hands.click([women[1]!], at(34, 38))
+  hands.click([women[0]], at(32, 38))
+  hands.click([women[1]], at(34, 38))
   // The car drives onto the cell of the refinery that its harvester comes out on
   yield* build(g, td.STRUCT_REFINERY, at(42, 37))
   const refinery = g.buildings.find((o) => o.Class.Type === td.STRUCT_REFINERY)

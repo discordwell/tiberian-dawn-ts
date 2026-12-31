@@ -40,7 +40,7 @@ BulletClass.prototype.Draw_It = function (this: BulletClass, x, y, window) {
   */
   let shapenum = 0
   if (!this.Class.IsFaceless) {
-    shapenum = TechnoClass.BodyShape[Facing_To_32(this.PrimaryFacing.Current())]!
+    shapenum = TechnoClass.BodyShape[Facing_To_32(this.PrimaryFacing.Current())]
   }
 
   /*

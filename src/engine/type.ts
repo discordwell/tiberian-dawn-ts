@@ -205,7 +205,7 @@ export class TechnoTypeClass extends ObjectTypeClass {
     */
     this.Risk = 0
     if (primary !== WEAPON_NONE) {
-      this.Risk = ((Weapons[primary]!.Attack * (Weapons[primary]!.Range >> 4)) / Weapons[primary]!.ROF) | 0
+      this.Risk = ((Weapons[primary].Attack * (Weapons[primary].Range >> 4)) / Weapons[primary].ROF) | 0
     }
   }
 

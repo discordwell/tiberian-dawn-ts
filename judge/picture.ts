@@ -181,7 +181,7 @@ function png(color: (i: number) => readonly [number, number, number]): Buffer {
 
 function savePages(mission: string, ours: Page, theirs: Page): void {
   mkdirSync(save!, { recursive: true })
-  const shown = ({ palette, pixels }: Page) => (i: number) => [0, 1, 2].map((gun) => (palette[pixels[i]! * 3 + gun]! * 255) / 63) as [number, number, number]
+  const shown = ({ palette, pixels }: Page) => (i: number) => [0, 1, 2].map((gun) => (palette[pixels[i] * 3 + gun] * 255) / 63) as [number, number, number]
   const original = shown(ours)
   const write = (name: string, image: Buffer) => writeFileSync(join(save!, `${mission}-${ours.tick}-${name}.png`), image)
   write('original', png(original))

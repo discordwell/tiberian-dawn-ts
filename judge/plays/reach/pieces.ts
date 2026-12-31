@@ -21,10 +21,10 @@ export default function* (g: General): Script {
   const { hands } = g
   yield* g.wait(20)
   const collectors = [...g.take(/^BGGY$/), ...g.take(/^LTNK$/), ...g.take(/^BGGY$/), ...g.take(/^E1$/)]
-  for (const [i, [x, y]] of CRATES.entries()) hands.click([collectors[i]!], at(x, y))
+  for (const [i, [x, y]] of CRATES.entries()) hands.click([collectors[i]], at(x, y))
   yield* g.wait(300)
   for (const [x, y] of CRATES) {
-    hands.click([collectors[0]!], at(x, y))
+    hands.click([collectors[0]], at(x, y))
     yield* g.wait(250)
   }
   yield* until(() => weapon(td.SPC_NUCLEAR_BOMB)!.Is_Ready(), 14000)

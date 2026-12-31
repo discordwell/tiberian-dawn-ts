@@ -19,13 +19,13 @@ const HOME: readonly (Site | Unit)[] = [
   [td.STRUCT_POWER, 51, 5], [td.STRUCT_REFINERY, 48, 8], [td.STRUCT_REFINERY, 54, 7], [td.STRUCT_REFINERY, 57, 5], [td.STRUCT_WEAP, 54, 2], ['MTNK', 4], ['HARV', 3], ['MTNK', 7],
   [td.STRUCT_REPAIR, 57, 1], ['MTNK', 18], [td.STRUCT_BARRACKS, 52, 1], ['E6', 4], ['APC', 1],
   // Nothing of Nod's gets through a wall of sandbags, nor tries to
-  ...[[47, 8], [47, 7], [47, 9], [47, 10], [47, 11], [47, 12], [46, 12], [45, 13], [44, 14], [45, 14]].map(([x, y]): Site => [td.STRUCT_SANDBAG_WALL, x!, y!]),
+  ...[[47, 8], [47, 7], [47, 9], [47, 10], [47, 11], [47, 12], [46, 12], [45, 13], [44, 14], [45, 14]].map(([x, y]): Site => [td.STRUCT_SANDBAG_WALL, x, y]),
   [td.STRUCT_ADVANCED_POWER, 59, 9], ['MTNK', 60],
 ]
 /** What is made first when the north west base has fallen. The workshop stands where Nod had his airstrip: so he cannot build it again, nor what stands behind it in his list. */
 const OUTPOST: readonly (Site | Unit)[] = [[td.STRUCT_BARRACKS, 9, 11], ['E6', 1], [td.STRUCT_REPAIR, 10, 13]]
 /** The sandbags in the wall that make way for the army. */
-const GATE = [[47, 8], [47, 9], [47, 10]].map(([x, y]) => td.XY_Cell(x!, y!))
+const GATE = [[47, 8], [47, 9], [47, 10]].map(([x, y]) => td.XY_Cell(x, y))
 /** Before the gate, and behind it. */
 const PORCH = td.XY_Cell(45, 9)
 const DOOR = td.XY_Cell(50, 11)
@@ -59,7 +59,7 @@ const PRIZES: readonly (readonly [x: number, y: number, when?: 'dark' | 'lit'])[
   [20, 10, 'dark'], [22, 46, 'dark'], [24, 46, 'dark'], [26, 46, 'dark'], [11, 14], [22, 9, 'dark'], [5, 14, 'lit'], [3, 14, 'lit'], [5, 11, 'lit'],
 ]
 /** Tiberium north of that base, its west end first. */
-const FIELD = [[6, 5], [4, 5], [5, 3], [7, 6], [3, 2], [7, 2], [8, 4], [2, 5], [3, 6], [6, 1]].map(([x, y]) => td.XY_Cell(x!, y!))
+const FIELD = [[6, 5], [4, 5], [5, 3], [7, 6], [3, 2], [7, 2], [8, 4], [2, 5], [3, 6], [6, 1]].map(([x, y]) => td.XY_Cell(x, y))
 
 /** What those who play their parts here tell each other. */
 interface War {
@@ -267,19 +267,19 @@ function* fight(g: General, war: War): Script {
     if (some.length === 0) return
     if (center !== cell) slots.clear()
     center = cell
-    const { cost } = ways(some[0]!, null, 0, cell)
+    const { cost } = ways(some[0], null, 0, cell)
     for (const tank of slots.keys()) if (!some.includes(tank)) slots.delete(tank)
-    const fresh = some.filter((tank) => !slots.has(tank)).sort((a, b) => cost[cellOf(a)]! - cost[cellOf(b)]!)
+    const fresh = some.filter((tank) => !slots.has(tank)).sort((a, b) => cost[cellOf(a)] - cost[cellOf(b)])
     if (fresh.length > 0) {
       const from = ways(middleOf(some)).cost
       const taken = new Set(slots.values())
       const places = Array.from(cost, (price, at) => ({ price, at })).filter(({ price, at }) => price < 9 && !taken.has(at) && !narrow(at) && fit(at)).sort((a, b) => a.price - b.price).slice(0, fresh.length)
-      places.sort((a, b) => from[b.at]! - from[a.at]!)
+      places.sort((a, b) => from[b.at] - from[a.at])
       for (const [n, tank] of fresh.entries()) slots.set(tank, places[n]?.at ?? cell)
     }
     for (const tank of some) {
       // Whoever has not passed the corridor at 36,11 yet only thinks of that: when it is full, the game finds him a way through Nod's base
-      const before = X(tank) > 27 && (Y(tank) < 11 || X(tank) > 41) && cost[cellOf(tank)]! > 14
+      const before = X(tank) > 27 && (Y(tank) < 11 || X(tank) > 41) && cost[cellOf(tank)] > 14
       const at = !before ? slots.get(tank)! : td.Cell_X(cell) > 41 ? cell : td.XY_Cell(36 + (tank.As_Target() % 5), 16 + (tank.As_Target() % 4))
       if (cellOf(tank) === at || (!stuck(tank) && tank.NavCom === td.As_Target_Cell(at))) continue
       // The game lets him stop beside a place that somebody else has not left yet
@@ -303,7 +303,7 @@ function* fight(g: General, war: War): Script {
       const reaches = (tank: Foot) => ready && tank.In_Range_Object_Int(gun, 0)
       for (const tank of army) if (reaches(tank) && tank.TarCom !== gun.As_Target()) g.hands.click([tank], gun)
       if (army.length < least && !ready) guard(army)
-      else move(g, army.filter((tank) => !reaches(tank)), ready ? spot(ways(army[0]!), gun) : stage, ready ? 0 : 2)
+      else move(g, army.filter((tank) => !reaches(tank)), ready ? spot(ways(army[0]), gun) : stage, ready ? 0 : 2)
     }
   }
 
@@ -329,7 +329,7 @@ function* fight(g: General, war: War): Script {
     const found = ways(middle, lasers, 0.05)
     const near = enemies().filter((foe) => foe.Cloak !== td.CLOAKED && !HARMLESS.test(nameOf(foe)) && !spared(foe) && apart(cellOf(foe), cellOf(middle)) <= 14)
     const spots = new Map(near.map((foe) => [foe, spot(found, foe)]))
-    const price = new Map(near.map((foe) => [foe, lasers[spots.get(foe)!]! > 0 ? Infinity : (found.cost[spots.get(foe)!] ?? Infinity)]))
+    const price = new Map(near.map((foe) => [foe, lasers[spots.get(foe)!] > 0 ? Infinity : (found.cost[spots.get(foe)!] ?? Infinity)]))
     const cheaper = (a: Mine, b: Mine) => price.get(a)! - price.get(b)!
     // Without these Nod's obelisks are dead
     const plant = (foe: Mine) => /^(NUK2|NUKE)$/.test(nameOf(foe)) && (war.taken || (X(foe) < 9 && Y(foe) < 18))
@@ -346,7 +346,7 @@ function* fight(g: General, war: War): Script {
     const free = army.filter((tank) => {
       const seen = near.filter((foe) => (matters.includes(foe) || next === undefined || !matters.includes(next)) && tank.In_Range_Object_Int(foe, 0) && inReach(foe))
       const rush = tower !== undefined && nameOf(tower) === 'OBLI' && !seen.includes(tower)
-      if (seen.length === 0 || rush || lasers[cellOf(tank)]! > 0 || narrow(cellOf(tank))) return true
+      if (seen.length === 0 || rush || lasers[cellOf(tank)] > 0 || narrow(cellOf(tank))) return true
       const value = (foe: Mine) => worth.get(foe)! * (tank.TarCom === foe.As_Target() ? 1.5 : 1) * (left.get(foe)! > 0 ? 1 : 0.1)
       const foe = seen.reduce((best, other) => (value(other) > value(best) ? other : best))
       // What two rounds of his do
@@ -400,11 +400,11 @@ function* fight(g: General, war: War): Script {
       const together = group.filter((tank) => apart(cellOf(tank), middle) <= 5).length > group.length * (war.taken && camp < 0 ? 0.4 : 0.7) || (next !== undefined && free.length < army.length)
       camp = together ? -1 : war.taken && camp >= 0 && apart(camp, middle) <= 12 ? camp : middle
       const bricks = x === BREACH_X && y === BREACH_Y ? BRICKS.filter(isWall) : []
-      if (bricks.length > 0 && next === undefined) for (const tank of free) if (apart(cellOf(tank), bricks[0]!) <= 4 && tank.TarCom !== td.As_Target_Cell(bricks[0]!)) g.hands.click([tank], bricks[0]!, { ctrl: true })
+      if (bricks.length > 0 && next === undefined) for (const tank of free) if (apart(cellOf(tank), bricks[0]) <= 4 && tank.TarCom !== td.As_Target_Cell(bricks[0])) g.hands.click([tank], bricks[0], { ctrl: true })
       if (next !== undefined && together) form(free, far, (at) => Math.hypot(td.Cell_X(at) - X(next), td.Cell_Y(at) - Y(next)) <= 4.2)
       else form(free, together || how === 'run' ? cell : camp)
       const there = how !== 'run' || army.filter((tank) => apart(cellOf(tank), cell) <= 5).length > army.length * 0.8
-      calm = together && next === undefined && apart(middle, cell) <= 4 && there && !bricks.includes(BRICKS[0]!) ? calm + 1 : 0
+      calm = together && next === undefined && apart(middle, cell) <= 4 && there && !bricks.includes(BRICKS[0]) ? calm + 1 : 0
       const time = td.Frame - since
       if (resting ? (front.size < 32 || strength(front) < 340 * front.size) && time < 30000 : calm < 2 && time < 1500) continue
       war.place = i
@@ -507,18 +507,18 @@ function* occupy(g: General, war: War): Script {
  */
 function move(g: General, group: readonly Foot[], cell: number, near = 2): void {
   if (group.length === 0) return
-  const { cost } = ways(group[0]!, obelisks(g, group[0]!), 0.05, cell)
+  const { cost } = ways(group[0], obelisks(g, group[0]), 0.05, cell)
   const standing = new Set(td.Units.ActivePointers.filter((o) => alive(o) && !td.Target_Legal(o.NavCom) && !o.IsDriving).map(cellOf))
-  for (const tank of [...group].sort((a, b) => cost[cellOf(a)]! - cost[cellOf(b)]!)) {
+  for (const tank of [...group].sort((a, b) => cost[cellOf(a)] - cost[cellOf(b)])) {
     let step = cellOf(tank)
     if (apart(step, cell) <= near) continue
-    for (let i = 0; i < 8 && cost[step]! > 1; i++) {
-      const next = BESIDE.map((offset) => step + offset).filter((at) => !standing.has(at)).reduce((best, at) => (cost[at]! < cost[best]! ? at : best), step)
+    for (let i = 0; i < 8 && cost[step] > 1; i++) {
+      const next = BESIDE.map((offset) => step + offset).filter((at) => !standing.has(at)).reduce((best, at) => (cost[at] < cost[best] ? at : best), step)
       if (next === step) break
       step = next
     }
     // Who is on his way there goes on
-    const going = tank.Mission === td.MISSION_MOVE && td.Is_Target_Cell(tank.NavCom) && cost[td.As_Cell(tank.NavCom)]! < cost[cellOf(tank)]! - 2 && !stuck(tank)
+    const going = tank.Mission === td.MISSION_MOVE && td.Is_Target_Cell(tank.NavCom) && cost[td.As_Cell(tank.NavCom)] < cost[cellOf(tank)] - 2 && !stuck(tank)
     if (step === cellOf(tank) || going) continue
     g.hands.click([tank], step)
     // The next one shall not take the same place
@@ -529,7 +529,7 @@ function move(g: General, group: readonly Foot[], cell: number, near = 2): void 
 /** What the obelisks reach, as long as Nod has enough power for them. */
 function obelisks(g: General, tank: Foot): Float32Array {
   const all = g.foes.filter((foe) => nameOf(foe) === 'OBLI')
-  return danger(all.length > 0 && all[0]!.House.Power_Fraction() >= 0x100 ? all : [], tank)
+  return danger(all.length > 0 && all[0].House.Power_Fraction() >= 0x100 ? all : [], tank)
 }
 
 const stood = new Map<Foot, readonly [place: number, since: number]>()
@@ -546,7 +546,7 @@ function stuck(man: Foot): boolean {
 
 /** Who stops here is in the way of all behind him. */
 function narrow(cell: number): boolean {
-  return BESIDE.filter((offset) => map.In_Radar(cell + offset) && td.Ground[map.Cell(cell + offset).Land_Type()]!.Cost[td.SPEED_TRACK]! > 0).length <= 5
+  return BESIDE.filter((offset) => map.In_Radar(cell + offset) && td.Ground[map.Cell(cell + offset).Land_Type()].Cost[td.SPEED_TRACK] > 0).length <= 5
 }
 
 /** The nearest cell from which a tank reaches somebody, or -1. */
@@ -555,7 +555,7 @@ function spot({ cost }: Pick<Ways, 'cost'>, foe: Mine): number {
   let best = -1
   for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) {
     const cell = at + td.MAP_CELL_W * y + x
-    if (Math.hypot(x, y) <= 4.2 && !narrow(cell) && cost[cell]! < (best < 0 ? Infinity : cost[best]!)) best = cell
+    if (Math.hypot(x, y) <= 4.2 && !narrow(cell) && cost[cell] < (best < 0 ? Infinity : cost[best])) best = cell
   }
   return best
 }

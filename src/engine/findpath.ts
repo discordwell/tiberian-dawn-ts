@@ -138,17 +138,17 @@ export function Unravel_Loop(
     /*
     ** Since this cell will not be in the list, then pull out its cost
     */
-    path.Cost -= Passable_Cell(foot, curr_pos, Command[list]!, -1, threshhold)
+    path.Cost -= Passable_Cell(foot, curr_pos, Command[list], -1, threshhold)
 
     /*
     ** Remove this cells flag from the overlap list for the path
     */
-    path.Overlap![curr_pos >> 5]! &= ~(1 << ((curr_pos & 31) - 1))
+    path.Overlap![curr_pos >> 5] &= ~(1 << ((curr_pos & 31) - 1))
 
     /*
     ** Adjust to the next list position and direction.
     */
-    curr_dir = Command[list--]!
+    curr_dir = Command[list--]
     curr_pos = Adjacent_Cell(curr_pos, Opposite(curr_dir))
     idx--
   }
@@ -182,7 +182,7 @@ export function Register_Cell(foot: FootClass, path: PathType, cell: CELL, dir: 
   ** we need to truncate the list back to this point and register the
   ** new direction.
   */
-  if (Overlap[pos]! & (1 << bit)) {
+  if (Overlap[pos] & (1 << bit)) {
     /*
     ** If this is not a case of immediate back tracking then handle
     ** by searching the list to see what we find.  However is this is
@@ -195,7 +195,7 @@ export function Register_Cell(foot: FootClass, path: PathType, cell: CELL, dir: 
     if ((Command[path.Length - 1] ?? 0) === Opposite(dir)) {
       // The original leaves the cost of the cell in the path's.
       const pos = Adjacent_Cell(cell, Opposite(dir))
-      Overlap[pos >> 5]! &= ~(1 << ((pos & 31) - 1))
+      Overlap[pos >> 5] &= ~(1 << ((pos & 31) - 1))
       path.Length--
     } else {
       /*
@@ -223,7 +223,7 @@ export function Register_Cell(foot: FootClass, path: PathType, cell: CELL, dir: 
       */
       if (pos !== cell) {
         while (idx < path.Length) {
-          pos = Adjacent_Cell(pos, Command[idx]!)
+          pos = Adjacent_Cell(pos, Command[idx])
           if (pos === cell) {
             idx++
             break
@@ -240,9 +240,9 @@ export function Register_Cell(foot: FootClass, path: PathType, cell: CELL, dir: 
       ** then.
       */
       while (idx < path.Length) {
-        pos = Adjacent_Cell(pos, Command[idx]!)
-        path.Cost -= Passable_Cell(foot, pos, Command[idx]!, -1, threshhold)
-        Overlap[pos >> 5]! &= ~(1 << ((pos & 31) - 1))
+        pos = Adjacent_Cell(pos, Command[idx])
+        path.Cost -= Passable_Cell(foot, pos, Command[idx], -1, threshhold)
+        Overlap[pos >> 5] &= ~(1 << ((pos & 31) - 1))
         idx++
       }
       path.Length = newlen
@@ -255,7 +255,7 @@ export function Register_Cell(foot: FootClass, path: PathType, cell: CELL, dir: 
     const cpos = path.Length++
     Command[cpos] = dir // save of the direction we moved
     path.Cost += cost // figure new cost for cell
-    Overlap[pos]! |= 1 << bit // mark the we have entered point
+    Overlap[pos] |= 1 << bit // mark the we have entered point
   }
   return true
 }
@@ -330,7 +330,7 @@ export function Find_Path(foot: FootClass, dest: CELL, final_moves: Int32Array |
   ** on the overlap list.  (Otherwise the harvesters will drive in circles... )
   */
   path.Overlap.fill(0)
-  path.Overlap[source >> 5]! |= 1 << ((source & 31) - 1)
+  path.Overlap[source >> 5] |= 1 << ((source & 31) - 1)
 
   startcell = source
 
@@ -823,7 +823,7 @@ export function Optimize_Moves(foot: FootClass, path: PathType | null, threshhol
       **	commands. Any other value is new direction and eliminate
       **	one command.
       */
-      newcmd = _trans[(Command[cmd2]! - Command[cmd1]!) & 0x07]!
+      newcmd = _trans[(Command[cmd2] - Command[cmd1]) & 0x07]
 
       /*
       **	Check for backtracking. If this occurs, then eliminate the
@@ -847,12 +847,12 @@ export function Optimize_Moves(foot: FootClass, path: PathType | null, threshhol
         **	only be optimized if the intervening cell is passable. The distance travelled
         **	is the same, but the path is less circuitous.
         */
-        if (Command[cmd1]! & FACING_NE) {
+        if (Command[cmd1] & FACING_NE) {
           /*
           **	Diagonal optimizations are always only 45
           **	degree adjustments.
           */
-          newdir = Next_Direction(Command[cmd1]!, newcmd < 0 ? -1 : 1)
+          newdir = Next_Direction(Command[cmd1], newcmd < 0 ? -1 : 1)
 
           /*
           **	Diagonal 90 degree changes can be smoothed, although
@@ -864,12 +864,12 @@ export function Optimize_Moves(foot: FootClass, path: PathType | null, threshhol
               Command[cmd1] = newdir
             }
             // BOB 16.12.92
-            cell = Adjacent_Cell(cell, Command[cmd1]!)
+            cell = Adjacent_Cell(cell, Command[cmd1])
             cmd2++
             continue
           }
         } else {
-          newdir = Next_Direction(Command[cmd1]!, newcmd)
+          newdir = Next_Direction(Command[cmd1], newcmd)
         }
 
         /*
@@ -886,7 +886,7 @@ export function Optimize_Moves(foot: FootClass, path: PathType | null, threshhol
           cmd1--
         }
         if (Command[cmd1] !== EMPTY) {
-          cell = Adjacent_Cell(cell, Next_Direction(Command[cmd1]!, FACING_S))
+          cell = Adjacent_Cell(cell, Next_Direction(Command[cmd1], FACING_S))
         } else {
           cell = path.Start
         }
@@ -897,7 +897,7 @@ export function Optimize_Moves(foot: FootClass, path: PathType | null, threshhol
       **	Since we could not make an optimization, we move our
       **	head pointer forward.
       */
-      cell = Adjacent_Cell(cell, Command[cmd1]!)
+      cell = Adjacent_Cell(cell, Command[cmd1])
       cmd2++
     }
   }
@@ -912,10 +912,10 @@ export function Optimize_Moves(foot: FootClass, path: PathType | null, threshhol
   path.Length = 0
   while (Command[cmd2] !== END) {
     if (Command[cmd2] !== EMPTY) {
-      cell = Adjacent_Cell(cell, Command[cmd2]!)
-      path.Cost += Passable_Cell(foot, cell, Command[cmd2]!, -1, threshhold)
+      cell = Adjacent_Cell(cell, Command[cmd2])
+      path.Cost += Passable_Cell(foot, cell, Command[cmd2], -1, threshhold)
       path.Length++
-      Command[cmd1++] = Command[cmd2]!
+      Command[cmd1++] = Command[cmd2]
     }
     cmd2++
   }
@@ -1005,5 +1005,5 @@ export function Passable_Cell(foot: FootClass, cell: CELL, face: FacingType, thr
     }
   }
 
-  return _value[move]!
+  return _value[move]
 }

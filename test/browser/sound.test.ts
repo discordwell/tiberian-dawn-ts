@@ -16,7 +16,7 @@ function Retrieve(name: string): Sample | null {
   if (!Files.has(name)) {
     const hash = Hash(name)
     const Length = (2000 + (hash % 60000)) * (name.startsWith('SONG') ? 6 : 1)
-    const Rate = [11025, 22222, 22050, 22050][(hash >>> 28) & 3]!
+    const Rate = [11025, 22222, 22050, 22050][(hash >>> 28) & 3]
     Files.set(name, hash % 8 === 0 ? null : { Rate, Length: (hash >>> 27) & 1 ? Length >> 1 : Length, Blocks: () => [] })
   }
   return Files.get(name)!
@@ -30,15 +30,15 @@ test('random requests get the answers of the original', () => {
     seed ^= seed << 5
     return (seed >>>= 0) % count
   }
-  const Pick = (...list: number[]): number => list[Random(list.length)]!
+  const Pick = (...list: number[]): number => list[Random(list.length)]
   const Place = (): number => (Random(64) << 24) | (Random(256) << 16) | (Random(64) << 8) | Random(256)
 
   let tick = 0
   const heard = Array.from({ length: 5 }, () => ({ volume: 0, pan: 0 }))
-  const Set_Volume = (handle: number, gain: number): void => void (heard[handle]!.volume = gain === 0 ? -10000 : Math.round(2000 * Math.log10(gain)))
+  const Set_Volume = (handle: number, gain: number): void => void (heard[handle].volume = gain === 0 ? -10000 : Math.round(2000 * Math.log10(gain)))
   const Play = (handle: number, _: Sample, gain: number, pan: number): void => {
     Set_Volume(handle, gain)
-    heard[handle]!.pan = pan * 0x8000
+    heard[handle].pan = pan * 0x8000
   }
   const output: SoundOutput = { Play, Stop() {}, Set_Volume, Callback() {} }
   const sound = new SoundClass(() => tick, output)

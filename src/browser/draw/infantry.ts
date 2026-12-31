@@ -35,10 +35,10 @@ InfantryClass.prototype.Draw_It = function (this: InfantryClass, x, y, window) {
   **	choreograph sequence the infantry is performing, its facing, and whether it
   **	is prone.
   */
-  const doit = this.Class.DoControls[this.Doing === DO_NOTHING ? DO_STAND_READY : this.Doing]!
+  const doit = this.Class.DoControls[this.Doing === DO_NOTHING ? DO_STAND_READY : this.Doing]
   let shapenum = this.Stage.Fetch_Stage() % Math.max(doit.Count, 1)
   if (doit.Jump) {
-    shapenum += InfantryClass.HumanShape[Facing_To_32(this.PrimaryFacing.Current())]! * doit.Jump
+    shapenum += InfantryClass.HumanShape[Facing_To_32(this.PrimaryFacing.Current())] * doit.Jump
   }
   shapenum += doit.Frame
 

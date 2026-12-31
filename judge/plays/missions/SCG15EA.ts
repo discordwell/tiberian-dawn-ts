@@ -55,7 +55,7 @@ function* build(g: General, sites: readonly Site[]): Script {
 }
 
 const missing = (g: General, sites: readonly Site[]): Site | undefined => {
-  const have = g.buildings.map((b) => b.Class.Type as number)
+  const have = g.buildings.map((b) => b.Class.Type)
   return sites.find(([type]) => !have.includes(type) || (have.splice(have.indexOf(type), 1), false))
 }
 
@@ -245,7 +245,7 @@ export default function* (g: General): Script {
         if (td.Target_Legal(man.NavCom) || hands.room < 12 || apart(cellOf(man), cellOf(mark)) <= 5) continue
         const found = ways(man)
         const way = found.to(beside(found, cellOf(mark), 3))
-        if (way.length > 0) hands.click([man], way[Math.min(way.length - 1, 6)]!)
+        if (way.length > 0) hands.click([man], way[Math.min(way.length - 1, 6)])
       }
     }
   }

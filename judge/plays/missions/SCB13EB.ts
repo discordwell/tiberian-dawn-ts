@@ -42,7 +42,7 @@ export default function* (g: General): Script {
 
   /** The first that a base lacks. */
   const lack = (list: readonly number[], here: (cell: number) => boolean, only?: number): number | undefined => {
-    const have = g.buildings.filter((b) => here(cellOf(b))).map((b) => b.Class.Type as number)
+    const have = g.buildings.filter((b) => here(cellOf(b))).map((b) => b.Class.Type)
     return list.find((type) => (!have.includes(type) || have.splice(have.indexOf(type), 1).length === 0) && (only === undefined || type === only))
   }
   /** When the building that waits for its place was finished. */
@@ -110,7 +110,7 @@ export default function* (g: General): Script {
     g.take(/^HARV$/)
     const harvesters = g.men.filter((o) => nameOf(o) === 'HARV') as (Foot & td.UnitClass)[]
     if (harvesters.length === 0) return
-    const guns = danger(g.foes.filter((foe) => nameOf(foe) !== 'BOAT' && !isAircraft(foe) && !isInfantry(foe)), harvesters[0]!)
+    const guns = danger(g.foes.filter((foe) => nameOf(foe) !== 'BOAT' && !isAircraft(foe) && !isInfantry(foe)), harvesters[0])
     ore = Array.from({ length: td.MAP_CELL_TOTAL }, (_, cell) => cell).filter((cell) => td.Map.In_Radar(cell) && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && guns[cell] === 0 && (front > 4 || td.Cell_Y(cell) < 40))
     for (const harvester of harvesters) {
       const { NavCom, Mission } = harvester
@@ -125,8 +125,8 @@ export default function* (g: General): Script {
         continue
       }
       const { cost } = ways(harvester, guns, 1)
-      if (going ? cost[td.As_Cell(NavCom)]! < Infinity : Mission === td.MISSION_HARVEST && ore.includes(cellOf(harvester))) continue
-      const [next] = ore.filter((cell) => cost[cell]! < 70).sort((a, b) => cost[a]! - cost[b]!)
+      if (going ? cost[td.As_Cell(NavCom)] < Infinity : Mission === td.MISSION_HARVEST && ore.includes(cellOf(harvester))) continue
+      const [next] = ore.filter((cell) => cost[cell] < 70).sort((a, b) => cost[a] - cost[b])
       if (next !== undefined) g.hands.click([harvester], next)
     }
   }
@@ -153,20 +153,20 @@ export default function* (g: General): Script {
   // The tanks of the south wait at the camp until enough of them are whole, and clear one part of the land after the other
   const tanks: Foot[] = []
   const wave = new Set<Foot>()
-  const inside = ([x0, y0, x1, y1]: readonly number[], cell: number): boolean => td.Cell_X(cell) >= x0! && td.Cell_X(cell) <= x1! && td.Cell_Y(cell) >= y0! && td.Cell_Y(cell) <= y1!
+  const inside = ([x0, y0, x1, y1]: readonly number[], cell: number): boolean => td.Cell_X(cell) >= x0 && td.Cell_X(cell) <= x1 && td.Cell_Y(cell) >= y0 && td.Cell_Y(cell) <= y1
   const whole = (man: Foot): boolean => man.Strength > man.Class_Of().MaxStrength * 0.6
   const war = (): void => {
     tanks.push(...recruit(TANKS, south))
     rockets.push(...recruit(/^E3$/, south))
     engineers.push(...recruit(/^E6$/, south))
     const foes = g.foes.filter((foe) => south(cellOf(foe)) && nameOf(foe) !== 'BOAT')
-    const goals = (): Mine[] => foes.filter((foe) => !isAircraft(foe) && plan.goal(foe) && !loot(foe) && inside(FRONT[front]!, cellOf(foe)))
+    const goals = (): Mine[] => foes.filter((foe) => !isAircraft(foe) && plan.goal(foe) && !loot(foe) && inside(FRONT[front], cellOf(foe)))
     while (front < FRONT.length - 1 && goals().length === 0) front++
     for (const man of wave) if (!alive(man) || !g.mine(man) || man.Strength < man.Class_Of().MaxStrength * 0.35) wave.delete(man)
     const reserve = mine(tanks).filter((man) => !wave.has(man))
     // Towers alone do little to tanks
     const armed = foes.filter((foe) => foe.What_Am_I() === td.RTTI_UNIT && foe.Is_Weapon_Equipped()).length
-    const enough = Math.min(FRONT[front]![4], FRONT[front]![5] + armed)
+    const enough = Math.min(FRONT[front][4], FRONT[front][5] + armed)
     if (wave.size < enough / 2) wave.clear()
     // Without money nobody is repaired, and without tanks GDI does not strike back
     const broke = front > 2 && armed === 0 && g.house.Available_Money() < 100
@@ -213,13 +213,13 @@ export default function* (g: General): Script {
   }
 
   const [first] = g.take(/^MCV$/)
-  const near = g.walk([first!], at(46, 3), { shoot: false })
+  const near = g.walk([first], at(46, 3), { shoot: false })
   yield* until(() => {
     near.next()
     return !g.foes.some((foe) => nameOf(foe) === 'MTNK' && north(cellOf(foe)))
   })
   hunted = false
-  yield* unfold(first!, at(30, 2))
+  yield* unfold(first, at(30, 2))
   // The gunboat shoots at everything south of row 3. Four turrets sink it, and then they are sold
   yield* until(() => !alive(boat))
   bases.north = [NUKE, PROC, HAND, PROC, NUKE, PROC, PROC]
@@ -229,7 +229,7 @@ export default function* (g: General): Script {
 
   yield* until(() => g.men.some((o) => nameOf(o) === 'MCV'))
   const [second] = g.take(/^MCV$/)
-  yield* unfold(second!, at(53, 16))
+  yield* unfold(second, at(53, 16))
   bases.south = [PROC, AFLD, GUN, GUN, NUK2, FIX, GUN, PROC, HAND, GUN, SAM]
   Object.assign(wants, { harvesters: 4, tanks: 6 })
   yield* until(() => g.house.Available_Money() < 400)

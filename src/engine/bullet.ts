@@ -125,7 +125,7 @@ export class BulletClass extends ObjectClass {
           const cell1 = Coord_Cell(this.Coord)
 
           while (ptr[index] !== REFRESH_EOL) {
-            _list[index] = ptr[index]!
+            _list[index] = ptr[index]
             index++
           }
 
@@ -134,7 +134,7 @@ export class BulletClass extends ObjectClass {
           const cell2 = Coord_Cell(coord)
           ptr = Coord_Spillage_List(coord, 5)
           for (let i = 0; ptr[i] !== REFRESH_EOL; i++) {
-            _list[index++] = ((ptr[i]! + (cell2 - cell1)) << 16) >> 16
+            _list[index++] = ((ptr[i] + (cell2 - cell1)) << 16) >> 16
           }
           _list[index] = REFRESH_EOL
           return _list

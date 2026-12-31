@@ -174,17 +174,17 @@ export function Apply_XOR_Delta_To_Page_Or_Viewport(
   let x = 0
   let at = 0
   while (at < delta.length) {
-    let count = delta[at++]!
+    let count = delta[at++]
     let run = false
     let skip = false
     if (count === 0) {
-      count = delta[at++]!
+      count = delta[at++]
       run = true
     } else if (count & 0x80) {
       count &= 0x7f
       skip = true
       if (count === 0) {
-        count = delta[at]! | (delta[at + 1]! << 8)
+        count = delta[at] | (delta[at + 1] << 8)
         at += 2
         if (count === 0) return
         if (count & 0x8000) {
@@ -199,11 +199,11 @@ export function Apply_XOR_Delta_To_Page_Or_Viewport(
       for (x += count; x >= width; x -= width) row += nextrow
       continue
     }
-    const value = run ? delta[at++]! : 0
+    const value = run ? delta[at++] : 0
     for (; count > 0; count--) {
-      const color = run ? value : delta[at++]!
+      const color = run ? value : delta[at++]
       if (copy === DO_COPY) target[row + x] = color
-      else target[row + x]! ^= color
+      else target[row + x] ^= color
       if (++x === width) {
         x = 0
         row += nextrow

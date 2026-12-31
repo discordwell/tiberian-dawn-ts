@@ -42,14 +42,14 @@ export class TarComClass extends TurretClass {
       **	cannot fire, then check any secondary weapon. If neither weapon can fire, then the
       **	failure code returned is that from the primary weapon.
       */
-      let weapon = Weapons[this.Class.Primary]!
+      let weapon = Weapons[this.Class.Primary]
       let primary = 0
       let ok = this.Can_Fire(this.TarCom, 0)
       if (ok !== FIRE_OK) {
         if (this.Can_Fire(this.TarCom, 1) === FIRE_OK) {
           ok = FIRE_OK
           primary = 1
-          weapon = Weapons[this.Class.Secondary]!
+          weapon = Weapons[this.Class.Secondary]
         }
       }
 

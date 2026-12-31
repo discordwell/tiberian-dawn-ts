@@ -81,7 +81,7 @@ function Find_Entry(section: string, entry: string, profile: string): number {
   if (workptr === -1 || entry === '') return -1
   const next = Find_Next(workptr, profile.length - 1, profile)
   for (; ; workptr++) {
-    workptr = profile.indexOf(entry[0]!, workptr)
+    workptr = profile.indexOf(entry[0], workptr)
     if (workptr === -1 || workptr >= next) return -1
     const c2 = profile[workptr + entry.length]
     if (profile[workptr - 1] === '\n' && (c2 === '=' || isspace(c2)) && Stands_At(profile, workptr, entry)) return workptr

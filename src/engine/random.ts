@@ -112,7 +112,7 @@ const _randvals = Uint8Array.of(
 
 export function Sim_Random(): number {
   RandomState.SimRandIndex = (RandomState.SimRandIndex + 1) & 0xFF
-  return _randvals[RandomState.SimRandIndex]!
+  return _randvals[RandomState.SimRandIndex]
 }
 
 export const Sim_IRandom = (minval: number, maxval: number): number => (Fixed_To_Cardinal((maxval - minval) | 0, Sim_Random()) + minval) | 0

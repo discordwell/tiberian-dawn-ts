@@ -93,7 +93,7 @@ export default function* (g: General): Script {
     for (; alive(orca) && houses().length > 0; yield) {
       // On the pad he waits until it is loaded
       if (td.Frame % 10 !== 0 || orca.Ammo < (orca.Altitude > 0 ? 1 : orca.Class.MaxAmmo)) continue
-      const house = houses()[0]!
+      const house = houses()[0]
       if (orca.TarCom === house.As_Target() && Y(orca) < 14) continue
       const beside = land.filter((cell) => apart(cell, cellOf(house)) <= 4).reduce((best, cell) => (td.Cell_X(cell) > td.Cell_X(best) ? cell : best))
       if (apart(cellOf(orca), beside) <= 1) g.hands.click([orca], house)

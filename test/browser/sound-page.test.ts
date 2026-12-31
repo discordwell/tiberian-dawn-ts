@@ -54,7 +54,7 @@ Test('a sample comes out whole, at its volume and from its side', false, async (
     const side = await Render((output) => output.Play(4, sample, 1, 1), (at, channel) => (channel === 0 ? 0 : (samples[at] ?? 0) / 32768))
     const replaced = await Render((output) => (output.Play(4, sample, 1, 0), output.Play(3, sample, 1, 0), output.Stop(4), output.Play(3, sample, 0, 0)), () => 0)
     const eight = { ...sample, Blocks: () => [Uint8Array.from(samples, (value) => (value >> 8) + 128)] }
-    const old = await Render((output) => output.Play(0, eight, 1, 0), (at) => (at in samples ? samples[at]! >> 8 : 0) / 128)
+    const old = await Render((output) => output.Play(0, eight, 1, 0), (at) => (at in samples ? samples[at] >> 8 : 0) / 128)
     return [Math.max(...both), Math.max(...side), Math.max(...replaced), Math.max(...old)]
   })
   for (const error of errors) assert.ok(error < 1e-4, `off by ${error}`)

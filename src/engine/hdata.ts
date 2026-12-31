@@ -64,7 +64,7 @@ export class HouseTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let house = HOUSE_FIRST; house < HOUSE_COUNT; house++) {
-        if (stricmp(HouseTypeClass.Pointers[house]!.IniName, name) === 0) {
+        if (stricmp(HouseTypeClass.Pointers[house].IniName, name) === 0) {
           return house
         }
       }
@@ -73,7 +73,7 @@ export class HouseTypeClass {
   }
 
   static As_Reference(house: number): HouseTypeClass {
-    return HouseTypeClass.Pointers[house]!
+    return HouseTypeClass.Pointers[house]
   }
 
   static One_Time(): void {

@@ -57,10 +57,10 @@ export default function* (g: General): Script {
   // The smoke at the landing place has shown the ground around it. Helicopters go nowhere under the shroud
   const [first, second] = ferries as [td.AircraftClass, td.AircraftClass]
   yield* g.together(
-    transport(g, first, [engineers[2]!], at(18, 50), at(14, 27)),
-    transport(g, second, [engineers[3]!], at(16, 52), at(14, 25)),
+    transport(g, first, [engineers[2]], at(18, 50), at(14, 27)),
+    transport(g, second, [engineers[3]], at(16, 52), at(14, 25)),
   )
-  yield* g.together(capture(g, engineers[2]!, 'HOSP'), capture(g, engineers[3]!, 'NUK2'))
+  yield* g.together(capture(g, engineers[2], 'HOSP'), capture(g, engineers[3], 'NUK2'))
 
   // Out of reach of GDI's towers, and so are the planes that bring vehicles: they come from the east along the row
   plan.place = (cell) => td.Cell_Y(cell) >= 22 && td.Cell_Y(cell) <= 30
@@ -103,7 +103,7 @@ function* transport(g: General, ferry: td.AircraftClass, who: readonly Foot[], f
 
 /** An engineer takes the nearest building of this name. */
 function* capture(g: General, man: Foot, name: string): Script {
-  const prize = g.foes.filter((foe) => nameOf(foe) === name).sort((a, b) => man.Distance_Abstract(a) - man.Distance_Abstract(b))[0]!
+  const prize = g.foes.filter((foe) => nameOf(foe) === name).sort((a, b) => man.Distance_Abstract(a) - man.Distance_Abstract(b))[0]
   yield* g.press([man], prize, () => g.mine(prize))
 }
 
@@ -169,7 +169,7 @@ function* steal(g: General, cannons: readonly Foot[], engineers: readonly Foot[]
     for (const cell of [at(56, 48), at(56, 47), at(55, 47), at(54, 46)]) yield* step(g, man, cell)
     // Here he springs the smoke at the landing place, but only when he gets as far as the middle of the cell
     while (alive(man) && td.Target_Legal(man.NavCom)) yield
-    yield* g.press([man], waiting[i]!, () => g.mine(waiting[i]!))
+    yield* g.press([man], waiting[i], () => g.mine(waiting[i]))
   })()))
   for (const ferry of waiting) if (alive(ferry) && g.mine(ferry)) ferries.push(ferry)
   for (const ferry of ferries) g.led.add(ferry)

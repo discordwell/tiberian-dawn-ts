@@ -43,7 +43,7 @@ export default function* (g: General): Script {
       if (until() || (apart(home, goal) <= 2 && !g.foes.some((foe) => apart(cellOf(foe), goal) < clear))) return
       const found = ways(leader)
       // Not those on a hill to which no short way leads
-      const foes = g.foes.filter((foe) => found.cost[cellOf(foe)]! < 16 && (apart(home, cellOf(foe)) < 8 || near(soldiers, cellOf(foe), 5).length > 0))
+      const foes = g.foes.filter((foe) => found.cost[cellOf(foe)] < 16 && (apart(home, cellOf(foe)) < 8 || near(soldiers, cellOf(foe), 5).length > 0))
       const still = g.crush(carriers.filter((car) => car.Strength >= WOUNDED.carrier), foes, 20)
       const cars = [...jeeps, ...carriers.filter((car) => car.Strength < WOUNDED.carrier)]
       const front = soldiers.length > 0 ? soldiers : [...cars, ...still]

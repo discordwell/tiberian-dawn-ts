@@ -87,7 +87,7 @@ export class AnimTypeClass extends ObjectTypeClass {
   }
 
   static As_Reference(type: number): AnimTypeClass {
-    return AnimTypeClass.Pointers[type]!
+    return AnimTypeClass.Pointers[type]
   }
 
   static Init(_theater: number): void {}

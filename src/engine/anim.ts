@@ -609,7 +609,7 @@ export class AnimClass extends ObjectClass {
     let backup: TechnoClass | null = null
     if (this.OwnerHouse !== HOUSE_NONE) {
       for (let index = 0; index < Logic.Count(); index++) {
-        const obj = Logic.Objects[index]!
+        const obj = Logic.Objects[index]
 
         if (obj.Is_Techno() && obj.Owner() === this.OwnerHouse && (limbo || !obj.IsInLimbo)) {
           backup = obj as TechnoClass

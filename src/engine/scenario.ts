@@ -295,7 +295,7 @@ export function Next_Mission(): void {
     **	Remove the building from the prebuild list.
     */
     for (let index = 0; index < Base.Nodes.length; index++) {
-      if (Base.Get_Node_Int(index)!.Type === G.SabotagedType) {
+      if (Base.Get_Node_Int(index).Type === G.SabotagedType) {
         Base.Nodes.splice(index, 1)
         break
       }

@@ -44,7 +44,7 @@ export class Shown {
     SeenBuff.Blit(this.page)
     if (pointing) Draw_Mouse(this.page)
     const [at, x, y] = this.pixel
-    if (tick === at) record[4 + COLORS + y! * WIDTH + x!]! ^= 1
+    if (tick === at) record[4 + COLORS + y * WIDTH + x] ^= 1
     writeSync(file, record)
   }
 

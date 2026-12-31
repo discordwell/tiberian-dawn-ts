@@ -42,7 +42,7 @@ AircraftClass.prototype.Draw_It = function (this: AircraftClass, x, y, window) {
   const shapefile = Class.Get_Image_Data()
   if (!shapefile) return
 
-  let shapenum = TechnoClass.BodyShape[Facing_To_32(facing)]!
+  let shapenum = TechnoClass.BodyShape[Facing_To_32(facing)]
 
   /*
   **	The orca attack helicopter uses a special shape set when it is travelling
@@ -66,7 +66,7 @@ AircraftClass.prototype.Draw_It = function (this: AircraftClass, x, y, window) {
   let jitter = 0
   if (this.Altitude === AircraftClass_FLIGHT_LEVEL && !Class.IsFixedWing) {
     this.Jitter = (this.Jitter + 1) & 0xFF
-    jitter = _jitter[this.Jitter % 16]!
+    jitter = _jitter[this.Jitter % 16]
   }
 
   /*
@@ -105,7 +105,7 @@ AircraftClass.prototype.Draw_It = function (this: AircraftClass, x, y, window) {
       /*
       **	Dual rotors offset along flight axis.
       */
-      const stretch = _stretch[Dir_Facing(facing)]!
+      const stretch = _stretch[Dir_Facing(facing)]
       const front = Coord_Move(XY_Coord(x, y), facing, stretch)
       CC_Draw_Shape(AircraftTypeClass.RRotorData, shapenum, Coord_X(front), Coord_Y(front) - 2, window, flags, null, UnitShadow)
 

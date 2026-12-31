@@ -456,7 +456,7 @@ export class ListClass extends ControlClass {
 
   /** Prints the text and handles right edge clipping and tabs. */
   Draw_Entry(index: number, x: number, y: number, width: number, selected: boolean): void {
-    const text = this.List[index]!
+    const text = this.List[index]
     if (this.TextFlags & TPF_6PT_GRAD) {
       let flags = this.TextFlags
 

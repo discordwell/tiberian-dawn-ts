@@ -184,7 +184,7 @@ export function parseOrders(text: string): Order[] {
     })
     if (values.some((value) => !Number.isInteger(value))) throw new Error(`not a number in: ${line}`)
     if (Number(tick) < (orders.at(-1)?.tick ?? 0)) throw new Error(`the orders are not sorted by tick: ${line}`)
-    orders.push({ tick: Number(tick), type: type!, values })
+    orders.push({ tick: Number(tick), type: type, values })
   }
   return orders
 }
@@ -270,7 +270,7 @@ export class RecordReader {
     if (this.line !== 'record 1') throw new Error('not a record')
     for (this.read(); this.line !== null && !/^(tick|end) /.test(this.line); this.read()) {
       const [word, ...rest] = this.line.split(' ')
-      if (word === 'fields') this.fields.set(rest[0]!, rest.slice(1))
+      if (word === 'fields') this.fields.set(rest[0], rest.slice(1))
       else if (word) this.header.set(word, rest.join(' '))
     }
   }
@@ -287,14 +287,14 @@ export class RecordReader {
     if (line.startsWith('end ')) this.ended = line
     if (!line.startsWith('tick ')) return false
     const [, tick, ...random] = line.split(' ').map(Number)
-    this.tick = tick!
+    this.tick = tick
     this.random = random
     this.events = []
     this.reordered.clear()
     this.touched.clear()
     for (this.read(); this.line !== null; this.read()) {
-      const words: string[] = (this.line as string).split(' ')
-      const kind = words[0]!
+      const words: string[] = this.line.split(' ')
+      const kind = words[0]
       if (kind === 'tick' || kind === 'end') return true
       if (kind === 'event') this.events.push(words.slice(1).join(' '))
       else if (words[1] === 'order') {

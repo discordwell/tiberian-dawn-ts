@@ -195,7 +195,7 @@ function* base(g: General, group: Group): Generator<void, boolean, void> {
   // The other engineers go on to the power plant and the laboratory, and the commando to the gate
   for (const [i, man] of group.of(/^E6$/).entries()) {
     const prey = ['NUKE', 'MISS'].flatMap((name) => g.foes.filter((o) => nameOf(o) === name && X(o) < 20))
-    if (prey.length > 0) guide.hit(man, prey[i % prey.length]!)
+    if (prey.length > 0) guide.hit(man, prey[i % prey.length])
   }
   for (const man of group.of(/^RMBO$/)) guide.go(man, at(12, 41))
   return true
@@ -214,7 +214,7 @@ function* settle(g: General, group: Group): Script {
       else if (X(man) < 27 && Y(man) > 32) guide.go(man, at(10, 41))
     }
     const prey = g.foes.filter((o) => /^(NUKE|MISS)$/.test(nameOf(o)) && X(o) < 20)
-    for (const [i, man] of group.of(/^E6$/).entries()) if (prey.length > 0) guide.hit(man, prey[i % prey.length]!)
+    for (const [i, man] of group.of(/^E6$/).entries()) if (prey.length > 0) guide.hit(man, prey[i % prey.length])
     for (const man of group.of(/^RMBO$/)) {
       const soldiers = g.foes.filter((foe) => isInfantry(foe) && g.plan.goal(foe) && seen(foe) && nearest(man, [foe]) <= 8 && apart(cellOf(foe), at(14, 41)) <= 8)
       if (soldiers.length > 0) g.fight([man], soldiers, 8)
@@ -289,7 +289,7 @@ function* dig(g: General): Script {
     const lorries = (g.men as Foot[]).filter((o) => nameOf(o) === 'HARV')
     for (const lorry of lorries) g.led.add(lorry)
     if (td.Frame % 30 !== 3 || lorries.length === 0) continue
-    const guns = danger(g.foes, lorries[0]!)
+    const guns = danger(g.foes, lorries[0])
     const fields = g.ore.filter((cell) => g.plan.ore(cell))
     for (const lorry of lorries) {
       const [place, since] = stood.get(lorry) ?? [-1, 0]
@@ -299,11 +299,11 @@ function* dig(g: General): Script {
       if (jammed) stood.delete(lorry)
       const lost = lorry.Mission === td.MISSION_GUARD && !td.Target_Legal(lorry.NavCom) && !td.Target_Legal(lorry.TarCom)
       const goal = td.Is_Target_Cell(lorry.NavCom) ? td.As_Cell(lorry.NavCom) : cellOf(lorry)
-      const astray = lorry.Mission === td.MISSION_HARVEST && (guns[goal]! > 0 || (goal !== cellOf(lorry) && !g.plan.ore(goal)))
+      const astray = lorry.Mission === td.MISSION_HARVEST && (guns[goal] > 0 || (goal !== cellOf(lorry) && !g.plan.ore(goal)))
       if (!jammed && !lost && !astray) continue
       const { cost } = ways(lorry, guns, 1)
-      const fit = (cell: number) => cost[cell]! < Infinity && !(jammed && apart(cell, cellOf(lorry)) < 5) && (!astray || (guns[cell] === 0 && cost[cell]! < 50))
-      const [ore] = fields.filter(fit).sort((a, b) => cost[a]! - cost[b]!)
+      const fit = (cell: number) => cost[cell] < Infinity && !(jammed && apart(cell, cellOf(lorry)) < 5) && (!astray || (guns[cell] === 0 && cost[cell] < 50))
+      const [ore] = fields.filter(fit).sort((a, b) => cost[a] - cost[b])
       const refinery = g.buildings.find((b) => nameOf(b) === 'PROC')
       if (ore !== undefined) g.hands.click([lorry], ore)
       else if (astray && refinery !== undefined) g.hands.click([lorry], refinery)
@@ -314,7 +314,7 @@ function* dig(g: General): Script {
 /** Every 12600 ticks two planes come from the east for the yard. Rockets hit planes: the soldiers who have them stand in their way then. */
 function* flak(g: General): Script {
   const guide = new Guide(g)
-  const posts = [[14, 35], [10, 35], [15, 34], [9, 37], [14, 37], [8, 37], [16, 35], [10, 34], [15, 36], [12, 38]].map(([x, y]) => at(x!, y!))
+  const posts = [[14, 35], [10, 35], [15, 34], [9, 37], [14, 37], [8, 37], [16, 35], [10, 34], [15, 36], [12, 38]].map(([x, y]) => at(x, y))
   for (; ; yield) {
     const time = td.Frame % 12600
     if (g.now < 12000 || td.Frame % 10 !== 0 || (time > 700 && time < 12100)) continue
@@ -323,7 +323,7 @@ function* flak(g: General): Script {
       if (time > 650 && time < 12100) g.led.delete(man)
       else {
         g.led.add(man)
-        if (cellOf(man) !== posts[i] && g.foes.every((foe) => !isAircraft(foe) || nearest(man, [foe]) > 9)) guide.go(man, posts[i]!)
+        if (cellOf(man) !== posts[i] && g.foes.every((foe) => !isAircraft(foe) || nearest(man, [foe]) > 9)) guide.go(man, posts[i])
       }
     }
   }
@@ -342,7 +342,7 @@ function* move(g: General, troop: () => Foot[], goal: number, near = 5): Script 
     const free = g.fight(men, foes, 7)
     // A soldier's way keeps off Tiberium
     const feet = men.some(isInfantry) ? men.filter(isInfantry) : men
-    const middle = (feet as Foot[]).reduce((best, man) => (around(man) > around(best) ? man : best))
+    const middle = feet.reduce((best, man) => (around(man) > around(best) ? man : best))
     const way = ways(middle, danger(g.foes.filter(isBuilding), middle), 0.3).to(goal)
     const next = way[Math.min(way.length - 1, around(middle) >= men.length * 0.7 ? 8 : 2)] ?? goal
     for (const man of free) {
@@ -429,8 +429,8 @@ function* siege(g: General, group: Group, target: Mine, posts: readonly number[]
     const rest = group.of(/^E/)
     if (guns.length + rest.length === 0) return
     // Not the gunboat, and nobody behind rocks
-    const { cost } = ways((guns[0] ?? rest[0])!)
-    const near = g.foes.filter((foe) => foe !== target && !isBuilding(foe) && !isAircraft(foe) && foe.Is_Weapon_Equipped() && g.plan.goal(foe) && nearest(foe, [...guns, ...rest]) <= 6 && seen(foe) && cost[cellOf(foe)]! < Infinity)
+    const { cost } = ways(guns[0] ?? rest[0])
+    const near = g.foes.filter((foe) => foe !== target && !isBuilding(foe) && !isAircraft(foe) && foe.Is_Weapon_Equipped() && g.plan.goal(foe) && nearest(foe, [...guns, ...rest]) <= 6 && seen(foe) && cost[cellOf(foe)] < Infinity)
     // The gun of a medium tank does little to soldiers, the rockets of a heavy one much
     const out = cellOf(target) !== home || guns.length === 0 || nameOf(target) === 'MTNK' || target.Strength < 200
     for (const man of g.fight(rest, near, 6)) {
@@ -442,7 +442,7 @@ function* siege(g: General, group: Group, target: Mine, posts: readonly number[]
     for (const [i, gun] of g.fight(guns, near, 6).entries()) {
       if (out && cellOf(target) !== home && seen(target)) guide.hit(gun, target)
       else if (!seen(target)) guide.go(gun, i === 0 && ready ? home : camp, 2)
-      else if (cellOf(gun) !== posts[i] && gun.TarCom !== target.As_Target()) guide.go(gun, posts[i]!, 3)
+      else if (cellOf(gun) !== posts[i] && gun.TarCom !== target.As_Target()) guide.go(gun, posts[i], 3)
       else guide.hit(gun, target)
     }
   }

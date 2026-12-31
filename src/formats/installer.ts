@@ -31,7 +31,7 @@ export function Read_Archive(archive: Uint8Array): PackedFile[] | null {
   at += view.getUint16(at + 2, true)
   return Array.from({ length: count }, () => {
     const start = view.getUint32(at + 11, true)
-    const name = archive.subarray(at + 30, at + 30 + archive[at + 29]!)
+    const name = archive.subarray(at + 30, at + 30 + archive[at + 29])
     const file = { Name: String.fromCharCode(...name), Size: view.getUint32(at + 3, true), Data: archive.subarray(start, start + view.getUint32(at + 7, true)) }
     at += view.getUint16(at + 23, true)
     return file
@@ -48,8 +48,8 @@ interface Huffman {
 function Codes(pairs: readonly (readonly [length: number, times: number])[]): Huffman {
   const lengths = pairs.flatMap(([length, times]) => new Array<number>(times).fill(length))
   const Count = new Array<number>(9).fill(0)
-  for (const length of lengths) Count[length]!++
-  return { Count, Symbols: lengths.map((_, symbol) => symbol).sort((a, b) => lengths[a]! - lengths[b]! || a - b) }
+  for (const length of lengths) Count[length]++
+  return { Count, Symbols: lengths.map((_, symbol) => symbol).sort((a, b) => lengths[a] - lengths[b] || a - b) }
 }
 
 const LengthCodes = Codes([[2, 1], [3, 3], [4, 3], [5, 4], [6, 3], [7, 2]])
@@ -60,7 +60,7 @@ const END = 519
 
 /** Unpacks PKWARE's implode, of which the archive uses only the kind for binary files. */
 export function Explode({ Name, Size, Data }: PackedFile): Uint8Array {
-  const dictionary = Data[1]!
+  const dictionary = Data[1]
   if (Data[0] !== 0 || dictionary < 4 || dictionary > 6) throw new Error(`${Name} is packed in another way`)
   const dest = new Uint8Array(Size)
   let to = 0
@@ -73,7 +73,7 @@ export function Explode({ Name, Size, Data }: PackedFile): Uint8Array {
     for (let i = 0; i < count; i++) {
       if (left === 0) {
         if (from >= Data.length) throw new Error(`${Name} is cut short`)
-        bits = Data[from++]!
+        bits = Data[from++]
         left = 8
       }
       value |= (bits & 1) << i
@@ -89,8 +89,8 @@ export function Explode({ Name, Size, Data }: PackedFile): Uint8Array {
     let index = 0
     for (let length = 1; length < Count.length; length++) {
       code |= Bits(1) ^ 1
-      const count = Count[length]!
-      if (code < first + count) return Symbols[index + code - first]!
+      const count = Count[length]
+      if (code < first + count) return Symbols[index + code - first]
       index += count
       first = (first + count) << 1
       code <<= 1
@@ -104,12 +104,12 @@ export function Explode({ Name, Size, Data }: PackedFile): Uint8Array {
       continue
     }
     const symbol = Symbol(LengthCodes)
-    const length = LengthBase[symbol]! + Bits(LengthExtra[symbol]!)
+    const length = LengthBase[symbol] + Bits(LengthExtra[symbol])
     if (length === END) break
     const low = length === 2 ? 2 : dictionary
     const distance = (Symbol(DistanceCodes) << low) + Bits(low) + 1
     if (distance > to) throw new Error(`${Name} is damaged`)
-    for (let i = 0; i < length; i++, to++) dest[to] = dest[to - distance]!
+    for (let i = 0; i < length; i++, to++) dest[to] = dest[to - distance]
   }
   if (to !== Size) throw new Error(`${Name} has ${to} bytes and not ${Size}`)
   return dest

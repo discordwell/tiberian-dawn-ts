@@ -27,10 +27,10 @@ export function atoi(text: string): number {
 export function Tokens(text: string): (delimiters: string) => string | null {
   let at = 0
   return (delimiters) => {
-    while (at < text.length && delimiters.includes(text[at]!)) at++
+    while (at < text.length && delimiters.includes(text[at])) at++
     if (at >= text.length) return null
     const start = at
-    while (at < text.length && !delimiters.includes(text[at]!)) at++
+    while (at < text.length && !delimiters.includes(text[at])) at++
     return text.slice(start, at++)
   }
 }

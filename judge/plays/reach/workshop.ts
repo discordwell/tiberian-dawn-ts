@@ -28,10 +28,10 @@ export default function* (g: General): Script {
   const whole = (man: Foot) => !alive(man) || man.Strength === man.Class_Of().MaxStrength
   const cars = [...g.take(/^ORCA$/), ...CARS.flatMap((type) => g.take(new RegExp(`^${type}$`)))]
   // Two at each door
-  for (const [i, car] of cars.slice(0, 6).entries()) hands.click([car], shops()[i % 3]!)
+  for (const [i, car] of cars.slice(0, 6).entries()) hands.click([car], shops()[i % 3])
   yield* g.wait(900)
   for (const car of cars.slice(6)) {
-    const shop = shops()[0]!
+    const shop = shops()[0]
     hands.click([car], shop)
     yield* until(() => whole(car), 500)
     // Off the plate again, before he is whole or after it
@@ -44,23 +44,23 @@ export default function* (g: General): Script {
   // Sold with somebody on it, and while somebody comes
   const [one, two, three] = cars.filter((car) => alive(car) && !whole(car))
   if (one) {
-    hands.click([one], shops()[0]!)
-    yield* until(() => one.In_Radio_Contact() && one.Coord === shops()[0]!.Docking_Coord(), 600)
+    hands.click([one], shops()[0])
+    yield* until(() => one.In_Radio_Contact() && one.Coord === shops()[0].Docking_Coord(), 600)
     yield* g.wait(20)
     hands.give('SELL', one.As_Target())
     yield* g.wait(60)
   }
   if (two) {
-    hands.click([two], shops()[0]!)
+    hands.click([two], shops()[0])
     yield* until(() => two.In_Radio_Contact(), 600)
-    hands.give('SELL', shops()[0]!.As_Target())
+    hands.give('SELL', shops()[0].As_Target())
     yield* g.wait(200)
   }
   if (three) {
-    hands.click([three], shops()[0]!)
+    hands.click([three], shops()[0])
     yield* until(() => three.Coord === shops()[0]?.Docking_Coord(), 900)
     yield* g.wait(20)
-    hands.give('SELL', shops()[0]!.As_Target())
+    hands.give('SELL', shops()[0].As_Target())
   }
   yield* g.wait(600)
 }

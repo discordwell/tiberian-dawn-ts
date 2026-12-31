@@ -80,7 +80,7 @@ export class BulletTypeClass extends ObjectTypeClass {
   }
 
   static As_Reference(type: number): BulletTypeClass {
-    return BulletTypeClass.Pointers[type]!
+    return BulletTypeClass.Pointers[type]
   }
 
   static Init(_theater: number): void {}

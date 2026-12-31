@@ -102,7 +102,7 @@ export class BaseClass {
     ** Check the location on the map where this building should be; if it's
     ** there, return a pointer to it.
     */
-    const node = this.Nodes[index]!
+    const node = this.Nodes[index]
     const cellptr = Map.Cell(Coord_Cell(node.Coord))
     const obj: (ObjectClass | null)[] = [cellptr.Cell_Building(), cellptr.Overlapper[0]!, cellptr.Overlapper[1]!, cellptr.Overlapper[2]!]
 
@@ -120,7 +120,7 @@ export class BaseClass {
   }
 
   Get_Node_Int(index: number): BaseNodeClass {
-    return this.Nodes[index]!
+    return this.Nodes[index]
   }
 
   /** The first node of the list whose building does not stand, of this type or of any. */
@@ -131,14 +131,14 @@ export class BaseClass {
       */
       if (type === STRUCT_NONE) {
         if (!this.Is_Built(i)) {
-          return this.Nodes[i]!
+          return this.Nodes[i]
         }
       } else {
         /*
         ** For a "real" building type, return the first hold for that type
         */
-        if (this.Nodes[i]!.Type === type && !this.Is_Built(i)) {
-          return this.Nodes[i]!
+        if (this.Nodes[i].Type === type && !this.Is_Built(i)) {
+          return this.Nodes[i]
         }
       }
     }

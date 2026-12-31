@@ -50,8 +50,8 @@ export function Scroll_By_Arrows(): void {
   // As in the original, the view stands still while a box is drawn around objects. Its corner is a place on the screen, not on the map.
   if (!Comfort.IsArrowScroll || Map.IsTentative || Map.IsRubberBand) return
   const Way = (back: number, on: number): number => 1 + Number(Keyboard.Down(on)) - Number(Keyboard.Down(back))
-  const direction = Directions[Way(KN_UP, KN_DOWN)]![Way(KN_LEFT, KN_RIGHT)]!
-  if (direction !== null) Map.Scroll_Map(direction, { Value: Rates[Options.ScrollRate]! }, true)
+  const direction = Directions[Way(KN_UP, KN_DOWN)][Way(KN_LEFT, KN_RIGHT)]!
+  if (direction !== null) Map.Scroll_Map(direction, { Value: Rates[Options.ScrollRate] }, true)
 }
 
 /** After so many milliseconds without one, a wheel event stands by itself: a hand turns a wheel click by click, and a trackpad sends one in each picture. */
@@ -96,7 +96,7 @@ export function Scroll_Column(way: number): void {
   const [left, right] = Map.Column as [StripClass, StripClass]
   if (way === 0 || !Map.IsSidebarActive || Keyboard.Mouse_X() < Map.SideX || Keyboard.Mouse_Y() < left.Y) return
   const column = Number(Keyboard.Mouse_X() >= right.X)
-  if (Math.abs(Map.Column[column]!.Scroller) < MOST_WAITING) Map.Scroll(way < 0, column)
+  if (Math.abs(Map.Column[column].Scroller) < MOST_WAITING) Map.Scroll(way < 0, column)
 }
 
 /** The list in the dialog that is open, if the pointer is on it. */

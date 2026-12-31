@@ -100,7 +100,7 @@ export class TemplateTypeClass extends ObjectTypeClass {
   }
 
   static As_Reference(type: number): TemplateTypeClass {
-    return TemplateTypeClass.Pointers[type]!
+    return TemplateTypeClass.Pointers[type]
   }
 
   static Init(theater: number): void {
@@ -109,7 +109,7 @@ export class TemplateTypeClass extends ObjectTypeClass {
 
       tplate.ImageData = null
       if (tplate.Theater & (1 << theater)) {
-        tplate.ImageData = MixFileClass.Retrieve(`${tplate.IniName}.${Theaters[theater]!.Suffix}`)
+        tplate.ImageData = MixFileClass.Retrieve(`${tplate.IniName}.${Theaters[theater].Suffix}`)
       }
     }
   }

@@ -265,7 +265,7 @@ export class TriggerClass {
         break
 
       case TriggerClass_ACTION_DZ:
-        AnimClass.New(ANIM_LZ_SMOKE, Cell_Coord(Waypoint[25]!))
+        AnimClass.New(ANIM_LZ_SMOKE, Cell_Coord(Waypoint[25]))
         break
 
       case TriggerClass_ACTION_NONE:
@@ -412,12 +412,12 @@ export class TriggerClass {
         if (this.House === G.PlayerPtr!.Class.House) {
           G.PlayerPtr!.AirStrike.Forced_Charge(true)
           Map.Add(RTTI_SPECIAL, SPC_AIR_STRIKE)
-          Map.Column[1]!.Flag_To_Redraw()
+          Map.Column[1].Flag_To_Redraw()
         }
         break
 
       case TriggerClass_ACTION_DZ:
-        AnimClass.New(ANIM_LZ_SMOKE, Cell_Coord(Waypoint[25]!))
+        AnimClass.New(ANIM_LZ_SMOKE, Cell_Coord(Waypoint[25]))
         break
 
       case TriggerClass_ACTION_NONE:
@@ -570,7 +570,7 @@ export class TriggerClass {
         if (this.House === G.PlayerPtr!.Class.House) {
           G.PlayerPtr!.AirStrike.Forced_Charge(true)
           Map.Add(RTTI_SPECIAL, SPC_AIR_STRIKE)
-          Map.Column[1]!.Flag_To_Redraw()
+          Map.Column[1].Flag_To_Redraw()
         }
         break
 
@@ -578,7 +578,7 @@ export class TriggerClass {
         break
 
       case TriggerClass_ACTION_DZ:
-        AnimClass.New(ANIM_LZ_SMOKE, Cell_Coord(Waypoint[25]!))
+        AnimClass.New(ANIM_LZ_SMOKE, Cell_Coord(Waypoint[25]))
         break
 
       case TriggerClass_ACTION_WIN:
@@ -675,8 +675,8 @@ export class TriggerClass {
     **	Remove this trigger from any house list it's in.
     */
     for (let h: number = HOUSE_FIRST; h < HOUSE_COUNT; h++) {
-      const index = HouseTriggers[h]!.indexOf(this)
-      if (index !== -1) HouseTriggers[h]!.splice(index, 1)
+      const index = HouseTriggers[h].indexOf(this)
+      if (index !== -1) HouseTriggers[h].splice(index, 1)
     }
 
     this.Delete()
@@ -709,7 +709,7 @@ export class TriggerClass {
       */
       if (trigger.House !== HOUSE_NONE) {
         if (trigger.Action === TriggerClass_ACTION_ALLOWWIN) HouseClass.As_Pointer(trigger.House)!.Blockage++
-        HouseTriggers[trigger.House]!.push(trigger)
+        HouseTriggers[trigger.House].push(trigger)
         trigger.AttachCount++
       }
     }
@@ -793,7 +793,7 @@ export class TriggerClass {
     }
 
     for (let i: number = EVENT_NONE; i < EVENT_COUNT; i++) {
-      if (stricmp(name, EventText[i + 1]!) === 0) {
+      if (stricmp(name, EventText[i + 1]) === 0) {
         return i
       }
     }
@@ -807,7 +807,7 @@ export class TriggerClass {
     }
 
     for (let i: number = TriggerClass_ACTION_NONE; i < TriggerClass_ACTION_COUNT; i++) {
-      if (stricmp(name, ActionText[i + 1]!) === 0) {
+      if (stricmp(name, ActionText[i + 1]) === 0) {
         return i
       }
     }

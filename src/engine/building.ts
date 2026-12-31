@@ -210,7 +210,7 @@ export class BuildingClass extends TechnoClass {
   }
 
   Fetch_Anim_Control(): AnimControlType {
-    return this.Class.Anims[this.BState]!
+    return this.Class.Anims[this.BState]
   }
 
   override Can_Player_Move(): boolean {
@@ -496,7 +496,7 @@ export class BuildingClass extends TechnoClass {
 
   /** Fires the weapon at the target. The building must have rotated into position before. Returns the projectile just launched. */
   override Fire_At(target: number, which: number = 0): BulletClass | null {
-    const weapon = Weapons[which === 0 ? this.Class.Primary : this.Class.Secondary]! // Never: no building has a second weapon
+    const weapon = Weapons[which === 0 ? this.Class.Primary : this.Class.Secondary] // Never: no building has a second weapon
 
     const bullet = super.Fire_At(target, which)
     if (bullet !== null) {
@@ -1050,7 +1050,7 @@ export class BuildingClass extends TechnoClass {
 
           Sound_Effect_Voctype_Coordinate_Int(VOC_XPLOBIG4, this.Coord)
           for (let index = 0; offset[index] !== REFRESH_EOL; index++) {
-            const cell = Coord_Cell(this.Coord) + offset[index]!
+            const cell = Coord_Cell(this.Coord) + offset[index]
 
             /*
             **	If the building is destroyed, then lots of
@@ -1113,7 +1113,7 @@ export class BuildingClass extends TechnoClass {
         case RESULT_MAJOR:
           Sound_Effect_Voctype_Coordinate_Int(VOC_XPLOBIG4, this.Coord)
           for (let index = 0; offset[index] !== REFRESH_EOL; index++) {
-            const cell = Coord_Cell(this.Coord) + offset[index]!
+            const cell = Coord_Cell(this.Coord) + offset[index]
             let anim: AnimClass | null = null
 
             /*
@@ -1256,7 +1256,7 @@ export class BuildingClass extends TechnoClass {
     if (Target_Legal(this.WhomToRepay)) odds -= 1
     if (this.IsCaptured) odds += 6
     for (let index = 0; offset[index] !== REFRESH_EOL; index++) {
-      const newcell = cell + offset[index]!
+      const newcell = cell + offset[index]
 
       /*
       **	Infantry could run out of a destroyed building.
@@ -1649,7 +1649,7 @@ export class BuildingClass extends TechnoClass {
       threat |= THREAT_AREA
     }
 
-    if (this.Class.Primary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[this.Class.Primary]!.Fires).IsAntiAircraft) {
+    if (this.Class.Primary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[this.Class.Primary].Fires).IsAntiAircraft) {
       threat |= THREAT_AIR
     }
     return super.Greatest_Threat(threat)
@@ -1956,7 +1956,7 @@ export class BuildingClass extends TechnoClass {
   }
 
   override Center_Coord(): number {
-    return Coord_Add(this.Coord, BuildingClass.CenterOffset[this.Class.Size]!)
+    return Coord_Add(this.Coord, BuildingClass.CenterOffset[this.Class.Size])
   }
 
   override Docking_Coord(): number {
@@ -3127,7 +3127,7 @@ export class BuildingClass extends TechnoClass {
       if (factory !== null) {
         const object = factory.Get_Object()
         this.IsInLimbo = true
-        if (object !== null && object.Techno_Type_Class()!.Who_Can_Build_Me(true, false, this.House.Class.House) === null) {
+        if (object !== null && object.Techno_Type_Class().Who_Can_Build_Me(true, false, this.House.Class.House) === null) {
           this.House.Abandon_Production(this.Class.ToBuild)
         }
         this.IsInLimbo = false
@@ -3147,7 +3147,7 @@ export class BuildingClass extends TechnoClass {
       const list = techno.Class_Of().Occupy_List(true)!
 
       for (let index = 0; list[index] !== REFRESH_EOL; index++) {
-        const newcell = cell + list[index]!
+        const newcell = cell + list[index]
 
         if (Map.In_Radar(newcell)) {
           const occupier = Map.Cell(newcell).Cell_Techno()
@@ -3176,7 +3176,7 @@ export class BuildingClass extends TechnoClass {
     const ptr = this.Class.ExitList
     if (ptr !== null) {
       for (let index = 0; ptr[index] !== REFRESH_EOL; index++) {
-        const cell = origin + ptr[index]!
+        const cell = origin + ptr[index]
         if (Map.In_Radar(cell) && techno!.Can_Enter_Cell(cell) === MOVE_OK) {
           return cell
         }
@@ -3198,7 +3198,7 @@ export class BuildingClass extends TechnoClass {
     */
     const ptr = this.Occupy_List_Bool(true)!
     for (let index = 0; ptr[index] !== REFRESH_EOL; index++) {
-      const cell = homecell + ptr[index]!
+      const cell = homecell + ptr[index]
 
       if (!Map.In_Radar(cell)) return false
 

@@ -130,7 +130,7 @@ export class ScrollClass extends HelpClass {
             ScrollStatics.direction = Facing_Dir(Dir_Facing(ScrollStatics.direction))
           }
 
-          const distance: Ref<number> = { Value: Math.trunc(_rate[rate]! / 2) }
+          const distance: Ref<number> = { Value: Math.trunc(_rate[rate] / 2) }
 
           if (!this.Scroll_Map(ScrollStatics.direction, distance, false)) {
             this.Override_Mouse_Shape(MOUSE_NO_N + control, false)
@@ -142,7 +142,7 @@ export class ScrollClass extends HelpClass {
             **	the map if the delay counter indicates.
             */
             if (Keyboard.Down(KN_LMOUSE) || this.IsAutoScroll) {
-              distance.Value = _rate[rate]!
+              distance.Value = _rate[rate]
               this.Scroll_Map(ScrollStatics.direction, distance, true)
 
               if (ScrollClass.Counter.Time() === 0 && player_scrolled) {
