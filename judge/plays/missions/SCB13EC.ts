@@ -5,8 +5,12 @@
 // the towers, whose rockets do little to steel. GDI builds again what it lost, in a fixed order, and waits for ever where a place is taken: a sandbag on the right place,
 // the power plant of the middle and the communications centre of the south west, ends that behind it. Engineers take silos while they are full, factories and yards, which are sold.
 //
-// orders/SCB13EC-won.txt was not played in one go. It was made in eight pieces with -play and -after, while this script was being written, each going on from the best moment of the one
-// before. From the first tick on the script as it stands holds out and ruins GDI, but has not won by itself within 180000 ticks.
+// orders/SCB13EC-won.txt, won at tick 174482, was not played in one go by this script. It was made in seven pieces with -play and -after by earlier versions of it, each going on from
+// the best moment of the one before.
+//
+// From the first tick on the script does not win by itself. Tried with players 1 to 4 over 300000 ticks: 1 and 2 stay undecided, 3 loses at tick 209903 and 4 at 279242. All four take the
+// middle and get no further than the south west, whose towers cost one army after the other while the harvesters bring in less and less. Of about 40 runs of different versions, many of them
+// shorter, one won, at tick 249598, and no longer did after a change to the general.
 
 import * as td from '../../../src/engine/all.ts'
 import { inReach } from '../../mouse.ts'
@@ -115,7 +119,10 @@ export default function* (g: General): Script {
       if (begun && base !== 'MID') for (const type of [HAND, SILO]) yield* sell(own(type, off)[0])
       if (own(NUK2, (b) => inside(b, BASES.SW)).length > 1) yield* sell(own(NUK2, off)[0])
       if (broken()) for (const type of [SAM, SILO, HAND]) yield* sell(g.buildings.find((b) => b.Class.Type === type))
-      if (broken() && fighters().length < 4) for (const type of [OBLI, NUK2]) yield* sell(own(type)[0])
+      if (broken() && fighters().length < 4) {
+        yield* sell(own(OBLI)[0])
+        if (g.house.Power > g.house.Drain + 200) yield* sell(own(NUK2)[0])
+      }
       if (td.Frame > 36000 && g.count(SAM) === 1 && money() > 850 && !broken()) yield* build(SAM, at(13, 41))
     }
   }
@@ -188,7 +195,7 @@ export default function* (g: General): Script {
       if (own(AFLD).length === 0 || factoryOf(td.RTTI_UNITTYPE) !== null || (engineers && money() < 1500)) continue
       const some = harvesters()
       const flames = people('FTNK').length
-      if (some < (td.Frame < 40000 ? 1 : 3) && !broken() && money() < 1450) continue
+      if (some === 0 && !broken() && money() < 1450) continue
       const type = some < (td.Frame < 40000 ? 2 : base === 'MID' ? 3 : 4) && money() > 1450 && !broken() ? td.UNIT_HARVESTER : (base === 'MID' ? people('ARTY').length > 5 && flames < 5 : flames < 5 || broken()) ? td.UNIT_FTANK : td.UNIT_ARTY
       // Some money stays for repairs, and for the building that is on its way
       const rest = (factoryOf(td.RTTI_BUILDINGTYPE)?.Balance ?? 0) + (base === 'MID' ? 400 : 100)
@@ -233,7 +240,7 @@ export default function* (g: General): Script {
         let [best, least] = [-1, 90]
         for (let y = 18; y < south; y++) for (let x = 3; x < (td.Frame > 45000 ? 62 : 32); x++) {
           const cell = at(x, y)
-          if (risk[cell] === 0 && cost[cell]! < least && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && crop(cell) > 15) [best, least] = [cell, cost[cell]!]
+          if (risk[cell] === 0 && cost[cell]! < least && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && crop(cell) > (td.Frame < 80000 ? 15 : 7)) [best, least] = [cell, cost[cell]!]
         }
         if (best >= 0) least > 20 ? go(h, best) : hands.click([h], best)
         else if (h.Tiberium > 0 && docks.length > 0) hands.click([h], docks[0]!)
@@ -343,13 +350,15 @@ export default function* (g: General): Script {
 
       // A pair of the big towers needs all guns. The small ones do not reach the artillery
       const big = target !== undefined && is(target, 'ATWR') ? towers.filter((o) => is(o, 'ATWR') && far(o, cellOf(target!)) < 9).length : 0
-      const size = nobody ? (big > 0 ? 5 : 0.3) : big > 1 ? 12 : broken() ? 11 : big === 1 ? 6.5 : base === 'MID' ? (td.Frame < 40000 ? 6.5 : 5) : 2.6
+      const size = nobody ? (big > 0 ? 5 : 0.3) : broken() ? Math.min(11, Math.max(big > 0 ? 5 : 3, mobile.length + 1)) : big > 1 ? 12 : big === 1 ? 6.5 : base === 'MID' ? (td.Frame < 40000 ? 6.5 : 5) : 2.6
       if (early && target === undefined) out = false
       else if (!out && force >= size) {
         ;[out, strike] = [true, false]
         if (broken() && !nobody) [met, since] = [false, td.Frame]
       }
       if (out && !nobody && force < (broken() && mobile.length > 8 ? 5 : base === 'MID' ? 2.5 : 1)) out = false
+      // He does not stand before the big towers with half a force
+      if (out && !strike && !broken() && big > 0 && force < size * 0.9) out = false
       const together = (cell: number, wide: number) => men.filter((m) => apart(cellOf(m), cell) <= wide).length >= men.length * 0.8
       if (out && !met && (td.Frame - since > 6000 || together(meet, 4))) {
         met = true
@@ -370,6 +379,11 @@ export default function* (g: General): Script {
           if (m.TarCom === target.As_Target()) continue
           if (inReach(target)) hands.click([m], target)
           else if (place >= 0 && apart(cellOf(m), place) > 2 && !goes(m)) hands.click([m], place)
+          else if (is(m, 'FTNK') && !goes(m)) {
+            // Nobody has seen it yet. He goes and looks for himself
+            const eye = beside(ways(m), cellOf(target), 3)
+            if (eye >= 0) hands.click([m], eye)
+          }
         }
       } else {
         const [post, wide] = !out ? [camp, 2] : !met ? [meet, 3] : place >= 0 ? [place, men.length > 9 ? 3 : 2] : [camp, 2]
@@ -377,7 +391,7 @@ export default function* (g: General): Script {
       }
 
       // They take a while to come, so they are made when only the small towers are left. At the end the soldiers at home take what GDI built again in the middle
-      wanted.engineers = base === 'SW' ? (towers.some((o) => is(o, 'ATWR') && inside(o, GATE)) ? 0 : 3) : base === 'MID' ? (out && towers.length === 0 ? 2 : 0) : broken() ? 0 : 1
+      wanted.engineers = base === 'SW' ? (towers.some((o) => is(o, 'ATWR') && inside(o, GATE)) ? 0 : 3) : base === 'MID' ? (out && !early ? 2 : 0) : broken() ? 0 : 1
       const last = nobody ? foes.find((o) => tower(o) && inside(o, BASES.MID)) : undefined
       if (last !== undefined) for (const m of people('E1').filter((o) => X(cellOf(o)) < 25)) {
         g.led.add(m)
@@ -395,7 +409,7 @@ export default function* (g: General): Script {
       const goods = gdi().filter((o) => good(o) && inside(o, BASES[base]) && inReach(o)
         && ![...sent].some(([m, [to]]) => alive(m) && to === o) && !armed.some((a) => far(a, cellOf(o)) < (is(a, 'ATWR') ? 6.5 : is(a, 'GTWR') ? 4 : 5))).sort((a, b) => worth(b) - worth(a))
       const open = base !== 'SW' || !gdi().some((o) => tower(o) && inside(o, GATE))
-      const wait = base === 'NE' ? at(41, 26) : base === 'SW' && !gdi().some((o) => is(o, 'ATWR') && inside(o, GATE)) ? MEET.SW : at(5, 29)
+      const wait = base === 'NE' ? at(41, 26) : base === 'MID' ? at(11, 29) : base === 'SW' && !gdi().some((o) => is(o, 'ATWR') && inside(o, GATE)) ? MEET.SW : at(5, 29)
       for (const m of people('E6')) {
         g.led.add(m)
         const [mine, when] = sent.get(m) ?? []
