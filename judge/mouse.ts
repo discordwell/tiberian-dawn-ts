@@ -76,21 +76,56 @@ export function selectable(o: td.ObjectClass): boolean {
   return ((framed || IsDiscoveredByPlayer) && td.DisplayClass.Layer[td.LAYER_GROUND]!.Objects.includes(o)) || inReach(o)
 }
 
+/** The bit of a cell's Flag for a vehicle. */
+const OCCUPY_VEHICLE = 0x20
+
+/**
+ * Asks the engine something, and leaves the game as it was. In the original the pointer changes the game where it rests, and the click itself does: the voice draws a number, a building hears
+ * that somebody asks for its door, and a construction vehicle is lifted off the map for a moment to see whether it has room. A file of orders does not say where the pointer was, so none of this
+ * may stay.
+ */
+export function ask<T>(question: () => T, about: td.ObjectClass | null = null): T {
+  const { SimRandIndex } = RandomState
+  const { AllowVoice, LParam } = G
+  const heard = about?.Is_Techno() ? (about as td.TechnoClass) : null
+  const message = heard?.LastMessage
+  const vehicles = CurrentObject.filter((o) => o === about && o.What_Am_I() === td.RTTI_UNIT)
+  for (const o of vehicles) {
+    // Its Mark also turns the list of who stands there around, frees the cell for others and marks half the view to be drawn. Here it only makes room.
+    const cell = map.Cell(td.Coord_Cell(o.Coord))
+    const { OccupierPtr, Flag } = cell
+    let before = OccupierPtr
+    while (before !== null && before !== o && before.Next !== o) before = before.Next
+    o.Mark = (mark) => {
+      if (before === o) cell.OccupierPtr = mark === td.MARK_UP ? o.Next : o
+      else if (before !== null) before.Next = mark === td.MARK_UP ? o.Next : o
+      cell.Flag = mark === td.MARK_UP ? Flag & ~OCCUPY_VEHICLE : Flag
+      return true
+    }
+  }
+  try {
+    return question()
+  } finally {
+    for (const o of vehicles) delete (o as Partial<td.ObjectClass>).Mark
+    RandomState.SimRandIndex = SimRandIndex
+    Object.assign(G, { AllowVoice, LParam })
+    if (heard) heard.LastMessage = message!
+  }
+}
+
 const RADAR: readonly number[] = [td.ACTION_MOVE, td.ACTION_NOMOVE, td.ACTION_ATTACK, td.ACTION_ENTER, td.ACTION_CAPTURE, td.ACTION_SABOTAGE]
 
-/** Clicks with what is selected. The orders that come of it are in OutList. The rest of the game stays as it was, since a file holds only the orders. */
+/** Clicks with what is selected. The orders that come of it are in OutList. Nothing else changes: see ask(). */
 export function press({ coord, object, radar }: Click): void {
   const first = CurrentObject[0]
   if (first === undefined) return
   const cell = td.Coord_Cell(coord)
-  const kept = [RandomState.SimRandIndex, object?.Is_Techno() ? (object as td.TechnoClass).LastMessage : 0] as const
-  const heard = object as td.TechnoClass | null
   const from = OutList.Count
-  let action = object ? first.What_Action_Object(object) : first.What_Action_Cell(cell)
-  if (radar && !RADAR.includes(action)) [action, object] = [td.ACTION_NOMOVE, null]
-  if (action !== td.ACTION_SELECT && action !== td.ACTION_TOGGLE_SELECT && action !== td.ACTION_NONE) map.Mouse_Left_Release(cell, 0, 0, object, action, radar)
+  ask(() => {
+    const action = object ? first.What_Action_Object(object) : first.What_Action_Cell(cell)
+    if (radar && !RADAR.includes(action)) map.Mouse_Left_Release(cell, 0, 0, null, td.ACTION_NOMOVE, radar)
+    else if (action !== td.ACTION_SELECT && action !== td.ACTION_TOGGLE_SELECT && action !== td.ACTION_NONE) map.Mouse_Left_Release(cell, 0, 0, object, action, radar)
+  }, object)
   // The mark on the ground appears under the pointer, and beside the map for one on the radar map
   for (const { Type, Data } of OutList.Array.slice(from)) if (Type === td.EventClass_ANIMATION) Data.AnimWhere = radar ? 0 : coord
-  RandomState.SimRandIndex = kept[0]
-  if (heard?.Is_Techno()) heard.LastMessage = kept[1]
 }

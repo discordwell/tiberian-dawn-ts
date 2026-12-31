@@ -93,7 +93,7 @@ export default function* (g: General): Script {
 | File | What |
 |---|---|
 | `mouse.ts` | Whom the player can select, and what a click on the field or on the radar map finds and orders |
-| `possible.ts` | Why nobody could give an order now. `port.ts -impossible FILE` asks it about each order of a play |
+| `possible.ts` | Why nobody could give an order now. `port.ts -impossible FILE` asks it about each order of a play. A question leaves the game as it was (`ask` in `mouse.ts`), although in the original the pointer itself changes a little of it where it rests |
 | `plays/hands.ts` | The mouse and the keys of a player. Everything he does becomes a line of the file of orders |
 | `plays/player.ts` | What each player sees |
 | `plays/random.ts` | Does by chance whatever a player can do |

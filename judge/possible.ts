@@ -2,7 +2,7 @@
 // port.ts for a whole play with -impossible FILE. How fast a hand is does not count: twenty clicks may fall into one tick.
 
 import * as td from '../src/engine/all.ts'
-import { clicks, clicksOn, inReach, press, selectable, type Click } from './mouse.ts'
+import { ask, clicks, clicksOn, inReach, press, selectable, type Click } from './mouse.ts'
 
 const { CurrentObject, G, Keyboard, Map: map, OutList } = td
 
@@ -128,10 +128,7 @@ function check(type: string, values: readonly number[]): string | null {
   }
 }
 
-/** Why nobody could give this order now, or null. */
+/** Why nobody could give this order now, or null. The game stays as it was. */
 export function impossible(type: string, values: readonly number[]): string | null {
-  const voice = G.AllowVoice
-  const why = check(type, values)
-  G.AllowVoice = voice
-  return why
+  return ask(() => check(type, values))
 }

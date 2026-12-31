@@ -46,7 +46,7 @@ export function look(player: Player, [x0 = map.MapCellX, y0 = map.MapCellY, x1 =
 
 /** What the mission's own rules are: its triggers, with the cells and objects that set them off, and its teams. */
 export function rules(): void {
-  const names = (prefix: string) => new Map(Object.entries(td).filter(([name, value]) => name.startsWith(prefix) && typeof value === 'number').map(([name, value]) => [value as number, name.slice(prefix.length)]))
+  const names = (prefix: string) => new Map(Object.entries(td).filter(([name, value]) => name.startsWith(prefix) && !/(FIRST|LAST|COUNT)$/.test(name) && typeof value === 'number').map(([name, value]) => [value as number, name.slice(prefix.length)]))
   const [events, actions, missions] = [names('EVENT_'), names('TriggerClass_ACTION_'), names('TMISSION_')]
   const house = (id: number) => (id === td.HOUSE_NONE ? '-' : td.HouseTypeClass.As_Reference(id).IniName)
   const heaps = [td.Buildings, td.Units, td.Infantry, td.Aircraft, td.Terrains] as unknown as td.TFixedIHeapClass<td.ObjectClass>[]
