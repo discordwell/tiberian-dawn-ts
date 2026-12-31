@@ -203,12 +203,14 @@ export class General extends Player {
     if (this.plan.train) this.train()
   }
 
-  /** What was ordered without the money for its first step is on hold until somebody clicks on it again. */
+  /** What was ordered without the money for its first step is on hold until somebody clicks on it again. Who found the door blocked waits inside for another click too. */
   private resume(): void {
-    if (this.house.Available_Money() < 50) return
     for (const rtti of [td.RTTI_BUILDINGTYPE, td.RTTI_INFANTRYTYPE, td.RTTI_UNITTYPE, td.RTTI_AIRCRAFTTYPE]) {
       const factory = factoryOf(rtti)
-      if (factory !== null && !factory.Is_Building() && !factory.Has_Completed()) this.hands.give('PRODUCE', rtti, (factory.Get_Object() as td.BuildingClass | td.InfantryClass | td.UnitClass | td.AircraftClass).Class.Type)
+      if (factory === null || factory.Is_Building()) continue
+      if (factory.Has_Completed()) {
+        if (td.Frame % 60 === 3 && rtti !== td.RTTI_BUILDINGTYPE) this.hands.give('PLACE', rtti, -1)
+      } else if (this.house.Available_Money() >= 50) this.hands.give('PRODUCE', rtti, (factory.Get_Object() as td.BuildingClass | td.InfantryClass | td.UnitClass | td.AircraftClass).Class.Type)
     }
   }
 
@@ -336,10 +338,7 @@ export class General extends Player {
     const { men, plan } = this
     const money = this.house.Available_Money()
     const start = (rtti: number, type: number | undefined) => {
-      if (factoryOf(rtti) === null) {
-        if (type !== undefined) this.hands.give('PRODUCE', rtti, type)
-        // Who found the door blocked waits inside for another click
-      } else if (td.Frame % 60 === 3 && factoryOf(rtti)!.Has_Completed()) this.hands.give('PLACE', rtti, -1)
+      if (factoryOf(rtti) === null && type !== undefined) this.hands.give('PRODUCE', rtti, type)
     }
     const units = this.offers(td.RTTI_UNITTYPE)
     const named = (name: string) => units.find((type) => td.UnitTypeClass.As_Reference(type).IniName === name)
