@@ -1,0 +1,43 @@
+# SCJ04EA -seed 1 -difficulty 1 -ticks 8001 done
+# [UNITS]
+# [INFANTRY]
+# [STRUCTURES]
+# [TERRAIN]
+# [TRIGGERS]
+# [CellTriggers]
+# [TeamTypes]
+# [Base]
+# [SMUDGE]
+# [GoodGuy] Credits=100
+# [BadGuy] Credits=100
+# [Multi4] Credits=200
+# [TRIGGERS] NUKE=Time,Nuclear Missile,9,BadGuy,None,2
+# [TRIGGERS] ION=Time,Ion Cannon,5,GoodGuy,None,2
+# [TRIGGERS] AIR=Player Enters,Airstrike,0,BadGuy,None,2
+# [CellTriggers] 1330=AIR
+# [CellTriggers] 1394=AIR
+# [STRUCTURES] 000=Multi4,FACT,256,2206,0,None
+# [STRUCTURES] 001=Multi4,NUK2,256,2210,0,None
+# [STRUCTURES] 002=Multi4,NUK2,256,2213,0,None
+# [STRUCTURES] 003=Multi4,HQ,256,2216,0,None
+# [STRUCTURES] 004=Multi4,PROC,256,2156,0,None
+# [STRUCTURES] 005=Multi4,WEAP,256,2462,0,None
+# [STRUCTURES] 006=Multi4,PYLE,256,2466,0,None
+# [STRUCTURES] 007=Multi4,ATWR,256,2472,0,None
+# [STRUCTURES] 008=Multi4,SILO,256,2474,0,None
+# [STRUCTURES] 009=Multi4,FIX,256,2477,0,None
+# [STRUCTURES] 010=Multi4,SBAG,256,2469,0,None
+# [STRUCTURES] 011=Multi4,SAM,256,1960,0,None
+# [STRUCTURES] 012=BadGuy,TMPL,256,950,0,None
+# [STRUCTURES] 013=BadGuy,NUK2,256,955,0,None
+# [STRUCTURES] 014=BadGuy,OBLI,256,1145,0,None
+# [STRUCTURES] 015=GoodGuy,EYE,256,980,0,None
+# [STRUCTURES] 016=GoodGuy,NUK2,256,983,0,None
+# [INFANTRY] 000=Multi4,E1,256,2401,0,Guard,0,None
+# [INFANTRY] 001=Multi4,E1,256,2405,0,Guard,0,None
+# [INFANTRY] 002=Multi4,E1,256,2409,0,Guard,0,None
+# [INFANTRY] 003=Multi4,E1,256,2413,0,Guard,0,None
+# [UNITS] 000=Multi4,MTNK,256,2084,0,Guard,None
+# [UNITS] 001=Multi4,MHQ,256,2224,0,Guard,None
+# [UNITS] 002=BadGuy,BGGY,256,1205,0,Hunt,None
+# [UNITS] 003=BadGuy,BGGY,256,1140,0,Hunt,None

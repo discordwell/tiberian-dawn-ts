@@ -1,0 +1,90 @@
+# SCJ04EA -seed 1 -difficulty 1 -ticks 11001 done
+# [UNITS]
+# [INFANTRY]
+# [STRUCTURES]
+# [TERRAIN]
+# [TRIGGERS]
+# [CellTriggers]
+# [TeamTypes]
+# [Base]
+# [SMUDGE]
+# [GoodGuy] Credits=100
+# [BadGuy] Credits=100
+# [Multi4] Credits=200
+# [Multi4] Edge=West
+# [BadGuy] Edge=North
+# [GoodGuy] Edge=South
+# [Special] Edge=East
+# [Waypoints] 0=1956
+# [Waypoints] 1=2600
+# [Waypoints] 2=2657
+# [Waypoints] 3=1964
+# [Waypoints] 4=1974
+# [Waypoints] 26=2662
+# [TeamTypes] T00=Multi4,1,0,0,0,0,7,2,0,0,2,LST:1,E1:5,0,0,0
+# [TeamTypes] T01=Multi4,1,0,0,0,0,7,2,0,0,2,TRAN:1,E1:3,0,0,0
+# [TeamTypes] T02=Multi4,1,0,0,0,0,7,2,0,0,2,MTNK:2,E1:3,0,0,0
+# [TeamTypes] T03=Multi4,1,0,0,0,0,7,2,0,0,1,BOAT:1,0,0,0
+# [TeamTypes] T04=Multi4,1,0,0,0,0,7,2,0,0,1,TRAN:1,0,0,0
+# [TeamTypes] T05=Multi4,1,0,0,0,0,7,2,0,0,1,ORCA:1,0,0,0
+# [TeamTypes] T06=Multi4,1,0,0,0,0,7,2,0,0,1,A10:2,0,0,0
+# [TeamTypes] T07=Multi4,1,0,0,0,0,7,2,0,0,2,C17:1,BGGY:1,0,0,0
+# [TeamTypes] T08=Multi4,1,0,0,0,0,7,2,0,0,2,LST:1,MTNK:1,1,Move:1,0,0
+# [TeamTypes] T09=Multi4,1,0,0,0,0,7,2,0,0,2,TRAN:1,E6:2,2,Move:2,Unload:2,0,0
+# [TeamTypes] T10=Multi4,1,0,0,0,0,7,2,0,0,2,APC:1,E3:3,3,Move:1,Unload:1,Guard:3,0,0
+# [TeamTypes] T11=BadGuy,1,0,0,0,0,7,2,0,0,2,C17:1,LTNK:1,2,Unload:0,Attack Base:20,0,0
+# [TeamTypes] T12=BadGuy,1,0,0,0,0,7,2,0,0,1,HELI:2,1,Attack Units:20,0,0
+# [TeamTypes] T13=BadGuy,1,0,0,0,0,7,2,0,0,2,TRAN:1,E3:4,3,Move:3,Unload:3,Attack Base:40,0,0
+# [TeamTypes] T14=BadGuy,1,0,0,0,0,7,2,0,0,2,LST:1,FTNK:1,1,Attack Units:30,0,0
+# [TeamTypes] T15=BadGuy,1,0,0,0,0,7,2,0,0,1,A10:1,1,Attack Units:30,0,0
+# [TeamTypes] T16=BadGuy,1,0,0,0,0,7,2,0,0,1,BOAT:1,1,Guard:10,0,0
+# [TeamTypes] T17=GoodGuy,1,0,0,0,0,7,2,0,0,2,JEEP:2,E1:2,2,Move:3,Retreat:5,0,0
+# [TeamTypes] T18=Special,1,0,0,0,0,7,2,0,0,2,TREX:1,RAPT:1,1,Rampage:20,0,0
+# [TeamTypes] T19=Special,1,0,0,0,0,7,2,0,0,1,TRIC:1,1,Attack Tarcom:16384,0,0
+# [TeamTypes] T20=Special,1,0,0,0,0,7,2,0,0,1,STEG:1,1,Defend Base:20,0,0
+# [TeamTypes] T21=GoodGuy,1,0,0,0,0,7,2,0,0,2,MTNK:1,E2:2,3,Move to Cell:2026,Attack Civil.:30,Loop:0,0,0
+# [TeamTypes] T22=BadGuy,1,0,0,0,0,7,2,0,0,1,BGGY:3,4,Move:3,Move:4,Guard:4,Loop:0,0,0
+# [TeamTypes] T23=Neutral,1,0,0,0,0,7,2,0,0,1,C1:3,3,Move:1,Guard:2,Retreat:3,0,0
+# [TRIGGERS] T00=Time,Reinforce.,3,Multi4,T00,0
+# [TRIGGERS] T01=Time,Reinforce.,7,Multi4,T01,0
+# [TRIGGERS] T02=Time,Reinforce.,11,Multi4,T02,0
+# [TRIGGERS] T03=Time,Reinforce.,15,Multi4,T03,0
+# [TRIGGERS] T04=Time,Reinforce.,19,Multi4,T04,0
+# [TRIGGERS] T05=Time,Reinforce.,23,Multi4,T05,0
+# [TRIGGERS] T06=Time,Reinforce.,27,Multi4,T06,0
+# [TRIGGERS] T07=Time,Reinforce.,31,Multi4,T07,0
+# [TRIGGERS] T08=Time,Reinforce.,35,Multi4,T08,0
+# [TRIGGERS] T09=Time,Reinforce.,39,Multi4,T09,0
+# [TRIGGERS] T10=Time,Reinforce.,43,Multi4,T10,0
+# [TRIGGERS] T11=Time,Reinforce.,47,BadGuy,T11,0
+# [TRIGGERS] T12=Time,Reinforce.,51,BadGuy,T12,0
+# [TRIGGERS] T13=Time,Reinforce.,55,BadGuy,T13,0
+# [TRIGGERS] T14=Time,Reinforce.,59,BadGuy,T14,0
+# [TRIGGERS] T15=Time,Reinforce.,63,BadGuy,T15,0
+# [TRIGGERS] T16=Time,Reinforce.,67,BadGuy,T16,0
+# [TRIGGERS] T17=Time,Reinforce.,71,GoodGuy,T17,0
+# [TRIGGERS] T18=Time,Reinforce.,75,Special,T18,0
+# [TRIGGERS] T19=Time,Reinforce.,79,Special,T19,0
+# [TRIGGERS] T20=Time,Reinforce.,83,Special,T20,0
+# [TRIGGERS] T21=Time,Reinforce.,87,GoodGuy,T21,0
+# [TRIGGERS] T22=Time,Reinforce.,91,BadGuy,T22,2
+# [TRIGGERS] T23=Time,Reinforce.,95,Neutral,T23,0
+# [INFANTRY] 000=Multi4,E1,256,2402,0,Guard,0,None
+# [INFANTRY] 001=Multi4,E1,256,2405,0,Guard,0,None
+# [INFANTRY] 002=Multi4,E1,256,2408,0,Guard,0,None
+# [INFANTRY] 003=Multi4,E1,256,2412,0,Guard,0,None
+# [INFANTRY] 004=Neutral,C3,256,2029,0,Guard,0,None
+# [INFANTRY] 005=Neutral,C4,256,2031,0,Guard,0,None
+# [UNITS] 000=Multi4,HTNK,256,2086,0,Guard,None
+# [UNITS] 001=Multi4,MSAM,256,2410,0,Guard,None
+# [STRUCTURES] 000=Multi4,FACT,256,2142,0,None
+# [STRUCTURES] 001=Multi4,NUK2,256,2146,0,None
+# [STRUCTURES] 002=Multi4,NUK2,256,2149,0,None
+# [STRUCTURES] 003=Multi4,ATWR,256,2152,0,None
+# [STRUCTURES] 004=Multi4,GUN,256,2281,0,None
+# [STRUCTURES] 005=Multi4,SAM,256,2219,0,None
+# [STRUCTURES] 006=Multi4,HPAD,256,2398,0,None
+# [STRUCTURES] 007=Multi4,AFLD,256,2414,0,None
+# [STRUCTURES] 008=BadGuy,NUKE,256,1077,0,None
+# [STRUCTURES] 009=BadGuy,AFLD,256,1330,0,None
+# [STRUCTURES] 010=Neutral,V02,256,2094,0,None

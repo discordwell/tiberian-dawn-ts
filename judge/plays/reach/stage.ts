@@ -48,3 +48,10 @@ export function* build(g: General, type: number, cell?: number): Script {
 export function* until(what: () => boolean, most = 1500): Script {
   for (let i = 0; i < most && !what(); i++) yield
 }
+
+/** `kind` and `action` by their names in TriggerClass. Its time counts in tenths of a minute, and `again` is 2 for one that comes back. */
+export const trigger = (name: string, kind: string, action: string, data: number, house: string, team = 'None', again = 0): string => `[TRIGGERS] ${name}=${kind},${action},${data},${house},${team},${again}\n`
+
+/** A team by its people, such as `E1:2`, and what it does, such as `Move:0`. */
+export const team = (name: string, house: string, people: readonly string[], orders: readonly string[], { alone = 0, most = 2, first = 0, again = 0, early = 0 } = {}): string =>
+  `[TeamTypes] ${name}=${house},1,0,0,${alone},0,7,${most},${first},0,${people.length},${people.join(',')},${[orders.length, ...orders].join(',')},${again},${early}\n`
