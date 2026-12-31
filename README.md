@@ -4,6 +4,8 @@ The engine of Command & Conquer (1995, also called Tiberian Dawn), translated in
 
 It is not made or supported by Electronic Arts. The C++ is under the GPL v3 with additional terms (`LICENSE.md`), and so is this. The game's data is not in this repository.
 
+How to play it stands [below the table](#play-it).
+
 ## How far it is
 
 `judge/` runs each mission in the original and in this port, with the same random numbers and the same orders, and compares the whole state of the game after every tick: every object with all its
@@ -76,6 +78,74 @@ How many ticks each mission runs exactly like the original, of 5000, without ord
 
 <!-- to here -->
 
-## The data
+## Play it
 
-The game was given away by its makers in 2007. From images of its two discs (Command & Conquer for Windows 95) `node tools/data.ts GDI95.ISO NOD95.ISO` takes what the game needs into `data/`.
+You need Node 24, pnpm, and the files of a copy of your own of Command & Conquer for Windows 95. Electronic Arts gave the game away in 2007. Any of these will do:
+
+- the images of its two discs (`GDI95.ISO` and `NOD95.ISO`), or the discs themselves
+- the folder of an installed game together with the MIX files of a disc
+- a folder with all the MIX files
+
+```sh
+pnpm install
+node tools/page.ts --serve 8000    # then open http://localhost:8000/ and choose the files
+```
+
+You can choose several files or folders, one after the other. The page says what is still missing, and starts when the game is complete. One disc is enough for the missions of its side, and the other one can come later (`Files` in the menu).
+
+| From | Files | |
+|---|---|---|
+| each disc | `CONQUER`, `GENERAL`, `SOUNDS`, `DESERT`, `TEMPERAT`, `WINTER` `.MIX` | needed |
+| an installed game, or `INSTALL/SETUP.Z` on each disc | `CCLOCAL`, `UPDATE`, `UPDATEC`, `SPEECH`, `TRANSIT`, `DESEICNH`, `TEMPICNH`, `WINTICNH` `.MIX` | needed, with the others 25 MB |
+| each disc | `SCORES.MIX` | the music, 39 MB |
+| each disc | `MOVIES.MIX` | the films of its side, 450 MB |
+
+The files stay in your browser, and nothing is sent anywhere. With `--data FOLDER` the page takes them from a folder of this machine, such as a disc or the folder with both images. `node tools/page.ts` writes the page into `dist/`, for any web server. `--files ADDRESS` lets it take the game's files from an address; for the films that server has to answer requests for a part of a file.
+
+It runs in Chrome, Firefox and Safari from 2023 or later. The tests run in Playwright's Chromium, Firefox and WebKit, the engine of Safari. Safari deletes what a page has kept, files and games, after seven days of use without a visit to it; a game that is saved to a file stays.
+
+**The menu.** `New campaign` lets you choose the side, as in 1995. `Play the mission` starts any mission of either campaign, and the five with dinosaurs that the game hid. `Skirmish` is a battle against one to five houses of the computer, on the maps for several players.
+
+**Films.** They stay on your disk, and the page reads each while it plays. Chrome finds them again at the next start and asks you first. In Firefox and Safari choose them again, or let the browser keep a copy: the box in which you choose the files has a button for it. A film that is not there is passed over, and the briefing of a mission is then a text. The options show the briefing again. A browser lets no page make a sound before the first click, so a box with one button may come before the film at the start.
+
+**Saved games.** Games are saved in the browser or to a file, from the options. A game of an older version of the page goes on in a newer one. Those of the program of 1995 cannot be read. The page also saves by itself: when a mission begins, when the options are open, when the tab is hidden or closed, and every two minutes in play, or every six where it takes more than a twentieth of a second. To go on after closing the tab, choose `Load` in the menu.
+
+**Mouse and keys** do what they did in 1995:
+
+| | What it does |
+|---|---|
+| Click; drag | Selects, or gives an order to what is selected; selects all soldiers and vehicles in a box |
+| Right click | Lets go of whatever is selected or about to be placed. In the sidebar it puts work on hold, and then cancels it |
+| Mouse at the edge | Scrolls the map |
+| Ctrl and click; alt and click | Fires at anything; moves there, also onto something |
+| Ctrl, alt and click | Guards the area there |
+| Shift and click | Adds to what is selected, or takes away from it |
+| Escape, space | Options. The game stands still. In Firefox and Safari Escape also ends the full screen |
+| Escape in a film | Ends it |
+| Tab; up, down | Opens and closes the sidebar; moves it |
+| Ctrl and 1 to 9; the number; with shift; with alt | Makes a group; selects it; adds it to the selection; selects and shows it |
+| S, G, X | Stop, guard the area, scatter |
+| N; with shift | Selects and shows the next one; the previous one |
+| H; Home | Selects and shows the construction yard; shows what is selected |
+| Ctrl and F7 to F10; the key | Remembers a place; goes there. On a Mac with fn |
+| R | Gives up |
+| A | In a skirmish: offers or ends an alliance with the house of what is selected |
+
+## What differs from 1995
+
+The rules, the missions, the pictures and the order of the sounds are those of the original, tick for tick. Different are:
+
+- The menu, the options and the boxes for saving and loading are plain ones of the page. The screens between two missions are the original's.
+- Easy, normal and hard can be chosen in the menu. The program had them only on its command line.
+- The dinosaurs need no secret word on the command line.
+- A sound beside the view comes from its side. The Windows version reckoned the side and then played it in the middle.
+- The original kept brightness and contrast in another unit than it read them, so that they changed with each start. Here they stay.
+- In a few rare cases the original crashes or never comes back, such as when an unarmed vehicle explodes while 300 soldiers are on the map. Here the game goes on. `judge/README.md` lists them.
+- There is no game over a network, by modem or cable. The missions of The Covert Operations have not been tried.
+- Some files that the game asks for are on neither disc, and here as there nothing is heard: four sounds of the dinosaurs, that of the grenade when it is thrown, and one answer of the soldiers.
+
+The options also offer what the game of 1995 had not. All of it is off until you switch it on, and none changes a rule of the game: the arrow keys scroll the map, the wheel moves the column of the sidebar under the pointer, the mouse stays in the window (for a second screen; Escape frees it and opens the options), the game pauses while another window is in use, and films lose the black lines that the original leaves between theirs.
+
+## Work on it
+
+From images of the two discs `node tools/data.ts GDI95.ISO NOD95.ISO` takes what the game needs into `data/`. `judge/README.md` says how to compare a mission with the original. `pnpm test` runs the tests; those of the page need Playwright's browsers (`npx playwright install --with-deps chromium firefox webkit`), and `TD_DATA` and `TD_DISCS` to name the folders with the game's files and with the images. What is missing is skipped.
