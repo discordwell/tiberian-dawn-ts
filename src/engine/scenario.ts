@@ -49,6 +49,7 @@ export const ScenarioStatics = {
  */
 export function Start_Scenario(root: string, briefing: boolean = true): boolean {
   if (!Read_Scenario(root)) {
+    G.GameActive = false // A saved game may come without its disc, and begin anew. The original says so and goes on with an empty map.
     return false
   }
 
@@ -260,16 +261,20 @@ export function Skip_Sabotaged_Mission(): void {
   }
 }
 
-/**
- * The rest of the C++ Do_Win, behind the choice on the map, which has set G.ScenDir and G.ScenVar. When no mission follows, G.GameActive is false
- * afterwards.
- */
+/** The mission that follows, behind the choice on the map, which has set G.ScenDir and G.ScenVar. Null when none does. */
+export function Next_Scenario_Name(): string | null {
+  const house = G.PlayerPtr!.Class.House
+  const is_dinosaur = Special.IsJurassic && G.AreThingiesEnabled
+  const is_last = G.Scenario >= 20 || (house === HOUSE_BAD && G.Scenario === 13) || (house === HOUSE_GOOD && G.Scenario === 15) || (is_dinosaur && G.Scenario === 5)
+  return is_last ? null : Set_Scenario_Name(G.Scenario + 1, G.ScenPlayer, G.ScenDir, G.ScenVar)
+}
+
+/** The rest of the C++ Do_Win, behind the choice on the map. When no mission follows, G.GameActive is false afterwards. */
 export function Next_Mission(): void {
   G.Waits = ''
 
-  const house = G.PlayerPtr!.Class.House
-  const is_dinosaur = Special.IsJurassic && G.AreThingiesEnabled
-  if (G.Scenario >= 20 || (house === HOUSE_BAD && G.Scenario === 13) || (house === HOUSE_GOOD && G.Scenario === 15) || (is_dinosaur && G.Scenario === 5)) {
+  const name = Next_Scenario_Name()
+  if (name === null) {
     G.GameActive = false
     return
   }
@@ -280,10 +285,7 @@ export function Next_Mission(): void {
 
   const pieces = G.PlayerPtr!.NukePieces
 
-  /*
-  ** Generate a new scenario filename
-  */
-  G.ScenarioName = Set_Scenario_Name(G.Scenario, G.ScenPlayer, G.ScenDir, G.ScenVar)
+  G.ScenarioName = name
   Start_Scenario(G.ScenarioName)
 
   G.PlayerPtr!.NukePieces = pieces

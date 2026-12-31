@@ -69,6 +69,26 @@ async function Start(browser: Browser, mission: string, page?: Page): Promise<Pa
   return page
 }
 
+/** Wins, and writes a name behind the score. */
+async function Win(page: Page): Promise<void> {
+  await page.evaluate('Engine.G.PlayerWins = true')
+  await Pass(page, 'Engine.G.Waits === "won"')
+  await page.evaluate('window.since = loop.TickCount')
+  await Pass(page, 'loop.TickCount > since + 2000') // The announcement, and the score counts up.
+  await page.keyboard.type('Me')
+  await page.keyboard.press('Enter')
+}
+
+/** Clicks behind the first mission of GDI, on Estonia as soon as the map is there, until `done` is true. */
+async function To_Estonia(page: Page, done: string): Promise<void> {
+  const box = (await page.locator('canvas').boundingBox())!
+  for (let tries = 0; !(await page.evaluate(done)); tries++) {
+    assert.ok(tries < 200, `never came: ${done}`)
+    await page.mouse.click(box.x + (box.width * (380 + 12 * (tries % 6))) / 640, box.y + (box.height * (20 + 8 * (Math.floor(tries / 6) % 5))) / 400)
+    await page.evaluate('(async () => { for (let i = 0; i < 100; i++) { loop.Step(); if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve)) } })()')
+  }
+}
+
 /** Closes the tab as a player does, whom the browser asks whether he means it. */
 async function Close(page: Page): Promise<void> {
   page.on('dialog', (dialog) => dialog.accept())
@@ -118,22 +138,8 @@ Test('behind a mission that is won come the score and the map, where the page ma
   const context = await browser.newContext({ viewport: { width: 1300, height: 860 } })
   let page = await Start(browser, 'SCG01EA', await context.newPage())
   await Pass(page, 'Engine.Frame > 100')
-  await page.evaluate('Engine.G.PlayerWins = true')
-  await Pass(page, 'Engine.G.Waits === "won"')
-  await page.evaluate('window.since = loop.TickCount')
-  await Pass(page, 'loop.TickCount > since + 2000') // The announcement, and the score counts up.
-  await page.keyboard.type('Me')
-  await page.keyboard.press('Enter')
-  /** Clicks, on Estonia as soon as the map is there, until `done` is true. */
-  const Next = async (done: string): Promise<void> => {
-    const box = (await page.locator('canvas').boundingBox())!
-    for (let tries = 0; !(await page.evaluate(done)); tries++) {
-      assert.ok(tries < 200, `never came: ${done}`)
-      await page.mouse.click(box.x + (box.width * (380 + 12 * (tries % 6))) / 640, box.y + (box.height * (20 + 8 * (Math.floor(tries / 6) % 5))) / 400)
-      await page.evaluate('(async () => { for (let i = 0; i < 100; i++) { loop.Step(); if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve)) } })()')
-    }
-  }
-  await Next('localStorage["tiberian-dawn-ts fame"]')
+  await Win(page)
+  await To_Estonia(page, 'localStorage["tiberian-dawn-ts fame"]')
   const Names = (): Promise<string[]> => page.evaluate('JSON.parse(localStorage["tiberian-dawn-ts fame"]).map((fame) => fame.name.trim())')
   const names = await Names()
   assert.equal(names[0], 'ME')
@@ -147,7 +153,7 @@ Test('behind a mission that is won come the score and the map, where the page ma
   await page.evaluate('folder.Film = () => null')
   await Pass(page, 'loop.IsPointing')
   assert.equal(await page.evaluate('Engine.G.Waits'), 'scored')
-  await Next(Dialog('Briefing'))
+  await To_Estonia(page, Dialog('Briefing'))
   assert.equal(await page.evaluate('Engine.G.ScenarioName'), 'SCG02EA')
   assert.deepEqual(await Names(), names)
   await context.close()
@@ -333,6 +339,37 @@ Test('the images of both discs give the whole game with its films, and the brows
     assert.deepEqual(await Missions(), ['SCG02EA', 'SCB02EA'])
     await page.click('button:text-is("Files")')
     await Says('Films: none')
+  } finally {
+    await page.close()
+    own.close()
+  }
+})
+
+// It went on with an empty map.
+Test('a campaign asks for the other disc before the first mission that is not on this one', no_discs, async (browser) => {
+  const own = await Serve(0, null)
+  const page = await browser.newPage({ viewport: { width: 1300, height: 860 } })
+  const Choose = (disc: string): Promise<void> => page.locator('dialog label:has-text("Files") input').setInputFiles(disc)
+  try {
+    await page.goto(Address(own))
+    await Choose(discs[1]!)
+    await page.waitForSelector('dialog:has-text("The game: complete")', { timeout: 120_000 })
+    await page.click('text=Use these')
+    await To_Menu(page)
+    await page.selectOption('#mission', 'SCG01EA')
+    await page.evaluate('folder.Film = () => null; loop.Advance = () => true')
+    await page.click('text=Play the mission')
+    await Pass(page, Dialog('Briefing'))
+    await page.click('dialog >> text=OK')
+    await Pass(page, 'Engine.Frame > 20')
+    await Win(page)
+    await To_Estonia(page, Dialog('other disc'))
+    await page.click('dialog >> button:text-is("Files")')
+    await Choose(discs[0]!)
+    await page.waitForSelector('dialog:has-text("Nothing has to be chosen again") >> text=/The game: complete/', { timeout: 120_000 })
+    await page.click('dialog >> text=Back')
+    await Pass(page, Dialog('Briefing'))
+    assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.Scenario, Engine.Units.Count() > 0]'), ['SCG02EA', 2, true])
   } finally {
     await page.close()
     own.close()

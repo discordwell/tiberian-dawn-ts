@@ -94,7 +94,7 @@ pnpm install
 node tools/page.ts --serve 8000    # then open http://localhost:8000/ and choose the files
 ```
 
-You can choose several files or folders, one after the other. The page says what is still missing, and starts when the game is complete. One disc is enough for the missions of its side, and the other one can come later (`Files` in the menu).
+You can choose several files or folders, one after the other. The page says what is still missing, and starts when the game is complete. One disc is enough for the missions of its side and the first one of the other. The other disc can come later: with `Files` in the menu, or when a campaign asks for it.
 
 | From | Files | |
 |---|---|---|

@@ -1,8 +1,8 @@
 // The page on which a person plays: files, menu, game and what comes between two missions.
 
 import {
-  FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, Init_Game, KN_ESC, Keyboard, Main_Game, Map, NUMFAMENAMES, Next_Mission,
-  Play_Again, Queue_First_Song, Set_Jurassic, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
+  FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Game, Main_Game, Map, NUMFAMENAMES, Next_Mission, Next_Scenario_Name,
+  Play_Again, Queue_First_Song, Save_Game, Set_Jurassic, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
 } from '../../engine/all.ts'
 import { Is_Paused } from '../comfort.ts'
 import { Victory } from '../draw/ending.ts'
@@ -15,7 +15,7 @@ import { ColorCycle } from '../remap-palette.ts'
 import { Change_Files, Choose_Files } from './choose.ts'
 import { PlayerFolder } from './files.ts'
 import { MoviesClass } from './movie.ts'
-import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, Load_Dialog, Remember_Unplayed, Take_In_Left } from './games.ts'
+import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, Load_Dialog, Mission_Name, Remember_Unplayed, Take_In_Left } from './games.ts'
 import { LoopClass } from './loop.ts'
 import { Introduction, Is_Jurassic, List_Missions, Main_Menu, Show_Title, type GameChoice } from './menu.ts'
 import { Is_Introduction_Due, Restate_Mission, Special_Dialog } from './options.ts'
@@ -348,8 +348,32 @@ async function Scored(): Promise<void> {
 }
 
 async function Go_On(): Promise<void> {
+  const name = Next_Scenario_Name()
+  if (name !== null && !(await Is_Disc_There(name))) {
+    G.GameActive = false
+    return
+  }
   Load(Next_Mission)
   if (G.GameActive) await Begin(FADE_PALETTE_FAST, false)
+}
+
+/** The first mission of each side is on both discs, and the others are not. For those the original asks for the disc: Force_CD_Available. False when the player leaves instead. */
+async function Is_Disc_There(mission: string): Promise<boolean> {
+  while (!Is_Available(`${mission}.INI`)) {
+    void Keep_By_Itself()
+    const answer = await Ask('The next mission is on the other disc', [
+      `This page has no files of ${Mission_Name(mission)}. Add the disc of its side, or the GENERAL.MIX of that disc, and the game goes on. If you leave, it is saved by itself: load it later, and it goes on from the map.`,
+    ], [{ Value: 'files', Label: 'Files' }, { Value: 'leave', Label: 'Leave' }])
+    if (answer === 'leave') return false
+    const change = await Change_Files(folder)
+    if (change === 'none') location.reload()
+    if (change !== 'new') continue
+    // The engine begins anew with the new files, and the game goes on in it.
+    const game = Save_Game()
+    Read_Files()
+    Load_Game(game)
+  }
+  return true
 }
 
 /** The best scores, which the original keeps in HALLFAME.DAT. */
