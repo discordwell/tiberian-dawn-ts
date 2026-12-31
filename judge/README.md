@@ -92,6 +92,17 @@ export default function* (g: General): Script {
 5. Keep the script as `plays/missions/<mission>.ts`, keep the play as `judge/orders/<mission>-won.txt`, and run it with `judge/run.ts`: it has to agree to its last tick and to hold no order that nobody could give.
    A lost one comes from `-plan lose` (sells everything and runs into the guns) or `-plan quit` (plays well first), best with `-difficulty 2`.
 
+**A campaign.** A mission of a campaign begins otherwise than by itself: with money of the one before, other random numbers, and ticks that go on. So the plays of single missions do not fit there, and
+a campaign is played as a whole. `-next` goes on behind a won mission, and `-save` keeps the next one as it begins, so that it can be tried again and again:
+
+```sh
+node judge/plays/generate.ts SCB01EA -plan win -ticks 60000 -next 0 -save 2.json -out nod.txt
+node judge/plays/generate.ts -load 2.json -plan win -player 3 -ticks 60000 -next 1 -save 3.json -out nod.txt    # nod.txt is the campaign so far
+node judge/run.ts nod.txt
+```
+
+A script counts with `g.now` from the start of its mission, and not with `Frame`.
+
 | File | What |
 |---|---|
 | `mouse.ts` | Whom the player can select, and what a click on the field or on the radar map finds and orders |
