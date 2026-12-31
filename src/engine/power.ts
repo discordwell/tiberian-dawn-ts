@@ -55,8 +55,6 @@ export class PowerClass extends RadarClass {
   PowY: number = 0
   PowWidth: number = 0
   PowHeight: number = 0
-  PowLineSpace: number = 0
-  PowLineWidth: number = 0
   IsToRedraw_Power: boolean = false
   static PowerButton = new PowerButtonClass()
   RecordedDrain: number = 0
@@ -111,8 +109,6 @@ export class PowerClass extends RadarClass {
     this.PowY = Map.RadY + Map.RadHeight + (13 << factor)
     this.PowWidth = 8 << factor
     this.PowHeight = G.ScreenHeight - this.PowY
-    this.PowLineSpace = 5 << factor
-    this.PowLineWidth = this.PowWidth - 4
 
     const { PowerButton } = PowerClass
     PowerButton.X = this.PowX

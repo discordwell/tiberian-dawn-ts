@@ -25,18 +25,13 @@ import {
   Cell_Coord, Cell_X, Cell_Y, CellClass, CellTriggers, CLOAKED, Coord_Cell, Distance, Distance_Cell, FACING_COUNT, FACING_N, FACING_NW, G, GAME_NORMAL, GScreenClass, HOUSE_NONE,
   HouseClass, LAND_CLEAR, LAND_TIBERIUM, Map, MAP_CELL_H, MAP_CELL_TOTAL, MAP_CELL_W, MAP_REGION_WIDTH, OVERLAY_NONE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, OVERLAY_WOOD_CRATE,
   OverlayClass, Overlays, Random_Pick, REFRESH_EOL, REGION_HEIGHT, REGION_WIDTH, RTTI_BUILDING, SMUDGE_NONE, Special, TEMPLATE_BRIDGE1, TEMPLATE_BRIDGE2, TEMPLATE_BRIDGE3,
-  TEMPLATE_BRIDGE4, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, XY_Cell, type ObjectClass, type Ref, type TechnoClass,
+  TEMPLATE_BRIDGE4, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, XY_Cell, type ObjectClass, type TechnoClass,
 } from './all.ts'
 
 /** Close_Object looks at the cell itself and at the eight around it. */
 const _offsets: readonly number[] = [
   0, -1, 1, -MAP_CELL_W, MAP_CELL_W, MAP_CELL_W - 1, MAP_CELL_W + 1, -(MAP_CELL_W - 1), -(MAP_CELL_W + 1),
 ]
-
-/** Of QUEUE.CPP: adds a value to the sum by which two machines see whether they have the same scenario. */
-export function Add_CRC(crc: Ref<number>, val: number): void {
-  crc.Value = ((crc.Value << 1) + val + (crc.Value >>> 31)) | 0
-}
 
 export class MapClass extends GScreenClass {
   /*
@@ -347,7 +342,7 @@ export class MapClass extends GScreenClass {
   }
 
   /** Reads the terrain of a scenario: for each cell the number of its template and of the icon in it, a byte each. */
-  Read_Binary(root: string, crc: Ref<number>): boolean {
+  Read_Binary(root: string): boolean {
     /*
     **	Filename = INI name with BIN extension.
     */
@@ -386,9 +381,6 @@ export class MapClass extends GScreenClass {
       cellptr.TType = TType
       cellptr.TIcon = TIcon
       cellptr.Recalc_Attributes()
-
-      Add_CRC(crc, cellptr.TType)
-      Add_CRC(crc, cellptr.TIcon)
     }
 
     return i === MAP_CELL_TOTAL

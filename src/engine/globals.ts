@@ -22,7 +22,7 @@
 
 import {
   CC_BLUE_GREEN, CC_BLUE_GREY, CC_GDI_COLOR, CC_GREEN, CC_NOD_COLOR, CC_ORANGE, GAME_NORMAL, HOUSE_COUNT, MAX_EVENTS, MAX_MULTI_GAMES, MAX_MULTI_NAMES, MAX_PLAYERS, SCEN_DIR_EAST, SCEN_PLAYER_GDI,
-  SCEN_VAR_A, SDLG_NONE, STRUCT_NONE, THEATER_NONE, THEME_NONE, VOX_NONE, WAYPT_COUNT,
+  SCEN_VAR_A, SDLG_NONE, STRUCT_NONE, THEATER_NONE, THEME_NONE, WAYPT_COUNT,
   AircraftClass, AnimClass, BaseClass, BuildingClass, BulletClass, CreditClass, EventClass, FactoryClass, HouseClass, InfantryClass, LogicClass, MessageListClass, MouseClass,
   OptionsClass, OverlayClass, QueueClass, ScoreClass, SmudgeClass, SpecialClass, TCountDownTimerClass, TFixedIHeapClass, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, ThemeClass,
   TriggerClass, UnitClass, WWKeyboardClass, type ObjectClass,
@@ -70,8 +70,6 @@ export const HouseTriggers: TriggerClass[][] = Array.from({ length: HOUSE_COUNT 
 export const Waypoint = new Int16Array(WAYPT_COUNT)
 /** The places that the keys F7 to F10 remember. */
 export const Views = new Int16Array(4)
-/** A bit for each text of a trigger that the player has seen. */
-export const TutorFlags = new Int32Array(2)
 export const CrateTimer = new TCountDownTimerClass()
 
 /** The queue of keys and clicks, and the pointer. The browser side fills it, and the game reads it at its own points. */
@@ -85,9 +83,7 @@ export const G = {
   AllowVoice: true,
   /** SAMPLE_NONE (0) for a game without sound. */
   SampleType: 1,
-  SoundOn: true,
   GameInFocus: true,
-  BreakoutAllowed: true,
   SpecialDialog: SDLG_NONE as number,
   /**
    * Not in the C++, which waits for the player inside Do_Win and Do_Lose. The engine cannot wait. It stops there and sets this, and whoever shows the
@@ -97,24 +93,7 @@ export const G = {
   Waits: '' as '' | 'won' | 'scored' | 'lost',
   /** Main_Loop was left for that. What stands behind Do_Win and Do_Lose is still to be done. */
   IsLoopUnfinished: false,
-  Debug_Map: false,
   Debug_Unshroud: false,
-  Debug_Check_Map: false,
-  /** Everything that a single button of debugging switches on. The game of the player never has it. */
-  Debug_Flag: false,
-  Debug_Lose: false,
-  Debug_Win: false,
-  Debug_Remap: false,
-  Debug_Icon: false,
-  Debug_Passable: false,
-  Debug_Threat: false,
-  Debug_Find_Path: false,
-  Debug_Playtest: false,
-  Debug_Instant_Build: false,
-  Debug_Quiet: false,
-  Debug_Cheat: false,
-  /** Plays by the rules of version 1.07, for an opponent on the network who still has it. */
-  IsV107: false,
 
   IntroMovie: '',
   BriefMovie: '',
@@ -125,16 +104,12 @@ export const G = {
   /** 1 when a film goes on from the last picture of the one before it. */
   PreserveVQAScreen: 0,
   TransitTheme: THEME_NONE as number,
-  SpeakQueue: VOX_NONE as number,
-  ScoresPresent: false,
 
   CrateCount: 0,
   CrateMaker: false,
   PlayerWins: false,
   PlayerLoses: false,
   PlayerRestarts: false,
-  PlayerAborts: false,
-  SpareTicks: 0,
   EndCountDown: 0,
   SabotagedType: STRUCT_NONE as number,
   TempleIoned: false,
@@ -153,10 +128,8 @@ export const G = {
   ScenarioInit: 0,
   SpecialFlag: false,
   BuildLevel: 3,
-  ScenarioCRC: 0,
   GameActive: false,
   LParam: 0,
-  CurrentCell: 0,
   PlayerPtr: null as HouseClass | null,
   LastTheater: THEATER_NONE as number,
   /** The MIX files of the theater: what lies on the map, and the pictures for the sidebar. */
@@ -171,7 +144,6 @@ export const G = {
 
   MPlayerName: '',
   MPlayerMax: 4,
-  MPlayerPrefColor: 0,
   MPlayerColorIdx: 0,
   MPlayerHouse: 0,
   MPlayerLocalID: 0,
@@ -183,14 +155,11 @@ export const G = {
   MPlayerGoodies: 0,
   /** 1 when the computer plays the houses that no person has. */
   MPlayerGhosts: 0,
-  MPlayerSolo: 0,
   MPlayerUnitCount: 10,
   MPlayerMaxAhead: 3,
   MPlayerBlitz: 0,
   MPlayerObiWan: 0,
-  MPlayerGamesPlayed: 0,
   MPlayerNumScores: 0,
-  MPlayerWinner: 0,
   MPlayerCurGame: 0,
   ScenarioIdx: 0,
 }

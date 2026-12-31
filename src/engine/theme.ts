@@ -118,7 +118,7 @@ export class ThemeClass {
   Pending: number = 0 // ThemeType, 1 byte
 
   /**
-   * Plays the songs. The browser sets it when it has sound and SCORES.MIX is there: C++ `ScoresPresent && !Debug_Quiet`.
+   * Plays the songs. The browser sets it when it has sound and SCORES.MIX is there.
    * Without the songs it must stay null, since Next_Song searches until it finds one.
    */
   Player: ThemePlayer | null = null

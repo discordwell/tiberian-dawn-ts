@@ -16,13 +16,13 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: CELL.CPP and its header, with CellClass::Should_Save of IOMAP.CPP.
+// Translated to TypeScript and changed: CELL.CPP and its header.
 
 import {
   ANIM_ATOM_BLAST, ANIM_CRATE_DEVIATOR, ANIM_CRATE_DOLLAR, ANIM_CRATE_EARTH, ANIM_CRATE_EMPULSE, ANIM_CRATE_INVUN, ANIM_CRATE_MISSILE, ANIM_CRATE_STEALTH, ANIM_FBALL1, ANIM_ION_CANNON,
   ANIM_NAPALM3, AdjacentCell, AnimClass, As_Target_Cell, BuildingTypeClass, C_DOWN_LEFT, C_DOWN_RIGHT, C_LEFT, C_LEFT_DOWN, C_LEFT_UP, C_LEFT_UPDOWN, C_NONE, C_RIGHT, C_RIGHT_DOWN,
   C_RIGHT_UP, C_RIGHT_UPDOWN, C_UPDOWN_LEFT, C_UPDOWN_RIGHT, C_UP_LEFT, C_UP_RIGHT, CellTriggers, Cell_Coord, Coord_Add, Coord_Mid, Coord_Scatter, Coord_X, Coord_Y, CrateTimer, DisplayClass,
-  Distance, Explosion_Damage, FACING_COUNT, FACING_E, FACING_FIRST, FACING_N, FACING_NE, FACING_NONE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, G, GAME_INTERNET, GAME_NORMAL,
+  Distance, Explosion_Damage, FACING_COUNT, FACING_E, FACING_FIRST, FACING_N, FACING_NE, FACING_NONE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, G, GAME_NORMAL,
   Ground, HOUSE_BAD, HOUSE_COUNT, HOUSE_FIRST, HOUSE_JP, HOUSE_NEUTRAL, HOUSE_NONE, HouseClass, INFANTRY_E1, INFANTRY_E2, INFANTRY_E3, INFANTRY_E4, INFANTRY_E5, INFANTRY_E7, INFANTRY_RAMBO,
   InfantryTypeClass, LAND_CLEAR, LAND_TIBERIUM, LAYER_GROUND, Logic, MAP_CELL_TOTAL, MARK_CHANGE, Map, OVERLAY_BARBWIRE_WALL, OVERLAY_BRICK_WALL, OVERLAY_CONCRETE, OVERLAY_CYCLONE_WALL,
   OVERLAY_NONE, OVERLAY_SANDBAG_WALL, OVERLAY_STEEL_CRATE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, ObjectClass, OverlayTypeClass, Pixel_To_Lepton, RTTI_AIRCRAFT, RTTI_BUILDING,
@@ -964,14 +964,6 @@ export class CellClass {
             if (what === ION_BLAST && object.House.IonCannon.Is_Present()) what = -1
             if (what === CLOAK && object.IsCloakable) what = -1
           }
-        }
-
-        /*
-        ** Keep track of the number of each type of crate found
-        */
-        if (G.GameToPlay === GAME_INTERNET) {
-          // Never: only games over the internet count this
-          object.House.TotalCrates!.Increment_Unit_Total(what)
         }
 
         /*

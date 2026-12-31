@@ -24,7 +24,7 @@ import {
   HOUSE_NONE, KN_BUTTON, KN_DOWN, KN_NONE, KN_TAB, KN_UP, MOUSE_NORMAL, REFRESH_SIDEBAR, RESFACTOR, RTTI_AIRCRAFT, RTTI_AIRCRAFTTYPE, RTTI_BUILDING, RTTI_BUILDINGTYPE, RTTI_INFANTRY,
   RTTI_INFANTRYTYPE, RTTI_NONE, RTTI_SPECIAL, RTTI_UNIT, RTTI_UNITTYPE, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, SidebarClass_COLUMNS, SidebarClass_SIDEBARWIDTH,
   StripClass_BUTTON_DOWN, StripClass_BUTTON_SELECT, StripClass_BUTTON_UP, StripClass_BUTTON_WIDTH, StripClass_MAX_BUILDABLES, StripClass_MAX_VISIBLE, StripClass_OBJECT_HEIGHT,
-  StripClass_OBJECT_WIDTH, StripClass_SCROLL_RATE, StripClass_STRIP_WIDTH, THEATER_NONE, TXT_AIR_STRIKE, TXT_ION_CANNON, TXT_NONE, TXT_NUKE_STRIKE, VOX_BUILDING, VOX_CANCELED,
+  StripClass_OBJECT_WIDTH, StripClass_SCROLL_RATE, StripClass_STRIP_WIDTH, TXT_AIR_STRIKE, TXT_ION_CANNON, TXT_NONE, TXT_NUKE_STRIKE, VOX_BUILDING, VOX_CANCELED,
   VOX_CONSTRUCTION, VOX_NEW_CONSTRUCT, VOX_NO_FACTORY, VOX_SELECT_TARGET, VOX_SUSPENDED, VOX_UNIT_READY,
   ControlClass, Coord_Cell, EventClass_Rtti_Int, Factories, Fetch_Techno_Type, GadgetClass, Get_Resolution_Factor, Hires_Retrieve, Map,
   OutList, PowerClass, RadarClass, Retrieve, ShapeButtonClass, Speak, StageClass, Theaters, Unselect_All, type BuildingClass, type FactoryClass, type ObjectTypeClass, type Ref,
@@ -350,7 +350,6 @@ export class StripClass {
   static LogoShapes: Uint8Array | null = null
   static ClockShapes: Uint8Array | null = null
   static SpecialShapes: (Uint8Array | null)[] = Array.from({ length: 3 }, () => null)
-  static LastTheater: number = THEATER_NONE // TheaterType, 1 byte
   static UpButton: ShapeButtonClass[] = Array.from({ length: SidebarClass_COLUMNS }, () => new ShapeButtonClass())
   static DownButton: ShapeButtonClass[] = Array.from({ length: SidebarClass_COLUMNS }, () => new ShapeButtonClass())
   static SelectButton: SelectClass[][] = Array.from({ length: SidebarClass_COLUMNS }, () => Array.from({ length: StripClass_MAX_VISIBLE }, () => new SelectClass()))
@@ -450,8 +449,6 @@ export class StripClass {
         StripClass.SpecialShapes[lp] = cameo_ptr
       }
     }
-
-    StripClass.LastTheater = theater
   }
 
   /** Adds the strip's buttons to the input system. */
@@ -810,16 +807,12 @@ export class SidebarClass extends PowerClass {
   static SidebarShape1: Uint8Array | null = null
   static SidebarShape2: Uint8Array | null = null
   IsRepairActive: boolean = false
-  IsUpgradeActive: boolean = false
-  IsDemolishActive: boolean = false
 
   Construct_Sidebar(): void {
     this.Construct_Power()
 
     this.IsSidebarActive = false
     this.IsRepairActive = false
-    this.IsUpgradeActive = false
-    this.IsDemolishActive = false
     this.IsToRedraw_Sidebar = true
 
     this.Column[0]!.Construct_Strip()
@@ -875,8 +868,6 @@ export class SidebarClass extends PowerClass {
 
     this.IsToRedraw_Sidebar = true
     this.IsRepairActive = false
-    this.IsUpgradeActive = false
-    this.IsDemolishActive = false
 
     this.Column[0]!.Init_Clear()
     this.Column[1]!.Init_Clear()

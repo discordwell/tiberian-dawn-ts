@@ -490,7 +490,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
     if (G.Scenario === 3 && this.Type === STRUCT_MISSION) {
       return TXT_PRISON
     }
-    if (!this.IsNominal || Special.IsNamed || this.IsWall || G.Debug_Map || this.Type === STRUCT_V23 || this.Type === STRUCT_V30 || this.Type === STRUCT_MISSION || this.Type === STRUCT_BIO_LAB) {
+    if (!this.IsNominal || Special.IsNamed || this.IsWall || this.Type === STRUCT_V23 || this.Type === STRUCT_V30 || this.Type === STRUCT_MISSION || this.Type === STRUCT_BIO_LAB) {
       return super.Full_Name()
     }
     return TXT_CIVILIAN_BUILDING

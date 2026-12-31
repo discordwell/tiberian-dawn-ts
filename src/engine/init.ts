@@ -100,7 +100,6 @@ export function Init_Game(folder: FolderType): boolean {
   G.ScenDir = SCEN_DIR_EAST
   G.Whom = HOUSE_GOOD
   Special.Init()
-  G.Debug_Map = false
   G.Debug_Unshroud = false
 
   /*
@@ -176,7 +175,6 @@ export function Init_Game(folder: FolderType): boolean {
   /*
   **	Register the score mixfile.
   */
-  G.ScoresPresent = true
   New_MixFile('SCORES.MIX')
   ThemeClass.Scan()
 
@@ -230,7 +228,6 @@ export function Init_Game(folder: FolderType): boolean {
   /*
   **	Initialize the multiplayer score values
   */
-  G.MPlayerGamesPlayed = 0
   G.MPlayerNumScores = 0
   G.MPlayerCurGame = 0
   for (const score of MPlayerScore) {
@@ -279,7 +276,7 @@ export function Choose_Skirmish(choice: SkirmishType): void {
   G.ScenarioIdx = choice.Map
   G.MPlayerName = choice.Name.slice(0, MPLAYER_NAME_MAX - 1)
   G.MPlayerHouse = choice.Side
-  G.MPlayerColorIdx = G.MPlayerPrefColor = choice.Color
+  G.MPlayerColorIdx = choice.Color
   G.MPlayerCredits = choice.Credits
   G.MPlayerBases = Number(choice.Bases)
   G.MPlayerTiberium = Number(choice.Tiberium)

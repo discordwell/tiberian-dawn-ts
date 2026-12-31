@@ -22,7 +22,7 @@ import {
   AircraftClass, AnimClass, Base, BuildingClass, Buildings, BulletClass, CrateTimer, CurrentObject, FactoryClass, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HouseClass, InfantryClass,
   Is_Film_Available, Keyboard, Logic, Map, MAX_MULTI_GAMES, MOUSE_NORMAL, Multi_Score_Presentation, ObjectClass, Options, OverlayClass, Play_Movie, Read_Scenario_Ini, Score, Set_Scenario_Name,
   SmudgeClass, Speak, Special, Stop_Speaking, STRUCT_AIRSTRIP, STRUCT_NONE, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, Theme, THEME_AOI, THEME_NONE, TICKS_PER_SECOND, TriggerClass,
-  TutorFlags, TXT_NONE, TXT_OBJECTIVE, TXT_OK, UnitClass, VOX_ACCOMPLISHED, VOX_FAIL,
+  TXT_NONE, TXT_OBJECTIVE, TXT_OK, UnitClass, VOX_ACCOMPLISHED, VOX_FAIL,
 } from './all.ts'
 
 /** A box with a text and one or two buttons (TXT_NONE for none), as the C++ hands it to CCMessageBox. */
@@ -112,16 +112,6 @@ export function Read_Scenario(root: string): boolean {
   G.ScenarioInit++
   if (Read_Scenario_Ini(root)) {
     Fill_In_Data()
-
-    /*
-    **	SPECIAL CASE:
-    **	Clear out the tutor flags for scenarios one and two. This is designed
-    **	so that tutorial message will reappear in scenario two.
-    */
-    if (G.Scenario < 5) {
-      TutorFlags[0] = 0
-      TutorFlags[1] = 0
-    }
   } else {
     return false
   }
@@ -198,7 +188,6 @@ export function Clear_Scenario(): void {
 /** The end of a game with several houses. */
 // Page: test/browser/page.test.ts
 function End_Multiplayer_Game(): void {
-  G.MPlayerGamesPlayed++
   Multi_Score_Presentation()
   G.MPlayerCurGame++
   if (G.MPlayerCurGame >= MAX_MULTI_GAMES) {

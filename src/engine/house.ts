@@ -19,23 +19,23 @@
 // Translated to TypeScript and changed: HOUSE.CPP and its header.
 
 import {
-  AIR_CANNON_GONE_TIME, Aircraft, AIRCRAFT_A10, AIRCRAFT_COUNT, AIRCRAFTF_A10, AIRCRAFTF_CARGO, AIRCRAFTF_TRANSPORT, AircraftTypeClass, ANIM_ION_CANNON, AnimClass, As_Cell, As_Target_Cell, As_Techno,
+  AIR_CANNON_GONE_TIME, Aircraft, AIRCRAFT_A10, AIRCRAFTF_A10, AIRCRAFTF_CARGO, AIRCRAFTF_TRANSPORT, AircraftTypeClass, ANIM_ION_CANNON, AnimClass, As_Cell, As_Target_Cell, As_Techno,
   As_Unit, Base, Bound, type BuildingClass, Buildings, BuildingTypeClass, BULLET_NUKE_DOWN, BulletClass, Cardinal_To_Fixed, Cell_Coord, Cell_X, Coord_Cell, Coord_Move, Create_Air_Reinforcement,
   Create_Special_Reinforcement, DIR_S, EACH_BUILDING_MAX, EACH_UNIT_MAX, EVENT_ALL_DESTROYED, EVENT_ATTACKED, EVENT_BUILD, EVENT_BUILDINGS_DESTROYED, EVENT_CREDITS, EVENT_EVAC_CIVILIAN,
   EVENT_HOUSE_DISCOVERED, EVENT_NBUILDINGS_DESTROYED, EVENT_NOFACTORIES, EVENT_NUNITS_DESTROYED, EVENT_TIME, EVENT_UNITS_DESTROYED, Explosion_Damage, Facing_Dir, FACING_N, FACING_NW, Factories,
-  FactoryClass, Fetch_Techno_Type, type FootClass, Frame, G, GAME_INTERNET, GAME_IPX, GAME_NORMAL, HOUSE_BAD, HOUSE_COUNT, HOUSE_FIRST, HOUSE_GOOD, HOUSE_JP, HOUSE_MULTI1, HOUSE_NEUTRAL, HOUSE_NONE,
+  FactoryClass, Fetch_Techno_Type, type FootClass, Frame, G, GAME_IPX, GAME_NORMAL, HOUSE_BAD, HOUSE_COUNT, HOUSE_FIRST, HOUSE_GOOD, HOUSE_JP, HOUSE_MULTI1, HOUSE_NEUTRAL, HOUSE_NONE,
   HouseClass_DAMAGE_DELAY, HouseClass_SPEAK_DELAY, HouseClass_TEAM_DELAY, Houses, HouseTriggers, HouseTypeClass, Infantry, INFANTRY_COUNT, INFANTRY_E3, INFANTRY_FIRST, InfantryTypeClass,
   ION_CANNON_GONE_TIME, IRandom, Logic, Map, MAP_REGION_WIDTH, MARK_CHANGE, MAX_MULTI_GAMES, MAX_MULTI_NAMES, Messages, MISSION_GUARD_AREA, MISSION_HUNT, MISSION_MISSILE, MISSION_SLEEP,
   MISSION_STICKY, MPlayerHouses, MPlayerID, MPlayerNames, MPlayerScore, MPlayerTColors, NUKE_GONE_TIME, ObjectClass, Options, OVERLAY_BARBWIRE_WALL, OVERLAY_BRICK_WALL, OVERLAY_CYCLONE_WALL,
   OVERLAY_FLAG_SPOT, OVERLAY_NONE, OVERLAY_SANDBAG_WALL, OVERLAY_WOOD_WALL, OverlayTypeClass, PROD_CANT, PROD_ILLEGAL, PROD_OK, RADIO_HELLO, RADIO_OVER_OUT, Random_Pick, RegionClass, REMAP_AQUA,
   REMAP_BLUE, REMAP_GREEN, REMAP_ORANGE, REMAP_RED, REMAP_YELLOW, RemapBlue, RemapBlueGreen, RemapGreen, RemapOrange, RemapRed, RemapYellow, RTTI_AIRCRAFT, RTTI_AIRCRAFTTYPE, RTTI_BUILDING,
   RTTI_BUILDINGTYPE, RTTI_INFANTRY, RTTI_INFANTRYTYPE, RTTI_SPECIAL, RTTI_UNIT, RTTI_UNITTYPE, Scan_Place_Object, Sound_Effect_Voctype_Coordinate_Int, Source_From_Name, SOURCE_NONE, SOURCE_NORTH,
-  SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, Speak, Special, STRUCT_ADVANCED_POWER, STRUCT_BARBWIRE_WALL, STRUCT_BRICK_WALL, STRUCT_COUNT, STRUCT_CYCLONE_WALL, STRUCT_EYE, STRUCT_HELIPAD,
+  SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, Speak, Special, STRUCT_ADVANCED_POWER, STRUCT_BARBWIRE_WALL, STRUCT_BRICK_WALL, STRUCT_CYCLONE_WALL, STRUCT_EYE, STRUCT_HELIPAD,
   STRUCT_NONE, STRUCT_OBELISK, STRUCT_SANDBAG_WALL, STRUCT_STORAGE, STRUCT_TEMPLE, STRUCT_WOOD_WALL, STRUCTF_ADVANCED_POWER, STRUCTF_AIRSTRIP, STRUCTF_ATOWER, STRUCTF_BARRACKS, STRUCTF_CONST,
   STRUCTF_EYE, STRUCTF_HAND, STRUCTF_HELIPAD, STRUCTF_MISSION, STRUCTF_OBELISK, STRUCTF_POWER, STRUCTF_RADAR, STRUCTF_REFINERY, STRUCTF_SAM, STRUCTF_TEMPLE, STRUCTF_WEAP, SuperClass, Target_Legal,
-  TARGET_NONE, TCountDownTimerClass, Teams, TeamTypeClass, TeamTypes, type TechnoClass, type TechnoTypeClass, Text_String, TICKS_PER_MINUTE, TICKS_PER_SECOND, TOTAL_CRATE_TYPES, TPF_6PT_GRAD,
+  TARGET_NONE, TCountDownTimerClass, Teams, TeamTypeClass, TeamTypes, type TechnoClass, type TechnoTypeClass, Text_String, TICKS_PER_MINUTE, TICKS_PER_SECOND, TPF_6PT_GRAD,
   TPF_FULLSHADOW, TPF_USE_GRAD_PAL, Triggers, TXT_AT_WAR, TXT_HAS_ALLIED, TXT_PLAYER_DEFEATED, TXT_UNKNOWN, Tokens, UNIT_APC, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MLRS, UNIT_STANK, UNIT_STEG,
-  UNIT_TRIC, UNIT_VICE, UnitClass, UNITF_GUNBOAT, UNITF_HARVESTER, UNITF_VICE, Units, UnitTrackerClass, UnitTypeClass, Unselect_All, Undrawn, VOC_NUKE_FIRE, VOC_SLAM, VOX_AIRSTRIKE_READY,
+  UNIT_TRIC, UNIT_VICE, UnitClass, UNITF_GUNBOAT, UNITF_HARVESTER, UNITF_VICE, Units, UnitTypeClass, Unselect_All, Undrawn, VOC_NUKE_FIRE, VOC_SLAM, VOX_AIRSTRIKE_READY,
   VOX_BASE_UNDER_ATTACK, VOX_DEPLOY, VOX_INCOMING_NUKE, VOX_ION_CHARGING, VOX_ION_READY, VOX_LOW_POWER, VOX_NEED_MO_CAPACITY, VOX_NO_POWER, VOX_NONE, VOX_NOT_READY, VOX_NUKE_AVAILABLE, WARHEAD_AP,
   WARHEAD_FIRE, WARHEAD_HE, WARHEAD_SA, WWGetPrivateProfileInt, WWGetPrivateProfileString, XY_Cell, sprintf, stricmp,
 } from './all.ts'
@@ -56,12 +56,6 @@ const ThreatRegion: readonly number[] = [
 const ThreatShift: readonly number[] = [2, 1, 2, 1, 0, 1, 2, 1, 2]
 
 const MPlayerID_To_ColorIndex = (id: number): number => id >> 4
-
-function New_UnitTracker(count: number): UnitTrackerClass {
-  const tracker = new UnitTrackerClass()
-  tracker.Construct_UnitTracker(count)
-  return tracker
-}
 
 /** Which field of a house holds the number of the factory for this RTTIType. The C++ has this `switch` in each function that needs it. */
 function Factory_Field(type: number): 'AircraftFactory' | 'UnitFactory' | 'BuildingFactory' | 'InfantryFactory' | 'SpecialFactory' | null {
@@ -144,16 +138,6 @@ export class HouseClass {
   Capacity: number = 0
   Resigned: boolean = false
   IGaveUp: boolean = false
-  AircraftTotals: UnitTrackerClass | null = null
-  InfantryTotals: UnitTrackerClass | null = null
-  UnitTotals: UnitTrackerClass | null = null
-  BuildingTotals: UnitTrackerClass | null = null
-  DestroyedAircraft: UnitTrackerClass | null = null
-  DestroyedInfantry: UnitTrackerClass | null = null
-  DestroyedUnits: UnitTrackerClass | null = null
-  DestroyedBuildings: UnitTrackerClass | null = null
-  CapturedBuildings: UnitTrackerClass | null = null
-  TotalCrates: UnitTrackerClass | null = null
   AircraftFactories: number = 0
   InfantryFactories: number = 0
   UnitFactories: number = 0
@@ -294,24 +278,11 @@ export class HouseClass {
     this.UnitFactory = -1
     this.UScan = 0
     for (const region of this.Regions) region.Threat = 0
-
-    this.AircraftTotals = New_UnitTracker(AIRCRAFT_COUNT)
-    this.InfantryTotals = New_UnitTracker(INFANTRY_COUNT)
-    this.UnitTotals = New_UnitTracker(UNIT_COUNT)
-    this.BuildingTotals = New_UnitTracker(STRUCT_COUNT)
-
-    this.DestroyedAircraft = New_UnitTracker(AIRCRAFT_COUNT)
-    this.DestroyedInfantry = New_UnitTracker(INFANTRY_COUNT)
-    this.DestroyedUnits = New_UnitTracker(UNIT_COUNT)
-    this.DestroyedBuildings = New_UnitTracker(STRUCT_COUNT)
-
-    this.CapturedBuildings = New_UnitTracker(STRUCT_COUNT)
-    this.TotalCrates = New_UnitTracker(TOTAL_CRATE_TYPES) // 15 crate types
   }
 
   // Never: houses are never deleted
   Destruct_House(): void {
-    // The C++ frees the memory of the ten counters here, and nothing else.
+    // The C++ frees the memory of its counters for games over the internet here, and nothing else.
   }
 
   /** C++ delete. */
@@ -896,7 +867,7 @@ export class HouseClass {
   Flag_To_Die(): boolean {
     if (!this.IsToWin && !this.IsToDie && !this.IsToLose) {
       this.IsToDie = true
-      this.BorrowedTime.Set(TICKS_PER_SECOND * (G.IsV107 ? 3 : 1))
+      this.BorrowedTime.Set(TICKS_PER_SECOND)
     }
     return this.IsToDie
   }
@@ -904,7 +875,7 @@ export class HouseClass {
   Flag_To_Win(): boolean {
     if (!this.IsToWin && !this.IsToDie && !this.IsToLose) {
       this.IsToWin = true
-      this.BorrowedTime.Set(TICKS_PER_SECOND * (G.IsV107 ? 3 : 1))
+      this.BorrowedTime.Set(TICKS_PER_SECOND)
     }
     return this.IsToWin
   }
@@ -913,7 +884,7 @@ export class HouseClass {
     this.IsToWin = false
     if (!this.IsToDie && !this.IsToLose) {
       this.IsToLose = true
-      this.BorrowedTime.Set(TICKS_PER_SECOND * (G.IsV107 ? 3 : 1))
+      this.BorrowedTime.Set(TICKS_PER_SECOND)
     }
     return this.IsToLose
   }
@@ -928,7 +899,7 @@ export class HouseClass {
 
       this.Allies = (this.Allies | (1 << house)) >>> 0
 
-      if ((G.Debug_Flag || G.GameToPlay !== GAME_NORMAL) && !G.ScenarioInit) {
+      if (G.GameToPlay !== GAME_NORMAL && !G.ScenarioInit) {
         /*
         **	Sweep through all techno objects and perform a cheeseball tarcom clear to ensure
         **	that fighting will most likely stop when the cease fire begins.
@@ -962,7 +933,7 @@ export class HouseClass {
         enemy.Allies = (enemy.Allies & ~(1 << this.Class.House)) >>> 0
       }
 
-      if ((G.Debug_Flag || G.GameToPlay !== GAME_NORMAL) && !G.ScenarioInit) {
+      if (G.GameToPlay !== GAME_NORMAL && !G.ScenarioInit) {
         const buffer = sprintf(Text_String(TXT_AT_WAR), this.Name, enemy!.Name)
         Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor]!, MESSAGE_STYLE, 600, 0, 0)
         Map.Flag_To_Redraw(false)
@@ -1709,7 +1680,6 @@ export class HouseClass {
       level = 1
     }
 
-    if (G.Debug_Cheat) level = 98 // Never: nobody can cheat
     return (pre & flags) === pre && type.Scenario <= level
   }
 
@@ -2502,7 +2472,6 @@ export class HouseClass {
         */
         if (!hptr.IsDefeated) {
           score.Wins++
-          G.MPlayerWinner = score_index[i]!
         }
 
         /*
@@ -2517,7 +2486,7 @@ export class HouseClass {
       /*
       **	The C++ closes the connections of a game over the network here.
       */
-      if (G.GameToPlay === GAME_IPX || G.GameToPlay === GAME_INTERNET) {
+      if (G.GameToPlay === GAME_IPX) {
         G.MPlayerCount = 0
       }
     }

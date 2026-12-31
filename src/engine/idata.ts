@@ -223,7 +223,7 @@ export class InfantryTypeClass extends TechnoTypeClass {
   /** A civilian is called by his own name only if he is a special one, or if Special.IsNamed says so for all. */
   override Full_Name(): number {
     if (
-      G.Debug_Map || !this.IsNominal || Special.IsNamed || this.Type === INFANTRY_C10 || this.Type === INFANTRY_DELPHI || this.Type === INFANTRY_MOEBIUS
+      !this.IsNominal || Special.IsNamed || this.Type === INFANTRY_C10 || this.Type === INFANTRY_DELPHI || this.Type === INFANTRY_MOEBIUS
     ) {
       return super.Full_Name()
     }

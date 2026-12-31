@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: INI.CPP and its header. The writing of a mission is for the editor and is left out.
 
 import {
-  Add_CRC, Base, BuildingClass, Call_Back, Cardinal_To_Fixed, Cell_Coord, Cell_X, Cell_Y, Clear_Scenario, DIR_N, Distance_Cell, FACING_E, FACING_N, FACING_NE, FACING_NW, FACING_S, FACING_SE,
+  Base, BuildingClass, Call_Back, Cardinal_To_Fixed, Cell_Coord, Cell_X, Cell_Y, Clear_Scenario, DIR_N, Distance_Cell, FACING_E, FACING_N, FACING_NE, FACING_NW, FACING_S, FACING_SE,
   FACING_SW, FACING_W, Fixed_To_Cardinal, Force_CD_Available, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HOUSE_JP, HOUSE_MULTI1, HouseClass, HouseTypeClass, INFANTRY_E1, INFANTRY_E2, INFANTRY_E3,
   INFANTRY_E4, INFANTRY_RAMBO, InfantryClass, IRandom, Is_Available, Load_Alloc_Data, Map, MAP_CELL_TOTAL, MAX_PLAYERS, MISSION_TIMED_HUNT, MPLAYER_NAME_MAX, MPlayerHouses, MPlayerID,
   MPlayerNames, OverlayClass, Random_Pick, Read_Profile, REMAP_FIRST, REMAP_LAST, RTTI_INFANTRY, SCEN_DIR_EAST, SCEN_DIR_NONE, SCEN_DIR_WEST, SCEN_PLAYER_2PLAYER, SCEN_PLAYER_GDI,
@@ -178,14 +178,6 @@ export function Read_Scenario_Ini(root: string, fresh: boolean = true): boolean 
   const buffer = Read_Profile(file, SHAPE_BUFFER_SIZE - 1)
 
   /*
-  ** Init the Scenario CRC value
-  */
-  const crc = { Value: 0 }
-  for (let i = 0; i < buffer.length; i++) {
-    Add_CRC(crc, buffer.charCodeAt(i))
-  }
-
-  /*
   **	Fetch the appropriate movie names from the INI file.
   */
   G.IntroMovie = WWGetPrivateProfileString('Basic', 'Intro', 'x', MOVIE_NAME_SIZE, buffer)
@@ -283,12 +275,11 @@ export function Read_Scenario_Ini(root: string, fresh: boolean = true): boolean 
   **	template data from the INI, for backward compatibility
   */
   if (fresh) {
-    if (!Map.Read_Binary(root, crc)) {
+    if (!Map.Read_Binary(root)) {
       // Never: every map of the discs has its .BIN
       TemplateClass.Read_INI(buffer)
     }
   }
-  G.ScenarioCRC = crc.Value
   Call_Back()
 
   /*

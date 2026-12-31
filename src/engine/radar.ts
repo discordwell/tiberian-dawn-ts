@@ -209,8 +209,6 @@ export class RadarClass extends DisplayClass {
   RadHeight: number = 0
   RadIWidth: number = 0
   RadIHeight: number = 0
-  RadPWidth: number = 0
-  RadPHeight: number = 0
   /** The radar map must be redrawn: all of it with FullRedraw, or else the cells of PixelStack. */
   IsToRedraw_Radar: boolean = false
   RadarCursorRedraw: boolean = false
@@ -262,8 +260,6 @@ export class RadarClass extends DisplayClass {
     this.RadHeight = 70 << factor
     this.RadX = G.ScreenWidth - this.RadWidth
     this.RadY = Map.Get_Tab_Height() - (1 << factor)
-    this.RadPWidth = 64 << factor
-    this.RadPHeight = 64 << factor
     if (factor) {
       this.RadOffX = 16
       this.RadOffY = 7

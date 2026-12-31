@@ -28,14 +28,12 @@ const FONTWIDTHBLOCK = 8
 const FONTHEIGHTBLOCK = 12
 
 const FONTINFOMAXHEIGHT = 4
-const FONTINFOMAXWIDTH = 5
 
 /** The font that is set, and what the callers set beside it. */
 export const Font = {
   FontPtr: null as Uint8Array | null,
   FontXSpacing: 0,
   FontYSpacing: 0,
-  FontWidth: 0,
   FontHeight: 0,
 }
 
@@ -49,7 +47,6 @@ export function Set_Font(fontptr: Uint8Array | null): Uint8Array | null {
   if (fontptr) {
     Font.FontPtr = fontptr
     Font.FontHeight = fontptr[Word(fontptr, FONTINFOBLOCK) + FONTINFOMAXHEIGHT]
-    Font.FontWidth = fontptr[Word(fontptr, FONTINFOBLOCK) + FONTINFOMAXWIDTH]
   }
   return oldfont
 }

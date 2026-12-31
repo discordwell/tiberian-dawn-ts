@@ -3044,19 +3044,6 @@ export class BuildingClass extends TechnoClass {
     }
   }
 
-  /** The money that the owner gets when the building is sold. */
-  override Refund_Amount(): number {
-    let cost = super.Refund_Amount()
-
-    /*
-    **	Add in any Tiberium that was stored within the building.
-    */
-    if (G.IsV107 && this.Class.Capacity > 0) { // Never: IsV107 stands for a game against an older version
-      cost += Fixed_To_Cardinal(this.Class.Capacity, Cardinal_To_Fixed(this.House.Capacity, this.House.Tiberium))
-    }
-    return cost
-  }
-
   /**
    * The infantry type that comes out of this building as a survivor. Very cheap buildings (such as the silo) give a technician, since the player could use
    * minigunners as a loophole to gain an advantage. Draws random numbers.

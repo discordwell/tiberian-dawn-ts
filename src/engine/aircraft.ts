@@ -23,7 +23,7 @@ import {
   Adjacent_Cell, Aircraft, AircraftClass_FLIGHT_LEVEL as FLIGHT_LEVEL, AircraftTypeClass, AnimClass, As_Building, As_Cell, As_Coord, As_Movement_Coord, As_Target_Cell, As_Techno,
   Bound, Build_Target, Buildings, CLOAKED, Cardinal_To_Fixed, Cell_Coord, Coord_Add, Coord_Cell, Coord_Move, Coord_Snap, DIR_MAX, DIR_N, DIR_NE, Direction, FACING_COUNT,
   FACING_E, FACING_N, FACING_NE, FACING_NONE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, FIRE_CLOAKED, FIRE_OK, FIRE_REARM, FacingClass, Facing_Dir,
-  Fixed_To_Cardinal, FlyClass, FootClass, G, GAME_INTERNET, GAME_NORMAL, HOUSE_GOOD, ICON_LEPTON_W, Is_Target_Building, KIND_AIRCRAFT,
+  Fixed_To_Cardinal, FlyClass, FootClass, G, GAME_NORMAL, HOUSE_GOOD, ICON_LEPTON_W, Is_Target_Building, KIND_AIRCRAFT,
   LAYER_GROUND, LAYER_TOP, MAP_CELL_W, MARK_CHANGE, MISSION_ATTACK, MISSION_ENTER, MISSION_GUARD, MISSION_HUNT, MISSION_MOVE, MISSION_NONE, MISSION_RETREAT, MISSION_UNLOAD,
   MOVE_NO, MOVE_OK, Map, Queue_Mission, RADIO_ATTACH, RADIO_CAN_LOAD, RADIO_DOCKING, RADIO_HELLO, RADIO_IM_IN, RADIO_MOVE_HERE, RADIO_NEED_TO_MOVE, RADIO_NEGATIVE,
   RADIO_OVER_OUT, RADIO_PREPARED, RADIO_ROGER, RADIO_RUN_AWAY, RADIO_TETHER, RADIO_UNLOAD, RADIO_UNTETHER, RADIO_YEA_NOW_WHAT, REFRESH_EOL, RESULT_DESTROYED, RESULT_NONE,
@@ -126,15 +126,6 @@ export class AircraftClass extends FootClass {
     this.NavCom = TARGET_NONE
     Assign_Facing(this.SecondaryFacing, this.PrimaryFacing)
     this.Jitter = 0
-
-    /*
-    ** Keep count of the number of units created. Dont track cargo planes as they are created
-    ** automatically, not bought.
-    */
-    if (classid !== AIRCRAFT_CARGO && G.GameToPlay === GAME_INTERNET) {
-      // Never: only games over the internet count this
-      this.House.AircraftTotals!.Increment_Unit_Total(classid)
-    }
   }
 
   Destruct_Aircraft(): void {

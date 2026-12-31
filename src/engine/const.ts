@@ -95,7 +95,7 @@ export const Warheads: readonly WarheadTypeClass[] = [
   { SpreadFactor: 1, IsWallDestroyer: true, IsWoodDestroyer: true, IsTiberiumDestroyer: false, Modifier: [0xFF, 0xC0, 0x80, 0x20, 0x08] }, // WARHEAD_FEEDME
 ]
 
-const S1 = 0x00, S2 = 0x40, S3 = 0x70, S4 = 0xA0, S5 = 0xC0, S6 = 0xFF
+const S1 = 0x00, S3 = 0x70, S4 = 0xA0, S5 = 0xC0, S6 = 0xFF
 
 /** GroundType of DEFINES.H. Cost has 256ths of the full speed by SpeedType, Color the radar's. */
 export interface GroundType {

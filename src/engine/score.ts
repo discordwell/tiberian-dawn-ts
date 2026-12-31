@@ -56,7 +56,6 @@ export const NUMFAMENAMES = 7
 export const MAX_FAMENAME_LENGTH = 12
 
 export class ScoreClass {
-  Score: number = 0
   NKilled: number = 0
   GKilled: number = 0
   CKilled: number = 0
@@ -73,7 +72,6 @@ export class ScoreClass {
   Result: ScoreResult | null = null
 
   Init(): void {
-    this.Score = 0
     this.NKilled = 0
     this.GKilled = 0
     this.CKilled = 0
