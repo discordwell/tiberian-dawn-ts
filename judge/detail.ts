@@ -14,7 +14,7 @@ const { values, positionals } = parseArgs({
 })
 const [mission, ticks, kind, id] = positionals
 if (!mission || !ticks) throw new Error('usage: node judge/detail.ts <mission> <tick, or first-last> [kind id]')
-const options = ['-seed', values.seed, '-difficulty', values.difficulty, ...(values.skirmish ? ['-skirmish', values.skirmish] : []), ...(values.orders ? ['-orders', values.orders] : [])]
+const options = ['-ticks', String(Number(ticks.split('-').at(-1)) + 1), '-seed', values.seed, '-difficulty', values.difficulty, ...(values.skirmish ? ['-skirmish', values.skirmish] : []), ...(values.orders ? ['-orders', values.orders] : [])]
 let tick = -1
 for (const entry of await log(mission, options, ticks, kind === 'CELL' ? Number(id) : -1)) {
   if (kind && !(entry.words[0] === kind && entry.words[1] === id)) continue

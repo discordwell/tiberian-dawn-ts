@@ -53,7 +53,7 @@ export const LEFT_OUT: Readonly<Record<string, string>> = {
   'G.SampleType': 'whether there is sound',
   'G.GameInFocus': 'the window',
   'G.SpecialDialog': 'the dialog in which the player saves or loads',
-  'G.MPlayerName': 'the name of the player, which CONQUER.INI keeps',
+  MPlayerScore: 'the battles since the program started',
   'G.MPlayerGamesPlayed': 'the battles since the program started',
   'G.MPlayerNumScores': 'the battles since the program started',
   'G.MPlayerWinner': 'the battles since the program started',

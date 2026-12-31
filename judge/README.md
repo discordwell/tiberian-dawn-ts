@@ -170,6 +170,8 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - **`Base_Is_Attacked`** compares with the number behind the end of a list of 6. For vehicles that is the loop's own counter. For soldiers it is chance, and here the comparison fails.
 - **Waypoints that are none.** The teams of `SCG07EA` and `SCB04EA` go to the waypoints -14 to -16. In the program they are the ends of the lists of triggers in front, 10, 0 and 0. The plane that
   brings a vehicle takes the number of the airstrip for a waypoint, and finds the table of colours of the last film. Without films that is 0.
+- **The computer's message.** In a skirmish it sometimes repeats what the player wrote last, with the words in another order. When he wrote nothing it takes the byte in front of the empty text for
+  punctuation. In the program that is 0 and nothing happens. Here it was the end of a network address, and at the next time that counted as a word and drew numbers.
 - **The control key.** The port to SDL asked for the shift key in its place, so nobody could force a shot.
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
 - The byte in front of an empty path is 0, and so is what lies in `Path` behind its end. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.

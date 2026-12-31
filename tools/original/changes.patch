@@ -939,6 +939,20 @@ index 6158351..fd8d743 100644
  	Theme.Queue_Song(THEME_MAP1);
  
  #ifndef LORES
+diff --git a/TD/mplayer.cpp b/TD/mplayer.cpp
+--- a/TD/mplayer.cpp
++++ b/TD/mplayer.cpp
+@@ -1164,6 +1164,10 @@
+ 	char *words[40];		// ptrs to various words in the phrase
+ 	int i,j;
+ 
++	// An empty text takes the byte in front of LastMessage for its punctuation. In the program (5417DFh) that is 0, and nothing happens.
++	// Here the end of an address of the network would lie there.
++	if (!*buf) return;
++
+ 	/*------------------------------------------------------------------------
+ 	Pull off any trailing punctuation
+ 	------------------------------------------------------------------------*/
 diff --git a/TD/msgbox.cpp b/TD/msgbox.cpp
 index 98134b9..8c0bec0 100644
 --- a/TD/msgbox.cpp

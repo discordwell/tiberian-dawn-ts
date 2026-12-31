@@ -2,7 +2,7 @@
 
 import {
   FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, Init_Game, KN_ESC, Keyboard, Main_Game, Map, NUMFAMENAMES, Next_Mission,
-  Play_Again, Queue_First_Song, Set_Jurassic, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
+  Play_Again, Queue_First_Song, Set_Jurassic, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
 } from '../../engine/all.ts'
 import { Is_Paused } from '../comfort.ts'
 import { GDI_Ending, Nod_Ending } from '../draw/ending.ts'
@@ -21,6 +21,7 @@ import { LoopClass } from './loop.ts'
 import { Introduction, Is_Jurassic, List_Missions, Main_Menu, Show_Title, type GameChoice } from './menu.ts'
 import { Restate_Mission, Special_Dialog } from './options.ts'
 import { Ask, Make, Tell } from './panel.ts'
+import { Skirmish_Dialog } from './skirmish.ts'
 import { PageSound } from './sound.ts'
 import { Keep_For_Good } from './storage.ts'
 import { ViewClass } from './view.ts'
@@ -119,6 +120,10 @@ async function Main(): Promise<void> {
       if (change === 'new') Read_Files()
       continue
     }
+    if (choice === 'skirmish') {
+      await Skirmishes()
+      continue
+    }
     document.body.classList.add('in-game')
     if (choice === 'intro') await Show(Introduction(movies))
     else if (choice === 'load') {
@@ -165,10 +170,28 @@ function Load<T>(mission: () => T): T {
   return result
 }
 
+/** One after the other, until the player goes back to the menu. Behind a game on the network the original goes to the dialog of the next one too. */
+async function Skirmishes(): Promise<void> {
+  while (await Skirmish_Dialog()) {
+    document.body.classList.add('in-game')
+    G.CustomSeed = New_Seed()
+    Theme.Fade_Out()
+    if (Load(() => Main_Game(null, 1))) {
+      await Begin(FADE_PALETTE_MEDIUM, false)
+      await Play()
+    } else await Tell('This map does not load', [])
+    document.body.classList.remove('in-game')
+    Theme.Queue_Song(THEME_MAP1)
+    await loop.Show(Show_Title())
+  }
+}
+
+/** The original takes it from the clock. */
+const New_Seed = (): number => 1 + Math.floor(Math.random() * 0x7ffe)
+
 /** Returns whether the game is there. */
 async function Start({ Name, Difficulty }: GameChoice): Promise<boolean> {
-  // The original takes the seed from the clock.
-  G.CustomSeed = 1 + Math.floor(Math.random() * 0x7ffe)
+  G.CustomSeed = New_Seed()
   Theme.Fade_Out()
   const is_jurassic = Name !== null && Is_Jurassic(Name)
   if (Name === null || is_jurassic) {

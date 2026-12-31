@@ -1,6 +1,6 @@
 // The main menu, and the introduction behind one of its buttons: Main_Menu of MENUS.CPP, the dialogs of EXPAND.CPP and SEL_INTRO of INIT.CPP.
 
-import { FADE_PALETTE_MEDIUM, Is_Available, Keyboard, Load_Alloc_Data, THEME_MAP1, THEME_NONE, TIMER_SECOND, Theme } from '../../engine/all.ts'
+import { FADE_PALETTE_MEDIUM, Is_Available, Keyboard, Load_Alloc_Data, MPlayerScenarios, THEME_MAP1, THEME_NONE, TIMER_SECOND, Theme } from '../../engine/all.ts'
 import { Load_Uncompress, Read_PCX_File } from '../../formats/cps.ts'
 import { Fade_To, type Screen } from '../draw/score.ts'
 import { BlackPalette, Palette, SeenBuff, SysMemPage, VisiblePage } from '../draw/shared.ts'
@@ -56,17 +56,18 @@ export function* Show_Title(): Screen {
   yield* Fade_To(Palette, FADE_PALETTE_MEDIUM)
 }
 
-export async function Main_Menu(movies: MoviesClass): Promise<GameChoice | 'files' | 'load' | 'intro'> {
+export async function Main_Menu(movies: MoviesClass): Promise<GameChoice | 'skirmish' | 'files' | 'load' | 'intro'> {
   Theme.Pending = THEME_NONE // What was to come next is of the game that is over.
   Theme.Queue_Song(THEME_MAP1)
   const answer = await Ask('Command & Conquer', [Labelled('Difficulty', difficulty), Labelled('Mission', missions), Full_Screen_Control()], [
     { Value: 'campaign', Label: 'New campaign' },
     { Value: 'mission', Label: 'Play the mission' },
+    ...(MPlayerScenarios.length > 0 ? [{ Value: 'skirmish', Label: 'Skirmish' } as const] : []),
     { Value: 'load', Label: 'Load' },
     ...(movies.Has('INTRO2') ? [{ Value: 'intro', Label: 'Introduction' } as const] : []),
     { Value: 'files', Label: 'Files' },
   ])
-  if (answer === 'files' || answer === 'load' || answer === 'intro') return answer
+  if (answer === 'skirmish' || answer === 'files' || answer === 'load' || answer === 'intro') return answer
   return { Name: answer === 'campaign' ? null : missions.value, Difficulty: Number(difficulty.value) }
 }
 

@@ -163,6 +163,55 @@ Test('a mission that begins anew shows its film again', skip, async (browser) =>
   await page.close()
 })
 
+Test('a skirmish is won and counts in the score, and the next one is lost', skip, async (browser) => {
+  const page = await browser.newPage({ viewport: { width: 1300, height: 860 } })
+  await Open(page)
+  await page.click('button:text-is("Skirmish")')
+  const dialog = page.locator('dialog:has-text("Computer players")')
+  await dialog.locator('label:has-text("Name") input').fill('Jörg')
+  await dialog.locator('label:has-text("Map") select').selectOption({ label: 'Lost Arena' })
+  await dialog.locator('label:has-text("Side") select').selectOption({ label: 'Nod' })
+  await dialog.locator('label:has-text("Computer players") input').fill('5')
+  assert.equal(await dialog.locator('label:has-text("Units") input').inputValue(), '6')
+  await dialog.locator('label:has-text("Bases") input').click()
+  assert.equal(await dialog.locator('label:has-text("Units") input').inputValue(), '26')
+  await dialog.locator('label:has-text("Bases") input').click()
+  await page.evaluate('Math.random = () => 0; loop.Advance = () => true')
+
+  const Play = async (): Promise<void> => {
+    await dialog.locator('button:text-is("Play")').click()
+    await Pass(page, 'loop.IsRunning && Engine.Frame > 20')
+  }
+  /** As when somebody gives up. */
+  const Destroy = (whom: string): Promise<unknown> => page.evaluate(`for (const house of Engine.Houses.ActivePointers) if (${whom}) house.Blowup_All()`)
+  /** Past the announcement and the score, with a click now and then. */
+  const To_Dialog = async (): Promise<void> => {
+    await Pass(page, '!loop.IsRunning')
+    const box = (await page.locator('canvas').boundingBox())!
+    for (let tries = 0; !(await dialog.isVisible()); tries++) {
+      assert.ok(tries < 100, 'the dialog never came back')
+      await page.evaluate('(async () => { for (let i = 0; i < 100; i++) { loop.Step(); if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve)) } })()')
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    }
+  }
+  const Score = (): Promise<unknown> => page.evaluate('[Engine.MPlayerScore[0].Name, Engine.MPlayerScore[0].Wins, Engine.G.MPlayerCurGame]')
+
+  await Play()
+  assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.PlayerPtr.ActLike, Engine.G.MPlayerMax, Engine.G.MPlayerUnitCount]'), ['SCM03EA', 1, 6, 6])
+  await Destroy('house.Class.House >= Engine.HOUSE_MULTI1 && !house.IsHuman')
+  await To_Dialog()
+  assert.deepEqual(await Score(), ['Jorg', 1, 1])
+
+  assert.equal(await dialog.locator('label:has-text("Computer players") input').inputValue(), '5')
+  await Play()
+  await Destroy('house.IsHuman')
+  await To_Dialog()
+  assert.deepEqual(await Score(), ['Jorg', 1, 2])
+  await dialog.locator('button:text-is("Back")').click()
+  await Pass(page, Dialog(MENU))
+  await page.close()
+})
+
 Test('after an error in the game it goes on from where it was saved, or back to the menu', skip, async (browser) => {
   const page = await Start(browser, 'SCG01EA')
   // Until the next tick, in which the engine throws. The time goes by as when somebody plays.
