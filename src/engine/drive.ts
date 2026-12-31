@@ -222,6 +222,8 @@ export class DriveClass extends FootClass {
 
   /** Sets the target of the movement and starts for it. */
   override Assign_Destination(target: number): void {
+    if (!this.IsActive) return super.Assign_Destination(target)
+
     /*
     **	Abort early if there is anything wrong with the parameters
     **	or the unit already is assigned the specified destination.
