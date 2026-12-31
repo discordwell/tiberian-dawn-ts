@@ -788,6 +788,7 @@ static std::vector<ClickType> Hand;
 static size_t NextOfHand;
 static int Turns;							// sixtieths of a second since the victory, less those in which the hand rests
 static long Won;							// the tick of the victory
+static int RestX, RestY;					// where the pointer was then
 
 static int Hand_Event(SDL_Event *event)
 {
@@ -827,6 +828,8 @@ static void Start_Hand(void)
 		Hand.push_back({0, "down", key, 0});
 		Hand.push_back({0, "up", key, 0});
 	}
+	RestX = Get_Mouse_X();
+	RestY = Get_Mouse_Y();
 	NextOfHand = 0;
 	Turns = -(Frame % 1500);
 	Stub_Player().Next = Hand_Event;
@@ -838,7 +841,7 @@ static void Stop_Hand(void)
 {
 	Hand.clear();
 	Stub_Player() = StubPlayer();
-	Update_Mouse_Pos(PointerX = 240, PointerY = 200);
+	Update_Mouse_Pos(PointerX = RestX, PointerY = RestY);
 	_Kbd->Clear();
 	Events += std::string("event mission ") + ScenarioName + "\n";
 }

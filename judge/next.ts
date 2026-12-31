@@ -48,6 +48,7 @@ export function next(n: number, turn: (pointing: boolean) => void = () => {}): v
   const press = (key: number, release: boolean) =>
     key === KN_LMOUSE ? Keyboard.Put_Mouse_Message(key, Keyboard.MouseX, Keyboard.MouseY, release) : Keyboard.Put_Key_Message(key, release)
   const point = (x: number, y: number) => ([Keyboard.MouseX, Keyboard.MouseY] = [x, y])
+  const { MouseX, MouseY } = Keyboard
   const hand = [
     () => point(x * RESFACTOR, y * RESFACTOR),
     ...[KN_J, KN_U, KN_D, KN_G, KN_E, KN_BACKSPACE, KN_RETURN, KN_LMOUSE].flatMap((key) => [() => press(key, false), () => press(key, true)]),
@@ -65,7 +66,7 @@ export function next(n: number, turn: (pointing: boolean) => void = () => {}): v
   if (G.Waits === 'scored') show(Map_Selection(stage.Play_Sample))
   Next_Mission()
   if (G.GameActive) show(Fade_To(GamePalette, FADE_PALETTE_FAST))
-  point(240, 200)
+  point(MouseX, MouseY)
   Keyboard.Held.clear()
   Keyboard.Clear()
 }
