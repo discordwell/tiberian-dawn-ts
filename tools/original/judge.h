@@ -14,6 +14,7 @@ void Judge_Input(void);								// Main_Loop(), Sync_Delay(): after the game's an
 bool Judge_Waits(void);								// Sync_Delay(): whether the game waits for its clock
 void Judge_Step(void);								// Sync_Delay(): the next sixtieth of a second
 void Judge_Tick(void);								// Main_Loop(): after Queue_AI()
+int Judge_Spot(int choices);						// Map_Selection(): the spot that the player clicks on
 void Judge_Message(char const *text);				// CCMessageBox::Process(): nobody can answer, so the run fails
 void Judge_Draw(int generator, long state);			// each step of a generator: 0 IRandom(), 1 Random(), 2 Sim_Random()
 void Judge_Pick(int minval, int maxval, int result);	// IRandom(): what came of its steps
