@@ -58,6 +58,8 @@ export class General extends Player {
     repair: true,
     /** The vehicles that he makes, the best one first. */
     tanks: TANKS as readonly string[],
+    /** Whether tanks run over soldiers. */
+    crush: true,
     /** Whether damaged vehicles go back to the workshop. */
     heal: true,
     attack: true,
@@ -72,6 +74,8 @@ export class General extends Player {
   /** Whom each one was sent against last, and when. */
   private readonly shown = new Map<Mine, readonly [number, number]>()
   private readonly resting = new Set<Foot>()
+  /** Where each harvester stands, and since when. */
+  private readonly stood = new Map<Mine, readonly [number, number]>()
   private home = -1
   private tries = 0
 
@@ -250,9 +254,15 @@ export class General extends Player {
   /** Harvesters that stand about go to the nearest Tiberium. */
   private dig(): void {
     for (const harvester of this.men.filter((o) => nameOf(o) === 'HARV' && !this.led.has(o)) as Foot[]) {
-      if (harvester.Mission !== td.MISSION_GUARD || !idle(harvester) || harvester.In_Radio_Contact()) continue
+      const [place, since] = this.stood.get(harvester) ?? [-1, 0]
+      if (place !== harvester.Coord) this.stood.set(harvester, [harvester.Coord, td.Frame])
+      if (harvester.In_Radio_Contact()) continue
+      // In a dead end they block each other for ever: one wants out, the others want in
+      const jammed = place === harvester.Coord && td.Frame - since > 300 && td.Target_Legal(harvester.NavCom)
+      if (jammed) this.stood.delete(harvester)
+      else if (harvester.Mission !== td.MISSION_GUARD || !idle(harvester)) continue
       const { cost } = ways(harvester)
-      const [ore] = this.ore.filter((cell) => cost[cell]! < Infinity).sort((a, b) => cost[a]! - cost[b]!)
+      const [ore] = this.ore.filter((cell) => cost[cell]! < Infinity && !(jammed && apart(cell, cellOf(harvester)) < 5)).sort((a, b) => cost[a]! - cost[b]!)
       if (ore !== undefined) this.hands.click([harvester], ore)
     }
   }
@@ -399,6 +409,11 @@ export class General extends Player {
       }
       const worth = (foe: Mine) => man.Distance_Abstract(foe) / 256 + (foe.Is_Weapon_Equipped() ? 0 : 5) + (foe.As_Target() === man.TarCom ? -2 : 0)
       const foe = near.reduce((best, other) => (worth(other) < worth(best) ? other : best))
+      // The shells of a tank hardly hurt a soldier, but its tracks kill him
+      if (this.plan.crush && isInfantry(foe) && !isInfantry(man) && (man as td.UnitClass).Class.IsCrusher && apart(cellOf(man), cellOf(foe)) <= 4 && passable(man, cellOf(foe))) {
+        if (man.NavCom !== td.As_Target_Cell(cellOf(foe)) && this.hands.room >= 10) this.hands.click([man], cellOf(foe))
+        continue
+      }
       const target = foe.As_Target()
       const [last, when] = this.shown.get(man) ?? [0, 0]
       if (man.TarCom === target || (last === target && td.Frame - when < 120) || this.hands.room < 10) continue
