@@ -438,6 +438,24 @@ export class General extends Player {
     return free
   }
 
+  /**
+   * Drives vehicles on tracks over the soldiers that are near, each over another one, the nearest first. Says who has none. Soldiers of the computer run away from
+   * them only on the hard difficulty and after the eighth mission.
+   */
+  crush(group: readonly Foot[], foes: readonly Mine[], far: number): Foot[] {
+    const taken = new Set<number>()
+    return group.filter((car) => {
+      const { cost } = ways(car)
+      const cells = foes.filter(isInfantry).map(cellOf).filter((cell) => cost[cell]! <= far && !taken.has(cell))
+      if (cells.length === 0) return true
+      const cell = cells.reduce((best, other) => (cost[other]! < cost[best]! ? other : best))
+      taken.add(cell)
+      if (cell !== this.told.get(car) || !td.Target_Legal(car.NavCom)) this.hands.click([car], cell)
+      this.told.set(car, cell)
+      return false
+    })
+  }
+
   /** Leads a group together to the nearest goal, and lets it fight whatever comes near. False when there is nothing that it can get at. */
   march(group: readonly Foot[], foes: readonly Mine[], goals: readonly Mine[]): boolean {
     const free = this.fight(group, foes, 7)

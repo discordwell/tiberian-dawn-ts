@@ -85,7 +85,7 @@ export default function* (g: General): Script {
 }
 ```
 
-   `g.hands` has the rest: `click`, `key`, `select`, and `give` for the sidebar. An order that nobody could give does not happen.
+   `g.hands` has the rest: `click`, `key`, `select`, and `give` for the sidebar. `g.fight` and `g.crush` give a group its orders for one tick of a battle: shoot, or drive over the soldiers. An order that nobody could give does not happen.
 4. To go on from the middle of a play that went well: `-play good.txt -after 9000 -script my.ts -plan win`. `-look` with `-play good.txt -plan nothing -ticks 9000` shows the map at that moment.
 5. Keep the script as `plays/missions/<mission>.ts`, keep the play as `judge/orders/<mission>-won.txt`, and run it with `judge/run.ts`: it has to agree to its last tick and to hold no order that nobody could give.
    A lost one comes from `-plan lose` (sells everything and runs into the guns) or `-plan quit` (plays well first), best with `-difficulty 2`.
