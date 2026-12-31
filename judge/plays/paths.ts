@@ -2,7 +2,7 @@
 
 import * as td from '../../src/engine/all.ts'
 import type { Mine } from './hands.ts'
-import { cellOf, isAircraft, isBuilding, isInfantry } from './player.ts'
+import { cellOf, isAircraft, isBuilding, isInfantry, nameOf } from './player.ts'
 
 const { Map: map } = td
 const SIDE = td.MAP_CELL_W
@@ -63,12 +63,15 @@ export function ways(who: Mine, dangers: Float32Array | null = null, fear = 0.2)
   // The cells to look at next, by what it costs to get there
   const edge: number[][] = [[start]]
   cost[start] = 0
+  // Tiberium takes strength from every soldier but the one in the suit
+  const poisoned = isInfantry(who) && nameOf(who) !== 'E5'
   for (let price = 0; price < edge.length; price++) {
     for (const cell of edge[price] ?? []) {
       if (Math.floor(4 * cost[cell]!) < price) continue
       for (const [step, length] of STEPS) {
         const next = cell + step
-        const now = Math.fround(cost[cell]! + length * (1 + (dangers?.[next] ?? 0) * fear))
+        const poison = poisoned && map.In_Radar(next) && map.Cell(next).Land_Type() === td.LAND_TIBERIUM ? 4 : 0
+        const now = Math.fround(cost[cell]! + length * (1 + poison + (dangers?.[next] ?? 0) * fear))
         if (!(now < cost[next]!) || !passable(who, next)) continue
         cost[next] = now
         from[next] = cell
