@@ -169,4 +169,4 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
 - The byte in front of an empty path is 0. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 
-All builds of the patched source agree on all 64 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set.
+All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set.

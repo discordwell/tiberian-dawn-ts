@@ -13,7 +13,7 @@ fields, the houses, teams, triggers, the 4096 cells of the map and the order of 
 
 How many ticks each mission runs exactly like the original, of 5000, without orders from the player (seed 1, difficulty 1, 2026-12-31). Where it differs, the first field that does stands behind the number, with the C++ function that writes it.
 
-**64 of 64 missions agree in every tick.**
+**56 of 56 missions agree in every tick.**
 
 | Mission | Without orders | With orders by chance | A won play | A lost play |
 |---|---|---|---|---|
@@ -24,10 +24,7 @@ How many ticks each mission runs exactly like the original, of 5000, without ord
 | SCB03EB | **all 5000** | - | - | - |
 | SCB04EA | **all 5000** | - | - | - |
 | SCB04EB | **all 5000** | - | - | - |
-| SCB04WL | **all 5000** | - | - | - |
 | SCB05EA | **all 5000** | - | - | - |
-| SCB05EL | **all 5000** | - | - | - |
-| SCB05WL | **all 5000** | - | - | - |
 | SCB06EA | **all 5000** | - | - | - |
 | SCB06EB | **all 5000** | - | - | - |
 | SCB06EC | **all 5000** | - | - | - |
@@ -36,20 +33,15 @@ How many ticks each mission runs exactly like the original, of 5000, without ord
 | SCB07EC | **all 5000** | - | - | - |
 | SCB08EA | **all 5000** | - | - | - |
 | SCB08EB | **all 5000** | - | - | - |
-| SCB08EL | **all 5000** | - | - | - |
 | SCB09EA | **all 5000** | - | - | - |
 | SCB10EA | **all 5000** | - | - | - |
 | SCB10EB | **all 5000** | - | - | - |
-| SCB10EL | **all 5000** | - | - | - |
 | SCB11EA | **all 5000** | - | - | - |
 | SCB11EB | **all 5000** | - | - | - |
 | SCB12EA | **all 5000** | - | - | - |
-| SCB12EL | **all 5000** | - | - | - |
 | SCB13EA | **all 5000** | - | - | - |
 | SCB13EB | **all 5000** | - | - | - |
 | SCB13EC | **all 5000** | - | - | - |
-| SCB13EL | **all 5000** | - | - | - |
-| SCB15EL | **all 5000** | - | - | - |
 | SCG01EA | **all 5000** | - | - | - |
 | SCG02EA | **all 5000** | - | - | - |
 | SCG03EA | **all 5000** | - | - | - |

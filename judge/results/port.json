@@ -60,31 +60,7 @@
    "function": null,
    "uncompared": []
   },
-  "SCB04WL": {
-   "agrees": 5000,
-   "of": 5000,
-   "failure": null,
-   "field": null,
-   "function": null,
-   "uncompared": []
-  },
   "SCB05EA": {
-   "agrees": 5000,
-   "of": 5000,
-   "failure": null,
-   "field": null,
-   "function": null,
-   "uncompared": []
-  },
-  "SCB05EL": {
-   "agrees": 5000,
-   "of": 5000,
-   "failure": null,
-   "field": null,
-   "function": null,
-   "uncompared": []
-  },
-  "SCB05WL": {
    "agrees": 5000,
    "of": 5000,
    "failure": null,
@@ -156,14 +132,6 @@
    "function": null,
    "uncompared": []
   },
-  "SCB08EL": {
-   "agrees": 5000,
-   "of": 5000,
-   "failure": null,
-   "field": null,
-   "function": null,
-   "uncompared": []
-  },
   "SCB09EA": {
    "agrees": 5000,
    "of": 5000,
@@ -181,14 +149,6 @@
    "uncompared": []
   },
   "SCB10EB": {
-   "agrees": 5000,
-   "of": 5000,
-   "failure": null,
-   "field": null,
-   "function": null,
-   "uncompared": []
-  },
-  "SCB10EL": {
    "agrees": 5000,
    "of": 5000,
    "failure": null,
@@ -220,14 +180,6 @@
    "function": null,
    "uncompared": []
   },
-  "SCB12EL": {
-   "agrees": 5000,
-   "of": 5000,
-   "failure": null,
-   "field": null,
-   "function": null,
-   "uncompared": []
-  },
   "SCB13EA": {
    "agrees": 5000,
    "of": 5000,
@@ -245,22 +197,6 @@
    "uncompared": []
   },
   "SCB13EC": {
-   "agrees": 5000,
-   "of": 5000,
-   "failure": null,
-   "field": null,
-   "function": null,
-   "uncompared": []
-  },
-  "SCB13EL": {
-   "agrees": 5000,
-   "of": 5000,
-   "failure": null,
-   "field": null,
-   "function": null,
-   "uncompared": []
-  },
-  "SCB15EL": {
    "agrees": 5000,
    "of": 5000,
    "failure": null,

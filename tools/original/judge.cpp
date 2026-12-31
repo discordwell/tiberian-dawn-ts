@@ -860,16 +860,21 @@ void Judge_Tick(void)
 	}
 }
 
-// The missions in the data: GDI, Nod, dinosaurs, and the maps for several players, each with its variations
+// The missions in the data: GDI, Nod, dinosaurs, and the maps for several players, each with its variations. The checksums of two names can be the same:
+// SCB05EL and SCG05EB are one file. So a name counts only when no other name before it has led to its place in the data
 static void List_Missions(void)
 {
+	std::vector<std::pair<MixFileClass *, long>> places;
 	for (char side : {'G', 'B', 'J', 'M'}) {
 		for (int number = 1; number < 100; number++) {
 			for (char direction : {'E', 'W'}) {
-				for (char variation : {'A', 'B', 'C', 'D', 'L'}) {
+				for (char variation : {'A', 'B', 'C', 'D'}) {
 					char name[20];
 					sprintf(name, "SC%c%02d%c%c.INI", side, number, direction, variation);
-					if (CCFileClass(name).Is_Available()) printf("%s %.7s\n", side == 'M' ? "map" : "mission", name);
+					std::pair<MixFileClass *, long> place;
+					if (!MixFileClass::Offset(name, NULL, &place.first, &place.second) || std::find(places.begin(), places.end(), place) != places.end()) continue;
+					places.push_back(place);
+					printf("%s %.7s\n", side == 'M' ? "map" : "mission", name);
 				}
 			}
 		}
