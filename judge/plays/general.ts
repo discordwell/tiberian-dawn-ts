@@ -95,7 +95,7 @@ export class General extends Player {
 
   override think(): void {
     // The place of somebody who died goes to somebody new, whom no script leads
-    for (const man of this.led) if (!alive(man) && !man.IsInLimbo) this.led.delete(man)
+    for (const man of this.led) if (!man.IsActive) this.led.delete(man)
     this.script?.next()
     if (td.Frame % 10 === 3) this.keep()
     if (td.Frame % 15 === 7) this.lead()
