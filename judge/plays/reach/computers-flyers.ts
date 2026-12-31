@@ -3,7 +3,7 @@
 //   node judge/plays/generate.ts SCJ04EA -plan win -ticks 20000 -script judge/plays/reach/computers-flyers.ts -out judge/orders/SCJ04EA-computers-flyers.txt
 
 import type { General, Script } from '../general.ts'
-import { at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
 
 const FOE = 'BadGuy'
 export const change = `${EMPTY}
@@ -31,7 +31,7 @@ ${lines('UNITS', [unit(ME, 'HTNK', 35, 31), unit(ME, 'MSAM', 38, 34, 'Guard', 12
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   yield* g.wait(5000)
   // Then the pads go
   const tanks = g.take(/^HTNK$/)

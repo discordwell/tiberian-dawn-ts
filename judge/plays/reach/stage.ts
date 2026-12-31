@@ -55,3 +55,9 @@ export const trigger = (name: string, kind: string, action: string, data: number
 /** A team by its people, such as `E1:2`, and what it does, such as `Move:0`. */
 export const team = (name: string, house: string, people: readonly string[], orders: readonly string[], { alone = 0, most = 2, first = 0, again = 0, early = 0 } = {}): string =>
   `[TeamTypes] ${name}=${house},1,0,0,${alone},0,7,${most},${first},0,${people.length},${people.join(',')},${[orders.length, ...orders].join(',')},${again},${early}\n`
+
+/** The script does everything by itself, and both sides find out what its clicks order. */
+export function alone(g: General): void {
+  g.plan.alone = true
+  g.hands.raw = true
+}

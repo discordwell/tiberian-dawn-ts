@@ -6,7 +6,7 @@ import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { factoryOf } from '../../possible.ts'
 import { alive } from '../player.ts'
-import { at, build, building, EMPTY, ME, lines, man, unit, until } from './stage.ts'
+import { alone, at, build, building, EMPTY, ME, lines, man, unit, until } from './stage.ts'
 
 export const change = `${EMPTY}
 ${lines('STRUCTURES', [
@@ -28,7 +28,7 @@ ${lines('UNITS', [
 const flying = (o: Foot): boolean => (o as unknown as td.AircraftClass).Altitude > 0
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   const make = (type: number, name: RegExp) => g.make(td.RTTI_AIRCRAFTTYPE, type, name)
   yield* g.wait(30)

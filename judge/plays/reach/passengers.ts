@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { at, building, EMPTY, lines, man, ME, team, trigger, unit, until } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 /** Each carrier stands here with these people beside it. */
@@ -28,7 +28,7 @@ ${trigger('AIR2', 'Time', 'Reinforce.', 4, ME, 'air2')}
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   yield* g.wait(20)
   const cars = g.take(/^APC$/)

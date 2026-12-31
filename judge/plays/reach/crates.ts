@@ -5,6 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive, apart, cellOf } from '../player.ts'
+import { alone } from './stage.ts'
 
 const crate = (cell: number): boolean => {
   const { Overlay } = td.Map.Cell(cell)
@@ -12,7 +13,7 @@ const crate = (cell: number): boolean => {
 }
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   yield* g.wait(10)
   for (;;) {
     if (td.Frame % 20 === 0) {

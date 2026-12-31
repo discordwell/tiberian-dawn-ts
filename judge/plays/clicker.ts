@@ -47,12 +47,12 @@ const press = (key: number, down: boolean) => () => {
 const wait = (steps: number): void => {
   for (let i = 0; i < steps; i++) plan.push(() => {})
 }
-const holding = (key: number, what: () => void): void => {
-  if (key) plan.push(press(key, true))
+const holding = (keys: readonly number[], what: () => void): void => {
+  for (const key of keys) plan.push(press(key, true))
   what()
-  if (key) plan.push(press(key, false))
+  for (const key of keys) plan.push(press(key, false))
 }
-const click = (x: number, y: number, held = 0, button: number = KN_LMOUSE): void =>
+const click = (x: number, y: number, held: readonly number[] = [], button: number = KN_LMOUSE): void =>
   holding(held, () => {
     plan.push(move(x, y))
     wait(dice.below(4))
@@ -91,8 +91,8 @@ const KEYS = [
   td.KN_S, td.KN_G, td.KN_X, td.KN_N, td.KN_H, td.KN_HOME, td.KN_R, td.KN_A, td.KN_ESC, td.KN_SPACE, td.KN_1, td.KN_2, td.KN_3, td.KN_F7, td.KN_F8, td.KN_F9, td.KN_F10, td.KN_TAB, td.KN_UP,
   td.KN_DOWN,
 ]
-/** Shift, control or alt, but mostly none. */
-const held = (percent: number): number => (dice.chance(percent) ? dice.pick([td.KN_LCTRL, td.KN_LALT, td.KN_LSHIFT]) : 0)
+/** Shift, control, alt, or the last two together, but mostly none. */
+const held = (percent: number): readonly number[] => (dice.chance(percent) ? dice.pick([[td.KN_LCTRL], [td.KN_LALT], [td.KN_LSHIFT], [td.KN_LCTRL, td.KN_LALT]]) : [])
 
 const to_edge = (): void => {
   const [x, y] = field()
@@ -106,7 +106,7 @@ const ACTS: readonly Act[] = [
   [28, () => { const [object] = dice.some(onScreen(true), 1); if (object) click(...place(object), held(20)) }],
   [8, () => { const [object] = dice.some(onScreen(false), 1); if (object) click(...place(object), held(20)) }],
   [16, () => click(...field(), held(25))],
-  [6, () => click(...field(), 0, KN_RMOUSE)],
+  [6, () => click(...field(), [], KN_RMOUSE)],
   [9, () => { // a box around some
     const [x, y] = field()
     plan.push(move(x, y), press(KN_LMOUSE, true))
@@ -134,6 +134,11 @@ const LOOKS: readonly Act[] = [
 ]
 
 function think(): void {
+  // He has something in his hand: the hammer, the dollar or a bomb
+  if (rest.plan !== 'look' && (Map.IsRepairMode || Map.IsSellMode || Map.IsTargettingMode) && dice.chance(40)) {
+    const [object] = dice.some(onScreen(!Map.IsTargettingMode), 1)
+    if (object) click(...place(object))
+  }
   let chance = dice.below(100)
   for (const [percent, act] of rest.plan === 'look' ? LOOKS : ACTS) if ((chance -= percent) < 0) { act(); break }
   wait(dice.below(dice.chance(33) ? 60 : 12))

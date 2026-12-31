@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { at, building, EMPTY, lines, man, ME, unit, until } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, ME, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 /** A refinery of the player's stands here, with a field below it and a harvester in it. */
@@ -23,7 +23,7 @@ ${lines('INFANTRY', [...PLACES.map(([x, y]) => man(ME, 'E1', x, y + 3)), man(ME,
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   yield* g.wait(20)
   const harvesters = g.take(/^HARV$/) as (Foot & td.UnitClass)[]

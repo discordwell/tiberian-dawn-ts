@@ -6,7 +6,7 @@ import * as td from '../../../src/engine/all.ts'
 import { weapon } from '../../possible.ts'
 import type { General, Script } from '../general.ts'
 import { cellOf } from '../player.ts'
-import { at, building, EMPTY, lines, man, trigger, unit, until } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, trigger, unit, until } from './stage.ts'
 
 const [ME, FOE] = ['BadGuy', 'GoodGuy']
 export const change = `${EMPTY}
@@ -30,7 +30,7 @@ ${lines('UNITS', [unit(FOE, 'HTNK', 40, 20, 'Sleep'), unit(FOE, 'APC', 50, 20), 
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   yield* g.wait(30)
   /** Fires at somebody of this type, or at a cell, as soon as the weapon is ready. */

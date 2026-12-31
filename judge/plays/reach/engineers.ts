@@ -4,7 +4,7 @@
 
 import * as td from '../../../src/engine/all.ts'
 import type { General, Script } from '../general.ts'
-import { building, EMPTY, lines, man } from './stage.ts'
+import { alone, building, EMPTY, lines, man } from './stage.ts'
 
 const TYPES = ['TMPL', 'EYE', 'WEAP', 'GTWR', 'ATWR', 'OBLI', 'GUN', 'FACT', 'PROC', 'SILO', 'HPAD', 'HQ', 'SAM', 'AFLD', 'NUKE', 'NUK2', 'HOSP', 'BIO', 'PYLE', 'HAND', 'FIX', 'MISS', 'V01', 'ARCO', 'V19']
 const spot = (i: number): [number, number] => [5 + (i % 5) * 6, 32 + Math.floor(i / 5) * 5]
@@ -14,7 +14,7 @@ ${lines('INFANTRY', TYPES.flatMap((_, i) => [man('GoodGuy', 'E6', spot(i)[0] - 1
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   yield* g.wait(30)
   const engineers = g.take(/^E6$/)

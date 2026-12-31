@@ -4,7 +4,7 @@
 //   node judge/run.ts judge/orders/SCJ04EA-armoury.txt --clicker 1
 
 import type { General, Script } from '../general.ts'
-import { at, building, EMPTY, lines, man, trigger, unit } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, trigger, unit } from './stage.ts'
 
 const [ME, FOE] = ['BadGuy', 'GoodGuy']
 export const change = `${EMPTY}
@@ -21,6 +21,6 @@ ${lines('UNITS', [unit(ME, 'HTNK', 34, 32), unit(ME, 'MCV', 38, 32), unit(ME, 'H
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   yield* g.wait(3000)
 }

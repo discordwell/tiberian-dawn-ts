@@ -6,7 +6,7 @@ import * as td from '../../../src/engine/all.ts'
 import type { General, Script } from '../general.ts'
 import { factoryOf } from '../../possible.ts'
 import { alive } from '../player.ts'
-import { build, building, EMPTY, lines, man, unit, until } from './stage.ts'
+import { alone, build, building, EMPTY, lines, man, unit, until } from './stage.ts'
 
 const ME = 'BadGuy'
 export const change = `${EMPTY}
@@ -16,7 +16,7 @@ ${lines('UNITS', [unit(ME, 'LTNK', 21, 41), unit(ME, 'LTNK', 22, 41), unit(ME, '
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   yield* g.wait(20)
   const strips = () => g.buildings.filter((b) => b.Class.Type === td.STRUCT_AIRSTRIP)

@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { factoryOf } from '../../possible.ts'
-import { at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
 
 const FOE = 'BadGuy'
 /** The cells of a block, row by row. */
@@ -29,7 +29,7 @@ ${trigger('TRA', 'Time', 'Reinforce.', 13, ME, 'tran', 2)}
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   yield* g.wait(20)
   const guns = g.men.filter((o) => o.Class_Of().IniName === 'MSAM') as Foot[]

@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { at, building, EMPTY, lines, man, ME, unit, until } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, ME, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 const TYPES = ['NUKE', 'SILO', 'HAND', 'PROC', 'HQ', 'HPAD', 'GUN', 'SAM', 'FACT', 'AFLD', 'V01', 'V19', 'ARCO', 'MISS', 'BIO', 'WEAP', 'FIX', 'EYE']
@@ -23,7 +23,7 @@ ${lines('UNITS', [unit(FOE, 'LTNK', 58, 38, 'Sleep'), unit(FOE, 'HARV', 47, 22, 
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   yield* g.wait(20)
   const men = g.take(/^RMBO$/)

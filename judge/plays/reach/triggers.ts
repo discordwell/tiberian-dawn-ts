@@ -4,7 +4,7 @@
 
 import type { General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { at, building, EMPTY, lines, man, ME, team, trigger, unit, until } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 /** Each action by its name in TriggerClass, and its team. The first ones leave the enemy as he is. */
@@ -36,7 +36,7 @@ ${lines('STRUCTURES', [
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   yield* g.wait(20)
   const [jeep] = g.take(/^JEEP$/)
   const tanks = g.take(/TNK$/)

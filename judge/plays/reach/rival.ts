@@ -4,7 +4,7 @@
 
 import type { General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { at, building, EMPTY, lines, man, team, trigger, unit, until } from './stage.ts'
+import { alone, at, building, EMPTY, lines, man, team, trigger, unit, until } from './stage.ts'
 
 const [ME, FOE] = ['GoodGuy', 'BadGuy']
 /** What the list of the base holds. The first ones stand already. */
@@ -29,7 +29,7 @@ ${lines('UNITS', [
 `
 
 export default function* (g: General): Script {
-  g.plan.alone = true
+  alone(g)
   const { hands } = g
   const army = [...g.take(/^HTNK$/), ...g.take(/^MSAM$/), ...g.take(/^E3$/)]
   const cars = g.take(/^(JEEP|APC)$/)
