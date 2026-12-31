@@ -60,6 +60,8 @@ export class General extends Player {
     tanks: TANKS as readonly string[],
     /** Whether tanks run over soldiers. */
     crush: true,
+    /** Which Tiberium the harvesters may fetch. */
+    ore: (_cell: number): boolean => true,
     /** Whether damaged vehicles go back to the workshop. */
     heal: true,
     attack: true,
@@ -251,19 +253,30 @@ export class General extends Player {
     }
   }
 
-  /** Harvesters that stand about go to the nearest Tiberium. */
+  /** Harvesters that stand about go to the nearest Tiberium. Those on the way to a place under the enemy's guns, or where the plan does not want them, go to another one or come home. */
   private dig(): void {
-    for (const harvester of this.men.filter((o) => nameOf(o) === 'HARV' && !this.led.has(o)) as Foot[]) {
+    const harvesters = this.men.filter((o) => nameOf(o) === 'HARV' && !this.led.has(o)) as Foot[]
+    if (harvesters.length === 0) return
+    const guns = danger(this.foes, harvesters[0]!)
+    const fields = this.ore.filter((cell) => this.plan.ore(cell))
+    for (const harvester of harvesters) {
       const [place, since] = this.stood.get(harvester) ?? [-1, 0]
       if (place !== harvester.Coord) this.stood.set(harvester, [harvester.Coord, td.Frame])
       if (harvester.In_Radio_Contact()) continue
       // In a dead end they block each other for ever: one wants out, the others want in
       const jammed = place === harvester.Coord && td.Frame - since > 300 && td.Target_Legal(harvester.NavCom)
       if (jammed) this.stood.delete(harvester)
-      else if (harvester.Mission !== td.MISSION_GUARD || !idle(harvester)) continue
-      const { cost } = ways(harvester)
-      const [ore] = this.ore.filter((cell) => cost[cell]! < Infinity && !(jammed && apart(cell, cellOf(harvester)) < 5)).sort((a, b) => cost[a]! - cost[b]!)
+      const lost = harvester.Mission === td.MISSION_GUARD && idle(harvester)
+      const goal = td.Is_Target_Cell(harvester.NavCom) ? td.As_Cell(harvester.NavCom) : cellOf(harvester)
+      const astray = harvester.Mission === td.MISSION_HARVEST && (guns[goal]! > 0 || (goal !== cellOf(harvester) && !this.plan.ore(goal)))
+      if (!jammed && !lost && !astray) continue
+      const { cost } = ways(harvester, guns, 1)
+      // Away from the guns only to a field that is not far
+      const fit = (cell: number) => cost[cell]! < Infinity && !(jammed && apart(cell, cellOf(harvester)) < 5) && (!astray || (guns[cell] === 0 && cost[cell]! < 50))
+      const [ore] = fields.filter(fit).sort((a, b) => cost[a]! - cost[b]!)
+      const refinery = this.buildings.find((b) => b.Class.Type === td.STRUCT_REFINERY)
       if (ore !== undefined) this.hands.click([harvester], ore)
+      else if (astray && refinery !== undefined) this.hands.click([harvester], refinery)
     }
   }
 
@@ -353,7 +366,9 @@ export class General extends Player {
     const units = this.offers(td.RTTI_UNITTYPE)
     const named = (name: string) => units.find((type) => td.UnitTypeClass.As_Reference(type).IniName === name)
     const refineries = this.count(td.STRUCT_REFINERY)
-    if (refineries > 0 && men.filter((o) => nameOf(o) === 'HARV').length < Math.min(plan.harvesters, refineries + 1) && named('HARV') !== undefined) start(td.RTTI_UNITTYPE, named('HARV'))
+    // Also those that are in the refinery at the moment
+    const harvesters = td.Units.ActivePointers.filter((o) => this.mine(o) && nameOf(o) === 'HARV').length
+    if (refineries > 0 && harvesters < Math.min(plan.harvesters, refineries + 1) && named('HARV') !== undefined) start(td.RTTI_UNITTYPE, named('HARV'))
     else if (money > 400) {
       const guns = men.filter((o) => /^(ARTY|MSAM|MLRS)$/.test(nameOf(o))).length
       const tank = plan.tanks.map(named).find((type) => type !== undefined)
