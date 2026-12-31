@@ -1,8 +1,9 @@
 // Where the player's films lie. Those of a disc have 450 MB, so they stay there, and each is read while it plays. The browser keeps a copy only if the player
 // asks for it. Chromium can also keep the way to a file, and then asks the player at the next start whether this page may go it again.
 
-import type { FilmSource } from '../../formats/vqa.ts'
-import { Of_Blob, Open_Disc, Open_Mix, type Source } from './sources.ts'
+import { Read_Disc } from '../../formats/disc.ts'
+import { Of_Blob, type Source } from '../../formats/source.ts'
+import { Open_Mix } from './sources.ts'
 import { Finished, Store, Written } from './storage.ts'
 
 /** The image of a disc. */
@@ -41,7 +42,7 @@ export async function Files_Of(way: FileSystemHandle, above = ''): Promise<Chose
 
 /** The file itself, or those on the image of a disc. */
 export async function Look_Inside(path: string, source: Source): Promise<[path: string, source: Source][]> {
-  return Is_Disc(path) ? (await Open_Disc(source)).map(([inner, part]) => [`${path}/${inner}`, part]) : [[path, source]]
+  return Is_Disc(path) ? [...((await Read_Disc(source)) ?? [])].map(([inner, part]) => [`${path}/${inner}`, part]) : [[path, source]]
 }
 
 /** A film, or a file with many. */
@@ -49,7 +50,7 @@ interface ReelType {
   readonly Name: string
   readonly Mark: string
   readonly Source: Source
-  Find(name: string): FilmSource | null
+  Find(name: string): Source | null
 }
 /** What the browser keeps, by the mark of the film or by a number. */
 type KeptType = { readonly Name: string; readonly Film: Blob } | FileSystemHandle
@@ -65,7 +66,7 @@ export class FilmsClass {
   /** Whether the browser wants a click from the player before it goes there again. */
   IsWaiting = false
 
-  Find(name: string): FilmSource | null {
+  Find(name: string): Source | null {
     for (const reel of this.Reels) {
       const film = reel.Find(name)
       if (film !== null) return film

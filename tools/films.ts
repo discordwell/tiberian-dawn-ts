@@ -16,7 +16,8 @@ import { parseArgs } from 'node:util'
 import { _steps } from '../src/formats/aud.ts'
 import { Calculate_CRC } from '../src/formats/crc.ts'
 import { MixFileClass } from '../src/formats/mixfile.ts'
-import { type FilmSource, VQAClass, type VQAHeader } from '../src/formats/vqa.ts'
+import type { Source } from '../src/formats/source.ts'
+import { VQAClass, type VQAHeader } from '../src/formats/vqa.ts'
 
 /** So many bytes of films take about a minute on a slow machine that has other work too. */
 const MINUTE = 100e6
@@ -29,7 +30,7 @@ const Names = new Map(
 )
 
 /** A piece of a file on the disk. */
-class Piece implements FilmSource {
+class Piece implements Source {
   readonly Name: string
   readonly Path: string
   readonly Start: number

@@ -21,13 +21,7 @@
 
 import { type _SOS_COMPRESS_INFO, Decompress_Frame, sosCODECDecompressData } from './aud.ts'
 import { LCW_Uncompress } from './lcw.ts'
-
-/** Where a film lies. It has up to 35 MB, often inside a file of hundreds, so it is read piece by piece while it plays. */
-export interface FilmSource {
-  readonly Size: number
-  /** The bytes from `start` up to `end`, counted from the film's first byte. */
-  Read(start: number, end: number): Promise<Uint8Array>
-}
+import type { Source } from './source.ts'
 
 export interface VQAHeader {
   readonly Frames: number
@@ -102,9 +96,9 @@ class FilmStream {
   At = 0
   private Piece = new Uint8Array(0)
   private Start = 0
-  private readonly Source: FilmSource
+  private readonly Source: Source
 
-  constructor(source: FilmSource) {
+  constructor(source: Source) {
     this.Source = source
   }
 
@@ -191,7 +185,7 @@ export class VQAClass {
   }
 
   /** Null when this is no film that the game could play. */
-  static async Open(source: FilmSource): Promise<VQAClass | null> {
+  static async Open(source: Source): Promise<VQAClass | null> {
     const stream = new FilmStream(source)
     const form = await stream.Read(12)
     if (form === null || !/^FORM[^]{4}WVQA$/.test(String.fromCharCode(...form))) return null

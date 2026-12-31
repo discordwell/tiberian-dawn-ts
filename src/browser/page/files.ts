@@ -2,10 +2,11 @@
 // name an address that has them instead.
 
 import { Load_Alloc_Data, type FolderType } from '../../engine/all.ts'
+import { Merge_Mix } from '../../formats/disc.ts'
 import { Explode, Read_Archive } from '../../formats/installer.ts'
-import type { FilmSource } from '../../formats/vqa.ts'
+import { Of_Blob, Of_Bytes, Read_Whole, type Source } from '../../formats/source.ts'
 import { FilmsClass, Has_Films, Is_Film, Look_Inside, Name_Of, type ChosenFile } from './films.ts'
-import { Get, Is_Same, Merge_Mix, Of_Address, Of_Address_In_Parts, Of_Blob, Of_Bytes, Read_Whole, Size_Of_Mix, type Source } from './sources.ts'
+import { Get, Is_Same, Of_Address, Of_Address_In_Parts, Size_Of_Mix } from './sources.ts'
 import { Finished, Store, Written } from './storage.ts'
 
 /** These lie open on each disc. */
@@ -42,7 +43,7 @@ export class PlayerFolder implements FolderType {
   }
 
   /** Where a film such as GDI1.VQA lies, or null when the player has not given it. */
-  Film(name: string): FilmSource | null {
+  Film(name: string): Source | null {
     const film = this.Films.Find(name)
     if (film !== null) return film
     const small = Load_Alloc_Data(name)
@@ -66,7 +67,7 @@ export class PlayerFolder implements FolderType {
     const names = new Set<string>()
     for (const [path, source] of await this.Look_Into(files.map(([path, file]) => [path, Of_Blob(file)]))) {
       const name = Name_Of(path)
-      if (this.Put(name, await Read_Whole(source))) names.add(name)
+      if (await this.Put(name, await Read_Whole(source))) names.add(name)
     }
     if (names.size > 0) this.IsKept = (await this.Keep([...names])) && this.IsKept !== false
     return names.size > 0
@@ -89,7 +90,7 @@ export class PlayerFolder implements FolderType {
     if (isComplete) return
     const wanted = found.filter(([path]) => !own.has(Name_Of(path)))
     const data = await Promise.all(wanted.map(([, source]) => Read_Whole(source).catch((error: unknown) => (console.error(error), null))))
-    wanted.forEach(([path], index) => data[index] && this.Put(Name_Of(path), data[index]))
+    for (const [index, [path]] of wanted.entries()) if (data[index]) await this.Put(Name_Of(path), data[index])
   }
 
   /** Notes the films among these files, and gives what belongs to the game itself. An open file goes before the same one from an archive, so it comes last. */
@@ -103,8 +104,8 @@ export class PlayerFolder implements FolderType {
     return [...packed.flat(), ...all.filter(([path]) => Is_Game(path) && !isLeftOver(path))]
   }
 
-  /** Returns whether anything is new in it. */
-  private Put(name: string, data: Uint8Array): boolean {
+  /** Returns whether anything is new in it. Of a MIX file with other contents than the one that is there it takes the files of both. */
+  private async Put(name: string, data: Uint8Array): Promise<boolean> {
     if (name.endsWith('.MIX') && data.length < Size_Of_Mix(name, data)) {
       this.Cut.add(name)
       return false
@@ -112,9 +113,10 @@ export class PlayerFolder implements FolderType {
     this.Cut.delete(name)
     const before = this.Files.get(name)
     if (before !== undefined && name === SETTINGS) return false // The player's own.
-    const now = before === undefined ? data : Is_Same(data, before) ? before : name.endsWith('.MIX') ? Merge_Mix(name, data, before) : data
+    const now = before !== undefined && name.endsWith('.MIX') ? await Read_Whole(await Merge_Mix([data, before].map(Of_Bytes))) : data
+    if (before !== undefined && Is_Same(now, before)) return false
     this.Files.set(name, now)
-    return now !== before
+    return true
   }
 
   /** Writes a file, such as CONQUER.INI with the player's settings. */

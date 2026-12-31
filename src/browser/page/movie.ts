@@ -20,6 +20,7 @@
 // WINVQ/VQA32 do, to keep the pictures with the sound, is written new for the browser.
 
 import { FADE_PALETTE_MEDIUM, KN_ESC, Keyboard, Load_Alloc_Data, THEME_NONE, TIMER_SECOND, Theme } from '../../engine/all.ts'
+import { Read_Whole } from '../../formats/source.ts'
 import { VQAClass, type VQAFrame } from '../../formats/vqa.ts'
 import { Load_Interpolated_Palettes } from '../blit.ts'
 import { Comfort } from '../comfort.ts'
@@ -29,7 +30,6 @@ import {
 } from '../draw/shared.ts'
 import type { PlayerFolder } from './files.ts'
 import type { PageSound } from './sound.ts'
-import { Read_Whole } from './sources.ts'
 
 /** So many seconds are unpacked ahead, and their sound is with the sound card. So it goes on while the machine is busy with something else. */
 const AHEAD = 2.5

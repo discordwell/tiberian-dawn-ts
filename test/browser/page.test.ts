@@ -298,8 +298,8 @@ Test('after an error in the game it goes on from where it was saved, or back to 
   await Break()
   assert.match((await page.locator('dialog').textContent())!, /SCG01EA, seed 1, tick \d+\s+Error: made up/)
   await page.click('dialog >> text=/Go on from .* ago/')
+  await page.waitForFunction('Engine.Frame < 100') // It begins again where it was saved: at the start of the mission.
   await page.waitForFunction('Engine.Frame > 20')
-  assert.ok((await page.evaluate<number>('Engine.Frame')) < 100) // It began again where it was saved: at the start of the mission.
 
   await Break()
   await page.click('dialog >> text=Leave the game')
