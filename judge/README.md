@@ -117,6 +117,7 @@ A script counts with `g.now` from the start of its mission, and not with `Frame`
 | `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map, and `SCJ03EA-meal.txt`, in which a dinosaur dies of a soldier that it eats. The first line says which run it is. All of them hold only orders that a person could have given, but `campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN` |
 | `plays/clicker.ts` | Moves the mouse, clicks and presses keys by chance, mostly where something is: units, sidebar, radar, the edge of the screen. `-clicks` plays the file in both |
 | `clicks-port.ts` | What `port.ts` loads for `-clicks` |
+| `crowd.ts` | Writes missions into which one of every vehicle, soldier, building and weapon has been put for both sides, near the place where the view starts |
 
 A file of orders does not say where the view stands. The original places reinforcements that come from the visible edge of the map by it, so with orders they always come as if the player
 had never scrolled. With `--clicker` he does.
@@ -140,6 +141,7 @@ node judge/picture.ts SCG01EA --ticks 5000 --save ../pages
 node judge/picture.ts --player 7 --clicker 7             # with orders and clicks by chance
 node judge/picture.ts --skirmish random --player 7       # the same in skirmishes
 node judge/picture.ts --plays                            # every whole play, while somebody at the mouse follows it with the view (clicker.ts -plan look)
+node judge/crowd.ts 1 ../crowded && TD_DATA=../crowded:$TD_DATA node judge/picture.ts --player 1 --plan wild --clicker 1    # one of everything at once
 node judge/picture.ts --port picture                     # the original against itself
 ```
 
