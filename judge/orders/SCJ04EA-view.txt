@@ -1,0 +1,36 @@
+# SCJ04EA -seed 1 -difficulty 1 -ticks 3001 done
+# [UNITS]
+# [INFANTRY]
+# [STRUCTURES]
+# [TERRAIN]
+# [TRIGGERS]
+# [CellTriggers]
+# [TeamTypes]
+# [Base]
+# [SMUDGE]
+# [GoodGuy] Credits=100
+# [BadGuy] Credits=100
+# [Multi4] Credits=200
+# [MAP] TacticalPos=2013
+# [Multi4] Edge=Visible
+# [GoodGuy] Edge=Visible
+# [BadGuy] Edge=Ocean
+# [Waypoints] 26=0
+# [TeamTypes] air=Multi4,1,0,0,0,0,7,2,0,0,2,TRAN:1,E1:3,0,0,0
+# [TeamTypes] men=Multi4,1,0,0,0,0,7,2,0,0,2,E1:2,JEEP:1,0,0,0
+# [TeamTypes] foe=GoodGuy,1,0,0,0,0,7,2,0,0,1,E3:2,1,Attack Units:10,0,0
+# [TeamTypes] sea=BadGuy,1,0,0,0,0,7,2,0,0,1,BGGY:1,1,Attack Units:10,0,0
+# [TRIGGERS] AIR=Time,Reinforce.,4,Multi4,air,2
+# [TRIGGERS] MEN=Time,Reinforce.,6,Multi4,men,2
+# [TRIGGERS] FOE=Time,Reinforce.,9,GoodGuy,foe,2
+# [TRIGGERS] SEA=Time,Reinforce.,13,BadGuy,sea,2
+# [TRIGGERS] BOMB=Time,Airstrike,5,Multi4,None,2
+# [STRUCTURES] 000=Multi4,FACT,256,2142,0,None
+# [STRUCTURES] 001=Multi4,NUK2,256,2146,0,None
+# [STRUCTURES] 002=Multi4,NUK2,256,2149,0,None
+# [STRUCTURES] 003=Multi4,HQ,256,2152,0,None
+# [STRUCTURES] 004=Multi4,EYE,256,2155,0,None
+# [INFANTRY] 000=Multi4,E1,256,2337,0,Guard,0,None
+# [INFANTRY] 001=Multi4,E1,256,2345,0,Guard,0,None
+# [UNITS] 000=Multi4,HTNK,256,2020,0,Guard,None
+# [UNITS] 001=Multi4,JEEP,256,2022,0,Guard,None
