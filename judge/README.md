@@ -178,6 +178,19 @@ library's assembly (`WWMOUSE.ASM`) draws it onto the page that is written, also 
 Behind `NEXT` there is a page for each sixtieth of a second, with numbers that count down from -1: the announcement, the score, the name, the map and the endings, but no films. The pointer
 is on it while the player has it.
 
+On 2026-12-31 no page differed in any of these. Orders and clicks were by chance, but for the last two:
+
+| What | Runs | Ticks of each |
+|---|---|---|
+| Every mission | 56 | 5,000, and with another player 10,000, every second page |
+| Missions with one of everything, as `crowd.ts` makes them, four seeds | 224 | 3,000 to 4,000 |
+| Skirmishes on all maps, two seeds, and one with one of everything | 48 | 4,000 to 6,000 |
+| The whole plays in `judge/orders`, every third page | 75 | to their end |
+| The campaigns from mission to mission (`campaign-ways-*`), with all pages between two missions | 9 | to their end |
+
+And every mission for 1,000 ticks with a page for each sixtieth of a second, for which both sides were changed. Not compared: the steps of the white flash of a nuclear explosion, for which the
+game stands still, and the dialogs, which are the page's own. The campaigns need `MOVIES.MIX` in the data: the original asks whether a film is there.
+
 `src/browser` has the same drawing in TypeScript. This holds each of its functions against the assembly, with calls and pages made by chance:
 
 ```sh
