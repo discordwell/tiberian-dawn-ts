@@ -53,7 +53,7 @@ export interface Engine {
     CrateCount: number; CrateMaker: boolean; SabotagedType: number; TempleIoned: boolean; ScenarioName: string; Waits: string; MPlayerBlitz: number; MPlayerCount: number; MPlayerMaxAhead: number; MPlayerObiWan: number; SpecialDialog: number
     MPlayerNumScores: number; MPlayerGamesPlayed: number; MPlayerWinner: number; MPlayerCurGame: number
   }
-  readonly MPlayerScore: readonly { readonly Wins: number; readonly Kills: ArrayLike<number> }[]
+  readonly MPlayerScore: readonly { Wins: number; readonly Kills: Int32Array }[]
   readonly Options: { GameSpeed: number }
   readonly Keyboard: { MouseY: number }
   readonly Special: object
@@ -266,9 +266,12 @@ for (let tick = 0; tick < run.ticks; tick++) {
     const [keys, scores] = structuredClone([{ ...td.Keyboard }, td.MPlayerScore])
     const { MPlayerNumScores, MPlayerGamesPlayed, MPlayerWinner, MPlayerCurGame } = td.G
     const [game, sprang, redraw] = [td.Save_Game(), [...td.Sprung], td.Map.IsToRedraw]
+    const { Wins, Kills } = structuredClone(td.MPlayerScore[0]!) // of all battles since the program started, so they are not saved
     td.Start_Mission(run.mission === 'SCB05EA' ? 'SCG03EA' : 'SCB05EA', 1 + tick, 2)
     for (let i = 0; i < 100; i++) td.Main_Loop(() => {}, () => {})
     td.Load_Game(game)
+    td.MPlayerScore[0]!.Wins = Wins
+    td.MPlayerScore[0]!.Kills.set(Kills)
     // The player sees a new page. To draw a vehicle at the door of a building asks both by radio, which only LastMessage tells
     if (!shown) td.Map.IsToRedraw = redraw
     td.Sprung.splice(0, Infinity, ...sprang)

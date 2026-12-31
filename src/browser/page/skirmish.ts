@@ -29,6 +29,9 @@ function Read_Choice(): SkirmishType {
   }
 }
 
+/** The computer builds nothing. So with a base and no units, which the original allows, it has nobody, and the battle is won at once. */
+const Least_Units = (bases: boolean): number => Math.max(1, MPlayerCountMin[Number(bases)]!)
+
 /** A slider with its number beside it. */
 function Gauge(name: string, value: number, min: number, max: number, step = 1): { Row: HTMLElement; Slider: HTMLInputElement } {
   const number = Make('output', {}, String(value))
@@ -52,14 +55,14 @@ export async function Skirmish_Dialog(): Promise<boolean> {
   const colour = Choice(Colours.map((name, index) => [String(index), name]), String(last.Color))
   const computers = Gauge('Computer players', last.Computers, 1, MOST_COMPUTERS)
   const credits = Gauge('Credits', last.Credits, 0, MOST_CREDITS)
-  const units = Gauge('Units', last.Units, MPlayerCountMin[Number(last.Bases)]!, MPlayerCountMax[Number(last.Bases)]!)
+  const units = Gauge('Units', last.Units, Least_Units(last.Bases), MPlayerCountMax[Number(last.Bases)]!)
   const level = Gauge('Level', last.Level, 1, MPLAYER_BUILD_LEVEL_MAX)
   const bases = Make('input', { type: 'checkbox', checked: last.Bases })
   const tiberium = Make('input', { type: 'checkbox', checked: last.Tiberium })
   const crates = Make('input', { type: 'checkbox', checked: last.Crates })
   bases.addEventListener('change', () => {
     const now = Other_Units(units.Slider.valueAsNumber, bases.checked)
-    units.Slider.min = String(MPlayerCountMin[Number(bases.checked)])
+    units.Slider.min = String(Least_Units(bases.checked))
     units.Slider.max = String(MPlayerCountMax[Number(bases.checked)])
     units.Slider.value = String(now)
     units.Slider.dispatchEvent(new Event('input'))
