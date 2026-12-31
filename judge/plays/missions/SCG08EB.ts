@@ -169,7 +169,7 @@ class Defence {
     }
     for (; ; yield) {
       if (map.Cell(GATE).Overlay !== td.OVERLAY_SANDBAG_WALL || td.Frame % 30 !== 0) continue
-      if (td.Frame > 6000 && g.ore.filter((cell) => td.Cell_X(cell) > 40 && td.Cell_Y(cell) > 45).length < 8) this.moved = true
+      if (g.now > 6000 && g.ore.filter((cell) => td.Cell_X(cell) > 40 && td.Cell_Y(cell) > 45).length < 8) this.moved = true
       const harvesters = this.mine('HARV').filter((man) => !pastFence(man)) as (Foot & td.UnitClass)[]
       if (this.moved && harvesters.every((man) => man.Tiberium === 0)) for (const b of g.buildings) if (isRefinery(b) && !inWest(b)) g.hands.give('SELL', b.As_Target())
       const tanks = ford.size < 2 ? [...hill].filter(isTank).slice(0, 2) : []
@@ -208,7 +208,7 @@ class Defence {
     // The rockets reach a helicopter in the air
     for (const man of g.take(/^(MSAM|JEEP)$/)) strip.add(man)
     for (; ; yield) {
-      for (const man of g.take(/^MTNK$/)) (strip.size < 2 && td.Frame > 1000 ? strip : hill).add(man)
+      for (const man of g.take(/^MTNK$/)) (strip.size < 2 && g.now > 1000 ? strip : hill).add(man)
       if (td.Frame % 15 !== 0) continue
       for (const { men, post, here } of places) {
         const free = g.fight(this.crush([...men]), g.foes.filter((foe) => !isBuilding(foe) && here(foe)), 30)

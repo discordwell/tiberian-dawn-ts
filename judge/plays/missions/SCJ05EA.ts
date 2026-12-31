@@ -117,7 +117,7 @@ export default function* (g: General): Script {
   /** One raptor runs there alone, and comes back to the pack. */
   function* visit(man: Foot, cell: number): Script {
     away.add(man)
-    for (; alive(man) && cellOf(man) !== cell && td.Frame < RAID; yield) if (td.Frame % 10 === 0) go([man], cell, 0, true)
+    for (; alive(man) && cellOf(man) !== cell && g.now < RAID; yield) if (td.Frame % 10 === 0) go([man], cell, 0, true)
     away.delete(man)
   }
 
@@ -126,7 +126,7 @@ export default function* (g: General): Script {
     yield* sweep(NORTH, () => pack().some((o) => cellOf(o) === NORTH), 0)
     yield* sweep(at(43, 25), () => !foes().some((o) => nameOf(o) === 'STNK'))
     const [first, second] = pack().sort((a, b) => b.Strength - a.Strength) as [Foot, Foot]
-    yield* g.together(visit(first, GATE), visit(second, EAST), sweep(STAGE, () => td.Frame >= RAID))
+    yield* g.together(visit(first, GATE), visit(second, EAST), sweep(STAGE, () => g.now >= RAID))
   }
 
   function* raid(): Script {
@@ -143,10 +143,10 @@ export default function* (g: General): Script {
 
   function* follow(): Script {
     for (; ; yield) {
-      if (td.Frame < 200 || td.Frame % 20 !== 5) continue
+      if (g.now < 200 || td.Frame % 20 !== 5) continue
       const [men, guns] = [herd(), obelisks()]
       const near = foes().filter((foe) => guns.length === 0 || (!isBuilding(foe) && !under(cellOf(foe), guns) && men.some((man) => apart(cellOf(man), cellOf(foe)) <= 5)))
-      go(strike(men, near), guns.length === 0 ? YARD : td.Frame < RAID ? STAGE : FIELD, 4)
+      go(strike(men, near), guns.length === 0 ? YARD : g.now < RAID ? STAGE : FIELD, 4)
     }
   }
 

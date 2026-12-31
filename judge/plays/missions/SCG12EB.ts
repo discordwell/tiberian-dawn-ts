@@ -60,7 +60,7 @@ export default function* (g: General): Script {
 
   const attack = function* (): Script {
     const start = at(46, 55)
-    while (all().filter(heavy).length < 9 && td.Frame < 9000) {
+    while (all().filter(heavy).length < 9 && g.now < 9000) {
       for (const man of all()) if (td.Frame % 60 === 0 && apart(cellOf(man), start) > 4 && !td.Target_Legal(man.NavCom) && !td.Target_Legal(man.TarCom)) g.hands.click([man], start + g.dice.below(5) - 2)
       yield
     }

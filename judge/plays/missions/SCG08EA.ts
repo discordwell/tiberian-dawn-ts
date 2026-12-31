@@ -121,7 +121,7 @@ export default function* (g: General): Script {
       post(fight(army().filter((o) => !cars.includes(o)), armed(), 7), CAMP, 3)
       post(engineers(), CAMP, 3)
     },
-    () => td.Frame > 4500 || broken().length === 0,
+    () => g.now > 4500 || broken().length === 0,
   )
   const mended = td.Frame
   yield* during(

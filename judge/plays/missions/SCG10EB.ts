@@ -59,7 +59,7 @@ export default function* (g: General): Script {
 
     // Not before the gun is dead that comes from the south at tick 6300 and shoots at a power plant
     const stands = plan.order.every((type) => g.count(type) >= plan.order!.filter((o) => o === type).length)
-    if (td.Frame > 7000 && yard && stands && factoryOf(td.RTTI_BUILDINGTYPE) === null) hands.give('SELL', yard.As_Target())
+    if (g.now > 7000 && yard && stands && factoryOf(td.RTTI_BUILDINGTYPE) === null) hands.give('SELL', yard.As_Target())
     if (army.filter((o) => nameOf(o) === 'E1').length < 4 && factoryOf(td.RTTI_INFANTRYTYPE) === null) hands.give('PRODUCE', td.RTTI_INFANTRYTYPE, td.INFANTRY_E1)
 
     // Damaged tanks go to the workshop, one after the other: who asks for it while somebody is inside only stands about
@@ -80,7 +80,7 @@ export default function* (g: General): Script {
     const threats = moving.filter((foe) => own.some((cell) => apart(cell, cellOf(foe)) < 9))
     if (phase === 'start') {
       const gun = standing(NEAR)
-      if (gun === undefined || td.Frame > 1500) phase = 'home'
+      if (gun === undefined || g.now > 1500) phase = 'home'
       else if (threats.length > 0) g.fight(home, threats, 30)
       else g.march(home, foes, [gun])
       continue

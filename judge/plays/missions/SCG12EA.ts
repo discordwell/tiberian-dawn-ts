@@ -76,7 +76,7 @@ export default function* (g: General): Script {
 
     // The soldiers go up all together: one by one the flame tank there burns them
     const all = men.filter(alive)
-    ready ||= td.Frame > 800 || all.filter((man) => apart(cellOf(man), MEETING) <= 3).length >= 14
+    ready ||= g.now > 800 || all.filter((man) => apart(cellOf(man), MEETING) <= 3).length >= 14
     const free = g.fight(all, seen, ready ? 5 : 3)
     const aim = next === 0 && alive(sams[1]!) ? 1 : next
     for (const man of free) {

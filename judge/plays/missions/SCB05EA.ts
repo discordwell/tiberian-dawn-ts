@@ -44,7 +44,7 @@ export default function* (g: General): Script {
       }
     }
 
-    if (td.Frame === 1500) g.plan.order = [...order, ...rest]
+    if (g.now === 1500) g.plan.order = [...order, ...rest]
     // When all is built, the construction yard is worth more as 2500 credits of soldiers
     const yard = g.buildings.find((b) => b.Class.Type === td.STRUCT_CONST)
     if (td.Frame % 30 === 0 && yard !== undefined && g.count(td.STRUCT_SAM) === 1 && g.count(td.STRUCT_REFINERY) === 2) g.hands.give('SELL', yard.As_Target())

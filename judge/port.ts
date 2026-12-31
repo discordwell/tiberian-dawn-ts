@@ -51,6 +51,7 @@ export interface Engine {
   readonly G: {
     PlayerPtr: object | null; PlayerWins: boolean; PlayerLoses: boolean; PlayerRestarts: boolean; GameActive: boolean; BuildLevel: number; ScenarioInit: number; EndCountDown: number
     CrateCount: number; CrateMaker: boolean; SabotagedType: number; TempleIoned: boolean; ScenarioName: string; Waits: string; MPlayerBlitz: number; MPlayerCount: number; MPlayerMaxAhead: number; MPlayerObiWan: number; SpecialDialog: number
+    MPlayerNumScores: number; MPlayerGamesPlayed: number; MPlayerWinner: number; MPlayerCurGame: number
   }
   readonly MPlayerScore: readonly { readonly Wins: number; readonly Kills: ArrayLike<number> }[]
   readonly Options: { GameSpeed: number }
@@ -259,7 +260,9 @@ let choice: number | null = null
 let before: string[] = []
 for (let tick = 0; tick < run.ticks; tick++) {
   if (saves.has(tick)) {
-    const keys = structuredClone({ ...td.Keyboard }) // The hand of the player stays where it is.
+    // What is no part of a saved game stays as it is: the hand of the player, and the battles since the program started
+    const [keys, scores] = structuredClone([{ ...td.Keyboard }, td.MPlayerScore])
+    const { MPlayerNumScores, MPlayerGamesPlayed, MPlayerWinner, MPlayerCurGame } = td.G
     const [game, sprang, redraw] = [td.Save_Game(), [...td.Sprung], td.Map.IsToRedraw]
     td.Start_Mission(run.mission === 'SCB05EA' ? 'SCG03EA' : 'SCB05EA', 1 + tick, 2)
     for (let i = 0; i < 100; i++) td.Main_Loop(() => {}, () => {})
@@ -268,6 +271,8 @@ for (let tick = 0; tick < run.ticks; tick++) {
     if (!shown) td.Map.IsToRedraw = redraw
     td.Sprung.splice(0, Infinity, ...sprang)
     Object.assign(td.Keyboard, keys)
+    Object.assign(td.G, { MPlayerNumScores, MPlayerGamesPlayed, MPlayerWinner, MPlayerCurGame })
+    td.MPlayerScore.forEach((score, i) => Object.assign(score, scores[i]))
     shown?.start()
   }
   td.Main_Loop(

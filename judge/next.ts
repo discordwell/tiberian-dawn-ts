@@ -12,7 +12,8 @@ import { CountryArray, Map_Selection } from '../src/browser/draw/mapsel.ts'
 import { Fade_To, Score_Screen, type Screen } from '../src/browser/draw/score.ts'
 import { GamePalette, GraphicBufferClass } from '../src/browser/draw/shared.ts'
 
-const fame: Fame[] = Array.from({ length: NUMFAMENAMES }, () => ({ name: '', score: 0, level: 0 }))
+/** The best scores. */
+export const fame: Fame[] = Array.from({ length: NUMFAMENAMES }, () => ({ name: '', score: 0, level: 0 }))
 
 /** There is no film and no sound, as in the build of the original. */
 const stage: ScreenStage = {

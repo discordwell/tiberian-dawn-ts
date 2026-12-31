@@ -41,6 +41,8 @@ export interface Keys {
 
 export class Hands {
   readonly lines: string[] = []
+  /** The tick in which the mission began. In a campaign the ticks go on from one mission to the next. */
+  began = 0
   /** Whether a click to move also shows its mark on the ground. It is an animation of the game and takes a place in its heap. */
   marks = true
   /** Orders that still fit into this tick. */

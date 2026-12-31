@@ -138,7 +138,7 @@ function* opening(g: General, commando: Foot): Script {
     }
     for (; !done; yield) {
       const [on, man] = [harvester(), rifles.find(alive)]
-      if (on === undefined || man === undefined || ready || td.Frame < 4500 || td.Frame % 15 !== 0) continue
+      if (on === undefined || man === undefined || ready || g.now < 4500 || td.Frame % 15 !== 0) continue
       if (on.Mission === td.MISSION_ENTER && apart(cellOf(on), cellOf(refinery)) < 12) hands.click([man], on)
     }
   }
@@ -200,7 +200,7 @@ function* war(g: General, commando: Foot): Script {
       const refuge = middle === undefined ? at(20, 51) : post
       const { cost } = ways(commando)
       const foes = g.foes.filter((o) => (soldier(o) || car(o) || tower(o)) && cells(commando, o) < 16)
-      if (middle === undefined && td.Frame > BOMBERS && td.Frame % BOMBERS < 600 && !foes.some((o) => soldier(o) && cost[cellOf(o)]! < 12)) {
+      if (middle === undefined && g.now > BOMBERS && g.now % BOMBERS < 600 && !foes.some((o) => soldier(o) && cost[cellOf(o)]! < 12)) {
         if (apart(cellOf(commando), at(20, 53)) > 2) go(at(20, 53), 1)
         continue
       }

@@ -11,6 +11,9 @@
 //   -look "x y x y"          shows this part of the map at the end, or all of it with "all", and then the triggers and teams of the mission too.
 //                            -plan nothing leaves the orders of the file alone
 //
+//   -next n -save FILE       behind a won mission he goes on to the next one of the campaign, by the n-th country of the map (the order NEXT), and the game is saved as that begins
+//   -load FILE               the next mission from there. -out then gets the whole campaign so far. `-seed` and `-difficulty` are those of its first mission
+//
 // When he wants to win or lose, the play ends with the mission, and -ticks is only the longest that he gets.
 
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -19,6 +22,7 @@ import * as td from '../../src/engine/all.ts'
 import { Give_Order, Main_Loop, Open_Folder, Start_Mission } from '../../src/engine/index.ts'
 import { Clicks } from '../clicks-port.ts'
 import { parseOrders } from '../format.ts'
+import { fame, next as go_on } from '../next.ts'
 import { parseRun } from '../options.ts'
 import { impossible } from '../possible.ts'
 import { General } from './general.ts'
@@ -32,11 +36,18 @@ import { Tinkerer, WildPlayer } from './wild.ts'
 
 const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, tinker: Tinkerer, win: General, lose: Loser, quit: Quitter, nothing: Player }
 
-const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'clicks', 'script', 'look')
+const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'clicks', 'script', 'look', 'next', 'save', 'load')
 const { player: seed = '1', plan = 'chance', watch, out, script, look: box } = rest
 const Plan = PLANS[plan]
 if (out === undefined || Plan === undefined) throw new Error('where shall the orders go (-out), and which plan is it?')
-if (script !== undefined) SCRIPTS[run.mission] = (await import(resolve(script))).default
+interface Campaign {
+  run: { mission: string; seed: number; difficulty: number }
+  lines: string[]
+  fame: typeof fame
+  game: string
+}
+const campaign = rest.load === undefined ? null : (JSON.parse(readFileSync(rest.load, 'utf8')) as Campaign)
+if (campaign !== null) Object.assign(run, campaign.run)
 Open_Folder(data)
 Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
 
@@ -59,9 +70,18 @@ const names = (list: readonly Mine[]) => {
 let failure: unknown = null
 let end = ''
 let tick = 0
+if (campaign !== null) {
+  td.Load_Game(campaign.game)
+  hands.lines.push(...campaign.lines)
+  fame.splice(0, Infinity, ...campaign.fame)
+  tick = hands.began = td.Frame + 1
+}
+if (script !== undefined) SCRIPTS[G.ScenarioName] = (await import(resolve(script))).default
+const longest = tick + run.ticks
 try {
-  for (; tick < run.ticks && end === ''; tick++) {
-    if (tick === after) player = new Plan(hands, Number(seed), run.mission)
+  for (; tick < longest && end === ''; tick++) {
+    if (tick === Math.max(after, hands.began)) player = new Plan(hands, Number(seed), G.ScenarioName)
+    let choice: number | null = null
     if (watch !== undefined && tick % Number(watch) === 0) {
       console.log(`${tick}: money ${player.house.Available_Money()} power ${player.house.Power}/${player.house.Drain} men ${names(player.men)} base ${names(player.buildings)}`)
       console.log(`    against ${names(player.foes)}`)
@@ -71,6 +91,11 @@ try {
         clicks?.begin()
         for (; given[0]?.tick === tick; given.shift()) {
           const line = written.shift()!
+          if (given[0].type === 'NEXT') {
+            hands.lines.push(line)
+            choice = given[0].values[0]!
+            continue
+          }
           if (impossible(given[0].type, given[0].values) !== null) {
             left_out++
             continue
@@ -82,12 +107,31 @@ try {
       },
       () => {
         clicks?.tick()
+        if (choice !== null) return
+        if (G.PlayerWins && rest.next !== undefined) {
+          choice = Number(rest.next)
+          hands.lines.push(`${tick} NEXT ${choice}`)
+          end = 'over'
+          return
+        }
         if (!['chance', 'wild', 'tinker'].includes(plan)) end = G.PlayerWins ? 'won' : G.PlayerLoses ? 'lost' : ''
         G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
         G.SpecialDialog = td.SDLG_NONE // the options, which nobody can close
       },
     )
-    clicks?.wait(() => {})
+    if (choice === null) {
+      clicks?.wait(() => {})
+      continue
+    }
+    go_on(choice)
+    player = new Player(hands, 0)
+    hands.began = tick + 1
+    if (!G.GameActive) end = 'over'
+    else if (end !== '' && rest.save !== undefined) {
+      const { mission, seed, difficulty } = run
+      const kept: Campaign = { run: { mission, seed, difficulty }, lines: hands.lines, fame, game: td.Save_Game() }
+      writeFileSync(rest.save, JSON.stringify(kept))
+    }
   }
 } catch (error) {
   // The orders up to here still lead both sides to the place

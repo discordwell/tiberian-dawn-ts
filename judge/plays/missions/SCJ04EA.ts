@@ -54,7 +54,7 @@ export default function* (g: General): Script {
 
   for (;; yield) {
     const tanks = g.men.filter((o) => nameOf(o) === 'MTNK')
-    if (!plan.attack && td.Frame > 11500 && tanks.length >= 8 && g.foes.every((o) => o.Mission === td.MISSION_GUARD_AREA)) {
+    if (!plan.attack && g.now > 11500 && tanks.length >= 8 && g.foes.every((o) => o.Mission === td.MISSION_GUARD_AREA)) {
       plan.attack = true
       plan.order = [STRUCT_POWER, STRUCT_REFINERY, STRUCT_WEAP, STRUCT_BARRACKS, STRUCT_HELIPAD, STRUCT_POWER, STRUCT_HELIPAD]
     }
