@@ -41,11 +41,12 @@ fi
 assemble() {
 	local lib=$1/WIN32LIB file name
 	mkdir -p "$2"
-	for file in "$lib"/DRAWBUFF/{BITBLIT,CLEAR,DRAWLINE,FILLRECT,GETPIX,PUTPIX,REMAP,SCALE,STAMP,TOBUFF,TOPAGE}.ASM "$lib"/MISC/{FADING,CLIPRECT}.ASM "$lib"/FONT/SETFPAL.ASM; do
+	for file in "$lib"/DRAWBUFF/{BITBLIT,CLEAR,DRAWLINE,FILLRECT,GETPIX,PUTPIX,REMAP,SCALE,STAMP,TOBUFF,TOPAGE}.ASM "$lib"/MISC/{FADING,CLIPRECT}.ASM "$lib"/FONT/SETFPAL.ASM "$lib"/IFF/LCWUNCMP.ASM; do
 		name=$(basename "${file%.*}")
 		# With this name STAMP.INC has the header of this game's icon sets, and not Red Alert's
 		python3 "$here/picture/tasm2nasm.py" -dNO_WAY_THIS_WILL_BE_DEFINED_HAHAHAHA "$file" "$2/${name,,}.asm" "$lib/DRAWBUFF" "$lib/INCLUDE"
 	done
+	python3 "$here/picture/tasm2nasm.py" "$lib/KEYBOARD/WWMOUSE.ASM" "$2/wwmouse.asm" "$lib/DRAWBUFF" "$lib/INCLUDE" "$lib/KEYBOARD"
 	for name in KEYFBUFF TXTPRNT SUPPORT WINASM; do
 		git -C "$release" show "$released:$name.ASM" > "$2/$name.ASM"
 		python3 "$here/picture/tasm2nasm.py" "$2/$name.ASM" "$2/${name,,}.asm" "$lib/DRAWBUFF" "$lib/INCLUDE"

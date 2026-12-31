@@ -57,6 +57,48 @@ void Picture_Command_Line(int &argc, char *argv[])
 	if (Every < 1) Fail("-every", "is a number from 1 on");
 }
 
+/*
+**	The pointer. The port to SDL gives it to the system. Here the library's assembly draws it onto a copy of the page, as WWMouseClass::Draw_Mouse() does.
+**	The game hides it while it loads and lets it appear in the first ticks. Here it is always there.
+*/
+
+struct PointerType {							// WIN32LIB/KEYBOARD/MOUSE.INC
+	unsigned char *MouseCursor;
+	int MouseXHot, MouseYHot, CursorWidth, CursorHeight;
+	void *MouseBuffer;
+	int MouseBuffX, MouseBuffY, MaxWidth, MaxHeight;
+	int Rest[20];
+};
+#pragma pack(push, 1)
+struct ShapeHeader {
+	uint16_t ShapeType;
+	uint8_t Height;
+	uint16_t Width;
+	uint8_t OriginalHeight;
+	uint16_t ShapeSize, DataLength;
+};
+#pragma pack(pop)
+
+extern "C" {
+	void *ASM_Set_Mouse_Cursor(PointerType *mouse, int xhotspot, int yhotspot, void *cursor);
+	void Draw_Mouse(PointerType *mouse, GraphicViewPortClass *page, int x, int y);
+	static char _unpacked[48 * 48 * 2];
+	char *ShapeBuffer = _unpacked;
+	int Get_Shape_Uncomp_Size(void const *shape) {return(((ShapeHeader const *)shape)->DataLength);}
+	int Get_Shape_Width(void const *shape) {return(((ShapeHeader const *)shape)->Width);}
+	int Get_Shape_Original_Height(void const *shape) {return(((ShapeHeader const *)shape)->OriginalHeight);}
+}
+
+static void Draw_Pointer(unsigned char *page)
+{
+	if (!WWMouse->PrevCursor) return;
+	static unsigned char _cursor[48 * 48];
+	static PointerType _mouse = {_cursor, 0, 0, 0, 0, NULL, 0, 0, 48, 48};
+	ASM_Set_Mouse_Cursor(&_mouse, WWMouse->MouseXHot, WWMouse->MouseYHot, WWMouse->PrevCursor);
+	GraphicBufferClass copy(WIDTH, HEIGHT, page, WIDTH * HEIGHT);
+	Draw_Mouse(&_mouse, &copy, WWMouse->LastX, WWMouse->LastY);
+}
+
 void Picture_Write(void)
 {
 	if (!Pages || Frame % Every != 0) return;
@@ -67,6 +109,7 @@ void Picture_Write(void)
 		memcpy(_page[y], SeenBuff.Get_Offset() + y * (WIDTH + SeenBuff.Get_XAdd() + SeenBuff.Get_Pitch()), WIDTH);
 	}
 	SeenBuff.Unlock();
+	Draw_Pointer(_page[0]);
 	int32_t const tick = Frame;
 	if (tick == FaultTick) _page[FaultY][FaultX] ^= 1;
 	fwrite(&tick, sizeof(tick), 1, Pages);

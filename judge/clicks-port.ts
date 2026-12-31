@@ -71,6 +71,7 @@ export class Clicks {
   }
 
   private input(): void {
+    td.G.SpecialDialog = td.SDLG_NONE // the key R asks whether to give up
     for (; this.orders < OutList.Count; this.orders++) {
       const order = OutList.Array[this.orders]!
       const name = NAMES.find(([, value]) => value === order.Type)![0].slice('EventClass_'.length)

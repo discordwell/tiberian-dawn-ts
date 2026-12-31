@@ -114,7 +114,7 @@ The variant `picture` plays the same game: `node judge/run.ts --port picture` ho
 
 - **It draws with the original's own assembly.** The C++ is that of a port to SDL, whose author wrote anew what was assembly, and some of it draws something else: a table for fading, for
   example, takes the red of a color for its green and its blue too. `tools/original/picture/tasm2nasm.py` turns the assembly into a form that NASM takes, instruction for instruction: pixels,
-  lines, rectangles, copies, scaling, icons, text, the frames of shapes, the tables for fading, and the doubling of pictures.
+  lines, rectangles, copies, scaling, icons, text, the frames of shapes, the tables for fading, the pointer, and the doubling and unpacking of pictures.
 - Unpacked frames are kept, as on any PC with more than 16 MB.
 - Palettes fade as in the library (`WIN32LIB/PALETTE/PALETTE.CPP`).
 - A cloaked unit shows what lies beside it or on the line below. On the last line of the screen the original reads behind its page. Here that is always black.
@@ -122,7 +122,8 @@ The variant `picture` plays the same game: `node judge/run.ts --port picture` ho
 `picture.ts` always gives both sides somebody at the mouse, even if he does nothing. Then a tick lasts as many sixtieths of a second as the player's setting for the speed says, 4 if nobody
 changed it, and the original goes on asking for clicks and drawing in each of them. The colors that move, the texts that go away and the help beside the pointer go by that clock.
 
-The page is taken once in each tick, when `Map.Render` is done. The pointer is not in it, since the port to SDL gives it to the system.
+The page is taken once in each tick, behind the game's logic, since that draws the laser of the obelisk straight onto the screen. The port to SDL gives the pointer to the system. Here the
+library's assembly (`WWMOUSE.ASM`) draws it onto the page that is written, also in the first ticks, in which the game still hides it.
 
 `src/browser` has the same drawing in TypeScript. This holds each of its functions against the assembly, with calls and pages made by chance:
 
@@ -153,4 +154,4 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
 - The byte in front of an empty path is 0. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 
-All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set.
+All builds of the patched source agree on all 64 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set.

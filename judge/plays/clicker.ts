@@ -143,6 +143,7 @@ try {
     while (td.SystemTicks < ends) {
       next()
       td.Process_Input()
+      G.SpecialDialog = td.SDLG_NONE
     }
   }
 } catch (error) {

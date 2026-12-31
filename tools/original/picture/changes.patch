@@ -115,7 +115,7 @@ index 3528a94..df630e6 100644
  
  // rand() of the C library that the original was built with. It has a name of its own here, so that nothing else moves it.
 diff --git a/TD/CMakeLists.txt b/TD/CMakeLists.txt
-index a052f40..94a2769 100644
+index a052f40..f966ec4 100644
 --- a/TD/CMakeLists.txt
 +++ b/TD/CMakeLists.txt
 @@ -67,6 +67,7 @@ add_executable(tdsdl WIN32
@@ -126,10 +126,11 @@ index a052f40..94a2769 100644
  	ioobj.cpp
  	ipx.cpp
  	ipxaddr.cpp
-@@ -159,14 +160,10 @@ add_executable(tdsdl WIN32
+@@ -158,15 +159,10 @@ add_executable(tdsdl WIN32
+     face.cpp
  
      # also need these
-     ../RA/lcwuncmp.cpp
+-    ../RA/lcwuncmp.cpp
 -    ../RA/2keyfbuf.cpp
 -	../RA/winasm.cpp
  
@@ -141,7 +142,7 @@ index a052f40..94a2769 100644
  )
  
  if(WIN32)
-@@ -188,7 +185,13 @@ target_link_libraries(tdsdl PRIVATE port sdllib vqa32)
+@@ -188,7 +184,13 @@ target_link_libraries(tdsdl PRIVATE port sdllib vqa32)
  install(TARGETS tdsdl)
  
  # it reads members that the game keeps private
@@ -157,7 +158,7 @@ index a052f40..94a2769 100644
  if(EMSCRIPTEN)
  	set_target_properties(tdsdl PROPERTIES
 diff --git a/TD/conquer.cpp b/TD/conquer.cpp
-index c53a68d..8507bb9 100644
+index c53a68d..c866089 100644
 --- a/TD/conquer.cpp
 +++ b/TD/conquer.cpp
 @@ -75,6 +75,7 @@
@@ -168,15 +169,14 @@ index c53a68d..8507bb9 100644
  
  #define SHAPE_TRANS		0x40
  
-@@ -1560,6 +1561,8 @@ bool Main_Loop()
- 		}
- 	}
+@@ -1607,6 +1608,7 @@ bool Main_Loop()
+ 	*/
+ 	Queue_AI();
  
 +	Picture_Write();
-+
- 	/*
- 	** Save map's position & selected objects, if we're recording the game.
- 	*/
+ 	Judge_Tick();
+ 
+ // Heap_Dump_Check( "After Queue_AI" );
 diff --git a/TD/externs.h b/TD/externs.h
 index aae2b21..15bdf58 100644
 --- a/TD/externs.h

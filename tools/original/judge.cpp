@@ -659,7 +659,7 @@ static bool Select(std::vector<std::string> const &w)
 {
 	if (w[0] == "SELECT" && w.size() == 2) {
 		ObjectClass *object = As_Object(Target(w[1]));
-		if (object) object->Select();
+		if (object && object->IsActive) object->Select();	// nobody can select what is gone, but clicks may have changed the game since the orders were made
 	} else if (w[0] == "UNSELECT" && w.size() == 1) {
 		Unselect_All();
 	} else if (w[0] == "TEAM" && w.size() == 3) {
@@ -781,6 +781,7 @@ void Judge_Step(void)
 void Judge_Input(void)
 {
 	static size_t _seen = 0;
+	SpecialDialog = SDLG_NONE;		// the key R asks whether to give up
 	if (!Given) return;
 	for (; OrdersGiven < OutList.Count; OrdersGiven++) {
 		EventClass const &event = OutList[OrdersGiven];
@@ -856,21 +857,16 @@ void Judge_Tick(void)
 	}
 }
 
-// The missions in the data: GDI, Nod, dinosaurs, and the maps for several players, each with its variations. The checksums of two names can be the same:
-// SCB05EL and SCG05EB are one file. So a name counts only when no other name before it has led to its place in the data
+// The missions in the data: GDI, Nod, dinosaurs, and the maps for several players, each with its variations
 static void List_Missions(void)
 {
-	std::vector<std::pair<MixFileClass *, long>> places;
 	for (char side : {'G', 'B', 'J', 'M'}) {
 		for (int number = 1; number < 100; number++) {
 			for (char direction : {'E', 'W'}) {
-				for (char variation : {'A', 'B', 'C', 'D'}) {
+				for (char variation : {'A', 'B', 'C', 'D', 'L'}) {
 					char name[20];
 					sprintf(name, "SC%c%02d%c%c.INI", side, number, direction, variation);
-					std::pair<MixFileClass *, long> place;
-					if (!MixFileClass::Offset(name, NULL, &place.first, &place.second) || std::find(places.begin(), places.end(), place) != places.end()) continue;
-					places.push_back(place);
-					printf("%s %.7s\n", side == 'M' ? "map" : "mission", name);
+					if (CCFileClass(name).Is_Available()) printf("%s %.7s\n", side == 'M' ? "map" : "mission", name);
 				}
 			}
 		}

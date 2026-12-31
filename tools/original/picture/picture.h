@@ -3,6 +3,6 @@
 #define PICTURE_H
 
 void Picture_Command_Line(int &argc, char *argv[]);	// main(): takes its own options out
-void Picture_Write(void);							// Main_Loop(): after Map.Render()
+void Picture_Write(void);							// Main_Loop(): behind the logic, which draws a laser straight onto the screen
 
 #endif

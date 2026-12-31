@@ -90,7 +90,10 @@ const EVENTS: Record<string, Make> = {
 
 /** What the player does without an event: it takes effect at once. */
 const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
-  SELECT: ([whom]) => void As_Object(whom!)?.Select(),
+  SELECT: ([whom]) => {
+    const object = As_Object(whom!)
+    if (object?.IsActive) object.Select()
+  },
   UNSELECT: () => Unselect_All(),
   TEAM: ([team, action]) => Handle_Team(team!, action!),
   WIN: () => void (G.PlayerWins = true), // Not the player: the judge wants to see the next mission.

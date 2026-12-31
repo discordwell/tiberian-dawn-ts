@@ -240,7 +240,6 @@ for (let tick = 0; tick < run.ticks; tick++) {
   td.Main_Loop(
     () => {
       player?.begin()
-      shown?.begin(tick)
       for (; run.orders[next]?.tick === tick; next++) {
         const { type, values } = run.orders[next]!
         const why = impossible?.(type, values)
@@ -250,7 +249,7 @@ for (let tick = 0; tick < run.ticks; tick++) {
     },
     () => {
       player?.tick()
-      shown?.behind()
+      shown?.behind(tick)
       td.G.SpecialDialog = 0 // the options, which nobody can close
       const events = sprung()
       if (td.G.PlayerWins) events.push('won')
