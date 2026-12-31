@@ -19,7 +19,9 @@ export default function* (g: General): Script {
   g.plan.attack = false
   let [soldiers, carriers, jeeps]: [Foot[], Foot[], Foot[]] = [[], [], []]
   let scout: Foot | undefined
-  let waited = 0
+  /** Who does not come after the others, and is not waited for. */
+  const late = new Set<Foot>()
+  let [waited, stood, last] = [0, 0, -1]
 
   /** Sends them to a cell, if they are not near it or on the way there. */
   const go = (group: readonly Foot[], cell: number, slack: number): void => {
@@ -34,22 +36,38 @@ export default function* (g: General): Script {
       jeeps = [...jeeps, ...g.take(/^JEEP$/)].filter((car) => alive(car) && car !== scout)
       const all = [...soldiers, ...carriers, ...jeeps]
       if (all.length === 0) return
-      const leader = middle(soldiers.length > 0 ? soldiers : all)
+      const group = soldiers.length > 0 ? soldiers : all
+      const prompt = group.filter((man) => !late.has(man))
+      const leader = middle(prompt.length > 0 ? prompt : group)
       const home = cellOf(leader)
       if (until() || (apart(home, goal) <= 2 && !g.foes.some((foe) => apart(cellOf(foe), goal) < clear))) return
       const found = ways(leader)
       // Not those on a hill to which no short way leads
       const foes = g.foes.filter((foe) => found.cost[cellOf(foe)]! < 16 && (apart(home, cellOf(foe)) < 8 || near(soldiers, cellOf(foe), 5).length > 0))
-      const whole = foes.length === 0 ? soldiers : soldiers.filter((man) => man.Strength > WOUNDED.soldier)
-      const fighters = whole.length > 0 ? whole : soldiers
+      const still = g.crush(carriers.filter((car) => car.Strength >= WOUNDED.carrier), foes, 20)
+      const cars = [...jeeps, ...carriers.filter((car) => car.Strength < WOUNDED.carrier)]
+      const front = soldiers.length > 0 ? soldiers : [...cars, ...still]
+      const whole = foes.length === 0 ? front : front.filter((man) => man.Strength > WOUNDED.soldier)
+      const fighters = whole.length > 0 ? whole : front
       const free = g.fight(fighters, foes, 7)
-      const [strong, weak] = [carriers.filter((car) => car.Strength >= WOUNDED.carrier), carriers.filter((car) => car.Strength < WOUNDED.carrier)]
-      go([...g.crush(strong, foes, 20), ...g.fight([...jeeps, ...weak], foes, 5)], home, 2)
-      // On when all are together again, or when somebody does not come for a long time
-      waited = near(all, home, 3).length === all.length ? 0 : waited + 3
+      const calm = free.length === fighters.length
+      // On when all are together again, but for those who do not come for a long time
+      const missing = all.filter((man) => apart(cellOf(man), home) > 3)
+      for (const man of late) if (!missing.includes(man)) late.delete(man)
+      waited = missing.every((man) => late.has(man)) ? 0 : waited + 3
+      if (waited > 200) for (const man of missing) late.add(man)
       const way = found.to(goal)
-      const on = free.length === fighters.length && (waited === 0 || waited > 150)
-      go(free, on ? (way[Math.min(way.length - 1, 6)] ?? goal) : home, 1)
+      const next = calm && waited === 0 ? (way[Math.min(way.length - 1, 6)] ?? goal) : home
+      // They stand in each other's way at a ford
+      stood = calm && home === last && apart(home, goal) > 2 ? stood + 3 : 0
+      last = home
+      if (stood > 300) {
+        stood = 0
+        g.hands.key(all, 'SCATTER')
+        continue
+      }
+      if (front === soldiers) go([...still, ...g.fight(cars, foes, 5)], home, 2)
+      go(free, next, 1)
     }
   }
 
