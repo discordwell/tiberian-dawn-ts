@@ -1,0 +1,920 @@
+{
+ "date": "2026-12-31",
+ "ticks": "5000",
+ "seed": "1",
+ "difficulty": "1",
+ "missions": {
+  "SCB01EA-won": {
+   "agrees": 3898,
+   "of": 3898,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB02EA-won": {
+   "agrees": 12015,
+   "of": 12015,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB02EB-won": {
+   "agrees": 18269,
+   "of": 18269,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB03EA-won": {
+   "agrees": 30755,
+   "of": 30755,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB03EB-lost": {
+   "agrees": 14739,
+   "of": 14739,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB03EB-won": {
+   "agrees": 15863,
+   "of": 15863,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB04EA-lost": {
+   "agrees": 6145,
+   "of": 6145,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB04EA-won": {
+   "agrees": 5154,
+   "of": 5154,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB04EB-lost": {
+   "agrees": 6936,
+   "of": 6936,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB04EB-won": {
+   "agrees": 6358,
+   "of": 6358,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB05EA-lost": {
+   "agrees": 6524,
+   "of": 6524,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB05EA-won": {
+   "agrees": 15994,
+   "of": 15994,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB06EA-lost": {
+   "agrees": 5891,
+   "of": 5891,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB06EA-won": {
+   "agrees": 3146,
+   "of": 3146,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB06EB-lost": {
+   "agrees": 7248,
+   "of": 7248,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB06EB-won": {
+   "agrees": 2195,
+   "of": 2195,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB06EC-won": {
+   "agrees": 4704,
+   "of": 4704,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EA-lost": {
+   "agrees": 32779,
+   "of": 32779,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EA-won": {
+   "agrees": 12005,
+   "of": 12005,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EB-lost": {
+   "agrees": 54512,
+   "of": 54512,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EB-won": {
+   "agrees": 22701,
+   "of": 22701,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EC-lost": {
+   "agrees": 9112,
+   "of": 9112,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB07EC-won": {
+   "agrees": 13054,
+   "of": 13054,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB08EA-lost": {
+   "agrees": 1062,
+   "of": 1062,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB08EA-won": {
+   "agrees": 36762,
+   "of": 36762,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB08EB-lost": {
+   "agrees": 675,
+   "of": 675,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB08EB-won": {
+   "agrees": 64452,
+   "of": 64452,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB09EA-lost": {
+   "agrees": 13992,
+   "of": 13992,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB09EA-won": {
+   "agrees": 62764,
+   "of": 62764,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB10EA-lost": {
+   "agrees": 9438,
+   "of": 9438,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB10EA-won": {
+   "agrees": 7798,
+   "of": 7798,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB10EB-lost": {
+   "agrees": 3660,
+   "of": 3660,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB10EB-won": {
+   "agrees": 21891,
+   "of": 21891,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB11EA-lost": {
+   "agrees": 15637,
+   "of": 15637,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB11EB-lost": {
+   "agrees": 3384,
+   "of": 3384,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB11EB-won": {
+   "agrees": 65869,
+   "of": 65869,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB12EA-lost": {
+   "agrees": 32919,
+   "of": 32919,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB12EA-won": {
+   "agrees": 13287,
+   "of": 13287,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EA-lost": {
+   "agrees": 19814,
+   "of": 19814,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EA-won": {
+   "agrees": 64392,
+   "of": 64392,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EB-edge": {
+   "agrees": 14000,
+   "of": 14000,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EB-lost": {
+   "agrees": 59229,
+   "of": 59229,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EB-won": {
+   "agrees": 90556,
+   "of": 90556,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCB13EC-won": {
+   "agrees": 174482,
+   "of": 174482,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG01EA-won": {
+   "agrees": 2324,
+   "of": 2324,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG02EA-lost": {
+   "agrees": 3639,
+   "of": 3639,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG02EA-won": {
+   "agrees": 6614,
+   "of": 6614,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG03EA-won": {
+   "agrees": 22640,
+   "of": 22640,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04EA-lost": {
+   "agrees": 8414,
+   "of": 8414,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04EA-won": {
+   "agrees": 4428,
+   "of": 4428,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04WA-lost": {
+   "agrees": 6664,
+   "of": 6664,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04WA-won": {
+   "agrees": 2766,
+   "of": 2766,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04WB-lost": {
+   "agrees": 5788,
+   "of": 5788,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG04WB-won": {
+   "agrees": 11184,
+   "of": 11184,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05EA-lost": {
+   "agrees": 5486,
+   "of": 5486,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05EA-won": {
+   "agrees": 40097,
+   "of": 40097,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05EB-lost": {
+   "agrees": 41071,
+   "of": 41071,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05EB-won": {
+   "agrees": 46696,
+   "of": 46696,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05WA-lost": {
+   "agrees": 5697,
+   "of": 5697,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05WA-won": {
+   "agrees": 13417,
+   "of": 13417,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05WB-lost": {
+   "agrees": 3792,
+   "of": 3792,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG05WB-won": {
+   "agrees": 19852,
+   "of": 19852,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG06EA-won": {
+   "agrees": 5047,
+   "of": 5047,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG07EA-lost": {
+   "agrees": 11696,
+   "of": 11696,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG07EA-won": {
+   "agrees": 39334,
+   "of": 39334,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG08EA-won": {
+   "agrees": 11651,
+   "of": 11651,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG08EB-lost": {
+   "agrees": 9648,
+   "of": 9648,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG08EB-won": {
+   "agrees": 43707,
+   "of": 43707,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG09EA-won": {
+   "agrees": 14603,
+   "of": 14603,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG10EA-lost": {
+   "agrees": 16066,
+   "of": 16066,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG10EA-won": {
+   "agrees": 63136,
+   "of": 63136,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG10EB-won": {
+   "agrees": 53239,
+   "of": 53239,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG11EA-engineers": {
+   "agrees": 1752,
+   "of": 1752,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG11EA-lost": {
+   "agrees": 5070,
+   "of": 5070,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG11EA-won": {
+   "agrees": 9085,
+   "of": 9085,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG12EA-lost": {
+   "agrees": 59763,
+   "of": 59763,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG12EA-won": {
+   "agrees": 4456,
+   "of": 4456,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG12EB-lost": {
+   "agrees": 46192,
+   "of": 46192,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG12EB-won": {
+   "agrees": 25859,
+   "of": 25859,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG13EA-lost": {
+   "agrees": 11410,
+   "of": 11410,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG13EA-won": {
+   "agrees": 2911,
+   "of": 2911,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG13EB-lost": {
+   "agrees": 11410,
+   "of": 11410,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG13EB-won": {
+   "agrees": 2996,
+   "of": 2996,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG14EA-lost": {
+   "agrees": 9295,
+   "of": 9295,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG14EA-won": {
+   "agrees": 17884,
+   "of": 17884,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG15EA-lost": {
+   "agrees": 13146,
+   "of": 13146,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG15EB-lost": {
+   "agrees": 9383,
+   "of": 9383,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG15EB-won": {
+   "agrees": 120141,
+   "of": 120141,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCG15EC-lost": {
+   "agrees": 22155,
+   "of": 22155,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ01EA-won": {
+   "agrees": 5328,
+   "of": 5328,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ02EA-won": {
+   "agrees": 11971,
+   "of": 11971,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ03EA-lost": {
+   "agrees": 1833,
+   "of": 1833,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ03EA-meal": {
+   "agrees": 15114,
+   "of": 15114,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ03EA-won": {
+   "agrees": 22803,
+   "of": 22803,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-computers-weapons": {
+   "agrees": 8001,
+   "of": 8001,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-helicopters": {
+   "agrees": 10833,
+   "of": 10833,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-lost": {
+   "agrees": 6082,
+   "of": 6082,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-reinforcements": {
+   "agrees": 11001,
+   "of": 11001,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-triggers": {
+   "agrees": 3825,
+   "of": 3825,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-weapons": {
+   "agrees": 9507,
+   "of": 9507,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ04EA-won": {
+   "agrees": 38076,
+   "of": 38076,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ05EA-lost": {
+   "agrees": 8018,
+   "of": 8018,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCJ05EA-won": {
+   "agrees": 14309,
+   "of": 14309,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCM01EA-won": {
+   "agrees": 9641,
+   "of": 9641,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "SCM74EA-lost": {
+   "agrees": 4070,
+   "of": 4070,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-dinosaurs": {
+   "agrees": 1955,
+   "of": 1955,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-gdi-1": {
+   "agrees": 7375,
+   "of": 7375,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-gdi-2": {
+   "agrees": 7340,
+   "of": 7340,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-gdi-3": {
+   "agrees": 7705,
+   "of": 7705,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-gdi-4": {
+   "agrees": 7099,
+   "of": 7099,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-nod-1": {
+   "agrees": 6258,
+   "of": 6258,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-nod-2": {
+   "agrees": 6441,
+   "of": 6441,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-nod-3": {
+   "agrees": 6624,
+   "of": 6624,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
+  "campaign-ways-nod-4": {
+   "agrees": 6407,
+   "of": 6407,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  }
+ }
+}
