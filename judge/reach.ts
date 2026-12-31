@@ -10,7 +10,7 @@
 //     --jobs 8
 //
 // Only the port runs here, and nothing is compared. The part of a line that was never reached stands between « and ». Left out are throws, which stand for what cannot
-// happen or what only the page draws, functions that only src/browser calls or nobody, as many in the original, and what stands behind a comment with "// Never:" and the
+// happen or what only the page draws, the answer to a null pointer, functions that only src/browser calls or nobody, as many in the original, and what stands behind a comment with "// Never:" and the
 // reason: the statement or function below it and the functions that follow without an empty line, or the line that it ends.
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -126,6 +126,14 @@ const silent = (node: ts.Node): boolean =>
   (ts.isMethodDeclaration(node) && node.body?.statements.length === 1 && ts.isThrowStatement(node.body.statements[0]!)) ||
   ts.isTypeNode(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isThrowStatement(node) ||
   ts.isBreakStatement(node) || ts.isModifier(node)
+/** The answer to a null pointer, and what stands behind `??`. */
+const spare = (node: ts.Node): boolean => {
+  const { parent } = node
+  if (ts.isSourceFile(node)) return false
+  if (ts.isBinaryExpression(parent)) return parent.right === node && parent.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+  const only = ts.isBlock(node) && node.statements.length === 1 ? node.statements[0]! : node
+  return ts.isIfStatement(parent) && parent.thenStatement === node && ts.isReturnStatement(only) && /^[\w.]+ === null( \|\| [\w.]+ === null)*$/.test(parent.expression.getText())
+}
 const nameOf = (node: ts.Node, within: string): string => {
   if (ts.isConstructorDeclaration(node)) return node.parent.name!.text
   if ((ts.isMethodDeclaration(node) || ts.isAccessor(node)) && ts.isClassLike(node.parent)) return `${node.parent.name?.text}.${node.name.getText()}`
@@ -143,7 +151,7 @@ for (const [name, file] of files) {
   /** Whether the member of the class before this one had such a comment. */
   const above = { never: false }
   const visit = (node: ts.Node, within: string, never: boolean): void => {
-    if (silent(node)) return
+    if (silent(node) || spare(node)) return
     within = nameOf(node, within)
     if (ts.isClassElement(node) && !/\n\s*\n/.test(text.slice(node.pos, node.getStart()))) never ||= above.never
     never ||= (ts.isStatement(node) || ts.isClassElement(node) || ts.isCaseOrDefaultClause(node)) && says(ts.getLeadingCommentRanges(text, node.pos)?.[0]?.pos ?? node.getStart(), node.getStart())
