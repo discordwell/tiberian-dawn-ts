@@ -16,14 +16,11 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what SDATA.CPP and SMUDGE.H draw.
+// Translated to TypeScript and changed: what SDATA.CPP draws.
 
-import { SmudgeClass, SmudgeTypeClass, WINDOW_TACTICAL } from '../../engine/all.ts'
+import { SmudgeTypeClass, WINDOW_TACTICAL } from '../../engine/all.ts'
 import { CC_Draw_Shape, SHAPE_WIN_REL } from './shared.ts'
 
 SmudgeTypeClass.prototype.Draw_It = function (this: SmudgeTypeClass, x, y, data) {
   CC_Draw_Shape(this.Get_Image_Data(), data, x, y, WINDOW_TACTICAL, SHAPE_WIN_REL)
 }
-
-/** The cell draws its smudge. The object is gone as soon as it lies on the map. */
-SmudgeClass.prototype.Draw_It = function () {}

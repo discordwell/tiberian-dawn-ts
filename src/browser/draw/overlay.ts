@@ -16,9 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what ODATA.CPP and OVERLAY.H draw.
+// Translated to TypeScript and changed: what ODATA.CPP draws.
 
-import { CELL_PIXEL_H, CELL_PIXEL_W, Map, OverlayClass, OverlayTypeClass, WINDOW_MAIN } from '../../engine/all.ts'
+import { CELL_PIXEL_H, CELL_PIXEL_W, Map, OverlayTypeClass, WINDOW_MAIN } from '../../engine/all.ts'
 import { CC_Draw_Shape, SHAPE_CENTER, SHAPE_GHOST, SHAPE_WIN_REL, UnitShadow } from './shared.ts'
 
 OverlayTypeClass.prototype.Draw_It = function (this: OverlayTypeClass, x, y, data) {
@@ -27,6 +27,3 @@ OverlayTypeClass.prototype.Draw_It = function (this: OverlayTypeClass, x, y, dat
     SHAPE_CENTER | SHAPE_WIN_REL | SHAPE_GHOST, null, UnitShadow,
   )
 }
-
-/** The cell draws its overlay. The object is gone as soon as it lies on the map. */
-OverlayClass.prototype.Draw_It = function () {}

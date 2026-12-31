@@ -322,7 +322,6 @@ Functions of files that went to the browser side or are not translated, and that
 | `Sound_End` | SDLLIB/audio | Prog_End |
 | `Stop_Sample_Playing` | SDLLIB/audio | Stop_Speaking |
 | `BufferClass::Get_Buffer` | SDLLIB/buffer | Get_Radar_Icon |
-| `Extract_String` | SDLLIB/dipthong (not translated) | Text_String |
 | `GraphicBufferClass::GraphicBufferClass` | SDLLIB/drawbuff | RadarClass::Set_Radar_Position |
 | `GraphicBufferClass::Init` | SDLLIB/drawbuff | RadarClass::Set_Radar_Position |
 | `Set_Logic_Page` | SDLLIB/drawbuff | Force_CD_Available, FootClass::Debug_Draw_Map, BuildingClass::Fire_At |
@@ -446,7 +445,7 @@ conquer, function, globals, jshell, object, type.
 | `fly` | `FlyClass::Physics`: position of what flies | engine/fly | 53 | 5 | coord | aircraft, bullet |
 | `foot` | `FootClass`: paths, destination, team membership, missions of everything that moves | engine/foot | 908 | 43 | techno, house, target, radio, abstract, mission, ftimer, SDLLIB/wwstd +23 | unit, aircraft, drive, infantry, team, building, turret, findpath +11 |
 | `ftimer` | Timers over a clock that is passed in: game frames or wall clock | engine/ftimer | 38 | 11 | - | house, mission, building, team, foot, super, infantry, turret +10 |
-| `function` | Prototypes and the include order | engine/conquer, engine/coord, engine/facing, engine/target | 557 | 45 | SDLLIB/misc, const, face, rand, defines, vector | display, netdlg, unit, building +62 |
+| `function` | Prototypes and the include order | engine/conquer, engine/coord, engine/facing, engine/target | 557 | 45 | SDLLIB/misc, const, face, rand, SDLLIB/dipthong, defines, vector | display, netdlg, unit, building +62 |
 | `fuse` | When a projectile goes off | engine/fuse | 71 | 7 | SDLLIB/wwstd | bullet |
 | `gadget` | Base class of buttons | engine/gadget, browser/draw/gadget | 315 | 24 | link, SDLLIB/keyboard, SDLLIB/mouse | netdlg, list, edit, gauge, textbtn, sidebar, slider, msglist +20 |
 | `gamedlg` | Speed settings | browser/draw/goptions | 252 | 2 | slider, gadget, dialog, SDLLIB/gbuffer, SDLLIB/mouse, gauge, link, toggle +11 | goptions |
@@ -508,7 +507,7 @@ conquer, function, globals, jshell, object, type.
 | `object` | `ObjectClass`: strength, limbo, marking the map, falling, damage, selection | engine/object | 570 | 70 | abstract, heap, vector, display, foot, house, map, techno +16 | techno, building, unit, display +48 |
 | `odata` | Overlay types | engine/odata, browser/draw/overlay | 665 | 9 | overlay, display, port, const, defines, keyframe, mixfile | overlay, building, cell, display, init, iomap, radar, type |
 | `options` | Settings of the player, sound and speed | engine/options, browser/draw/display, browser/remap-palette | 323 | 22 | profile, init, special, ccfile, coord, SDLLIB/shape, palette, SDLLIB/audio +2 | mapsel, visudlg, score, sounddlg, theme, audio, building, gamedlg +15 |
-| `overlay` | Walls, tiberium, crates and fences, placed on a cell | engine/overlay, browser/draw/overlay | 202 | 16 | cell, profile, abstract, heap, vector, SDLLIB/shape, odata, const +2 | building, odata, ioobj, drive, map, ini, scenario |
+| `overlay` | Walls, tiberium, crates and fences, placed on a cell | engine/overlay | 202 | 16 | cell, profile, abstract, heap, vector, SDLLIB/shape, odata, const +2 | building, odata, ioobj, drive, map, ini, scenario |
 | `palette` | Palette | browser/remap-palette | 46 | 2 | SDLLIB/palette, SDLLIB/timer, SDLLIB/drawbuff | init, ending, conquer, mapsel, score, netdlg, scenario, options +5 |
 | `phone` | Modem: phone book | - | 28 | 8 | - | mplayer |
 | `power` | Power bar | engine/power, browser/draw/power | 261 | 10 | radar, gadget, SDLLIB/gbuffer, house, gscreen, sidebar, help, SDLLIB/drawbuff +2 | sidebar, building |
@@ -533,7 +532,7 @@ conquer, function, globals, jshell, object, type.
 | `shapebtn` | Button with a picture | engine/gadget, browser/draw/gadget | 71 | 4 | gadget, toggle, SDLLIB/mouse, keyframe, SDLLIB/drawbuff, control | sidebar, list, slider, sounddlg |
 | `sidebar` | What the player can build and in which factory; a finished object is ordered out here | engine/sidebar, browser/draw/sidebar, browser/remap | 1459 | 41 | gscreen, house, gadget, display, shapebtn, radar, super, audio +25 | house, radar, building, cell, tab, trigger, iomap, power +7 |
 | `slider` | Slider | browser/draw/dialog | 182 | 13 | gauge, gadget, SDLLIB/wwstd, SDLLIB/mouse, coord, control, dialog, link +3 | visudlg, gamedlg, list, sounddlg |
-| `smudge` | Craters, scorch marks and the slabs under buildings | engine/smudge, browser/draw/smudge | 196 | 17 | cell, profile, vector, abstract, heap, SDLLIB/shape, SDLLIB/wwstd, map +1 | building, anim, sdata, ioobj, ini, scenario |
+| `smudge` | Craters, scorch marks and the slabs under buildings | engine/smudge | 196 | 17 | cell, profile, vector, abstract, heap, SDLLIB/shape, SDLLIB/wwstd, map +1 | building, anim, sdata, ioobj, ini, scenario |
 | `sounddlg` | Sound settings | browser/draw/goptions | 310 | 6 | list, options, link, slider, theme, SDLLIB/gbuffer, dialog, textbtn +11 | gamedlg |
 | `special` | `SpecialClass`: switches of a game; its dialog goes to the browser side | engine/special | 251 | 2 | gadget, toggle, SDLLIB/misc, SDLLIB/mouse, dialog, gscreen, link, mouse +7 | init, options, drive, netdlg, house, techno, unit, bdata +25 |
 | `stage` | Animation stage and rate. Many rules wait for a stage | engine/stage | 39 | 10 | - | building, factory, unit, techno, terrain, anim, door, ioobj +3 |
@@ -570,7 +569,7 @@ conquer, function, globals, jshell, object, type.
 | `wwfile` | Base class of files | - | 28 | 2 | - | saveload, iomap, jshell, base, fuse, ioobj |
 | `SDLLIB/audio` | Sound | browser/sound, browser/sound-output, formats/aud | 611 | 28 | ccfile, SDLLIB/wwstd | mapsel, score, audio, ending, theme, intro, init, conquer +4 |
 | `SDLLIB/buffer` | Memory for pictures | browser/screen | 45 | 5 | - | SDLLIB/gbuffer, jshell, SDLLIB/drawbuff, nondosstub, conquer, score |
-| `SDLLIB/dipthong` | Text with common pairs of letters packed | - | 14 | 1 | - | function |
+| `SDLLIB/dipthong` | `Extract_String`: a text by its number | engine/conquer | 14 | 1 | - | function |
 | `SDLLIB/drawbuff` | `GraphicBufferClass` and `GraphicViewPortClass` | browser/screen, browser/drawbuff, browser/drawbuff-font, browser/drawbuff-stamp, browser/blit, browser/blit-keyfbuf | 946 | 26 | SDLLIB/gbuffer, RA/2keyfbuf, SDLLIB/buffer, SDLLIB/font, SDLLIB/drawbuff_sdl | score, radar, SDLLIB/gbuffer, mapsel, conquer, netdlg, globals, startup +41 |
 | `SDLLIB/drawbuff_sdl` | The same on SDL | browser/present | 92 | 7 | SDLLIB/gbuffer, SDLLIB/window | mapsel, interpal, SDLLIB/drawbuff, SDLLIB/gbuffer, SDLLIB/mouse, SDLLIB/palette |
 | `SDLLIB/file` | Files, with handles | - | 244 | 12 | - | init, loaddlg, startup |

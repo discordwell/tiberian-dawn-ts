@@ -20,6 +20,7 @@
 // The network, the recording of a game, the search for a CD, the editor and the keys for debugging are left out, among them Alt+W, which wins the mission in
 // the released source but not in the program that was sold. CC_Draw_Shape, Color_Cycle and most of Play_Movie only show and belong to the browser side.
 
+import { Word } from '../formats/bytes.ts'
 import { Build_Frame, Get_Build_Frame_Count, Get_Build_Frame_Height, Get_Build_Frame_Width } from '../formats/keyframe.ts'
 import {
   Aircraft, AircraftTypeClass, BuildingTypeClass, Buildings, Cell_Coord, Coord_Cell, CurrentObject, DisplayClass, Do_Lose, Do_Restart, Do_Win, EventClass_ALLY,
@@ -753,7 +754,7 @@ export function Text_String(string: number): string {
 
 function Extract_String(data: Uint8Array | null, string: number): string {
   if (!data || string < 0) return ''
-  const Offset = (index: number) => data[index * 2] | (data[index * 2 + 1] << 8)
+  const Offset = (index: number) => Word(data, index * 2)
   // The first text begins where the table of the offsets ends
   if (string >= Offset(0) >> 1) return ''
   const start = Offset(string)

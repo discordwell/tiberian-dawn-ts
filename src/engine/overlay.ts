@@ -21,7 +21,7 @@
 import {
   Adjacent_Cell, Cell_Coord, Cell_X, Coord_Cell, FACING_E, FACING_N, FACING_S, FACING_W, G, GAME_NORMAL, Ground, HOUSE_NONE, LAND_TIBERIUM, MAP_CELL_TOTAL,
   MAP_CELL_W, MARK_DOWN, Map, OVERLAY_CONCRETE, OVERLAY_FLAG_SPOT, OVERLAY_NONE, OVERLAY_ROAD, OVERLAY_SQUISH, ObjectClass, OverlayTypeClass, Overlays,
-  RTTI_OVERLAY, SHAPE_BUFFER_SIZE, SMUDGE_NONE, Special, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
+  RTTI_OVERLAY, SHAPE_BUFFER_SIZE, SMUDGE_NONE, Special, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
 } from './all.ts'
 
 const _face: readonly number[] = [FACING_N, FACING_E, FACING_S, FACING_W]
@@ -195,9 +195,8 @@ export class OverlayClass extends ObjectClass {
     return this.Class
   }
 
-  override Draw_It(arg0: number, arg1: number, arg2: number): void {
-    throw new Undrawn('OverlayClass::Draw_It')
-  }
+  /** Nothing: the cell draws its overlay. The object is gone as soon as it lies on the map. */
+  override Draw_It(): void {}
 
   static Read_INI(buffer: string): void {
     const len = buffer.length + 2

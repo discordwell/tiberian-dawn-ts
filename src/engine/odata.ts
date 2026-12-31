@@ -110,7 +110,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
     return false
   }
 
-  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
+  override Create_One_Of(_house: HouseClass | null): ObjectClass | null {
     return OverlayClass.New(this.Type, -1)
   }
 

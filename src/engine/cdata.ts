@@ -125,7 +125,7 @@ export class TemplateTypeClass extends ObjectTypeClass {
     }
   }
 
-  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
+  override Create_One_Of(_house: HouseClass | null): ObjectClass | null {
     return TemplateClass.New(this.Type, -1)
   }
 

@@ -20,7 +20,7 @@
 
 import {
   CellClass, Cell_Coord, Coord_Cell, G, HOUSE_NONE, MAP_CELL_W, MARK_DOWN, Map, OVERLAY_NONE, ObjectClass, OverlayTypeClass, RTTI_SMUDGE, SHAPE_BUFFER_SIZE,
-  SMUDGE_CRATER1, SMUDGE_NONE, SmudgeTypeClass, Smudges, Tokens, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
+  SMUDGE_CRATER1, SMUDGE_NONE, SmudgeTypeClass, Smudges, Tokens, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
 } from './all.ts'
 
 /**
@@ -131,9 +131,8 @@ export class SmudgeClass extends ObjectClass {
     return false
   }
 
-  override Draw_It(arg0: number, arg1: number, arg2: number): void {
-    throw new Undrawn('SmudgeClass::Draw_It')
-  }
+  /** Nothing: the cell draws its smudge. The object is gone as soon as it lies on the map. */
+  override Draw_It(): void {}
 
   static Read_INI(buffer: string): void {
     const len = buffer.length + 2

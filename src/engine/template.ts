@@ -20,7 +20,7 @@
 
 import {
   Build_Target, Cell_Coord, Coord_Cell, G, KIND_TEMPLATE, MAP_CELL_W, MARK_DOWN, MARK_UP, Map, ObjectClass, RTTI_TEMPLATE, SHAPE_BUFFER_SIZE, TEMPLATE_CLEAR1,
-  TEMPLATE_NONE, TemplateTypeClass, Templates, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
+  TEMPLATE_NONE, TemplateTypeClass, Templates, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
 } from './all.ts'
 import { Get_Icon_Set_Map } from '../formats/iconset.ts'
 
@@ -100,9 +100,8 @@ export class TemplateClass extends ObjectClass {
     return this.Class
   }
 
-  override Draw_It(arg0: number, arg1: number, arg2: number): void {
-    throw new Undrawn('TemplateClass::Draw_It')
-  }
+  /** Nothing: the cell draws its ground. The object is gone as soon as it lies on the map. */
+  override Draw_It(): void {}
 
   override Mark(mark: number): boolean {
     const iset = this.Class.Get_Image_Data()

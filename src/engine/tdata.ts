@@ -104,7 +104,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
   }
 
   // Never: only the editor asked for this
-  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
+  override Create_One_Of(_house: HouseClass | null): ObjectClass | null {
     return TerrainClass.New(this.Type, -1)
   }
 
