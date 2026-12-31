@@ -133,7 +133,7 @@ node judge/reach.ts reached.json my-play.txt --only aircraft       # and what is
 | `plays/loser.ts` | Wants to lose |
 | `plays/reach/` | Scripts for changed missions, one for each thing to see. `stage.ts` has what they share |
 | `plays/look.ts` | Shows the map as text, and the triggers and teams of a mission |
-| `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map, and `SCJ03EA-meal.txt`, in which a dinosaur dies of a soldier that it eats. The first line says which run it is. All of them hold only orders that a person could have given, but `campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN`. `campaign-gdi` is a whole campaign, won mission by mission |
+| `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map, and `SCJ03EA-meal.txt`, in which a dinosaur dies of a soldier that it eats. The first line says which run it is. All of them hold only orders that a person could have given, but `campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN`. `campaign-gdi` and `campaign-nod` are whole campaigns, won mission by mission |
 | `plays/clicker.ts` | Moves the mouse, clicks and presses keys by chance, mostly where something is: units, sidebar, radar, the edge of the screen. `-clicks` plays the file in both |
 | `clicks-port.ts` | What `port.ts` loads for `-clicks` |
 | `crowd.ts` | Writes missions into which one of every vehicle, soldier, building and weapon has been put for both sides, near the place where the view starts |
