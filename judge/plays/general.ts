@@ -300,7 +300,7 @@ export class General extends Player {
     }
   }
 
-  private get ore(): number[] {
+  get ore(): number[] {
     const found: number[] = []
     for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) if (map.In_Radar(cell) && map.Cell(cell).Land_Type() === td.LAND_TIBERIUM) found.push(cell)
     return found
@@ -353,7 +353,7 @@ export class General extends Player {
   }
 
   /** The best place for a finished building. */
-  private site(building: td.BuildingClass): number {
+  site(building: td.BuildingClass): number {
     const own = this.buildings.filter((b) => this.plan.place(cellOf(b)))
     if (own.length === 0) return -1
     const { Type } = building.Class
