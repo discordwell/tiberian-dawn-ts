@@ -78,6 +78,9 @@ How many ticks each mission runs exactly like the original, of 5000, without ord
 
 <!-- to here -->
 
+A skirmish is held against the original in the same way: it is the original's network game, with one person and the computer in the houses that are left. On all 16 maps for several players, against
+one to five houses, with bases and without, with many seeds and other settings each, all battles agree for 12000 ticks, without orders and with those of a player who does things by chance.
+
 ## Play it
 
 You need Node 24, pnpm, and the files of a copy of your own of Command & Conquer for Windows 95. Electronic Arts gave the game away in 2007. Any of these will do:
