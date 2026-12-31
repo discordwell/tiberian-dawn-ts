@@ -55,7 +55,7 @@ export class TurretClass extends DriveClass {
   }
 
   /** Fires if that is legal. Returns the projectile. */
-  override Fire_At(target: number, which: number): BulletClass | null {
+  override Fire_At(target: number, which: number = 0): BulletClass | null {
     let bullet: BulletClass | null = null
 
     if (this.Can_Fire(target, which) === FIRE_OK) {
@@ -95,7 +95,7 @@ export class TurretClass extends DriveClass {
   }
 
   /** Whether the turret can fire upon the target, and if not, why (FIRE_...). */
-  override Can_Fire(target: number, which: number): number {
+  override Can_Fire(target: number, which: number = 0): number {
     const fire = super.Can_Fire(target, which)
 
     if (fire === FIRE_OK) {

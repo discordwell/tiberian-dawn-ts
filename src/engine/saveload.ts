@@ -445,6 +445,7 @@ function Put(game: SavedGame, keep_end: boolean): Reader {
     if (heap === undefined) continue
     const there = active.filter((id) => id < heap.Length())
     heap.ActivePointers.splice(0, Infinity, ...there.map((id) => heap.Raw_Ptr(id)))
+    heap['List'].splice(0, Infinity, ...heap.ActivePointers)
     heap['FreeFlag'].fill(0)
     for (const id of there) heap['FreeFlag'][id] = 1
   }

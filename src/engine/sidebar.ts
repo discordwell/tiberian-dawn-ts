@@ -1037,7 +1037,7 @@ export class SidebarClass extends PowerClass {
     return false
   }
 
-  override Draw_It(complete: boolean): void {
+  override Draw_It(complete: boolean = false): void {
     super.Draw_It(complete)
 
     if (this.IsSidebarActive) {

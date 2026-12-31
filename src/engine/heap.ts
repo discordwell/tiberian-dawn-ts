@@ -30,6 +30,8 @@ export class TFixedIHeapClass<T extends object> {
   readonly Blank: () => T
   private Buffer: T[] = []
   private FreeFlag = new Uint8Array(0)
+  /** What the memory of the C++ list holds: who is deleted leaves the last one standing twice, behind the end. */
+  private readonly List: T[] = []
   private Places = new Map<T, number>()
 
   /** `blank` makes an object as the original's memory is after memset: every number 0, every flag false, every pointer null. */
@@ -76,6 +78,7 @@ export class TFixedIHeapClass<T extends object> {
     if (index === -1) return null
     this.FreeFlag[index] = 1
     const object = Object.assign(this.Buffer[index]!, this.Blank())
+    this.List[this.ActivePointers.length] = object
     this.ActivePointers.push(object)
     return object
   }
@@ -84,7 +87,9 @@ export class TFixedIHeapClass<T extends object> {
     const index = this.ID(object)
     if (index === -1 || this.FreeFlag[index] === 0) return
     this.FreeFlag[index] = 0
-    this.ActivePointers.splice(this.ActivePointers.indexOf(object!), 1)
+    const place = this.ActivePointers.indexOf(object!)
+    this.ActivePointers.splice(place, 1)
+    this.List.copyWithin(place, place + 1, this.ActivePointers.length + 1)
   }
 
   ID(object: T | null): number {
@@ -95,9 +100,9 @@ export class TFixedIHeapClass<T extends object> {
     return object === null ? -1 : this.ActivePointers.indexOf(object)
   }
 
-  /** The object at position `index` of the active ones. */
+  /** The object at position `index` of the active ones. HouseClass::Blowup_All also asks behind the last one, and finds who stood there before. */
   Ptr(index: number): T {
-    return this.ActivePointers[index]!
+    return this.ActivePointers[index] ?? this.List[index]!
   }
 
   /** The object at place `id`, in use or not. */

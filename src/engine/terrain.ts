@@ -208,7 +208,7 @@ export class TerrainClass extends ObjectClass {
     return null
   }
 
-  override Clicked_As_Target(_arg0: number): void {}
+  override Clicked_As_Target(_arg0: number = 7): void {}
 
   /** The fire has gone out, and its animation has already been terminated. */
   override Fire_Out(): void {
@@ -240,7 +240,7 @@ export class TerrainClass extends ObjectClass {
     return false
   }
 
-  override Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null): number {
+  override Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null = null): number {
     let res = RESULT_NONE
 
     /*

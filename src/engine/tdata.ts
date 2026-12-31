@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: TDATA.CPP and its header.
 
 import {
-  G, ObjectTypeClass, Theaters, XYP_COORD, Get_Radar_Icon, TerrainClass,
+  HOUSE_NONE, G, ObjectTypeClass, Theaters, XYP_COORD, Get_Radar_Icon, TerrainClass,
   ARMOR_STEEL, ARMOR_WOOD, MAP_CELL_W, REFRESH_EOL, RTTI_TERRAINTYPE, TERRAIN_BLOSSOMTREE1, TERRAIN_BLOSSOMTREE2, TERRAIN_CLUMP1, TERRAIN_CLUMP2,
   TERRAIN_CLUMP3, TERRAIN_CLUMP4, TERRAIN_CLUMP5, TERRAIN_COUNT, TERRAIN_FIRST, TERRAIN_NONE, TERRAIN_ROCK1, TERRAIN_ROCK2, TERRAIN_ROCK3,
   TERRAIN_ROCK4, TERRAIN_ROCK5, TERRAIN_ROCK6, TERRAIN_ROCK7, TERRAIN_TREE1, TERRAIN_TREE2, TERRAIN_TREE3, TERRAIN_TREE4, TERRAIN_TREE5,
@@ -105,7 +105,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
     return coord & 0xFF00FF00
   }
 
-  override Create_And_Place(cell: number, house: number): boolean {
+  override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
     if (TerrainClass.New(this.Type, cell) !== null) {
       return true
     }
