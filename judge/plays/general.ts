@@ -44,6 +44,8 @@ export class General extends Player {
     /** How many soldiers he keeps when he can make vehicles, and when he cannot. */
     infantry: 12,
     crowd: 30,
+    /** Whom he trains, by chance. Who stands here twice comes twice as often. */
+    soldiers: ['E1', 'E2', 'E3', 'E4', 'E5'] as readonly string[],
     /** Which part of the army shoots from afar. */
     artillery: 0.2,
     build: true,
@@ -323,8 +325,9 @@ export class General extends Player {
     }
     const infantry = men.filter(isInfantry).length
     if (money > (units.length > 0 ? 1000 : 100) && infantry < (units.length > 0 ? plan.infantry : plan.crowd)) {
-      const offers = this.offers(td.RTTI_INFANTRYTYPE).filter((type) => /^E[1-5]$/.test(td.InfantryTypeClass.As_Reference(type).IniName))
-      if (offers.length > 0) start(td.RTTI_INFANTRYTYPE, this.dice.pick(offers))
+      const offers = this.offers(td.RTTI_INFANTRYTYPE)
+      const types = plan.soldiers.map((name) => offers.find((type) => td.InfantryTypeClass.As_Reference(type).IniName === name)).filter((type) => type !== undefined)
+      if (types.length > 0) start(td.RTTI_INFANTRYTYPE, this.dice.pick(types))
     }
   }
 
@@ -351,8 +354,9 @@ export class General extends Player {
     const threats = foes.filter((foe) => !isBuilding(foe) && plan.goal(foe) && own.some((cell) => apart(cell, cellOf(foe)) < 9))
     for (const man of wave) if (!alive(man) || this.led.has(man)) wave.delete(man)
     const reserve = fighters.filter((o) => !wave.has(o))
-    // Without anybody who makes new soldiers there is nothing to wait for
-    if (plan.attack && (reserve.length >= plan.wave || this.count(...BARRACKS, ...FACTORIES) === 0)) for (const man of reserve) wave.add(man)
+    // Without anybody who makes new soldiers, or will, there is nothing to wait for
+    const hope = this.count(...BARRACKS, ...FACTORIES) > 0 || (this.house.Available_Money() > 300 && (this.count(td.STRUCT_CONST) > 0 || this.men.some((o) => nameOf(o) === 'MCV')))
+    if (plan.attack && (reserve.length >= plan.wave || !hope)) for (const man of reserve) wave.add(man)
     this.fight(fighters.filter((o) => !wave.has(o)), threats, 40)
     this.march(fighters.filter((o) => wave.has(o)), foes, goals)
   }
