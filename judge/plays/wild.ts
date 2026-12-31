@@ -77,7 +77,7 @@ export class WildPlayer extends RandomPlayer {
     const object = this.one(this.own.filter((o) => o.Can_Demolish() && (!DEAR.test(nameOf(o)) || dice.chance(4))))
     if (object === undefined) return
     if (isBuilding(object) && dice.chance(30)) hands.give('REPAIR', object.As_Target())
-    if (isBuilding(object) && this.buildings.length < 10 && !dice.chance(5)) return
+    if (isBuilding(object) && this.buildings.length < Math.max(10, this.keeps) && (this.keeps > 0 || !dice.chance(5))) return
     for (let i = dice.pick([1, 1, 1, 2, 3]); i > 0; i--) hands.give('SELL', object.As_Target())
     if (dice.chance(30)) for (const man of dice.some(this.men, 3)) hands.click([man], object, { alt: dice.chance(50) })
   }
@@ -110,7 +110,7 @@ export class WildPlayer extends RandomPlayer {
     const door = this.one(foreign.length > 0 && dice.chance(75) ? foreign : doors)
     if (door === undefined) return this.explore(group)
     hands.click(group, door, { ctrl: this.mine(door) && dice.chance(50) })
-    if (this.mine(door) && this.buildings.length > 10 && dice.chance(10)) hands.give('SELL', door.As_Target())
+    if (this.mine(door) && this.buildings.length > Math.max(10, this.keeps) && dice.chance(10)) hands.give('SELL', door.As_Target())
   }
 
   /** Shots at his own. */
@@ -125,7 +125,7 @@ export class WildPlayer extends RandomPlayer {
   private recruit(what: RegExp = RARE): void {
     for (const rtti of this.dice.some(TYPES.slice(1), 3)) {
       const choice = this.offers(rtti).filter((id) => what.test(TABLES[rtti]!(id).IniName))
-      if (choice.length > 0 && this.hands.give('PRODUCE', rtti, this.dice.pick(choice))) return
+      if (choice.length > 0 && this.house.Available_Money() >= this.saves && this.hands.give('PRODUCE', rtti, this.dice.pick(choice))) return
     }
   }
 
@@ -133,7 +133,7 @@ export class WildPlayer extends RandomPlayer {
   private crowd(): void {
     for (const rtti of TYPES.slice(1)) {
       const choice = this.offers(rtti)
-      if (!this.hands.give('PLACE', rtti, -1) && choice.length > 0) this.hands.give('PRODUCE', rtti, choice[0]!)
+      if (!this.hands.give('PLACE', rtti, -1) && choice.length > 0 && this.house.Available_Money() >= this.saves) this.hands.give('PRODUCE', rtti, choice[0]!)
     }
   }
 
@@ -163,11 +163,13 @@ export class Tinkerer extends General {
     super(hands, seed, mission)
     hands.marks = true
     this.moods = new WildPlayer(hands, seed + 1000)
-    Object.assign(this.plan, { wave: 25, guns: 5, infantry: 20, everything: true })
+    Object.assign(this.moods, { keeps: 16, saves: 1500 })
+    Object.assign(this.plan, { wave: 25, guns: 6, infantry: 20, everything: true, thrift: 1500 })
   }
 
   override think(): void {
+    this.plan.attack = td.Frame > 20000 // the game is over when the last enemy is gone
     super.think()
-    if (this.dice.below(td.Frame < 12000 ? 10 : 2) === 0) this.moods.think()
+    if (this.dice.below(td.Frame < 12000 ? 15 : 5) === 0) this.moods.think()
   }
 }

@@ -171,7 +171,7 @@ template<class R> static void Read_Stage(StageClass *o, R &row)
 template<class R, class T> static void Read_Object(T *o, R &row)
 {
 	FIELD("Class", Type(o->Class));
-	GET(Coord); GET(Strength); GET(IsInLimbo); GET(IsDown); GET(IsToDamage); GET(IsSelected); GET(IsAnimAttached); GET(Next); GET(Trigger);
+	GET(Coord); GET(Strength); GET(IsInLimbo); GET(IsDown); GET(IsToDisplay); GET(IsToDamage); GET(IsSelected); GET(IsAnimAttached); GET(Next); GET(Trigger);
 }
 
 template<class R, class T> static void Read_Techno(T *o, R &row)
@@ -942,6 +942,8 @@ void Judge_Tick(void)
 	OrdersGiven = 0;
 	Watching = false;
 	SpecialDialog = SDLG_NONE;		// the options, which nobody can close
+	// How long a message stays goes by the clock, which only runs evenly when somebody is at the mouse. It marks the cells under it to be drawn.
+	if (!Stub_Player().Next) Messages.Init(Map.TacPixelX, Map.TacPixelY, 6, MAX_MESSAGE_LENGTH, 6*Get_Resolution_Factor()+1);
 	if (Detail && Frame >= DetailLast) Finish(0);
 	if (PlayerWins) Events += "event won\n";
 	if (PlayerLoses) Events += "event lost\n";

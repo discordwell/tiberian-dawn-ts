@@ -4,7 +4,7 @@
 import * as td from '../../src/engine/all.ts'
 import { factoryOf, weapon } from '../possible.ts'
 import type { Mine } from './hands.ts'
-import { all, cellOf, isBuilding, isInfantry, nameOf, onMap, Player } from './player.ts'
+import { all, cellOf, isAircraft, isBuilding, isInfantry, nameOf, onMap, Player } from './player.ts'
 
 const { G, Map: map } = td
 
@@ -12,11 +12,15 @@ export const TYPES = [td.RTTI_BUILDINGTYPE, td.RTTI_INFANTRYTYPE, td.RTTI_UNITTY
 const PLANTS: readonly number[] = [td.STRUCT_POWER, td.STRUCT_ADVANCED_POWER]
 
 export class RandomPlayer extends Player {
+  /** With so few buildings he sells none. */
+  keeps = 0
+  /** With so little money he starts nothing new. */
+  saves = 50
   private readonly built = new Map<number, number>()
   /** What he can do, and how often in a hundred. */
   private readonly deeds: readonly (readonly [number, () => void])[] = [
     [26, () => this.produce()], [34, () => this.send()], [6, () => this.key()], [6, () => this.itself()], [5, () => this.team()], [6, () => this.repair()], [2, () => this.sell()],
-    [6, () => this.special()], [2, () => this.primary()], [3, () => this.hold()], [1, () => this.settings()], [6, () => this.sneak()], [3, () => this.explore()],
+    [6, () => this.special()], [2, () => this.primary()], [3, () => this.hold()], [1, () => this.settings()], [6, () => this.sneak()], [3, () => this.explore()], [5, () => this.fetch()],
   ]
 
   override think(): void {
@@ -66,7 +70,7 @@ export class RandomPlayer extends Player {
         const least = Math.min(...choice.map((id) => this.built.get(id) ?? 0))
         choice = house.Drain >= house.Power && plants.length > 0 ? plants : choice.filter((id) => (this.built.get(id) ?? 0) === least)
       }
-      if (choice.length === 0 || house.Available_Money() < 50) continue
+      if (choice.length === 0 || house.Available_Money() < this.saves) continue
       const id = dice.pick(choice)
       if (rtti === td.RTTI_BUILDINGTYPE) this.built.set(id, (this.built.get(id) ?? 0) + 1)
       hands.give('PRODUCE', rtti, id)
@@ -138,6 +142,19 @@ export class RandomPlayer extends Player {
     if (men.length > 0) this.hands.click(men, foes.length > 0 && this.dice.chance(70) ? cellOf(this.dice.pick(foes)) : this.anywhere())
   }
 
+  /** Somebody goes over a crate that lies in the open. */
+  private fetch(): void {
+    const crates: number[] = []
+    for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) {
+      const { Overlay, IsVisible } = map.Cell(cell)
+      if (IsVisible && Overlay !== td.OVERLAY_NONE && td.OverlayTypeClass.As_Reference(Overlay).IsCrate && map.In_Radar(cell)) crates.push(cell)
+    }
+    const men = this.men.filter((o) => nameOf(o) !== 'HARV' && !isAircraft(o))
+    if (crates.length === 0 || men.length === 0) return
+    const crate = this.dice.pick(crates)
+    this.hands.click([men.reduce((best, man) => (man.Distance_Target(td.As_Target_Cell(crate)) < best.Distance_Target(td.As_Target_Cell(crate)) ? man : best))], crate)
+  }
+
   private key(): void {
     const group = this.some()
     if (group.length > 0) this.hands.key(group, this.dice.pick(['IDLE', 'SCATTER', 'GUARD']))
@@ -178,7 +195,7 @@ export class RandomPlayer extends Player {
     const { dice, hands } = this
     const walls = this.buildings.map((b) => this.near(cellOf(b), 4)).filter((cell) => map.Cell(cell).Land_Type() === td.LAND_WALL)
     if (walls.length > 0 && dice.chance(50)) return void hands.give('SELL', td.As_Target_Cell(dice.pick(walls)))
-    const goods = [...this.buildings.filter((b) => nameOf(b) !== 'FACT' && dice.chance(25)), ...this.men].filter((o) => o.Can_Demolish())
+    const goods = [...this.buildings.filter((b, _, all) => all.length > this.keeps && nameOf(b) !== 'FACT' && dice.chance(25)), ...this.men].filter((o) => o.Can_Demolish())
     if (goods.length > 0) hands.give('SELL', dice.pick(goods).As_Target())
   }
 

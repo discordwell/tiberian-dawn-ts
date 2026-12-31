@@ -59,6 +59,7 @@ export interface Engine {
   readonly Special: object
   readonly CrateTimer: { Time(): number }
   readonly Score: Record<'NKilled' | 'GKilled' | 'CKilled' | 'NBKilled' | 'GBKilled' | 'CBKilled' | 'NHarvested' | 'GHarvested' | 'CHarvested', number>
+  readonly Messages: { readonly List: object[] }
   readonly Map: {
     IsToRedraw: boolean
     Cell(cell: number): object; readonly Column: readonly Strip[]; TotalValue: number; TiberiumScan: number; IsForwardScan: boolean; TiberiumGrowth: ArrayLike<number>; TiberiumGrowthCount: number
@@ -292,6 +293,7 @@ for (let tick = 0; tick < run.ticks; tick++) {
     () => {
       player?.tick()
       shown?.behind(tick)
+      if (player === undefined) td.Messages.List.length = 0 // see Judge_Tick() in judge.cpp
       const events = [...before, ...sprung()]
       before = []
       if (td.G.PlayerWins) events.push('won')

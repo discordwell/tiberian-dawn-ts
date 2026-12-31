@@ -28,7 +28,7 @@ import * as defines from '../src/engine/defines.ts'
 
 const STAGE = ['Stage.Stage', 'Stage.StageTimer', 'Stage.Rate'] as const
 const OBJECT = [
-  'Class', 'Coord', 'Strength', 'IsInLimbo', 'IsDown', 'IsToDamage', 'IsSelected', 'IsAnimAttached', 'Next', 'Trigger',
+  'Class', 'Coord', 'Strength', 'IsInLimbo', 'IsDown', 'IsToDisplay', 'IsToDamage', 'IsSelected', 'IsAnimAttached', 'Next', 'Trigger',
 ] as const
 const TECHNO = [
   ...OBJECT, 'House', 'Mission', 'SuspendedMission', 'MissionQueue', 'Status', 'Timer', 'LastMessage', 'Radio', 'IsTickedOff', 'IsCloakable',

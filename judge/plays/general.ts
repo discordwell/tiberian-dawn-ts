@@ -55,6 +55,8 @@ export class General extends Player {
     place: (_cell: number): boolean => true,
     /** Whether he also builds one of each kind that he does not need. */
     everything: false,
+    /** The money that has to be left before he makes fighters. It goes into buildings first. */
+    thrift: 0,
     /** By the type of a building, the cell near which it goes. The construction vehicle too unfolds near its place. */
     near: {} as Record<number, number>,
     train: true,
@@ -393,13 +395,13 @@ export class General extends Player {
     // Also those that are in the refinery at the moment
     const harvesters = td.Units.ActivePointers.filter((o) => this.mine(o) && nameOf(o) === 'HARV').length
     if (refineries > 0 && harvesters < Math.min(plan.harvesters, refineries + 1) && named('HARV') !== undefined) start(td.RTTI_UNITTYPE, named('HARV'))
-    else if (money > 400) {
+    else if (money > Math.max(400, plan.thrift)) {
       const guns = men.filter((o) => /^(ARTY|MSAM|MLRS)$/.test(nameOf(o))).length
       const tank = plan.tanks.map(named).find((type) => type !== undefined)
       start(td.RTTI_UNITTYPE, guns < plan.artillery * (men.length - 8) ? (named('MLRS') ?? named('MSAM') ?? named('ARTY') ?? tank) : tank)
     }
     const infantry = men.filter(isInfantry).length
-    if (money > (units.length > 0 ? 1000 : 100) && infantry < (units.length > 0 ? plan.infantry : plan.crowd)) {
+    if (money > Math.max(units.length > 0 ? 1000 : 100, plan.thrift) && infantry < (units.length > 0 ? plan.infantry : plan.crowd)) {
       const offers = this.offers(td.RTTI_INFANTRYTYPE)
       const types = plan.soldiers.map((name) => offers.find((type) => td.InfantryTypeClass.As_Reference(type).IniName === name)).filter((type) => type !== undefined)
       if (types.length > 0) start(td.RTTI_INFANTRYTYPE, this.dice.pick(types))

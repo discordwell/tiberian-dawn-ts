@@ -174,7 +174,8 @@ node tools/original/picture/drawing.ts build/original/drawing/drawing --cases 20
 ## What the original's build changes
 
 No rule of the game. There is no window, no sound and no clock: time passes when the game asks for events. No menu, film or box with text opens. The mission is
-given with its variation, which the game else draws by chance. A mission that is won or lost goes on until the last tick, since nobody is there to be asked.
+given with its variation, which the game else draws by chance. A mission that is won or lost goes on until the last tick, since nobody is there to be asked. The messages
+that a battle against the computer shows are taken away at once, on both sides, when nobody is at the mouse: how long they stay goes by the clock.
 
 **From one mission to the next.** The order `NEXT n` in the tick that wins a mission lets `Do_Win` run as it is, but for the films. A hand types a name behind the score and clicks on the n-th
 country of the map, or behind the last mission of Nod on the n-th target. The score of Nod and the map draw from the game's random generators, and how often depends on when somebody presses a
