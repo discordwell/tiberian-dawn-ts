@@ -805,7 +805,7 @@ export class AircraftClass extends FootClass {
     return 0
   }
 
-  override Fire_At(target: number, which: number): BulletClass | null {
+  override Fire_At(target: number, which: number = 0): BulletClass | null {
     const bullet = super.Fire_At(target, which)
 
     if (bullet !== null) {
@@ -825,7 +825,7 @@ export class AircraftClass extends FootClass {
     return bullet
   }
 
-  override Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null): number {
+  override Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null = null): number {
     let res = RESULT_NONE
 
     /*
@@ -1847,7 +1847,7 @@ export class AircraftClass extends FootClass {
     return this.SecondaryFacing.Current()
   }
 
-  override Scatter(threat: number, forced: boolean = false): void {
+  override Scatter(threat: number = 0, forced: boolean = false): void {
     if (!this.IsActive) return super.Scatter(threat, forced)
 
     if (this.IsLanding || this.Altitude === 0) {
@@ -1857,7 +1857,7 @@ export class AircraftClass extends FootClass {
     this.Enter_Idle_Mode()
   }
 
-  override Rearm_Delay(second: boolean): number {
+  override Rearm_Delay(second: boolean = true): number {
     return (super.Rearm_Delay(second) / 2) | 0
   }
 
