@@ -28,7 +28,7 @@ import { parseArgs } from 'node:util'
 import { crc32, deflateSync } from 'node:zlib'
 import { compare as compareRecords, report } from './compare.ts'
 import { randomSettings } from './options.ts'
-import { DATA, missions, playOf, plays, program, run } from './original.ts'
+import { dataFor, missions, playOf, plays, program, run } from './original.ts'
 
 const WIDTH = 640
 const HEIGHT = 400
@@ -214,7 +214,8 @@ async function played(name: string): Promise<string[]> {
 
 async function judge(name: string): Promise<boolean> {
   const mission = basename(name, '.txt')
-  const options = [...(await played(name)), '-every', values.every, '-data', DATA]
+  const play = await played(name)
+  const options = [...play, '-every', values.every, '-data', dataFor(play, join(folder, `${mission}.data`))]
   const expected = Math.ceil(Number(options[options.indexOf('-ticks') + 1]) / every)
   const records = ['original', 'port'].map((side) => join(folder, `${mission}.${side}`)) as [string, string]
   const original = new Player(program('picture'), [...options, '-record', records[0]])

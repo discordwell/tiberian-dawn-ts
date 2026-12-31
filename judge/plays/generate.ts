@@ -7,7 +7,9 @@
 //   -watch n                 says every n ticks how it goes
 //   -play FILE -after n      gives the orders of this play again for the first n ticks, but none that no person could give. Then the player takes over
 //   -clicks FILE             somebody else's mouse and keys, at the same time: see clicks-port.ts
-//   -script FILE             what the general does beside beating everybody: `export default function* (g: General): Script`, in place of the one in missions/
+//   -script FILE             what the general does beside beating everybody: `export default function* (g: General): Script`, in place of the one in missions/.
+//                            With `export const change`, text as in judge/changed.ts but without the #, it is played in a changed mission. With g.plan.alone the script
+//                            does everything by itself, and the play is over (`done`) when it is
 //   -look "x y x y"          shows this part of the map at the end, or all of it with "all", and then the triggers and teams of the mission too.
 //                            -plan nothing leaves the orders of the file alone
 //
@@ -16,10 +18,12 @@
 //
 // When he wants to win or lose, the play ends with the mission, and -ticks is only the longest that he gets.
 
-import { readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import * as td from '../../src/engine/all.ts'
 import { Give_Order, Main_Loop, Open_Folder, Start_Mission } from '../../src/engine/index.ts'
+import { dataOf } from '../changed.ts'
 import { Clicks } from '../clicks-port.ts'
 import { parseOrders } from '../format.ts'
 import { fame, next as go_on } from '../next.ts'
@@ -29,7 +33,7 @@ import { General } from './general.ts'
 import { Hands, type Mine } from './hands.ts'
 import { look, rules } from './look.ts'
 import { Loser, Quitter } from './loser.ts'
-import { SCRIPTS } from './missions.ts'
+import { SCRIPTS, type Script } from './missions.ts'
 import { nameOf, Player } from './player.ts'
 import { RandomPlayer } from './random.ts'
 import { Tinkerer, WildPlayer } from './wild.ts'
@@ -50,13 +54,18 @@ const campaign = rest.load === undefined ? null : (JSON.parse(readFileSync(rest.
 if (campaign !== null) Object.assign(run, campaign.run)
 // With a mouse the clock counts, and the flash of a nuclear explosion takes its time
 const shown = rest.clicks === undefined ? null : new (await import('../picture-port.ts')).Shown({})
-Open_Folder(data)
+const text = rest.play === undefined ? '' : readFileSync(rest.play, 'utf8')
+const scripted = script === undefined ? undefined : ((await import(resolve(script))) as { default: (g: General) => Script; change?: string })
+/** How the mission differs from the one in the data, as lines of the play. */
+const change = (scripted?.change?.replace(/^/gm, '# ') ?? text).split('\n').filter((line) => line.startsWith('# ['))
+const changed = mkdtempSync(join(tmpdir(), 'judge-data-'))
+Open_Folder(dataOf(change.join('\n'), run.mission, data, changed))
 Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
 if (rest.clicks === undefined) td.Keyboard.MouseY = 8 // as in port.ts
+rmSync(changed, { recursive: true })
 shown?.start()
 const clicks = rest.clicks === undefined ? null : new Clicks(rest.clicks, undefined)
 
-const text = rest.play === undefined ? '' : readFileSync(rest.play, 'utf8')
 if (text !== '' && !text.startsWith(`# ${run.mission} -seed ${run.seed} -difficulty ${run.difficulty} `)) throw new Error(`that is another game: ${text.split('\n', 1)[0]}`)
 const after = Number(rest.after ?? (text === '' ? 0 : run.ticks))
 const given = parseOrders(text).filter((order) => order.tick < after)
@@ -80,7 +89,7 @@ if (campaign !== null) {
   fame.splice(0, Infinity, ...campaign.fame)
   tick = hands.began = td.Frame + 1
 }
-if (script !== undefined) SCRIPTS[G.ScenarioName] = (await import(resolve(script))).default
+if (scripted !== undefined) SCRIPTS[G.ScenarioName] = scripted.default
 const longest = tick + run.ticks
 try {
   for (; tick < longest && end === ''; tick++) {
@@ -119,7 +128,7 @@ try {
           end = 'over'
           return
         }
-        if (!['chance', 'wild', 'tinker'].includes(plan)) end = G.PlayerWins ? 'won' : G.PlayerLoses ? 'lost' : ''
+        if (!['chance', 'wild', 'tinker'].includes(plan)) end = G.PlayerWins ? 'won' : G.PlayerLoses ? 'lost' : player instanceof General && player.over ? 'done' : ''
         G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
         G.SpecialDialog = td.SDLG_NONE // the options, which nobody can close
       },
@@ -144,7 +153,7 @@ try {
 }
 const skirmish = run.skirmish ? ` -skirmish "${run.skirmish.join(' ')}"` : ''
 const line = `${run.mission} -seed ${run.seed} -difficulty ${run.difficulty}${skirmish} -ticks ${tick}${end && ` ${end}`}`
-writeFileSync(out, [`# ${line}`, ...hands.lines, ''].join('\n'))
+writeFileSync(out, [`# ${line}`, ...change, ...hands.lines, ''].join('\n'))
 console.log(line, `${hands.lines.length} orders${left_out ? `, ${left_out} left out that nobody could give` : ''}`)
 if (box === 'all') rules()
 if (box !== undefined) look(player, box === 'all' ? [] : box.split(' ').map(Number))

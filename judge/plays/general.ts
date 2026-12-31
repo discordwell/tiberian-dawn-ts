@@ -36,6 +36,8 @@ export class General extends Player {
   readonly led = new Set<Mine>()
   /** How the general goes about it. A script may change it. */
   readonly plan = {
+    /** The script does everything by itself, and the general nothing. */
+    alone: false,
     /** So many fighters go out together. */
     wave: 14,
     harvesters: 3,
@@ -81,6 +83,8 @@ export class General extends Player {
     price: (man: Foot, foe: Mine, _others: number): number => man.Distance_Abstract(foe) / 256 + (foe.Is_Weapon_Equipped() ? 0 : 5),
   }
   private readonly script: Script | null
+  /** The script did everything alone, and is through. */
+  over = false
   private readonly wave = new Set<Mine>()
   private readonly told = new Map<Mine, number>()
   /** Whom each one was sent against last, and when. */
@@ -108,7 +112,11 @@ export class General extends Player {
   override think(): void {
     // The place of somebody who died goes to somebody new, whom no script leads
     for (const man of this.led) if (!man.IsActive) this.led.delete(man)
-    this.script?.next()
+    const through = this.script?.next().done === true
+    if (this.plan.alone) {
+      this.over = through
+      return
+    }
     if (td.Frame % 10 === 3) this.keep()
     if (td.Frame % 15 === 7) this.lead()
   }

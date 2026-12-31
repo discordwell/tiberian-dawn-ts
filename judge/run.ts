@@ -109,7 +109,7 @@ async function judge(name: string): Promise<void> {
   return judgeRun(basename(name, '.txt'), play.mission, [...play.options, '-orders', resolve(name)], play.ends)
 }
 
-/** With `ends`, each mission of the run has to be won or lost like that, the last one in the last tick. */
+/** With `ends`, each mission of the run has to be won or lost like that, the last one in the last tick. When it names none, the play only shows something. */
 async function judgeRun(name: string, mission: string, options: string[], ends?: string[]): Promise<void> {
   let trouble = ''
   const byChance = async (who: string, name: string, args: string[]): Promise<string> => {
@@ -135,7 +135,7 @@ async function judgeRun(name: string, mission: string, options: string[], ends?:
   ])
   const record = bytes(ours)
   const result = compare(record, bytes(theirs))
-  if (ends && result.failure === null && result.tick === null) {
+  if (ends?.length && result.failure === null && result.tick === null) {
     const events: string[] = []
     let last = 0
     for (let at = 0; (at = record.indexOf('\nevent ', at + 1)) >= 0; ) {

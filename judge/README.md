@@ -37,6 +37,7 @@ node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3"                 # GD
 node judge/run.ts --player 7 --saved "300 1000"          # the port saves before these ticks, plays another mission, and goes on with the saved game
 node judge/run.ts judge/orders/campaign-ways-nod-1.txt    # a whole campaign, from one mission to the next over the map
 node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
+node judge/reach.ts --plays --missions    # which lines of the engine none of these runs has ever reached
 node judge/detail.ts SCB01EA 77           # what the original does in tick 77, function by function
 node judge/detail.ts SCB01EA 77 UNIT 1    # and only to this vehicle
 ```
@@ -103,6 +104,15 @@ node judge/run.ts nod.txt
 
 A script counts with `g.now` from the start of its mission, and not with `Frame`.
 
+**A changed mission.** Some things happen in no mission, or only by luck: an engineer in every kind of building, a helicopter whose pad was sold. A play for that says in its comments how its
+mission differs from the one on the disc, as `# [UNITS] 900=GoodGuy,HTNK,256,1234,0,Guard,None`, and the judge changes the player's copy when it runs (`changed.ts`). Such plays end with `done`, and
+the scripts that made them are in `plays/reach/`. Each names its command. To find out what is still missing:
+
+```sh
+node judge/reach.ts --plays --missions --out reached.json          # what was never reached, by function: the part of a line between « and »
+node judge/reach.ts reached.json my-play.txt --only aircraft       # and what is left of aircraft.ts with this play
+```
+
 | File | What |
 |---|---|
 | `mouse.ts` | Whom the player can select, and what a click on the field or on the radar map finds and orders |
@@ -113,6 +123,7 @@ A script counts with `g.now` from the start of its mission, and not with `Frame`
 | `plays/wild.ts` | Does what players rarely do, often several things to one object in one tick. `-plan tinker`: the same with the base and the army of the general |
 | `plays/general.ts` | Wants to win. `missions/` has his scripts for single missions, `paths.ts` finds his ways |
 | `plays/loser.ts` | Wants to lose |
+| `plays/reach/` | Scripts for changed missions, one for each thing to see. `stage.ts` has what they share |
 | `plays/look.ts` | Shows the map as text, and the triggers and teams of a mission |
 | `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map, and `SCJ03EA-meal.txt`, in which a dinosaur dies of a soldier that it eats. The first line says which run it is. All of them hold only orders that a person could have given, but `campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN` |
 | `plays/clicker.ts` | Moves the mouse, clicks and presses keys by chance, mostly where something is: units, sidebar, radar, the edge of the screen. `-clicks` plays the file in both |

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
+import { dataOf } from './changed.ts'
 
 /** The folder that tools/original/build.sh builds into, and the folder with the game's data, or several with `:` between them. */
 export const BUILD = resolve(process.env.TD_ORIGINAL ?? 'build/original')
@@ -37,10 +38,19 @@ export interface Outcome {
   seconds: number
 }
 
-export function run(command: string[], args: string[], seconds = 600): Promise<Outcome> {
+/** The data for a run with these arguments, the first of which is the mission. When the play behind -orders changes it, the changed one goes into `folder`. */
+export function dataFor(args: readonly string[], folder: string): string {
+  const orders = args.indexOf('-orders') + 1
+  return orders > 0 ? dataOf(readFileSync(args[orders]!, 'utf8'), args[0]!, DATA, folder) : DATA
+}
+
+export function run(command: string[], args: string[], seconds = 600, env: Record<string, string> = {}): Promise<Outcome> {
   const started = performance.now()
+  const changed = mkdtempSync(join(tmpdir(), 'judge-data-'))
+  const data = dataFor(args, changed)
   return new Promise((done) => {
-    execFile(command[0]!, [...command.slice(1), ...args, '-data', DATA], { timeout: seconds * 1000, maxBuffer: 1 << 28 }, (error, _, stderr) => {
+    execFile(command[0]!, [...command.slice(1), ...args, '-data', data], { timeout: seconds * 1000, maxBuffer: 1 << 28, env: { ...process.env, ...env } }, (error, _, stderr) => {
+      rmSync(changed, { recursive: true })
       const lines = stderr.trim().split('\n')
       const words = lines.find((line) => /^\w*Error\b/.test(line)) ?? lines.at(-1) ?? ''
       const how = error?.killed ? `no end within ${seconds} s` : error?.signal ? `it crashed (${error.signal})` : `it ended with code ${error?.code}`
@@ -56,17 +66,17 @@ export function missions(kind: 'mission' | 'map' = 'mission'): string[] {
 }
 
 /**
- * The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. A campaign that is won to its end is `over`. Without the last word it is not a whole one.
- * `ends` says how each of its missions ends.
+ * The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. A campaign that is won to its end is `over`, and a play that only shows something, and is no whole game, is
+ * `done`. Without the last word nobody has looked at how it ends. `ends` says how each of its missions ends, and is empty for one that is `done`.
  */
 export function playOf(path: string): { mission: string; options: string[]; ends?: string[] } | null {
   const text = readFileSync(path, 'utf8')
-  const [, mission, options, end] = /^# (\w+) (.*-ticks \d+)(?: (won|lost|over))?$/m.exec(text.split('\n', 1)[0]!) ?? []
+  const [, mission, options, end] = /^# (\w+) (.*-ticks \d+)(?: (won|lost|over|done))?$/m.exec(text.split('\n', 1)[0]!) ?? []
   const wins = text.match(/^\d+ NEXT \d$/gm)?.map(() => 'won') ?? []
-  return mission === undefined ? null : { mission, options: options!.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), ends: end === undefined ? undefined : end === 'over' ? wins : [...wins, end] }
+  return mission === undefined ? null : { mission, options: options!.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), ends: end === undefined ? undefined : end === 'done' ? [] : end === 'over' ? wins : [...wins, end] }
 }
 
-/** The files of the whole plays in judge/orders whose mission is in the data. */
+/** The files of the plays in judge/orders whose mission is in the data. */
 export function plays(): string[] {
   const folder = join(import.meta.dirname, 'orders')
   const whole = readdirSync(folder).sort().map((name) => join(folder, name)).filter((path) => playOf(path)?.ends)

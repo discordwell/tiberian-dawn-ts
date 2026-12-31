@@ -1,4 +1,4 @@
-# SCB13EB -seed 1 -difficulty 1 -ticks 14000
+# SCB13EB -seed 1 -difficulty 1 -ticks 14000 done
 0 SELECT UNIT:23
 0 MEGAMISSION UNIT:23 2 0 CELL:112
 0 UNSELECT
