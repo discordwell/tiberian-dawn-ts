@@ -347,7 +347,16 @@ export function Find_Path(foot: FootClass, dest: CELL, final_moves: Int32Array |
   ** 4. Taking the new location as our start location start again with
   **    step #1.
   */
+  let turns = 0
   top_of_list: while (path.Length < maxlen) {
+    // The search can go round in circles, and the original never comes back then. One that ends has at most 64 turns (in 8 million maps
+    // made by chance). This one has found no way.
+    if (++turns > 250) {
+      path.Length = 0
+      path.Cost = 0
+      break
+    }
+
     /*
     **	Have we reached the destination already?  If so abort any further
     **	command building.

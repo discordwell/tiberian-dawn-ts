@@ -64,3 +64,13 @@ test('a cell outside of the map is an empty one', needs, () => {
   assert.equal(td.Map.Cell(td.XY_Cell(48, 255)).Overlay, td.OVERLAY_NONE)
   assert.equal(above.Adjacent_Cell(td.FACING_S), above)
 })
+
+test('the search for a way ends, also when it goes round in circles, and has found none then', () => {
+  const open = (cell: number): boolean => td.Cell_X(cell) >= 43 && td.Cell_X(cell) <= 62 && td.Cell_X(cell) !== 61 && td.Cell_Y(cell) >= 5 && td.Cell_Y(cell) <= 7
+  const man = td.InfantryClass.prototype
+  const soldier: td.FootClass = Object.assign(Object.create(man), {
+    Coord: td.Cell_Coord(td.XY_Cell(59, 6)), Team: null, Can_Enter_Cell: (cell: number) => (open(cell) ? td.MOVE_OK : td.MOVE_NO), Owner: () => td.HOUSE_BAD,
+  })
+  const path = td.Find_Path(soldier, td.XY_Cell(63, 5), new Int32Array(200), 200, td.MOVE_DESTROYABLE)! // behind the wall and the edge
+  assert.equal(path.Cost, 0)
+})

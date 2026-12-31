@@ -227,6 +227,8 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - **A deleted soldier or vehicle that is asked for its class.** `FootClass` cannot answer that, and the program ends there ("pure virtual function called!"). It happens in an explosion that hurts
   several objects one after another: a grenadier in it blows up too and destroys the vehicle that fired, and the next one, a building or a harvester, wants to know how dangerous this attacker is. Or a dinosaur eats a soldier
   with a flamethrower, dies of the explosion, and is to gain health by its meal. The patch lets the object name the class that it had. So does the port.
+- **The search for a way** (`Find_Path`) can go round in circles: who stands in a closed strip of land of a certain length and is to go to a place behind its wall is led along the wall, back, and along it again, for ever, and the
+  original hangs. The patch ends a search after 250 turns with no way found. One that ends by itself had at most 64 turns, in 8 million maps made by chance. So does the port.
 - **No room for one more soldier.** When 300 are there and an unarmed vehicle explodes, or the building that holds Dr. Moebius, the original writes to the one who gets out without looking whether there is one, and crashes.
   The patch looks. So does the port.
 - **A helicopter for which there is no room.** When 30 aircraft are there, the one that a reinforcement comes with cannot be made. The original takes its first soldier for an aircraft and crashes. The patch lets nobody

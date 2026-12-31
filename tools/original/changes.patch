@@ -895,7 +895,7 @@ index 30441f0..b96bcbb 100644
 +	return(DirType((composite + frac) & 0x00FF));
  }
 diff --git a/TD/findpath.cpp b/TD/findpath.cpp
-index ec7a10c..c423534 100644
+index ec7a10c..01e9d41 100644
 --- a/TD/findpath.cpp
 +++ b/TD/findpath.cpp
 @@ -167,6 +167,16 @@ static unsigned long MainOverlap[MAP_CELL_TOTAL/32];		// overlap list for the ma
@@ -1035,6 +1035,25 @@ index ec7a10c..c423534 100644
  
  	startcell 			= source;
  
+@@ -626,9 +638,18 @@ PathType * FootClass::Find_Path(CELL dest, FacingType *final_moves, int maxlen,
+ 	** 4. Taking the new location as our start location start again with
+ 	**    step #1.
+ 	*/
++	int turns = 0;
+ 	while (path.Length < maxlen) {
+ 
+ top_of_list:
++		// The search can go round in circles, and the original never comes back then. One that ends has at most 64 turns (in 8 million
++		// maps made by chance). This one has found no way.
++		if (++turns > 250) {
++			path.Length = 0;
++			path.Cost = 0;
++			break;
++		}
++
+ 		/*
+ 		**	Have we reached the destination already?  If so abort any further
+ 		**	command building.
 diff --git a/TD/foot.cpp b/TD/foot.cpp
 index afdb152..d1b0845 100644
 --- a/TD/foot.cpp
