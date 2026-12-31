@@ -183,8 +183,18 @@ export class General extends Player {
       for (const car of this.men) if (!this.led.has(car) && !isBuilding(car) && car.Cargo.How_Many() > 0 && idle(car as Foot)) hands.click([car], car)
       this.fire()
     }
+    this.resume()
     if (this.plan.build) this.build()
     if (this.plan.train) this.train()
+  }
+
+  /** What was ordered without the money for its first step is on hold until somebody clicks on it again. */
+  private resume(): void {
+    if (this.house.Available_Money() < 50) return
+    for (const rtti of [td.RTTI_BUILDINGTYPE, td.RTTI_INFANTRYTYPE, td.RTTI_UNITTYPE, td.RTTI_AIRCRAFTTYPE]) {
+      const factory = factoryOf(rtti)
+      if (factory !== null && !factory.Is_Building() && !factory.Has_Completed()) this.hands.give('PRODUCE', rtti, (factory.Get_Object() as td.BuildingClass | td.InfantryClass | td.UnitClass | td.AircraftClass).Class.Type)
+    }
   }
 
   count(...types: readonly number[]): number {
