@@ -80,8 +80,14 @@ Test('the sound waits for the first click, and a song then stands where it would
   await page.waitForTimeout(1000)
   await page.mouse.click(5, 5)
   await page.waitForFunction('Context.currentTime > 0')
-  const [level, late] = await page.evaluate<[number, number]>('Output.Callback(), [starts[0] * 32768, (performance.now() - asked) / 10]')
-  assert.ok(late > 100 && Math.abs(level - late) < 5, `the song began at ${level} hundredths of a second, asked for ${late} ago`)
+  // The song's place is reckoned somewhere in Callback, which takes a while on a busy machine
+  const [least, level, most] = await page.evaluate<[number, number, number]>(`(() => {
+    const late = () => (performance.now() - asked) / 10
+    const least = late()
+    Output.Callback()
+    return [least, starts[0] * 32768, late()]
+  })()`)
+  assert.ok(least > 100 && level > least - 5 && level < most + 5, `the song began at ${level} hundredths of a second, asked for ${least} to ${most} ago`)
 })
 
 Test('keys and clicks arrive with the codes of the original', false, async (browser, name) => {
