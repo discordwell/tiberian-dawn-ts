@@ -123,12 +123,12 @@ export default function* (g: General): Script {
         yield* sell(own(OBLI)[0])
         if (g.house.Power > g.house.Drain + 200) yield* sell(own(NUK2)[0])
       }
-      if (td.Frame > 36000 && g.count(SAM) === 1 && money() > 850 && !broken()) yield* build(SAM, at(13, 41))
+      if (g.now > 36000 && g.count(SAM) === 1 && money() > 850 && !broken()) yield* build(SAM, at(13, 41))
     }
   }
   /** When the last harvester is gone, everything that can be missed is sold for a new one. */
   function* rescue(): Script {
-    if (harvesters() > 0 || broken() || money() > 1500 || td.Frame < 26000) return
+    if (harvesters() > 0 || broken() || money() > 1500 || g.now < 26000) return
     const spare = g.buildings.find((b) => (!ashore(b) && [HAND, SILO, SAM].includes(b.Class.Type)) || (b.Class.Type === SAM && ashore(b))) ?? own(OBLI)[2] ?? own(NUK2, (b) => !ashore(b))[0]
     yield* sell(spare)
   }
@@ -136,7 +136,7 @@ export default function* (g: General): Script {
   const free = (cell: number) => td.Map.Cell(cell).Overlay !== td.OVERLAY_SANDBAG_WALL && td.Map.Cell(cell).Cell_Building() === null
   /** Obelisks sleep without full power, and the A10s take a plant now and then. */
   function* power(): Script {
-    while (td.Frame > 23000 && g.house.Power < g.house.Drain + (broken() ? 0 : 60)) yield* build(NUK2, at(6, 26))
+    while (g.now > 23000 && g.house.Power < g.house.Drain + (broken() ? 0 : 60)) yield* build(NUK2, at(6, 26))
   }
 
   /** The commando takes the money that lies under a hut. From the west he would stop at the free corner of the hut and not blow it up. */
@@ -152,11 +152,11 @@ export default function* (g: General): Script {
   /** The first men beat those of GDI who are on the island. */
   function* guard(): Script {
     const men = g.take(/^(E1|E3|BGGY)$/)
-    for (; td.Frame < 2500; yield) {
+    for (; g.now < 2500; yield) {
       if (td.Frame % 10 !== 0) continue
       const left = men.filter(alive)
       const foes = gdi().filter((foe) => !ashore(foe) && left.some((m) => apart(cellOf(m), cellOf(foe)) < 8))
-      const [post, wide] = td.Frame < 1300 ? [at(17, 5), 3] : [at(12, 9), 1]
+      const [post, wide] = g.now < 1300 ? [at(17, 5), 3] : [at(12, 9), 1]
       for (const m of g.fight(left, foes, 8)) if (apart(cellOf(m), post) > wide && !goes(m)) hands.click([m], post)
     }
   }
@@ -196,7 +196,7 @@ export default function* (g: General): Script {
       const some = harvesters()
       const flames = people('FTNK').length
       if (some === 0 && !broken() && money() < 1450) continue
-      const type = some < (td.Frame < 40000 ? 2 : base === 'MID' ? 3 : 4) && money() > 1450 && !broken() ? td.UNIT_HARVESTER : (base === 'MID' ? people('ARTY').length > 5 && flames < 5 : flames < 5 || broken()) ? td.UNIT_FTANK : td.UNIT_ARTY
+      const type = some < (g.now < 40000 ? 2 : base === 'MID' ? 3 : 4) && money() > 1450 && !broken() ? td.UNIT_HARVESTER : (base === 'MID' ? people('ARTY').length > 5 && flames < 5 : flames < 5 || broken()) ? td.UNIT_FTANK : td.UNIT_ARTY
       // Some money stays for repairs, and for the building that is on its way
       const rest = (factoryOf(td.RTTI_BUILDINGTYPE)?.Balance ?? 0) + (base === 'MID' ? 400 : 100)
       if (type === td.UNIT_HARVESTER || money() > td.UnitTypeClass.As_Reference(type).Cost + rest) hands.give('PRODUCE', td.RTTI_UNITTYPE, type)
@@ -238,9 +238,9 @@ export default function* (g: General): Script {
         if (!idle && !poor && risk[to] === 0) continue
         const { cost } = ways(h, risk, 1)
         let [best, least] = [-1, 90]
-        for (let y = 18; y < south; y++) for (let x = 3; x < (td.Frame > 45000 ? 62 : 32); x++) {
+        for (let y = 18; y < south; y++) for (let x = 3; x < (g.now > 45000 ? 62 : 32); x++) {
           const cell = at(x, y)
-          if (risk[cell] === 0 && cost[cell]! < least && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && crop(cell) > (td.Frame < 80000 ? 15 : 7)) [best, least] = [cell, cost[cell]!]
+          if (risk[cell] === 0 && cost[cell]! < least && td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM && crop(cell) > (g.now < 80000 ? 15 : 7)) [best, least] = [cell, cost[cell]!]
         }
         if (best >= 0) least > 20 ? go(h, best) : hands.click([h], best)
         else if (h.Tiberium > 0 && docks.length > 0) hands.click([h], docks[0]!)
@@ -326,7 +326,7 @@ export default function* (g: General): Script {
 
       // Without its yard GDI builds nothing again. If no engineer comes, it burns
       // Before that GDI still sends all it has, and the obelisks are better at that than he is
-      const early = base === 'MID' && td.Frame < 40000 && force < 13
+      const early = base === 'MID' && g.now < 40000 && force < 13
       const yard = base === 'NE' && NORTH.slice(0, 4).every((cell) => taken.has(cell)) ? here.find((o) => is(o, 'FACT')) : undefined
       if (yard === undefined) spared = td.Frame
       const late = yard !== undefined && td.Frame - spared > 2500
@@ -350,7 +350,7 @@ export default function* (g: General): Script {
 
       // A pair of the big towers needs all guns. The small ones do not reach the artillery
       const big = target !== undefined && is(target, 'ATWR') ? towers.filter((o) => is(o, 'ATWR') && far(o, cellOf(target!)) < 9).length : 0
-      const size = nobody ? (big > 0 ? 5 : 0.3) : broken() ? Math.min(11, Math.max(big > 0 ? 5 : 3, mobile.length + 1)) : big > 1 ? 12 : big === 1 ? 6.5 : base === 'MID' ? (td.Frame < 40000 ? 6.5 : 5) : 2.6
+      const size = nobody ? (big > 0 ? 5 : 0.3) : broken() ? Math.min(11, Math.max(big > 0 ? 5 : 3, mobile.length + 1)) : big > 1 ? 12 : big === 1 ? 6.5 : base === 'MID' ? (g.now < 40000 ? 6.5 : 5) : 2.6
       if (early && target === undefined) out = false
       else if (!out && force >= size) {
         ;[out, strike] = [true, false]

@@ -243,7 +243,7 @@ function* grow(g: General): Script {
     attack: false,
     train: false,
     // Whoever goes for the gunboat runs into the river. While the army grows it only beats those who are out of the reach of their towers, and leaves the harvester alone
-    goal: (foe: Mine) => nameOf(foe) !== 'BOAT' && goal(foe) && (td.Frame > LAST || (!isBuilding(foe) && nameOf(foe) !== 'HARV' && g.foes.every((o) => !TOWER.test(nameOf(o)) || apart(cellOf(o), cellOf(foe)) > 7))),
+    goal: (foe: Mine) => nameOf(foe) !== 'BOAT' && goal(foe) && (g.now > LAST || (!isBuilding(foe) && nameOf(foe) !== 'HARV' && g.foes.every((o) => !TOWER.test(nameOf(o)) || apart(cellOf(o), cellOf(foe)) > 7))),
     spare: (foe: Mine) => nameOf(foe) === 'BOAT',
   })
   while (!g.buildings.some((b) => nameOf(b) === 'AFLD')) yield
@@ -254,8 +254,8 @@ function* grow(g: General): Script {
     const money = g.house.Available_Money()
     // Two planes come at 12600 and destroy the yard. Half of its price is better than nothing
     const yard = g.buildings.find((b) => nameOf(b) === 'FACT')
-    if (yard !== undefined && td.Frame > 12500) g.hands.give('SELL', yard.As_Target())
-    Object.assign(g.plan, { wave: 16, attack: td.Frame > 17000 && td.Frame < LAST })
+    if (yard !== undefined && g.now > 12500) g.hands.give('SELL', yard.As_Target())
+    Object.assign(g.plan, { wave: 16, attack: g.now > 17000 && g.now < LAST })
     if (td.Frame % 500 === 0) g.plan.ore = field() > 30 ? near : wide
     if (busy() > (money > 3500 ? 2 : money > 2500 ? 1 : 0)) continue
     const men = (name: RegExp) => g.men.filter((o) => name.test(nameOf(o))).length
@@ -317,7 +317,7 @@ function* flak(g: General): Script {
   const posts = [[14, 35], [10, 35], [15, 34], [9, 37], [14, 37], [8, 37], [16, 35], [10, 34], [15, 36], [12, 38]].map(([x, y]) => at(x!, y!))
   for (; ; yield) {
     const time = td.Frame % 12600
-    if (td.Frame < 12000 || td.Frame % 10 !== 0 || (time > 700 && time < 12100)) continue
+    if (g.now < 12000 || td.Frame % 10 !== 0 || (time > 700 && time < 12100)) continue
     const men = (g.men as Foot[]).filter((o) => nameOf(o) === 'E3' && X(o) < 18 && Y(o) > 32 && Y(o) < 46).slice(0, posts.length)
     for (const [i, man] of men.entries()) {
       if (time > 650 && time < 12100) g.led.delete(man)
@@ -399,7 +399,7 @@ function* assault(g: General): Script {
   const columns: Script[] = []
   for (; ; yield) {
     const fighters = reserve()
-    if (td.Frame > LAST && td.Frame % 10 === 0 && fighters.length >= (columns.length === 0 ? 1 : 10)) {
+    if (g.now > LAST && td.Frame % 10 === 0 && fighters.length >= (columns.length === 0 ? 1 : 10)) {
       for (const man of fighters) g.led.add(man)
       columns.push(column(g, new Group(g, fighters)))
     }
@@ -410,7 +410,7 @@ function* assault(g: General): Script {
 /** Those with rockets wait north of the river until the base is taken: whom they shoot on their way calls the others. */
 function* rear(g: General, group: Group): Script {
   const guide = new Guide(g)
-  while (td.Frame < 3050) yield
+  while (g.now < 3050) yield
   for (; group.of(/^E3$/).some((man) => X(man) >= 25 || Y(man) < 38); yield) {
     if (td.Frame % 5 === 0) for (const man of group.of(/^E3$/)) if (X(man) >= 25 || Y(man) < 38) guide.go(man, at(22, 41), 2)
   }
@@ -451,7 +451,7 @@ function* siege(g: General, group: Group, target: Mine, posts: readonly number[]
 /** Those in the south east clear the way to the crate in the village. */
 function* village(g: General, group: Group): Script {
   // Until then the gunboat looks for somebody to aim at, and whom it finds it keeps
-  while (td.Frame < 1850) yield
+  while (g.now < 1850) yield
   const near = g.foes.find((o) => cellOf(o) === at(43, 60))
   if (near !== undefined) yield* siege(g, group, near, [at(48, 59), at(47, 57)], at(50, 58))
   yield* onward(g, group)

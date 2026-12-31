@@ -69,7 +69,7 @@ function* train(g: General, sites: readonly Site[]): Script {
     // What earns money comes first, but the first teams come at 9000
     const saving = (next === REFINERY || next === FACTORY) && factory !== null && !factory.Has_Completed() && g.house.Available_Money() < 600
     const soldiers = count('E1')
-    if (soldiers < (td.Frame < 4500 ? 4 : td.Frame < 9000 ? 12 : 35) && (!saving || (td.Frame > 7000 && soldiers < 10))) make(td.RTTI_INFANTRYTYPE, td.INFANTRY_E1)
+    if (soldiers < (g.now < 4500 ? 4 : g.now < 9000 ? 12 : 35) && (!saving || (g.now > 7000 && soldiers < 10))) make(td.RTTI_INFANTRYTYPE, td.INFANTRY_E1)
     if (g.count(FACTORY) === 0) continue
     if (count('HARV') < 5) make(td.RTTI_UNITTYPE, td.UNIT_HARVESTER)
     else if (g.count(WORKSHOP) > 0) make(td.RTTI_UNITTYPE, td.UNIT_HTANK)
@@ -175,7 +175,7 @@ export default function* (g: General): Script {
   /** Whoever is not away beats those who come, and else waits beside the base. */
   const guard = function* (): Script {
     for (; ; yield) {
-      if (td.Frame % 15 !== 0 || td.Frame < 2000) continue
+      if (td.Frame % 15 !== 0 || g.now < 2000) continue
       plan.repair = true
       for (const man of g.take(/^(E1|MTNK|HTNK)$/)) home.add(man)
       for (const some of [home, force, troop]) for (const man of some) if (!alive(man)) some.delete(man)
@@ -273,7 +273,7 @@ export default function* (g: General): Script {
   }
 
   const strike = function* (): Script {
-    while (td.Frame < 24000 || g.house.Available_Money() < 1000) yield
+    while (g.now < 24000 || g.house.Available_Money() < 1000) yield
     sites.push(...MORE)
     for (let enough = 13000; ; enough = 5000, yield) {
       while (worth(all(home)) < enough) yield
@@ -316,7 +316,7 @@ export default function* (g: General): Script {
     train(g, sites),
     (function* () {
       // A gun shoots at every harvester on the way to the eastern Tiberium
-      while (td.Frame < 5500 || g.men.filter((o) => nameOf(o) === 'E1').length < 8) yield
+      while (g.now < 5500 || g.men.filter((o) => nameOf(o) === 'E1').length < 8) yield
       move(home, troop)
       const gun = g.foes.find((o) => nameOf(o) === 'GUN' && cellOf(o) === at(45, 4))
       yield* go(troop, [42, 9])
