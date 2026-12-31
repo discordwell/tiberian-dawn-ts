@@ -89,6 +89,8 @@ export class General extends Player {
   private readonly told = new Map<Mine, number>()
   /** Whom each one was sent against last, and when. */
   private readonly shown = new Map<Mine, readonly [number, number]>()
+  /** Whom each one could not get at by himself, and until when he does not try it again. */
+  private readonly barred = new Map<Mine, readonly [number, number]>()
   private readonly resting = new Set<Foot>()
   /** Where each harvester stands, and since when. */
   private readonly stood = new Map<Mine, readonly [number, number]>()
@@ -455,7 +457,11 @@ export class General extends Player {
     const aimed = new Map<Mine, number>()
     const seen = foes.filter((foe) => foe.Cloak !== td.CLOAKED && !this.plan.spare(foe) && (this.plan.goal(foe) || foe.Is_Weapon_Equipped()) && group.some((man) => apart(cellOf(man), cellOf(foe)) <= far) && inReach(foe))
     for (const man of group) {
-      const near = seen.filter((foe) => apart(cellOf(man), cellOf(foe)) <= far && weaponsOf(man, foe).hurt > 1)
+      // Who aims at somebody out of his reach and does not move finds no way, behind a wall for example. He has to be led there
+      const aim = td.As_Object(man.TarCom) as Mine | null
+      if (aim !== null && td.Frame - (this.shown.get(man)?.[1] ?? 0) > 60 && !td.Target_Legal(man.NavCom) && !man.In_Range_Object_Int(aim, 0) && !man.In_Range_Object_Int(aim, 1)) this.barred.set(man, [man.TarCom, td.Frame + 300])
+      const [bar, until] = this.barred.get(man) ?? [0, 0]
+      const near = seen.filter((foe) => apart(cellOf(man), cellOf(foe)) <= far && weaponsOf(man, foe).hurt > 1 && !(foe.As_Target() === bar && td.Frame < until && !man.In_Range_Object_Int(foe, 0)))
       if (near.length === 0) {
         free.push(man)
         continue
