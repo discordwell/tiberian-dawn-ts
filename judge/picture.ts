@@ -182,15 +182,15 @@ function savePages(mission: string, ours: Page, theirs: Page): void {
 /** What the player does in a mission: the options for both sides. */
 async function played(mission: string): Promise<string[]> {
   const options = [mission, ...game]
-  const byChance = async (who: string, seed: string) => {
+  const byChance = async (who: string, seed: string, ...more: string[]) => {
     const file = join(folder, `${mission}.${who}`)
-    const { error } = await run(program(who), [...options, '-player', seed, ...(who === 'player' ? ['-plan', values.plan] : []), '-out', file])
+    const { error } = await run(program(who), [...options, '-player', seed, ...more, '-out', file])
     if (error) console.log(`${mission}: the port under a ${who}: ${error}`)
     return file
   }
-  const orders = values.player ? await byChance('player', values.player) : values.orders && resolve(values.orders)
   // Somebody always sits there, since the original's build has a clock only with his hand on the mouse
   const clicks = values.clicker ? await byChance('clicker', values.clicker) : values.clicks ? resolve(values.clicks) : join(folder, 'idle')
+  const orders = values.player ? await byChance('player', values.player, '-plan', values.plan, '-clicks', clicks) : values.orders && resolve(values.orders)
   return [...options, '-clicks', clicks, ...(orders ? ['-orders', orders] : [])]
 }
 

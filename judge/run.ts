@@ -133,9 +133,9 @@ async function judgeRun(name: string, mission: string, options: string[], end?: 
     else if (!/^\d/m.test(bytes(file).toString())) trouble = `the ${who} did nothing`
     return file
   }
-  if (values.player) options.push('-orders', await byChance('player', `${values.plan}-${values.player}`, ['-player', values.player, '-plan', values.plan]))
   if (values.clicker) options.push('-clicks', await byChance('clicker', `clicks-${values.clicker}`, ['-player', values.clicker]))
   else if (values.clicks) options.push('-clicks', resolve(values.clicks))
+  if (values.player) options.push('-orders', await byChance('player', `${values.plan}-${values.player}`, ['-player', values.player, '-plan', values.plan]))
   const given = options.includes('-clicks') ? ([join(folder, `${name}.given`), join(folder, `${name}.given.port`)] as const) : null
   const [ours, theirs] = [join(folder, `${name}.original`), join(folder, `${name}.port`)]
   const fault = values.fault ? ['-fault', ...values.fault.split(' ')] : []
