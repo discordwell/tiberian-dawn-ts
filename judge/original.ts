@@ -4,7 +4,7 @@ import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 
 /** The folder that tools/original/build.sh builds into, and the folder with the game's data, or several with `:` between them. */
 export const BUILD = resolve(process.env.TD_ORIGINAL ?? 'build/original')
@@ -53,6 +53,22 @@ export function run(command: string[], args: string[], seconds = 600): Promise<O
 export function missions(kind: 'mission' | 'map' = 'mission'): string[] {
   const text = execFileSync(program('native')[0]!, ['list', '-data', DATA], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
   return [...text.matchAll(new RegExp(`^${kind} (\\w+)$`, 'gm'))].map((match) => match[1]!)
+}
+
+/** The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. Without the last word it is not a whole one. */
+export function playOf(path: string): { mission: string; options: string[]; end?: string } | null {
+  const [, mission, options, end] = /^# (\w+) (.*-ticks \d+)(?: (won|lost))?$/m.exec(readFileSync(path, 'utf8').split('\n', 1)[0]!) ?? []
+  return mission === undefined ? null : { mission, options: options!.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), end }
+}
+
+/** The files of the whole plays in judge/orders whose mission is in the data. */
+export function plays(): string[] {
+  const folder = join(import.meta.dirname, 'orders')
+  const whole = readdirSync(folder).sort().map((name) => join(folder, name)).filter((path) => playOf(path)?.end)
+  const data = [...missions('mission'), ...missions('map')]
+  const absent = whole.filter((path) => !data.includes(playOf(path)!.mission))
+  if (absent.length > 0) console.log(`not judged, since the data has no such mission: ${absent.map((path) => basename(path, '.txt')).join(' ')}`)
+  return whole.filter((path) => !absent.includes(path))
 }
 
 /** One line of the log of a tick: a draw, a new value of a field, an object that came or went, a trigger that sprang. */

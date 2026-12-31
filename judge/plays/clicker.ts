@@ -1,5 +1,6 @@
 // Plays a mission in the port with mouse and keyboard, by chance but mostly where something is, and writes down what he does for -clicks.
-// It takes the options of judge/port.ts, and -player and -out as generate.ts does.
+// It takes the options of judge/port.ts, and -player and -out as generate.ts does. With -plan look he only looks around while somebody gives the -orders: he follows those
+// who are selected, scrolls, opens and shuts the sidebar and rests the pointer here and there.
 
 import { writeFileSync } from 'node:fs'
 import * as td from '../../src/engine/all.ts'
@@ -8,10 +9,10 @@ import type { Engine } from '../port.ts'
 import { Dice } from './dice.ts'
 
 const { G, Keyboard, KN_LMOUSE, KN_RMOUSE, Map } = td
-const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'out')
+const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'out')
 if (rest.out === undefined) throw new Error('where shall the clicks go (-out)?')
 const index: string = '../../src/engine/index.ts'
-const { Main_Loop, Open_Folder, Start_Mission } = (await import(index)) as Engine
+const { Give_Order, Main_Loop, Open_Folder, Start_Mission } = (await import(index)) as Engine
 Open_Folder(data)
 Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
 
@@ -86,7 +87,15 @@ const KEYS = [
 /** Shift, control or alt, but mostly none. */
 const held = (percent: number): number => (dice.chance(percent) ? dice.pick([td.KN_LCTRL, td.KN_LALT, td.KN_LSHIFT]) : 0)
 
-const ACTS: readonly [percent: number, act: () => void][] = [
+const to_edge = (): void => {
+  const [x, y] = field()
+  plan.push(dice.pick([move(0, y), move(WIDTH - 1, y), move(x, 0), move(x, HEIGHT - 1)]))
+  wait(5 + dice.below(50))
+  plan.push(move(...field()))
+}
+
+type Act = readonly [percent: number, act: () => void]
+const ACTS: readonly Act[] = [
   [28, () => { const [object] = dice.some(onScreen(true), 1); if (object) click(...place(object), held(20)) }],
   [8, () => { const [object] = dice.some(onScreen(false), 1); if (object) click(...place(object), held(20)) }],
   [16, () => click(...field(), held(25))],
@@ -104,17 +113,22 @@ const ACTS: readonly [percent: number, act: () => void][] = [
     click(X + dice.below(Width), Y + dice.below(Height), held(10), dice.chance(12) ? KN_RMOUSE : KN_LMOUSE)
   }],
   [8, () => holding(held(50), () => { const key = dice.pick(KEYS); plan.push(press(key, true)); wait(dice.below(3)); plan.push(press(key, false)) })],
-  [5, () => { // to the edge, and the view scrolls
-    const [x, y] = field()
-    plan.push(dice.pick([move(0, y), move(WIDTH - 1, y), move(x, 0), move(x, HEIGHT - 1)]))
-    wait(5 + dice.below(50))
-    plan.push(move(...field()))
+  [5, to_edge], // the view scrolls
+]
+const LOOKS: readonly Act[] = [
+  [50, () => plan.push(press(td.KN_HOME, true), press(td.KN_HOME, false))], // to those who are selected
+  [8, () => plan.push(press(td.KN_H, true), press(td.KN_H, false))], // to the construction yard
+  [12, to_edge],
+  [10, () => { // neither the map on the radar nor what the sidebar sells
+    const { X, Y, Width, Height } = dice.pick(buttons().filter((o) => !(o instanceof td.SelectClass || o instanceof td.RadarTacticalClass)))
+    click(X + dice.below(Width), Y + dice.below(Height))
   }],
+  [20, () => plan.push(move(dice.below(WIDTH), 20 + dice.below(370)))],
 ]
 
 function think(): void {
   let chance = dice.below(100)
-  for (const [percent, act] of ACTS) if ((chance -= percent) < 0) { act(); break }
+  for (const [percent, act] of rest.plan === 'look' ? LOOKS : ACTS) if ((chance -= percent) < 0) { act(); break }
   wait(dice.below(dice.chance(33) ? 60 : 12))
 }
 
@@ -134,6 +148,7 @@ try {
       () => {
         ends = td.SystemTicks + td.FrameTimer
         next()
+        for (; run.orders[0]?.tick === tick; run.orders.shift()) if (run.orders[0].type !== 'NEXT') Give_Order(run.orders[0].type, run.orders[0].values)
       },
       () => {
         G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false

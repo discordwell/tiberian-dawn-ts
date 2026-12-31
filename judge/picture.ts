@@ -3,9 +3,12 @@
 //
 //   node judge/picture.ts                      every mission in the data
 //   node judge/picture.ts SCG01EA SCB03EA      these
+//   node judge/picture.ts judge/orders/SCG01EA-won.txt    a whole play, while somebody at the mouse follows it with the view
+//   node judge/picture.ts --plays              every whole play in judge/orders
 //     --ticks 1000 --seed 1 --difficulty 1     as in run.ts
 //     --every 1                                only each so many ticks
 //     --orders file --clicks file              the player's orders, his mouse and keys, for one mission, as in run.ts
+//     --skirmish random                        on the maps for several players, as in run.ts
 //     --player 7 --plan wild --clicker 7       the same by chance. Orders and clicks can go together
 //     --save folder                            writes the page of the original, that of the port and the difference as PNG, for the first tick in which
 //                                              a part differs. They hold the game's art, so the folder must lie outside the repository
@@ -19,11 +22,12 @@
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
-import { join, relative, resolve } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { crc32, deflateSync } from 'node:zlib'
 import { compare as compareRecords, report } from './compare.ts'
-import { DATA, missions, program, run } from './original.ts'
+import { randomSettings } from './options.ts'
+import { DATA, missions, playOf, plays, program, run } from './original.ts'
 
 const WIDTH = 640
 const HEIGHT = 400
@@ -42,6 +46,8 @@ const { values, positionals } = parseArgs({
     player: { type: 'string' },
     plan: { type: 'string', default: 'chance' },
     clicker: { type: 'string' },
+    plays: { type: 'boolean', default: false },
+    skirmish: { type: 'string' },
     save: { type: 'string' },
     at: { type: 'string' },
     port: { type: 'string', default: 'port' },
@@ -53,10 +59,10 @@ const save = values.save && resolve(values.save)
 if (save && !relative(resolve(import.meta.dirname, '..'), save).startsWith('..')) throw new Error(`${save} lies in the repository, and the pictures hold the game's art`)
 const at = new Set(values.at?.split(',').map(Number))
 const game = ['-ticks', values.ticks, '-seed', values.seed, '-difficulty', values.difficulty]
-const expected = Math.ceil(Number(values.ticks) / Number(values.every))
-if (!(expected >= 1)) throw new Error('there is no tick to compare')
-const hasPage = (tick: number) => tick >= 0 && tick < Number(values.ticks) && tick % Number(values.every) === 0
-for (const tick of at) if (!hasPage(tick)) throw new Error(`--at ${tick}: this tick is not compared`)
+const every = Number(values.every)
+if (!(Number(values.ticks) >= 1 && every >= 1)) throw new Error('there is no tick to compare')
+const hasPage = (tick: number) => tick >= 0 && tick < Number(values.ticks) && tick % every === 0
+if (![...at].every(Number.isInteger)) throw new Error(`--at ${values.at}: no list of ticks`)
 if (values.at && !save) throw new Error('--at needs --save')
 const planted = values.pixel?.split(' ').map(Number)
 const [tick = -1, x = -1, y = -1] = planted ?? []
@@ -179,23 +185,29 @@ function savePages(mission: string, ours: Page, theirs: Page): void {
   write('difference', png((i) => (ours.pixels[i] === theirs.pixels[i] ? (original(i).map((gun) => gun / 4) as [number, number, number]) : [255, 0, 0])))
 }
 
-/** What the player does in a mission: the options for both sides. */
-async function played(mission: string): Promise<string[]> {
-  const options = [mission, ...game]
+/** What the player does in a mission, or in a whole play: the options for both sides. */
+async function played(name: string): Promise<string[]> {
+  const play = name.endsWith('.txt') ? playOf(name) : null
+  if (play === null && name.endsWith('.txt')) throw new Error(`${name} does not begin with the line of a play`)
+  const settings = values.skirmish === 'random' ? randomSettings(name, Number(values.seed)) : values.skirmish
+  const options = play ? [play.mission, ...play.options] : [name, ...game, ...(settings ? ['-skirmish', settings] : [])]
   const byChance = async (who: string, seed: string, ...more: string[]) => {
-    const file = join(folder, `${mission}.${who}`)
-    const { error } = await run(program(who), [...options, '-player', seed, ...more, '-out', file])
-    if (error) console.log(`${mission}: the port under a ${who}: ${error}`)
+    const file = join(folder, `${basename(name, '.txt')}.${who}`)
+    const { error } = await run(program(who), [...options, '-player', seed, ...more, '-out', file], LONGEST)
+    if (error) console.log(`${name}: the port under a ${who}: ${error}`)
     return file
   }
+  if (play) return [...options, '-orders', resolve(name), '-clicks', await byChance('clicker', values.clicker ?? '1', '-plan', 'look', '-orders', resolve(name))]
   // Somebody always sits there, since the original's build has a clock only with his hand on the mouse
   const clicks = values.clicker ? await byChance('clicker', values.clicker) : values.clicks ? resolve(values.clicks) : join(folder, 'idle')
   const orders = values.player ? await byChance('player', values.player, '-plan', values.plan, '-clicks', clicks) : values.orders && resolve(values.orders)
   return [...options, '-clicks', clicks, ...(orders ? ['-orders', orders] : [])]
 }
 
-async function judge(mission: string): Promise<boolean> {
-  const options = [...(await played(mission)), '-every', values.every, '-data', DATA]
+async function judge(name: string): Promise<boolean> {
+  const mission = basename(name, '.txt')
+  const options = [...(await played(name)), '-every', values.every, '-data', DATA]
+  const expected = Math.ceil(Number(options[options.indexOf('-ticks') + 1]) / every)
   const records = ['original', 'port'].map((side) => join(folder, `${mission}.${side}`)) as [string, string]
   const original = new Player(program('picture'), [...options, '-record', records[0]])
   const port = new Player(program(values.port), [...options, '-record', records[1], ...(values.pixel ? ['-pixel', values.pixel] : [])])
@@ -248,7 +260,7 @@ async function judge(mission: string): Promise<boolean> {
 
 const folder = mkdtempSync(join(tmpdir(), 'judge-'))
 writeFileSync(join(folder, 'idle'), '0 move 240 200\n')
-const names = positionals.length > 0 ? [...new Set(positionals)] : missions()
+const names = positionals.length > 0 ? [...new Set(positionals)] : values.plays ? plays() : missions(values.skirmish ? 'map' : 'mission')
 const started = performance.now()
 const waiting = [...names]
 let whole = 0
@@ -260,5 +272,5 @@ try {
 } finally {
   rmSync(folder, { recursive: true })
 }
-console.log(`${whole} of ${names.length} missions look the same for ${values.ticks} ticks, ${((performance.now() - started) / 1000).toFixed(0)} s`)
+console.log(`${whole} of ${names.length} ${names[0]?.endsWith('.txt') ? 'plays look the same' : `missions look the same for ${values.ticks} ticks`}, ${((performance.now() - started) / 1000).toFixed(0)} s`)
 process.exitCode = names.length > 0 && whole === names.length ? 0 : 1

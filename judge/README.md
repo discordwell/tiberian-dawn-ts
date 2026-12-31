@@ -119,6 +119,8 @@ tools/original/build.sh ../original-source build/original picture ../release
 node judge/picture.ts                                    # every mission, the first 1000 ticks
 node judge/picture.ts SCG01EA --ticks 5000 --save ../pages
 node judge/picture.ts --player 7 --clicker 7             # with orders and clicks by chance
+node judge/picture.ts --skirmish random --player 7       # the same in skirmishes
+node judge/picture.ts --plays                            # every whole play, while somebody at the mouse follows it with the view (clicker.ts -plan look)
 node judge/picture.ts --port picture                     # the original against itself
 ```
 

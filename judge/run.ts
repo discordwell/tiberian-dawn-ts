@@ -24,13 +24,13 @@
 //
 // It needs TD_DATA, the folder with the game's data. TD_ORIGINAL is the folder that tools/original/build.sh built into, build/original if not set.
 
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { compare, report, writtenBy, type Difference } from './compare.ts'
 import { randomSettings } from './options.ts'
-import { log, missions, program, run, type Entry } from './original.ts'
+import { log, missions, playOf, plays, program, run, type Entry } from './original.ts'
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -78,9 +78,6 @@ export interface Results {
   missions: Record<string, MissionResult>
 }
 
-/** The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. Without the last word it is not a whole one. */
-const PLAY = /^# (\w+) (.*-ticks \d+)(?: (won|lost))?$/
-
 const always = ['-ticks', values.ticks, '-seed', values.seed, '-difficulty', values.difficulty]
 const [original, port] = [program('native'), program(values.port)]
 const names = positionals.length > 0 ? [...new Set(positionals)] : values.plays ? plays() : missions(values.skirmish ? 'map' : 'mission')
@@ -101,27 +98,14 @@ function apart(files: readonly [string, string]): string {
   return at === -1 && original.length === port.length ? '' : `a click does something else: ${original[at] ?? 'nothing'} in the original, ${port[at] ?? 'nothing'} in the port`
 }
 
-function plays(): string[] {
-  const folder = join(import.meta.dirname, 'orders')
-  const whole = readdirSync(folder).sort().map((name) => join(folder, name)).filter((path) => playOf(path)?.[3])
-  const data = [...missions('mission'), ...missions('map')]
-  const absent = whole.filter((path) => !data.includes(playOf(path)![1]!))
-  if (absent.length > 0) console.log(`not judged, since the data has no such mission: ${absent.map((path) => basename(path, '.txt')).join(' ')}`)
-  return whole.filter((path) => !absent.includes(path))
-}
-
-function playOf(path: string): RegExpExecArray | null {
-  return PLAY.exec(bytes(path).toString().split('\n')[0]!)
-}
-
 async function judge(name: string): Promise<void> {
   if (!name.endsWith('.txt')) {
     const settings = values.skirmish === 'random' ? randomSettings(name, Number(values.seed)) : values.skirmish
     return judgeRun(name, name, [...always, ...(settings ? ['-skirmish', settings] : []), ...(values.orders ? ['-orders', resolve(values.orders)] : [])])
   }
-  const [, mission, options, end] = playOf(name) ?? []
-  if (mission === undefined) throw new Error(`${name} does not begin with the line of a play`)
-  return judgeRun(basename(name, '.txt'), mission, [...options!.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), '-orders', resolve(name)], end)
+  const play = playOf(name)
+  if (play === null) throw new Error(`${name} does not begin with the line of a play`)
+  return judgeRun(basename(name, '.txt'), play.mission, [...play.options, '-orders', resolve(name)], play.end)
 }
 
 /** With `end`, the run has to be won or lost in its last tick. */
