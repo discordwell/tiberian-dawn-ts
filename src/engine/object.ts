@@ -19,12 +19,11 @@
 // Translated to TypeScript and changed: OBJECT.CPP and its header. ObjectTypeClass of OBJECT.CPP is in type.ts.
 
 import {
-  AbstractClass, Aircraft, Anims, Buildings, Bullets, Cardinal_To_Fixed, Coord_Cell, CurrentObject, G, Houses, Infantry, Logic, Map, Modify_Damage,
-  Target_Legal, Teams, Units, Unselect_All,
-  ACTION_NONE, DIR_N, EVENT_ATTACKED, FACING_NONE, GAME_NORMAL, HOUSE_NONE, LAYER_GROUND, LAYER_NONE, MARK_CHANGE, MARK_DOWN, MARK_OVERLAP_DOWN, MARK_OVERLAP_UP,
-  MARK_UP, MOVE_OK, RADIO_REDRAW, RADIO_ROGER, RADIO_STATIC, RESULT_DESTROYED, RESULT_HALF, RESULT_LIGHT, RESULT_MAJOR, RESULT_NONE, RTTI_OBJECT,
-  TARGET_NONE, WINDOW_TACTICAL,
-  type BuildingClass, type HouseClass, type ObjectTypeClass, type RadioClass, type Ref, type TechnoClass, type TechnoTypeClass, type TriggerClass,
+  ACTION_NONE, AbstractClass, Aircraft, Anims, Buildings, Bullets, Cardinal_To_Fixed, Coord_Cell, CurrentObject, DIR_N, EVENT_ATTACKED, FACING_NONE, G,
+  GAME_NORMAL, HOUSE_NONE, Houses, Infantry, LAYER_GROUND, LAYER_NONE, Logic, MARK_CHANGE, MARK_DOWN, MARK_OVERLAP_DOWN, MARK_OVERLAP_UP, MARK_UP, MOVE_OK, Map,
+  Modify_Damage, RADIO_REDRAW, RADIO_ROGER, RADIO_STATIC, RESULT_DESTROYED, RESULT_HALF, RESULT_LIGHT, RESULT_MAJOR, RESULT_NONE, RTTI_OBJECT, TARGET_NONE,
+  Target_Legal, Teams, Units, Unselect_All, WINDOW_TACTICAL, type BuildingClass, type HouseClass, type ObjectTypeClass, type RadioClass, type Ref,
+  type TechnoClass, type TechnoTypeClass, type TriggerClass,
 } from './all.ts'
 
 /** Every object that can be on the map. */

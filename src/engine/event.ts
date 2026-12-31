@@ -22,12 +22,12 @@
 // EventLength and EventNames serve the network and the debug output.
 
 import {
-  EventClass_ABANDON, EventClass_ALLY, EventClass_ANIMATION, EventClass_DESTRUCT, EventClass_EMPTY, EventClass_EXIT, EventClass_GAMESPEED, EventClass_IDLE, EventClass_MEGAMISSION, EventClass_OPTIONS,
-  EventClass_PLACE, EventClass_PRIMARY, EventClass_PRODUCE, EventClass_REPAIR, EventClass_RESPONSE_TIME, EventClass_SCATTER, EventClass_SELL, EventClass_SPECIAL, EventClass_SPECIAL_PLACE,
-  EventClass_SUSPEND, HOUSE_NONE, MISSION_GUARD_AREA, RADIO_OVER_OUT, RTTI_AIRCRAFT, RTTI_INFANTRY, RTTI_UNIT, SDLG_OPTIONS, TARGET_NONE, THEME_NONE, TPF_6PT_GRAD, TPF_FULLSHADOW, TPF_USE_GRAD_PAL,
-  TXT_SPECIAL_WARNING, VOX_CONTROL_EXIT,
-  AnimClass, As_Building, As_Cell, As_Object, As_Techno, Frame, G, Houses, Is_Target_Cell, Map, Messages, MPlayerTColors, Options, Speak, Special, SpecialClass, Stop_Speaking, Target_Legal, Text_String, Theme,
-  type FootClass,
+  AnimClass, As_Building, As_Cell, As_Object, As_Techno, EventClass_ABANDON, EventClass_ALLY, EventClass_ANIMATION, EventClass_DESTRUCT, EventClass_EMPTY,
+  EventClass_EXIT, EventClass_GAMESPEED, EventClass_IDLE, EventClass_MEGAMISSION, EventClass_OPTIONS, EventClass_PLACE, EventClass_PRIMARY, EventClass_PRODUCE,
+  EventClass_REPAIR, EventClass_RESPONSE_TIME, EventClass_SCATTER, EventClass_SELL, EventClass_SPECIAL, EventClass_SPECIAL_PLACE, EventClass_SUSPEND, Frame, G,
+  HOUSE_NONE, Houses, Is_Target_Cell, MISSION_GUARD_AREA, MPlayerTColors, Map, Messages, Options, RADIO_OVER_OUT, RTTI_AIRCRAFT, RTTI_INFANTRY, RTTI_UNIT,
+  SDLG_OPTIONS, Speak, Special, SpecialClass, Stop_Speaking, TARGET_NONE, THEME_NONE, TPF_6PT_GRAD, TPF_FULLSHADOW, TPF_USE_GRAD_PAL, TXT_SPECIAL_WARNING,
+  Target_Legal, Text_String, Theme, VOX_CONTROL_EXIT, type FootClass,
 } from './all.ts'
 
 /**

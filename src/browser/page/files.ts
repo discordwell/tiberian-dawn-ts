@@ -7,7 +7,7 @@ import { Explode, Read_Archive } from '../../formats/installer.ts'
 import { Of_Blob, Of_Bytes, Read_Whole, type Source } from '../../formats/source.ts'
 import { FilmsClass, Has_Films, Is_Film, Look_Inside, Name_Of, type ChosenFile } from './films.ts'
 import { Get, Is_Same, Of_Address, Of_Address_In_Parts, Size_Of_Mix } from './sources.ts'
-import { Finished, Store, Written } from './storage.ts'
+import { Entries, Finished, Store, Written } from './storage.ts'
 
 /** These lie open on each disc. */
 const OnDisc = ['CONQUER', 'GENERAL', 'SOUNDS', 'DESERT', 'TEMPERAT', 'WINTER']
@@ -52,9 +52,7 @@ export class PlayerFolder implements FolderType {
 
   /** Takes in what the browser has kept. */
   async Load(): Promise<void> {
-    const store = await Store('files', 'readonly')
-    const [names, files] = await Promise.all([Finished(store.getAllKeys()), Finished<Uint8Array[]>(store.getAll())])
-    names.forEach((name, index) => this.Files.set(String(name), files[index]))
+    for (const [name, data] of await Entries<Uint8Array>(await Store('files', 'readonly'))) this.Files.set(String(name), data)
     if (this.Names.some((name) => name.endsWith('.MIX'))) this.IsKept = true // And not only the settings.
     await this.Films.Load()
   }

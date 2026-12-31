@@ -19,11 +19,12 @@
 // Translated to TypeScript and changed: REINF.CPP and its header.
 
 import {
-  Adjacent_Cell, AIRCRAFT_A10, AIRCRAFT_CARGO, AircraftTypeClass, As_Target_Cell, Cell_Coord, Cell_X, Cell_Y, Coord_Cell, Coord_YCell, DIR_MAX, DIR_N, DIR_W, FACING_COUNT, Facing_Dir, FACING_N,
-  G, GAME_NORMAL, HouseClass, Map, MAP_CELL_W, MISSION_GUARD, MISSION_HUNT, MISSION_MOVE, MISSION_UNLOAD, MOVE_OK, Random_Pick, RTTI_AIRCRAFT, RTTI_AIRCRAFTTYPE, RTTI_INFANTRYTYPE, RTTI_UNIT,
-  RTTI_UNITTYPE, SOURCE_AIR, SOURCE_BEACH, SOURCE_EAST, SOURCE_NONE, SOURCE_NORTH, SOURCE_OCEAN, SOURCE_SHIPPING, SOURCE_SOUTH, SOURCE_WEST, Speak, STRUCT_AIRSTRIP, TARGET_NONE, TeamClass,
-  TeamTypeClass, TMISSION_MOVECELL, TMISSION_NONE, TMISSION_UNLOAD, UNIT_GUNBOAT, UNIT_HOVER, UnitTypeClass, VOX_REINFORCEMENTS, WAYPT_REINF, XY_Cell, type AircraftClass, type FootClass,
-  type TechnoClass, type TechnoTypeClass, type UnitClass,
+  AIRCRAFT_A10, AIRCRAFT_CARGO, Adjacent_Cell, AircraftTypeClass, As_Target_Cell, Cell_Coord, Cell_X, Cell_Y, Coord_Cell, Coord_YCell, DIR_MAX, DIR_N, DIR_W,
+  FACING_COUNT, FACING_N, Facing_Dir, G, GAME_NORMAL, HouseClass, MAP_CELL_W, MISSION_GUARD, MISSION_HUNT, MISSION_MOVE, MISSION_UNLOAD, MOVE_OK, Map,
+  RTTI_AIRCRAFT, RTTI_AIRCRAFTTYPE, RTTI_INFANTRYTYPE, RTTI_UNIT, RTTI_UNITTYPE, Random_Pick, SOURCE_AIR, SOURCE_BEACH, SOURCE_EAST, SOURCE_NONE, SOURCE_NORTH,
+  SOURCE_OCEAN, SOURCE_SHIPPING, SOURCE_SOUTH, SOURCE_WEST, STRUCT_AIRSTRIP, Speak, TARGET_NONE, TMISSION_MOVECELL, TMISSION_NONE, TMISSION_UNLOAD, TeamClass,
+  TeamTypeClass, UNIT_GUNBOAT, UNIT_HOVER, UnitTypeClass, VOX_REINFORCEMENTS, WAYPT_REINF, XY_Cell, type AircraftClass, type FootClass, type TechnoClass,
+  type TechnoTypeClass, type UnitClass,
 } from './all.ts'
 
 /**
@@ -153,7 +154,7 @@ export function Do_Reinforcements(teamtype: TeamTypeClass | null): boolean {
           **	A-10s are always considered loaners since the player should
           **	never be allowed to control them.
           */
-          if (temp.What_Am_I() === RTTI_AIRCRAFT && (temp as unknown as AircraftClass).Class.Type === AIRCRAFT_A10) {
+          if (temp.What_Am_I() === RTTI_AIRCRAFT && (temp as AircraftClass).Class.Type === AIRCRAFT_A10) {
             temp.IsALoaner = true
           }
 

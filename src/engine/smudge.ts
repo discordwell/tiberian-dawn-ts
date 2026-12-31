@@ -19,9 +19,8 @@
 // Translated to TypeScript and changed: SMUDGE.CPP and its header.
 
 import {
-  HOUSE_NONE, MAP_CELL_W, MARK_DOWN, OVERLAY_NONE, RTTI_SMUDGE, SHAPE_BUFFER_SIZE, SMUDGE_CRATER1, SMUDGE_NONE,
-  CellClass, Cell_Coord, Coord_Cell, G, Map, ObjectClass, OverlayTypeClass, Smudges, SmudgeTypeClass, Tokens, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
-  type ObjectTypeClass,
+  CellClass, Cell_Coord, Coord_Cell, G, HOUSE_NONE, MAP_CELL_W, MARK_DOWN, Map, OVERLAY_NONE, ObjectClass, OverlayTypeClass, RTTI_SMUDGE, SHAPE_BUFFER_SIZE,
+  SMUDGE_CRATER1, SMUDGE_NONE, SmudgeTypeClass, Smudges, Tokens, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
 } from './all.ts'
 
 /**

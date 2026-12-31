@@ -1,5 +1,5 @@
 import * as td from '../../../src/engine/all.ts'
-import type { Foot, General } from '../general.ts'
+import type { General } from '../general.ts'
 import type { Script } from '../missions.ts'
 import { alive, apart, cellOf, idle, isInfantry, nameOf } from '../player.ts'
 

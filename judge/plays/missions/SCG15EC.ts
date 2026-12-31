@@ -5,7 +5,7 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { danger, ways, weaponsOf, type Ways } from '../paths.ts'
-import { alive, apart, cellOf, HARMLESS, isAircraft, isBuilding, isInfantry, nameOf, onMap, xOf, yOf } from '../player.ts'
+import { HARMLESS, alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf, onMap, xOf, yOf } from '../player.ts'
 
 const { Map: map } = td
 

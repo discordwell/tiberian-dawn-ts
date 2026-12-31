@@ -19,8 +19,8 @@
 // Translated to TypeScript and changed: QUEUE.H, and what a game on one machine needs of QUEUE.CPP. The rest of it keeps several machines in step.
 
 import {
-  EventClass, EventClass_EXIT, EventClass_Mission, EventClass_OPTIONS, EventClass_RESPONSE_TIME, EventClass_Type, GAME_IPX, GAME_NORMAL, NETWORK_MIN_MAX_AHEAD,
-  DoList, Frame, G, HouseClass, Houses, MPlayerHouses, MPlayerID, OutList, rand,
+  DoList, EventClass, EventClass_EXIT, EventClass_Mission, EventClass_OPTIONS, EventClass_RESPONSE_TIME, EventClass_Type, Frame, G, GAME_IPX, GAME_NORMAL,
+  HouseClass, Houses, MPlayerHouses, MPlayerID, NETWORK_MIN_MAX_AHEAD, OutList, rand,
 } from './all.ts'
 
 /** A line of entries, first in and first out, with room for `size` of them. */

@@ -14,7 +14,7 @@
 // comment with a reason, `// Never: the screen has 640 pixels` for what cannot happen, and `// Page: test/browser/sound.test.ts` for what only the page does. It speaks for
 // the statement or function below it and the functions that follow without an empty line, or for the line that it ends.
 
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'

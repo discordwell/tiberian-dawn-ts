@@ -18,9 +18,7 @@
 
 // Translated to TypeScript and changed: RADIO.CPP and its header.
 
-import {
-  G, MissionClass, RADIO_HELLO, RADIO_NEGATIVE, RADIO_OVER_OUT, RADIO_ROGER, RADIO_STATIC, type Ref, type TechnoClass,
-} from './all.ts'
+import { G, MissionClass, RADIO_HELLO, RADIO_NEGATIVE, RADIO_OVER_OUT, RADIO_ROGER, RADIO_STATIC, type Ref, type TechnoClass } from './all.ts'
 
 /** The global LParam, as the parameter of a message whose sender names none. The answer to one message can stay there until the next. */
 const LParam: Ref<number> = {

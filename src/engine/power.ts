@@ -20,8 +20,9 @@
 // Draw_It only clears the flags that ask for drawing. src/browser/draw/power.ts draws the bar.
 
 import {
-  CC_GREEN, G, GadgetClass, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, GadgetClass_LEFTUP, GadgetClass_RIGHTPRESS, Bound, Get_Resolution_Factor, Hires_Retrieve,
-  MOUSE_NORMAL, Map, PowerClass_POWER_STEP_FACTOR, PowerClass_POWER_STEP_LEVEL, REFRESH_SIDEBAR, RadarClass, Retrieve, TXT_POWER_OUTPUT, TXT_POWER_OUTPUT_LOW, type Ref,
+  Bound, CC_GREEN, G, GadgetClass, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, GadgetClass_LEFTUP, GadgetClass_RIGHTPRESS,
+  Get_Resolution_Factor, Hires_Retrieve, MOUSE_NORMAL, Map, PowerClass_POWER_STEP_FACTOR, PowerClass_POWER_STEP_LEVEL, REFRESH_SIDEBAR, RadarClass, Retrieve,
+  TXT_POWER_OUTPUT, TXT_POWER_OUTPUT_LOW, type Ref,
 } from './all.ts'
 
 /** PowerClass::PowerButtonClass: shows a help text while the mouse is over the power bar. */

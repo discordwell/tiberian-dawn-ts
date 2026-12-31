@@ -3,7 +3,7 @@
 //   node judge/plays/generate.ts SCJ04EA -plan win -ticks 9000 -script judge/plays/reach/computers-weapons.ts -out judge/orders/SCJ04EA-computers-weapons.txt
 
 import type { General, Script } from '../general.ts'
-import { alone, at, building, EMPTY, lines, man, ME, trigger, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, trigger, unit } from './stage.ts'
 
 export const change = `${EMPTY}
 ${trigger('NUKE', 'Time', 'Nuclear Missile', 9, 'BadGuy', 'None', 2)}

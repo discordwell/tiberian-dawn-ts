@@ -19,7 +19,8 @@
 // Translated to TypeScript and changed: SCROLL.CPP and its header.
 
 import {
-  Bound, CountDownTimerClass, Desired_Facing256, Dir_Facing, Facing_Dir, G, HelpClass, KN_LMOUSE, KN_RMOUSE, Keyboard, MOUSE_N, MOUSE_NO_N, Options, RESFACTOR, Special, type Ref,
+  Bound, CountDownTimerClass, Desired_Facing256, Dir_Facing, Facing_Dir, G, HelpClass, KN_LMOUSE, KN_RMOUSE, Keyboard, MOUSE_N, MOUSE_NO_N, Options, RESFACTOR,
+  Special, type Ref,
 } from './all.ts'
 
 /** The width of the tabs at the top of the screen. */

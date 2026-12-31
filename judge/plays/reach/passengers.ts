@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit, until } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, team, trigger, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 /** Each carrier stands here with these people beside it. */
@@ -62,7 +62,7 @@ export default function* (g: General): Script {
   const soldiers = g.men.filter((o) => td.Distance(o.Coord, td.Cell_Coord(at(52, 41))) < 0x400 && o.What_Am_I() === td.RTTI_INFANTRY) as Foot[]
   if (ships[0]) {
     hands.click([ships[0]], at(50, 40))
-    yield* until(() => (ships[0] as unknown as td.AircraftClass).Altitude === 0 && !ships[0].NavCom, 800)
+    yield* until(() => (ships[0] as td.AircraftClass).Altitude === 0 && !ships[0].NavCom, 800)
     hands.click(soldiers.slice(0, 7), ships[0])
     yield* until(() => ships[0].Cargo.How_Many() >= 5, 700)
     hands.click([ships[0]], ships[0])

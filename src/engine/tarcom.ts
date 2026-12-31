@@ -19,8 +19,8 @@
 // Translated to TypeScript and changed: TARCOM.CPP and its header.
 
 import {
-  Dir_Facing, FIRE_CLOAKED, FIRE_FACING, FIRE_OK, Facing_Dir, RTTI_UNIT, SPEED_TRACK, Sound_Effect_Voctype_Coordinate_Int, Target_Legal, TurretClass,
-  UNIT_BIKE, UNIT_FTANK, WEAPON_NONE, Weapons,
+  Dir_Facing, FIRE_CLOAKED, FIRE_FACING, FIRE_OK, Facing_Dir, RTTI_UNIT, SPEED_TRACK, Sound_Effect_Voctype_Coordinate_Int, Target_Legal, TurretClass, UNIT_BIKE,
+  UNIT_FTANK, WEAPON_NONE, Weapons,
 } from './all.ts'
 
 /** A vehicle that aims and fires at its target. */

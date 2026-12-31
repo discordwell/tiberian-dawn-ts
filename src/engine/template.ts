@@ -19,9 +19,8 @@
 // Translated to TypeScript and changed: TEMPLATE.CPP and its header.
 
 import {
-  KIND_TEMPLATE, MAP_CELL_W, MARK_DOWN, MARK_UP, RTTI_TEMPLATE, SHAPE_BUFFER_SIZE, TEMPLATE_CLEAR1, TEMPLATE_NONE,
-  Build_Target, Cell_Coord, Coord_Cell, G, Map, ObjectClass, Templates, TemplateTypeClass, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
-  type ObjectTypeClass,
+  Build_Target, Cell_Coord, Coord_Cell, G, KIND_TEMPLATE, MAP_CELL_W, MARK_DOWN, MARK_UP, Map, ObjectClass, RTTI_TEMPLATE, SHAPE_BUFFER_SIZE, TEMPLATE_CLEAR1,
+  TEMPLATE_NONE, TemplateTypeClass, Templates, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
 } from './all.ts'
 import { Get_Icon_Set_Map } from '../formats/iconset.ts'
 

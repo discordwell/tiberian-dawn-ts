@@ -22,9 +22,7 @@ import {
   AIRCRAFT_ORCA, AIRCRAFT_TRANSPORT, AircraftClass, AircraftClass_FLIGHT_LEVEL, AircraftTypeClass, Coord_Move, Coord_X, Coord_Y, DIR_S, Dir_Facing,
   Facing_To_32, FootClass, MPH_MEDIUM_FAST, TechnoClass, VISUAL_DARKEN, XY_Coord,
 } from '../../engine/all.ts'
-import {
-  CC_Draw_Shape, FadingShade, SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_PREDATOR, SHAPE_WIN_REL, UnitShadow,
-} from './shared.ts'
+import { CC_Draw_Shape, FadingShade, SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_PREDATOR, SHAPE_WIN_REL, UnitShadow } from './shared.ts'
 
 /** How helicopters bob up and down in flight. */
 const _jitter = [0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, -1, -1, -1, 0]

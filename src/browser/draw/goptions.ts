@@ -21,19 +21,22 @@
 // The original lets a game on the network go on behind these dialogs. Here everything stands still.
 
 import {
-  BOXSTYLE_GREEN_BORDER, CC_GREEN, DKGREY, EventClass_DESTRUCT, EventClass_GAMESPEED, EventClass_Int, EventClass_Type, G, GAME_NORMAL, KN_BUTTON, KN_DOWN, KN_ESC, KN_LEFT, KN_RETURN, KN_RIGHT, KN_SPACE, KN_UP,
-  Keyboard, MOUSE_NORMAL, Map, Options, OptionsClass_MAX_SCROLL_SETTING, OptionsClass_MAX_SPEED_SETTING, OutList, Queue_Exit, SDLG_NONE, SDLG_SURRENDER, ShapeButtonClass, TBLACK, THEME_NONE, THEME_PICK_ANOTHER, TPF_6POINT, TPF_BRIGHT_COLOR,
-  TPF_CENTER, TPF_NOSHADOW, TPF_RIGHT, TXT_ABORT, TXT_BRIGHTNESS, TXT_CANCEL, TXT_COLOR, TXT_CONFIRM_EXIT, TXT_CONTRAST, TXT_DELETE_MISSION, TXT_FASTER, TXT_GAME_CONTROLS, TXT_LOAD_MISSION,
-  TXT_MUSIC_VOLUME, TXT_NONE, TXT_OBJECTIVE, TXT_OFF, TXT_OK, TXT_ON, TXT_OPTIONS, TXT_OPTIONS_MENU, TXT_PLAY, TXT_QUIT_MISSION, TXT_REPEAT, TXT_RESET_MENU, TXT_RESIGN, TXT_RESTART, TXT_RESTATE_MISSION,
-  TXT_RESUME_MISSION, TXT_SAVE_MISSION, TXT_SCROLLRATE, TXT_SHUFFLE, TXT_SLOWER, TXT_SOUND_CONTROLS, TXT_SOUND_VOLUME, TXT_SPEED, TXT_STOP, TXT_TINT, TXT_VIDEO, TXT_VISUAL_CONTROLS, TabClass,
-  TextButtonClass, Theme, WINDOW_EDITOR,
+  BOXSTYLE_GREEN_BORDER, CC_GREEN, DKGREY, EventClass_DESTRUCT, EventClass_GAMESPEED, EventClass_Int, EventClass_Type, G, GAME_NORMAL, KN_BUTTON, KN_DOWN,
+  KN_ESC, KN_LEFT, KN_RETURN, KN_RIGHT, KN_SPACE, KN_UP, Keyboard, MOUSE_NORMAL, Map, Options, OptionsClass_MAX_SCROLL_SETTING, OptionsClass_MAX_SPEED_SETTING,
+  OutList, Queue_Exit, SDLG_NONE, SDLG_SURRENDER, ShapeButtonClass, TBLACK, THEME_NONE, THEME_PICK_ANOTHER, TPF_6POINT, TPF_BRIGHT_COLOR, TPF_CENTER,
+  TPF_NOSHADOW, TPF_RIGHT, TXT_ABORT, TXT_BRIGHTNESS, TXT_CANCEL, TXT_COLOR, TXT_CONFIRM_EXIT, TXT_CONTRAST, TXT_DELETE_MISSION, TXT_FASTER, TXT_GAME_CONTROLS,
+  TXT_LOAD_MISSION, TXT_MUSIC_VOLUME, TXT_NONE, TXT_OBJECTIVE, TXT_OFF, TXT_OK, TXT_ON, TXT_OPTIONS, TXT_OPTIONS_MENU, TXT_PLAY, TXT_QUIT_MISSION, TXT_REPEAT,
+  TXT_RESET_MENU, TXT_RESIGN, TXT_RESTART, TXT_RESTATE_MISSION, TXT_RESUME_MISSION, TXT_SAVE_MISSION, TXT_SCROLLRATE, TXT_SHUFFLE, TXT_SLOWER,
+  TXT_SOUND_CONTROLS, TXT_SOUND_VOLUME, TXT_SPEED, TXT_STOP, TXT_TINT, TXT_VIDEO, TXT_VISUAL_CONTROLS, TabClass, TextButtonClass, Theme, WINDOW_EDITOR,
 } from '../../engine/all.ts'
-import { ButtonsClass, Draw_Caption, GRAD, List_Arrows, ListClass, Named, PLAIN, SliderClass } from './dialog.ts'
+import { ButtonsClass, Draw_Caption, GRAD, ListClass, List_Arrows, Named, PLAIN, SliderClass } from './dialog.ts'
 import type { ScreenStage } from './intro.ts'
 import { Load_Dialog, type GameEntry, type GameStore } from './loaddlg.ts'
 import { Add_Background, Confirmation, Message_Box, Show_Map, Surrender_Dialog } from './msgbox.ts'
 import type { Screen } from './score.ts'
-import { Dialog_Box, Fancy_Text_Print, HiddenPage, Retrieve, SeenBuff, Set_Logic_Page, Set_Window, WINDOWHEIGHT, WINDOWWIDTH, WINDOWX, WINDOWY, WindowList, Window_Box } from './shared.ts'
+import {
+  Dialog_Box, Fancy_Text_Print, HiddenPage, Retrieve, SeenBuff, Set_Logic_Page, Set_Window, WINDOWHEIGHT, WINDOWWIDTH, WINDOWX, WINDOWY, WindowList, Window_Box,
+} from './shared.ts'
 
 const WIDTH = 640
 const HEIGHT = 400

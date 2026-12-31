@@ -20,7 +20,8 @@
 
 import { MixFileClass } from '../formats/mixfile.ts'
 import {
-  G, GAME_NORMAL, HOUSEF_GOOD, REFRESH_EOL, RTTI_ABSTRACTTYPE, RTTI_BUILDINGTYPE, RTTI_UNITTYPE, Special, WEAPON_NONE, Weapons, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
+  G, GAME_NORMAL, HOUSEF_GOOD, REFRESH_EOL, RTTI_ABSTRACTTYPE, RTTI_BUILDINGTYPE, RTTI_UNITTYPE, Special, WEAPON_NONE, Weapons, type BuildingClass,
+  type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 
 /** What all types of objects have in common. */

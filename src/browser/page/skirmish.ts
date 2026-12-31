@@ -2,12 +2,13 @@
 // person plays it alone.
 
 import {
-  BOXSTYLE_GREEN_DOWN, BOXSTYLE_GREEN_RAISED, CC_GREEN, CREDITSBUF_MAX, Cardinal_To_Fixed, Choose_Skirmish, ControlClass, Fixed_To_Cardinal, GadgetClass, GadgetClass_LEFTPRESS, HOUSE_BAD, HOUSE_GOOD,
-  KN_BUTTON, KN_ESC, KN_RETURN, MPLAYER_BUILD_LEVEL_MAX, MPLAYER_NAME_MAX, MPlayerCountMax, MPlayerCountMin, MPlayerGColors, MPlayerScenarios, MPlayerTColors, TBLACK, TPF_CENTER, TPF_RIGHT,
-  TXT_AI_PLAYERS_COLON, TXT_BASES_OFF, TXT_BASES_ON, TXT_CANCEL, TXT_COLOR_COLON, TXT_COUNT, TXT_CRATES_OFF, TXT_CRATES_ON, TXT_G_D_I, TXT_LEVEL, TXT_NAME_ERROR, TXT_N_O_D, TXT_OK, TXT_SCENARIOS,
-  TXT_SIDE_COLON, TXT_START_CREDITS_COLON, TXT_TIBERIUM_OFF, TXT_TIBERIUM_ON, TXT_YOUR_NAME, TextButtonClass, type SkirmishType,
+  BOXSTYLE_GREEN_DOWN, BOXSTYLE_GREEN_RAISED, CC_GREEN, CREDITSBUF_MAX, Cardinal_To_Fixed, Choose_Skirmish, ControlClass, Fixed_To_Cardinal, GadgetClass,
+  GadgetClass_LEFTPRESS, HOUSE_BAD, HOUSE_GOOD, KN_BUTTON, KN_ESC, KN_RETURN, MPLAYER_BUILD_LEVEL_MAX, MPLAYER_NAME_MAX, MPlayerCountMax, MPlayerCountMin,
+  MPlayerGColors, MPlayerScenarios, MPlayerTColors, TBLACK, TPF_CENTER, TPF_RIGHT, TXT_AI_PLAYERS_COLON, TXT_BASES_OFF, TXT_BASES_ON, TXT_CANCEL,
+  TXT_COLOR_COLON, TXT_COUNT, TXT_CRATES_OFF, TXT_CRATES_ON, TXT_G_D_I, TXT_LEVEL, TXT_NAME_ERROR, TXT_N_O_D, TXT_OK, TXT_SCENARIOS, TXT_SIDE_COLON,
+  TXT_START_CREDITS_COLON, TXT_TIBERIUM_OFF, TXT_TIBERIUM_ON, TXT_YOUR_NAME, TextButtonClass, type SkirmishType,
 } from '../../engine/all.ts'
-import { Draw_Caption, EditClass, GRAD, List_Arrows, ListClass, Named, SliderClass } from '../draw/dialog.ts'
+import { Draw_Caption, EditClass, GRAD, ListClass, List_Arrows, Named, SliderClass } from '../draw/dialog.ts'
 import { Load_Title_Screen } from '../draw/menus.ts'
 import { Message_Box } from '../draw/msgbox.ts'
 import type { Screen } from '../draw/score.ts'

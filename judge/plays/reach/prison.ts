@@ -4,7 +4,7 @@
 
 import type { General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { alone, building, EMPTY, lines, man, trigger, unit, until } from './stage.ts'
+import { EMPTY, alone, building, lines, man, trigger, unit, until } from './stage.ts'
 
 const [ME, FOE] = ['BadGuy', 'GoodGuy']
 export const change = `${EMPTY}

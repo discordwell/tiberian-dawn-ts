@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: the player of films, LOADER.CPP, DRAWER.CPP and UNVQBUFF.ASM of WINVQ/VQA32. Here it only unpacks. The page shows
 // the pictures and plays the sound.
 
-import { type _SOS_COMPRESS_INFO, Decompress_Frame, sosCODECDecompressData } from './aud.ts'
+import { Decompress_Frame, sosCODECDecompressData, type _SOS_COMPRESS_INFO } from './aud.ts'
 import { LCW_Uncompress } from './lcw.ts'
 import type { Source } from './source.ts'
 

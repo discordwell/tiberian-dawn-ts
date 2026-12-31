@@ -19,8 +19,8 @@
 // Translated to TypeScript and changed: SIDEBAR.CPP, the pictures of the sidebar and its two strips.
 
 import {
-  Factories, Fetch_Techno_Type, G, ObjectTypeClass, PIP_HOLDING, PIP_READY, PowerClass, RTTI_AIRCRAFTTYPE, RTTI_BUILDINGTYPE, RTTI_INFANTRYTYPE, RTTI_SPECIAL, RTTI_UNITTYPE,
-  SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, SidebarClass, StripClass, StripClass_MAX_VISIBLE as MAX_VISIBLE, WINDOW_MAIN, WINDOW_SIDEBAR,
+  Factories, Fetch_Techno_Type, G, ObjectTypeClass, PIP_HOLDING, PIP_READY, PowerClass, RTTI_AIRCRAFTTYPE, RTTI_BUILDINGTYPE, RTTI_INFANTRYTYPE, RTTI_SPECIAL,
+  RTTI_UNITTYPE, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, SidebarClass, StripClass, StripClass_MAX_VISIBLE as MAX_VISIBLE, WINDOW_MAIN, WINDOW_SIDEBAR,
 } from '../../engine/all.ts'
 import { Get_Build_Frame_Height } from '../../formats/keyframe.ts'
 import {

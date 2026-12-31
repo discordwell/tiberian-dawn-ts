@@ -20,11 +20,11 @@
 // INIT.CPP.
 
 import {
-  CC_GREEN, DKGREY, KN_BUTTON, KN_DOWN, KN_ESC, KN_RETURN, KN_UP, Keyboard, Load_Alloc_Data, TBLACK, TPF_6POINT, TPF_CENTER, TPF_FULLSHADOW, TPF_RIGHT, TXT_CANCEL, TXT_MISSION_DESCRIPTION, TXT_NONE,
-  TXT_OK, TextButtonClass,
+  DKGREY, KN_BUTTON, KN_DOWN, KN_ESC, KN_RETURN, KN_UP, Keyboard, Load_Alloc_Data, TBLACK, TPF_6POINT, TPF_CENTER, TPF_FULLSHADOW, TPF_RIGHT, TXT_CANCEL,
+  TXT_MISSION_DESCRIPTION, TXT_NONE, TXT_OK, TextButtonClass,
 } from '../../engine/all.ts'
 import { Read_PCX_File } from '../../formats/cps.ts'
-import { ButtonsClass, Draw_Caption, GRAD, List_Arrows, ListClass, Named, PLAIN } from './dialog.ts'
+import { ButtonsClass, Draw_Caption, GRAD, ListClass, List_Arrows, Named, PLAIN } from './dialog.ts'
 import type { Screen } from './score.ts'
 import { Dialog_Box, Fancy_Text_Print, HidPage, HiddenPage, Palette, SeenBuff, Set_Logic_Page } from './shared.ts'
 

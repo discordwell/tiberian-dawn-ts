@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { General, Script } from '../general.ts'
 import { factoryOf } from '../../possible.ts'
-import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, team, trigger, unit } from './stage.ts'
 
 const FOE = 'BadGuy'
 const block = (x: number, y: number, w: number, n: number): [number, number][] => Array.from({ length: n }, (_, i) => [x + (i % w), y + Math.floor(i / w)])

@@ -5,7 +5,7 @@
 //   node judge/run.ts judge/orders/SCJ04EA-desk.txt --clicker 1
 
 import type { General, Script } from '../general.ts'
-import { alone, at, building, EMPTY, lines, man, team, trigger, unit } from './stage.ts'
+import { EMPTY, alone, at, building, lines, man, team, trigger, unit } from './stage.ts'
 
 const [ME, FOE] = ['GoodGuy', 'BadGuy']
 export const change = `${EMPTY}

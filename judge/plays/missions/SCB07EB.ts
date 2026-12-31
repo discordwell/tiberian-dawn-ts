@@ -2,7 +2,7 @@ import * as td from '../../../src/engine/all.ts'
 import type { Foot, General } from '../general.ts'
 import type { Script } from '../missions.ts'
 import { beside, danger, ways } from '../paths.ts'
-import { alive, apart, cellOf, HARMLESS, isBuilding, nameOf } from '../player.ts'
+import { HARMLESS, alive, apart, cellOf, isBuilding, nameOf } from '../player.ts'
 
 const TANKS = 10
 const HOME = td.XY_Cell(15, 27)

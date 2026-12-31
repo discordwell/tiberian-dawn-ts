@@ -21,13 +21,14 @@
 
 import { MixFileClass } from '../formats/mixfile.ts'
 import {
-  AIRCRAFT_MAX, ANIM_MAX, Aircraft, AircraftTypeClass, AnimTypeClass, Anims, BUILDING_MAX, BULLET_MAX, Base, BuildingTypeClass, Buildings, BulletTypeClass, Bullets, Call_Back, CreditDisplay,
-  DoList, FACTORY_MAX, Factories, G, GAME_IPX, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HOUSE_MAX, HOUSE_NONE, HouseClass, HouseTypeClass, Houses, INFANTRY_MAX, Infantry, InfantryTypeClass,
-  Keyboard, Language, Language_Name, MAX_MULTI_GAMES, MOUSE_NORMAL, MPLAYER_NAME_MAX, MPlayerFilenum, MPlayerID, MPlayerNames, MPlayerScenarios, MPlayerScore, Map, Messages, OVERLAY_MAX, ObjectTypeClass, Options,
-  OutList, OverlayTypeClass, Overlays, RandomState, Read_Profile, Remember_Start, SCEN_DIR_EAST, SCEN_DIR_WEST, SCEN_PLAYER_GDI, SCEN_PLAYER_JP, SCEN_PLAYER_MPLAYER, SCEN_PLAYER_NOD, SCEN_VAR_A,
-  SCEN_VAR_LOSE, SCEN_VAR_NONE, SHAPE_BUFFER_SIZE, SMUDGE_MAX, STRUCT_NONE, Set_Frame, Set_Scenario_Name, SmudgeTypeClass, Smudges, Special, Start_Scenario, TEAMTYPE_MAX, TEAM_MAX,
-  TEMPLATE_MAX, TERRAIN_MAX, THEATER_NONE, TRIGGER_MAX, TeamTypes, Teams, TemplateTypeClass, Templates, TerrainTypeClass, Terrains, Theme, ThemeClass, Triggers, UNIT_MAX, UnitTypeClass, Units,
-  WWGetPrivateProfileString, Waypoint, srand,
+  AIRCRAFT_MAX, ANIM_MAX, Aircraft, AircraftTypeClass, AnimTypeClass, Anims, BUILDING_MAX, BULLET_MAX, Base, BuildingTypeClass, Buildings, BulletTypeClass,
+  Bullets, Call_Back, CreditDisplay, DoList, FACTORY_MAX, Factories, G, GAME_IPX, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HOUSE_MAX, HOUSE_NONE, HouseClass,
+  HouseTypeClass, Houses, INFANTRY_MAX, Infantry, InfantryTypeClass, Keyboard, Language, Language_Name, MAX_MULTI_GAMES, MOUSE_NORMAL, MPLAYER_NAME_MAX,
+  MPlayerFilenum, MPlayerID, MPlayerNames, MPlayerScenarios, MPlayerScore, Map, Messages, OVERLAY_MAX, ObjectTypeClass, Options, OutList, OverlayTypeClass,
+  Overlays, RandomState, Read_Profile, Remember_Start, SCEN_DIR_EAST, SCEN_DIR_WEST, SCEN_PLAYER_GDI, SCEN_PLAYER_JP, SCEN_PLAYER_MPLAYER, SCEN_PLAYER_NOD,
+  SCEN_VAR_A, SCEN_VAR_LOSE, SCEN_VAR_NONE, SHAPE_BUFFER_SIZE, SMUDGE_MAX, STRUCT_NONE, Set_Frame, Set_Scenario_Name, SmudgeTypeClass, Smudges, Special,
+  Start_Scenario, TEAMTYPE_MAX, TEAM_MAX, TEMPLATE_MAX, TERRAIN_MAX, THEATER_NONE, TRIGGER_MAX, TeamTypes, Teams, TemplateTypeClass, Templates,
+  TerrainTypeClass, Terrains, Theme, ThemeClass, Triggers, UNIT_MAX, UnitTypeClass, Units, WWGetPrivateProfileString, Waypoint, srand,
 } from './all.ts'
 
 /** The folder of the game's data. Node reads it from the disk, and a browser has the files from the player. */

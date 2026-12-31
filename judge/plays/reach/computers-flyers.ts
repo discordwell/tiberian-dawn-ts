@@ -3,7 +3,7 @@
 //   node judge/plays/generate.ts SCJ04EA -plan win -ticks 20000 -script judge/plays/reach/computers-flyers.ts -out judge/orders/SCJ04EA-computers-flyers.txt
 
 import type { General, Script } from '../general.ts'
-import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, team, trigger, unit } from './stage.ts'
 
 const FOE = 'BadGuy'
 export const change = `${EMPTY}

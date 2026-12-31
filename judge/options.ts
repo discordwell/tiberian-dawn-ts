@@ -1,7 +1,7 @@
 // The command line that the original and the port share: SCG01EA -seed 1 -difficulty 1 -ticks 5000 and so on.
 
 import { readFileSync } from 'node:fs'
-import { parseOrders, SKIRMISH, type Run } from './format.ts'
+import { SKIRMISH, parseOrders, type Run } from './format.ts'
 import { Dice } from './plays/dice.ts'
 
 /** Reads it, with the options in `more` as they are. */

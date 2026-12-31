@@ -81,7 +81,7 @@ export default function* (g: General): Script {
     yield* hold(east, 54, 50, 5, () => inside().length === 0, 600)
     const pad = g.find(/^HPAD$/)!
     yield* g.press(engineers, pad, () => g.mine(pad))
-    yield* fly((yield* g.meet(/^ORCA$/)) as unknown as td.AircraftClass)
+    yield* fly((yield* g.meet(/^ORCA$/)) as td.AircraftClass)
   }
 
   /** The rockets of the one soldier on the island hardly reach the east side of the houses. So the helicopter always comes from there. */

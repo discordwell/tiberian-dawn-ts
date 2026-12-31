@@ -27,8 +27,8 @@
 // a passable in the center of an unreachable area).
 
 import {
-  Adjacent_Cell, Cell_X, Cell_Y, Coord_Cell, Dir_Facing, Direction_Cell, FACING_NE, FACING_NONE, FACING_S, FACING_SE, G, GAME_NORMAL,
-  MAP_CELL_TOTAL, MOVE_MOVING_BLOCK, MOVE_OK, Map, type CELL, type FacingType, type FootClass, type MoveType, type Ref,
+  Adjacent_Cell, Cell_X, Cell_Y, Coord_Cell, Dir_Facing, Direction_Cell, FACING_NE, FACING_NONE, FACING_S, FACING_SE, G, GAME_NORMAL, MAP_CELL_TOTAL,
+  MOVE_MOVING_BLOCK, MOVE_OK, Map, type CELL, type FacingType, type FootClass, type MoveType, type Ref,
 } from './all.ts'
 
 /*

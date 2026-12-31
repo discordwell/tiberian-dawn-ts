@@ -19,11 +19,11 @@
 // Translated to TypeScript and changed: LOADDLG.CPP, in which the player loads, saves and deletes his games. Where they are kept knows only the page.
 
 import {
-  CC_GREEN, GadgetClass, KN_BUTTON, KN_ESC, KN_RETURN, TBLACK, TPF_CENTER, TXT_CANCEL, TXT_DELETE_BUTTON, TXT_DELETE_FILE_QUERY, TXT_DELETE_MISSION, TXT_EMPTY_SLOT, TXT_ERROR_LOADING_GAME,
-  TXT_ERROR_SAVING_GAME, TXT_GAME_WAS_SAVED, TXT_LOADING, TXT_LOAD_BUTTON, TXT_LOAD_MISSION, TXT_MISSION_DESCRIPTION, TXT_MUSTENTER_DESCRIPTION, TXT_NO, TXT_NO_SAVES, TXT_OK, TXT_SAVE_BUTTON,
-  TXT_SAVE_MISSION, TXT_YES, TextButtonClass, Text_String,
+  CC_GREEN, KN_BUTTON, KN_ESC, KN_RETURN, TBLACK, TPF_CENTER, TXT_CANCEL, TXT_DELETE_BUTTON, TXT_DELETE_FILE_QUERY, TXT_DELETE_MISSION, TXT_EMPTY_SLOT,
+  TXT_ERROR_LOADING_GAME, TXT_ERROR_SAVING_GAME, TXT_GAME_WAS_SAVED, TXT_LOADING, TXT_LOAD_BUTTON, TXT_LOAD_MISSION, TXT_MISSION_DESCRIPTION,
+  TXT_MUSTENTER_DESCRIPTION, TXT_NO, TXT_NO_SAVES, TXT_OK, TXT_SAVE_BUTTON, TXT_SAVE_MISSION, TXT_YES, TextButtonClass,
 } from '../../engine/all.ts'
-import { Draw_Caption, EditClass, GRAD, List_Arrows, ListClass, Named, PLAIN } from './dialog.ts'
+import { Draw_Caption, EditClass, GRAD, ListClass, List_Arrows, Named, PLAIN } from './dialog.ts'
 import { Load_Title_Screen } from './menus.ts'
 import { Message_Box, Show_Map } from './msgbox.ts'
 import type { Screen } from './score.ts'

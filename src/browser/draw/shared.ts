@@ -22,16 +22,17 @@
 // The fonts are null until Map.One_Time has run, which Init_Game calls.
 
 import {
-  BLACK, BLUE, BOXSTYLE_GREEN_BORDER, BOXSTYLE_GREEN_BOX, CC_GREEN_BKGD, DKGREY, Frame, GScreenClass, LTBLUE, LTCYAN, LTGREY, TBLACK, TPF_3POINT, TPF_6POINT, TPF_6PT_GRAD, TPF_8POINT,
-  TPF_BRIGHT_COLOR, TPF_CENTER, TPF_DROPSHADOW, TPF_FULLSHADOW, TPF_GREEN12, TPF_GREEN12_GRAD, TPF_LED, TPF_LIGHTSHADOW, TPF_MAP, TPF_MEDIUM_COLOR, TPF_NOSHADOW, TPF_RIGHT,
-  TPF_USE_GRAD_PAL, TPF_VCR, TXT_NONE, WHITE, WINDOW_MAIN, Load_Alloc_Data, Text_String, sprintf,
+  BLACK, BLUE, BOXSTYLE_GREEN_BORDER, BOXSTYLE_GREEN_BOX, CC_GREEN_BKGD, DKGREY, Frame, GScreenClass, LTBLUE, LTCYAN, LTGREY, Load_Alloc_Data, TBLACK,
+  TPF_3POINT, TPF_6POINT, TPF_6PT_GRAD, TPF_8POINT, TPF_BRIGHT_COLOR, TPF_CENTER, TPF_DROPSHADOW, TPF_FULLSHADOW, TPF_GREEN12, TPF_GREEN12_GRAD, TPF_LED,
+  TPF_LIGHTSHADOW, TPF_MAP, TPF_MEDIUM_COLOR, TPF_NOSHADOW, TPF_RIGHT, TPF_USE_GRAD_PAL, TPF_VCR, TXT_NONE, Text_String, WHITE, WINDOW_MAIN, sprintf,
 } from '../../engine/all.ts'
 import { Build_Frame, Get_Build_Frame_Height, Get_Build_Frame_Width } from '../../formats/keyframe.ts'
 import { MixFileClass } from '../../formats/mixfile.ts'
 import { Char_Pixel_Width, Font, Set_Font, Set_Font_Palette_Range, String_Pixel_Width } from '../drawbuff-font.ts'
 import { PALETTE_BYTES } from '../remap-palette.ts'
 import {
-  CC_Draw_Shape as Draw_Frame, Draw, GraphicBufferClass, GraphicViewPortClass, LogicPage, Set_Logic_Page, WINDOWHEIGHT, WINDOWWIDTH, WINDOWX, WINDOWY, WindowList, type ShapeFileType,
+  CC_Draw_Shape as Draw_Frame, Draw, GraphicBufferClass, GraphicViewPortClass, LogicPage, Set_Logic_Page, WINDOWHEIGHT, WINDOWWIDTH, WINDOWX, WINDOWY,
+  WindowList, type ShapeFileType,
 } from '../screen.ts'
 
 export { SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_NORMAL, SHAPE_PREDATOR, SHAPE_WIN_REL } from '../blit-keyfbuf.ts'

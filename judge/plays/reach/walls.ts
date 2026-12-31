@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { alone, at, build, building, EMPTY, lines, man, ME, unit, until } from './stage.ts'
+import { EMPTY, ME, alone, at, build, building, lines, man, unit, until } from './stage.ts'
 
 const WALLS = [td.STRUCT_SANDBAG_WALL, td.STRUCT_CYCLONE_WALL, td.STRUCT_BRICK_WALL, td.STRUCT_BARBWIRE_WALL, td.STRUCT_WOOD_WALL]
 const NAMES = ['SBAG', 'CYCL', 'BRIK', 'BARB', 'WOOD']

@@ -1,8 +1,8 @@
 // What the page adds to the options of the game, in the look of the game, and its CONQUER.INI. The options of the original are in draw/goptions.ts.
 
 import {
-  CC_GREEN, ControlClass, GadgetClass_LEFTPRESS, KN_BUTTON, KN_ESC, KN_RETURN, Load_Alloc_Data, Options, TBLACK, TPF_CENTER, TPF_MEDIUM_COLOR, TXT_OK, TextButtonClass, WWGetPrivateProfileString,
-  WWWritePrivateProfileInt, WWWritePrivateProfileString,
+  CC_GREEN, ControlClass, GadgetClass_LEFTPRESS, KN_BUTTON, KN_ESC, KN_RETURN, Load_Alloc_Data, Options, TBLACK, TPF_CENTER, TPF_MEDIUM_COLOR, TXT_OK,
+  TextButtonClass, WWGetPrivateProfileString, WWWritePrivateProfileInt, WWWritePrivateProfileString,
 } from '../../engine/all.ts'
 import { Comfort, Set_Comfort } from '../comfort.ts'
 import { CheckBoxClass, Draw_Caption, GRAD, Named, PLAIN } from '../draw/dialog.ts'

@@ -22,15 +22,16 @@
 
 import { Build_Frame, Get_Build_Frame_Count, Get_Build_Frame_Height, Get_Build_Frame_Width } from '../formats/keyframe.ts'
 import {
-  Aircraft, AircraftTypeClass, Buildings, BuildingTypeClass, CurrentObject, DisplayClass, Do_Lose, Do_Restart, Do_Win, EventClass_ALLY, EventClass_IDLE, EventClass_Int, EventClass_Mission,
-  EventClass_SCATTER, EventClass_Target, Frame, G, GAME_NORMAL, HOUSE_MULTI1, HouseClass, IRandom,
-  Infantry, InfantryTypeClass, Is_Film_Available, KN_ALT_BIT, KN_CTRL_BIT, KN_ESC, KN_NONE, KN_SHIFT_BIT, KN_SPACE,
-  Keyboard, LAYER_GROUND, LTGREEN, Logic, MAX_NUM_MESSAGES, MISSION_GUARD_AREA, MPlayerTColors, Map, Messages, Options, OutList, Queue_AI, Queue_Options, RTTI_AIRCRAFT,
-  RTTI_AIRCRAFTTYPE, RTTI_BUILDING, RTTI_BUILDINGTYPE, RTTI_INFANTRY, RTTI_INFANTRYTYPE, RTTI_UNIT, RTTI_UNITTYPE, SDLG_NONE, SDLG_SURRENDER, SOURCE_COUNT, SOURCE_FIRST, SOURCE_NONE, STRUCT_CONST, Score, Select_Game, Set_Frame,
-  SoundQueue, SourceName, Speak_AI, SystemTicks, THEATER_COUNT, THEATER_FIRST, THEATER_NONE, THEME_NONE, THEME_PICK_ANOTHER, TICKS_PER_SECOND, TIMER_SECOND, TPF_6PT_GRAD,
-  TPF_FULLSHADOW, TPF_USE_GRAD_PAL, TXT_COMP_MSG1, TXT_FROM_COMPUTER, TXT_NONE, TXT_READING_IMAGE_DATA, Theaters, Theme, UNIT_MCV, UnitTypeClass, Units, VK_0, VK_1, VK_2, VK_3, VK_4, VK_5,
-  VK_6, VK_7, VK_8, VK_9, VK_A, VK_F10, VK_F7, VK_F8, VK_F9, VK_G, VK_H, VK_HOME, VK_N, VK_R, VK_S, VK_X, Views, Cell_Coord, Coord_Cell, stricmp, type FootClass, type ObjectClass, type Ref,
-  type TechnoTypeClass, type TFixedIHeapClass,
+  Aircraft, AircraftTypeClass, BuildingTypeClass, Buildings, Cell_Coord, Coord_Cell, CurrentObject, DisplayClass, Do_Lose, Do_Restart, Do_Win, EventClass_ALLY,
+  EventClass_IDLE, EventClass_Int, EventClass_Mission, EventClass_SCATTER, EventClass_Target, Frame, G, GAME_NORMAL, HOUSE_MULTI1, HouseClass, IRandom,
+  Infantry, InfantryTypeClass, Is_Film_Available, KN_ALT_BIT, KN_CTRL_BIT, KN_ESC, KN_NONE, KN_SHIFT_BIT, KN_SPACE, Keyboard, LAYER_GROUND, LTGREEN, Logic,
+  MAX_NUM_MESSAGES, MISSION_GUARD_AREA, MPlayerTColors, Map, Messages, Options, OutList, Queue_AI, Queue_Options, RTTI_AIRCRAFT, RTTI_AIRCRAFTTYPE,
+  RTTI_BUILDING, RTTI_BUILDINGTYPE, RTTI_INFANTRY, RTTI_INFANTRYTYPE, RTTI_UNIT, RTTI_UNITTYPE, SDLG_NONE, SDLG_SURRENDER, SOURCE_COUNT, SOURCE_FIRST,
+  SOURCE_NONE, STRUCT_CONST, Score, Select_Game, Set_Frame, SoundQueue, SourceName, Speak_AI, SystemTicks, THEATER_COUNT, THEATER_FIRST, THEATER_NONE,
+  THEME_NONE, THEME_PICK_ANOTHER, TICKS_PER_SECOND, TIMER_SECOND, TPF_6PT_GRAD, TPF_FULLSHADOW, TPF_USE_GRAD_PAL, TXT_COMP_MSG1, TXT_FROM_COMPUTER, TXT_NONE,
+  TXT_READING_IMAGE_DATA, Theaters, Theme, UNIT_MCV, UnitTypeClass, Units, VK_0, VK_1, VK_2, VK_3, VK_4, VK_5, VK_6, VK_7, VK_8, VK_9, VK_A, VK_F10, VK_F7,
+  VK_F8, VK_F9, VK_G, VK_H, VK_HOME, VK_N, VK_R, VK_S, VK_X, Views, stricmp, type FootClass, type ObjectClass, type Ref, type TFixedIHeapClass,
+  type TechnoTypeClass,
 } from './all.ts'
 
 /**

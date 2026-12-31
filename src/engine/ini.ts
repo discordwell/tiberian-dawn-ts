@@ -19,13 +19,14 @@
 // Translated to TypeScript and changed: INI.CPP and its header. The writing of a mission is for the editor and is left out.
 
 import {
-  Base, BuildingClass, Call_Back, Cardinal_To_Fixed, Cell_Coord, Cell_X, Cell_Y, Clear_Scenario, DIR_N, Distance_Cell, FACING_E, FACING_N, FACING_NE, FACING_NW, FACING_S, FACING_SE,
-  FACING_SW, FACING_W, Fixed_To_Cardinal, Force_CD_Available, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HOUSE_JP, HOUSE_MULTI1, HouseClass, HouseTypeClass, INFANTRY_E1, INFANTRY_E2, INFANTRY_E3,
-  INFANTRY_E4, INFANTRY_RAMBO, InfantryClass, IRandom, Is_Available, Load_Alloc_Data, Map, MAP_CELL_TOTAL, MAX_PLAYERS, MISSION_TIMED_HUNT, MPLAYER_NAME_MAX, MPlayerHouses, MPlayerID,
-  MPlayerNames, OverlayClass, Random_Pick, Read_Profile, REMAP_FIRST, REMAP_LAST, RTTI_INFANTRY, SCEN_DIR_EAST, SCEN_DIR_NONE, SCEN_DIR_WEST, SCEN_PLAYER_2PLAYER, SCEN_PLAYER_GDI,
-  SCEN_PLAYER_JP, SCEN_PLAYER_MPLAYER, SCEN_PLAYER_NOD, SCEN_VAR_COUNT, SCEN_VAR_FIRST, SCEN_VAR_NONE, SHAPE_BUFFER_SIZE, SmudgeClass, Special, TeamTypeClass, TemplateClass, TerrainClass,
-  Theme, TriggerClass, UNIT_APC, UNIT_ARTY, UNIT_BIKE, UNIT_BUGGY, UNIT_FTANK, UNIT_HTANK, UNIT_JEEP, UNIT_LTANK, UNIT_MCV, UNIT_MHQ, UNIT_MLRS, UNIT_MSAM, UNIT_MTANK, UNIT_STANK, UnitClass,
-  Waypoint, WWGetPrivateProfileInt, WWGetPrivateProfileString, XY_Cell, type ObjectClass, type TechnoClass,
+  Base, BuildingClass, Call_Back, Cardinal_To_Fixed, Cell_Coord, Cell_X, Cell_Y, Clear_Scenario, DIR_N, Distance_Cell, FACING_E, FACING_N, FACING_NE, FACING_NW,
+  FACING_S, FACING_SE, FACING_SW, FACING_W, Fixed_To_Cardinal, Force_CD_Available, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HOUSE_JP, HOUSE_MULTI1, HouseClass,
+  HouseTypeClass, INFANTRY_E1, INFANTRY_E2, INFANTRY_E3, INFANTRY_E4, INFANTRY_RAMBO, IRandom, InfantryClass, Is_Available, Load_Alloc_Data, MAP_CELL_TOTAL,
+  MAX_PLAYERS, MISSION_TIMED_HUNT, MPLAYER_NAME_MAX, MPlayerHouses, MPlayerID, MPlayerNames, Map, OverlayClass, REMAP_FIRST, REMAP_LAST, RTTI_INFANTRY,
+  Random_Pick, Read_Profile, SCEN_DIR_EAST, SCEN_DIR_NONE, SCEN_DIR_WEST, SCEN_PLAYER_2PLAYER, SCEN_PLAYER_GDI, SCEN_PLAYER_JP, SCEN_PLAYER_MPLAYER,
+  SCEN_PLAYER_NOD, SCEN_VAR_COUNT, SCEN_VAR_FIRST, SCEN_VAR_NONE, SHAPE_BUFFER_SIZE, SmudgeClass, Special, TeamTypeClass, TemplateClass, TerrainClass, Theme,
+  TriggerClass, UNIT_APC, UNIT_ARTY, UNIT_BIKE, UNIT_BUGGY, UNIT_FTANK, UNIT_HTANK, UNIT_JEEP, UNIT_LTANK, UNIT_MCV, UNIT_MHQ, UNIT_MLRS, UNIT_MSAM, UNIT_MTANK,
+  UNIT_STANK, UnitClass, WWGetPrivateProfileInt, WWGetPrivateProfileString, Waypoint, XY_Cell, type ObjectClass, type TechnoClass,
 } from './all.ts'
 
 /** sizeof(IntroMovie) and its like: _MAX_FNAME + _MAX_EXT. */

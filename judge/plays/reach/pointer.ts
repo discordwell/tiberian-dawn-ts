@@ -6,7 +6,7 @@ import * as td from '../../../src/engine/all.ts'
 import type { General, Script } from '../general.ts'
 import type { Keys, Mine } from '../hands.ts'
 import { alive, cellOf } from '../player.ts'
-import { alone, at, building, EMPTY, lines, man, ME, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, unit } from './stage.ts'
 
 const FOE = 'BadGuy'
 const WHO = ['E1', 'E4', 'E6', 'RMBO', 'C1', 'MOEBIUS', 'C7', 'C2', 'C3', 'C4', 'C5', 'C6', 'C8', 'C9', 'C10', 'DELPHI', 'CHAN']

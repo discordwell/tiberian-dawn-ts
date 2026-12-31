@@ -6,7 +6,7 @@ import * as td from '../../../src/engine/all.ts'
 import type { General, Script } from '../general.ts'
 import { factoryOf } from '../../possible.ts'
 import { alive } from '../player.ts'
-import { alone, build, building, EMPTY, lines, man, unit, until } from './stage.ts'
+import { EMPTY, alone, build, building, lines, man, unit, until } from './stage.ts'
 
 const ME = 'BadGuy'
 export const change = `${EMPTY}

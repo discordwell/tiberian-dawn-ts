@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { factoryOf } from '../../possible.ts'
-import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, team, trigger, unit } from './stage.ts'
 
 const FOE = 'BadGuy'
 /** The cells of a block, row by row. */

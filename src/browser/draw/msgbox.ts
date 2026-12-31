@@ -19,8 +19,8 @@
 // Translated to TypeScript and changed: CCMessageBox of MSGBOX.CPP, ConfirmationClass of CONFDLG.CPP and Surrender_Dialog of MPLAYER.CPP.
 
 import {
-  CC_GREEN, ControlClass, GadgetClass, GadgetClass_LEFTPRESS, GadgetClass_RIGHTPRESS, KN_BUTTON, KN_ESC, KN_LEFT, KN_RETURN, KN_RIGHT, Keyboard, Map, TBLACK, TICKS_PER_SECOND, TPF_CENTER, TXT_CANCEL,
-  TXT_CONFIRMATION, TXT_NO, TXT_NONE, TXT_OK, TXT_SURRENDER, TXT_YES, TextButtonClass, Text_String,
+  CC_GREEN, ControlClass, GadgetClass, GadgetClass_LEFTPRESS, GadgetClass_RIGHTPRESS, KN_BUTTON, KN_ESC, KN_LEFT, KN_RETURN, KN_RIGHT, Keyboard, Map, TBLACK,
+  TICKS_PER_SECOND, TPF_CENTER, TXT_CANCEL, TXT_CONFIRMATION, TXT_NO, TXT_NONE, TXT_OK, TXT_SURRENDER, TXT_YES, TextButtonClass, Text_String,
 } from '../../engine/all.ts'
 import { ButtonsClass, Draw_Caption, GRAD, PLAIN, Said } from './dialog.ts'
 import type { Screen } from './score.ts'

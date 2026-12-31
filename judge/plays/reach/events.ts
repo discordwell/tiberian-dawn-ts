@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { alone, at, build, building, EMPTY, lines, man, ME, team, trigger, unit, until } from './stage.ts'
+import { EMPTY, ME, alone, at, build, building, lines, man, team, trigger, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 export const change = `${EMPTY}
@@ -48,7 +48,7 @@ export default function* (g: General): Script {
   const [ship] = g.take(/^TRAN$/) as Foot[]
   hands.click([ship], at(41, 40))
   yield* g.wait(20)
-  yield* until(() => (ship as unknown as td.AircraftClass).Altitude === 0, 900)
+  yield* until(() => (ship as td.AircraftClass).Altitude === 0, 900)
   hands.click([civilian], ship)
   yield* until(() => !alive(ship), 1500)
   // Then the enemy, house by house

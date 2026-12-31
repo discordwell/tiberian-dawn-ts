@@ -4,7 +4,7 @@
 //   node judge/run.ts judge/orders/SCJ04EA-view.txt --clicker 1
 
 import type { General, Script } from '../general.ts'
-import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, team, trigger, unit } from './stage.ts'
 
 export const change = `${EMPTY}
 [MAP] TacticalPos=${at(29, 31)}

@@ -20,14 +20,15 @@
 // Draw_It only clears the flags that ask for drawing. src/browser/draw/sidebar.ts draws the sidebar.
 
 import {
-  CC_GREEN, EventClass_ABANDON, EventClass_PLACE, EventClass_PRODUCE, EventClass_SUSPEND, G, GAME_NORMAL, GadgetClass_LEFTPRESS, GadgetClass_LEFTUP, GadgetClass_RIGHTPRESS,
-  HOUSE_NONE, KN_BUTTON, KN_DOWN, KN_NONE, KN_TAB, KN_UP, MOUSE_NORMAL, REFRESH_SIDEBAR, RESFACTOR, RTTI_AIRCRAFT, RTTI_AIRCRAFTTYPE, RTTI_BUILDING, RTTI_BUILDINGTYPE, RTTI_INFANTRY,
-  RTTI_INFANTRYTYPE, RTTI_NONE, RTTI_SPECIAL, RTTI_UNIT, RTTI_UNITTYPE, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, SidebarClass_COLUMNS, SidebarClass_SIDEBARWIDTH,
-  StripClass_BUTTON_DOWN, StripClass_BUTTON_SELECT, StripClass_BUTTON_UP, StripClass_BUTTON_WIDTH, StripClass_MAX_BUILDABLES, StripClass_MAX_VISIBLE, StripClass_OBJECT_HEIGHT,
-  StripClass_OBJECT_WIDTH, StripClass_SCROLL_RATE, StripClass_STRIP_WIDTH, TXT_AIR_STRIKE, TXT_ION_CANNON, TXT_NONE, TXT_NUKE_STRIKE, VOX_BUILDING, VOX_CANCELED,
-  VOX_CONSTRUCTION, VOX_NEW_CONSTRUCT, VOX_NO_FACTORY, VOX_SELECT_TARGET, VOX_SUSPENDED, VOX_UNIT_READY,
-  ControlClass, Coord_Cell, EventClass_Rtti_Int, Factories, Fetch_Techno_Type, GadgetClass, Get_Resolution_Factor, Hires_Retrieve, Map,
-  OutList, PowerClass, RadarClass, Retrieve, ShapeButtonClass, Speak, StageClass, Theaters, Unselect_All, type BuildingClass, type FactoryClass, type ObjectTypeClass, type Ref,
+  CC_GREEN, ControlClass, Coord_Cell, EventClass_ABANDON, EventClass_PLACE, EventClass_PRODUCE, EventClass_Rtti_Int, EventClass_SUSPEND, Factories,
+  Fetch_Techno_Type, G, GAME_NORMAL, GadgetClass, GadgetClass_LEFTPRESS, GadgetClass_LEFTUP, GadgetClass_RIGHTPRESS, Get_Resolution_Factor, HOUSE_NONE,
+  Hires_Retrieve, KN_BUTTON, KN_DOWN, KN_NONE, KN_TAB, KN_UP, MOUSE_NORMAL, Map, OutList, PowerClass, REFRESH_SIDEBAR, RESFACTOR, RTTI_AIRCRAFT,
+  RTTI_AIRCRAFTTYPE, RTTI_BUILDING, RTTI_BUILDINGTYPE, RTTI_INFANTRY, RTTI_INFANTRYTYPE, RTTI_NONE, RTTI_SPECIAL, RTTI_UNIT, RTTI_UNITTYPE, RadarClass,
+  Retrieve, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, ShapeButtonClass, SidebarClass_COLUMNS, SidebarClass_SIDEBARWIDTH, Speak, StageClass,
+  StripClass_BUTTON_DOWN, StripClass_BUTTON_SELECT, StripClass_BUTTON_UP, StripClass_BUTTON_WIDTH, StripClass_MAX_BUILDABLES, StripClass_MAX_VISIBLE,
+  StripClass_OBJECT_HEIGHT, StripClass_OBJECT_WIDTH, StripClass_SCROLL_RATE, StripClass_STRIP_WIDTH, TXT_AIR_STRIKE, TXT_ION_CANNON, TXT_NONE, TXT_NUKE_STRIKE,
+  Theaters, Unselect_All, VOX_BUILDING, VOX_CANCELED, VOX_CONSTRUCTION, VOX_NEW_CONSTRUCT, VOX_NO_FACTORY, VOX_SELECT_TARGET, VOX_SUSPENDED, VOX_UNIT_READY,
+  type BuildingClass, type FactoryClass, type ObjectTypeClass, type Ref,
 } from './all.ts'
 
 // ButtonNumberType. The buttons of the side strips have their own numbers.

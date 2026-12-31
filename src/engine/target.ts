@@ -20,9 +20,8 @@
 
 import {
   Aircraft, Anims, Buildings, Bullets, Cell_Coord, Coord_Cell, Infantry, KIND_AIRCRAFT, KIND_ANIMATION, KIND_BUILDING, KIND_BULLET, KIND_CELL, KIND_INFANTRY,
-  KIND_TERRAIN, KIND_UNIT, TARGET_MANTISSA, TARGET_MANTISSA_MASK, TARGET_NONE, Terrains, Units,
-  type AircraftClass, type BuildingClass, type CELL, type COORDINATE, type KindType, type ObjectClass,
-  type TechnoClass, type UnitClass,
+  KIND_TERRAIN, KIND_UNIT, TARGET_MANTISSA, TARGET_MANTISSA_MASK, TARGET_NONE, Terrains, Units, type AircraftClass, type BuildingClass, type CELL,
+  type COORDINATE, type KindType, type ObjectClass, type TechnoClass, type UnitClass,
 } from './all.ts'
 
 /**

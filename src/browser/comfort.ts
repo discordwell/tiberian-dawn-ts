@@ -1,7 +1,8 @@
 // What players of today ask for and the game of 1995 had not. Each is off until the player switches it on, and none changes a rule of the game.
 
 import {
-  DIR_E, DIR_N, DIR_NE, DIR_NW, DIR_S, DIR_SE, DIR_SW, DIR_W, GScreenClass, GadgetClass, KN_DOWN, KN_LEFT, KN_RIGHT, KN_UP, Keyboard, Map, Options, type StripClass,
+  DIR_E, DIR_N, DIR_NE, DIR_NW, DIR_S, DIR_SE, DIR_SW, DIR_W, GScreenClass, GadgetClass, KN_DOWN, KN_LEFT, KN_RIGHT, KN_UP, Keyboard, Map, Options,
+  type StripClass,
 } from '../engine/all.ts'
 import { ListClass } from './draw/dialog.ts'
 

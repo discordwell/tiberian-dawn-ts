@@ -24,14 +24,16 @@
 // each sixtieth of a second, and is over when the dialog is closed.
 
 import {
-  BLACK, BLUE, BOXSTYLE_GREEN_BOX, BOXSTYLE_GREEN_DOWN, BOXSTYLE_GREEN_RAISED, Bound, CC_GREEN, CC_GREEN_SHADOW, Cardinal_To_Fixed, ControlClass, DKGREY, Fixed_To_Cardinal, GadgetClass,
-  GadgetClass_KEYBOARD, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, Get_Mouse_X, Get_Mouse_Y, KA_BACKSPACE, KA_RETURN, KN_BACKSPACE, KN_DOWN, KN_ESC,
-  KN_NONE, KN_RETURN, KN_UP, Keyboard, OPTION_CONTROLS, OPTION_DELETE, OPTION_DIALOG, OPTION_SOUND, OPTION_VISUAL, ShapeButtonClass, TBLACK, TPF_6PT_GRAD, TPF_BRIGHT_COLOR,
-  TPF_CENTER, TPF_MEDIUM_COLOR, TPF_NOSHADOW, TPF_USE_GRAD_PAL, TXT_DELETE_MISSION, TXT_GAME_CONTROLS, TXT_LOAD_MISSION, TXT_NONE, TXT_OPTIONS, TXT_SAVE_MISSION,
-  TXT_SOUND_CONTROLS, TXT_VISUAL_CONTROLS, Text_String, ToggleClass, WHITE, WINDOW_MAIN, type LinkClass, type Ref, type TextButtonClass,
+  BLACK, BLUE, BOXSTYLE_GREEN_BOX, BOXSTYLE_GREEN_DOWN, BOXSTYLE_GREEN_RAISED, Bound, CC_GREEN, CC_GREEN_SHADOW, Cardinal_To_Fixed, ControlClass, DKGREY,
+  Fixed_To_Cardinal, GadgetClass, GadgetClass_KEYBOARD, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, Get_Mouse_X, Get_Mouse_Y,
+  KA_BACKSPACE, KA_RETURN, KN_BACKSPACE, KN_DOWN, KN_ESC, KN_NONE, KN_RETURN, KN_UP, Keyboard, OPTION_CONTROLS, OPTION_DELETE, OPTION_DIALOG, OPTION_SOUND,
+  OPTION_VISUAL, ShapeButtonClass, TBLACK, TPF_6PT_GRAD, TPF_BRIGHT_COLOR, TPF_CENTER, TPF_MEDIUM_COLOR, TPF_NOSHADOW, TPF_USE_GRAD_PAL, TXT_DELETE_MISSION,
+  TXT_GAME_CONTROLS, TXT_LOAD_MISSION, TXT_NONE, TXT_OPTIONS, TXT_SAVE_MISSION, TXT_SOUND_CONTROLS, TXT_VISUAL_CONTROLS, Text_String, ToggleClass, WHITE,
+  WINDOW_MAIN, type LinkClass, type Ref, type TextButtonClass,
 } from '../../engine/all.ts'
 import {
-  CC_Draw_Shape, Char_Pixel_Width, Conquer_Clip_Text_Print, Draw, Draw_Box, Fancy_Text_Print, Font, GradFont6Ptr, Hires_Retrieve, LogicPage, Retrieve, SHAPE_CENTER, String_Pixel_Width,
+  CC_Draw_Shape, Char_Pixel_Width, Conquer_Clip_Text_Print, Draw, Draw_Box, Fancy_Text_Print, Font, GradFont6Ptr, Hires_Retrieve, LogicPage, Retrieve,
+  SHAPE_CENTER, String_Pixel_Width,
 } from './shared.ts'
 
 /** How the dialogs print their texts. */

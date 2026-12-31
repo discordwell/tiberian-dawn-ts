@@ -21,11 +21,11 @@
 // Frame is in ftimer.ts, beside the timers that count from it. The state of the random generators is in random.ts.
 
 import {
-  CC_BLUE_GREEN, CC_BLUE_GREY, CC_GDI_COLOR, CC_GREEN, CC_NOD_COLOR, CC_ORANGE, GAME_NORMAL, HOUSE_COUNT, MAX_EVENTS, MAX_MULTI_GAMES, MAX_MULTI_NAMES, MAX_PLAYERS, SCEN_DIR_EAST, SCEN_PLAYER_GDI,
-  SCEN_VAR_A, SDLG_NONE, STRUCT_NONE, THEATER_NONE, THEME_NONE, WAYPT_COUNT,
-  AircraftClass, AnimClass, BaseClass, BuildingClass, BulletClass, CreditClass, EventClass, FactoryClass, HouseClass, InfantryClass, LogicClass, MessageListClass, MouseClass,
-  OptionsClass, OverlayClass, QueueClass, ScoreClass, SmudgeClass, SpecialClass, TCountDownTimerClass, TFixedIHeapClass, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, ThemeClass,
-  TriggerClass, UnitClass, WWKeyboardClass, type ObjectClass,
+  AircraftClass, AnimClass, BaseClass, BuildingClass, BulletClass, CC_BLUE_GREEN, CC_BLUE_GREY, CC_GDI_COLOR, CC_GREEN, CC_NOD_COLOR, CC_ORANGE, CreditClass,
+  EventClass, FactoryClass, GAME_NORMAL, HOUSE_COUNT, HouseClass, InfantryClass, LogicClass, MAX_EVENTS, MAX_MULTI_GAMES, MAX_MULTI_NAMES, MAX_PLAYERS,
+  MessageListClass, MouseClass, OptionsClass, OverlayClass, QueueClass, SCEN_DIR_EAST, SCEN_PLAYER_GDI, SCEN_VAR_A, SDLG_NONE, STRUCT_NONE, ScoreClass,
+  SmudgeClass, SpecialClass, TCountDownTimerClass, TFixedIHeapClass, THEATER_NONE, THEME_NONE, TeamClass, TeamTypeClass, TemplateClass, TerrainClass,
+  ThemeClass, TriggerClass, UnitClass, WAYPT_COUNT, WWKeyboardClass, type ObjectClass,
 } from './all.ts'
 import type { MixFileClass } from '../formats/mixfile.ts'
 

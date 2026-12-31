@@ -3,7 +3,7 @@
 //   node judge/plays/generate.ts SCJ04EA -plan win -ticks 20000 -script judge/plays/reach/reinforcements.ts -out judge/orders/SCJ04EA-reinforcements.txt
 
 import type { General, Script } from '../general.ts'
-import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, team, trigger, unit } from './stage.ts'
 
 const TEAMS: readonly (readonly [house: string, people: readonly string[], orders: readonly string[]])[] = [
   // The player's, which also come without orders

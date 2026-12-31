@@ -20,7 +20,9 @@
 
 import { ANIM_ATOM_BLAST, ANIM_ION_CANNON, ANIM_RAPT_DIE, ANIM_STEG_DIE, ANIM_TREX_DIE, ANIM_TRIC_DIE, AnimClass, G, GAME_NORMAL } from '../../engine/all.ts'
 import { Get_Build_Frame_Height } from '../../formats/keyframe.ts'
-import { CC_Draw_Shape, GamePalette, SHAPE_CENTER, SHAPE_GHOST, SHAPE_WIN_REL, TranslucentTable, UnitShadow, WhitePalette, WhiteTranslucentTable } from './shared.ts'
+import {
+  CC_Draw_Shape, GamePalette, SHAPE_CENTER, SHAPE_GHOST, SHAPE_WIN_REL, TranslucentTable, UnitShadow, WhitePalette, WhiteTranslucentTable,
+} from './shared.ts'
 
 AnimClass.prototype.Draw_It = function (this: AnimClass, x, y, window) {
   if (this.IsInvisible) return

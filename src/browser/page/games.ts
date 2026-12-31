@@ -8,7 +8,7 @@ import { Message_Box } from '../draw/msgbox.ts'
 import type { Screen } from '../draw/score.ts'
 import { Wait } from './loop.ts'
 import { Make } from './panel.ts'
-import { Finished, Store, Written } from './storage.ts'
+import { Entries, Store, Written } from './storage.ts'
 
 interface GameName {
   readonly Name: string
@@ -71,9 +71,8 @@ const Full_Name = ({ Name, Mission }: GameName): string => (Mission === Name ? N
 /** The saved games, the newest first. Each is known by the time at which it was saved. */
 async function Games(): Promise<GameList> {
   await Take_In_Left()
-  const store = await Store('games', 'readonly')
-  const [times, games] = await Promise.all([Finished(store.getAllKeys()), Finished<SavedGame[]>(store.getAll())])
-  return times.map((time, index): GameList[number] => [Number(time), games[index]]).reverse()
+  const games = await Entries<SavedGame>(await Store('games', 'readonly'))
+  return games.map(([time, game]): GameList[number] => [Number(time), game]).reverse()
 }
 
 /** The time by which a game is known, with a fraction that no other tab has. */
@@ -166,8 +165,8 @@ export async function Keep_By_Itself(is_leaving = false): Promise<void> {
     const Is_Newest = (): boolean => automatic === time || automatic === replaced // Meanwhile a later one may have come.
     if (!Is_Newest()) return
     Put(store, game, time, replaced)
-    const [times, games] = await Promise.all([Finished(store.getAllKeys()), Finished<SavedGame[]>(store.getAll())])
-    for (const old of times.filter((_, index) => games[index].IsAutomatic).slice(0, -MOST_AUTOMATIC)) store.delete(old)
+    const automatics = (await Entries<SavedGame>(store)).filter(([, { IsAutomatic }]) => IsAutomatic)
+    for (const [old] of automatics.slice(0, -MOST_AUTOMATIC)) store.delete(old)
     await Written(store)
     if (!Is_Newest()) return
     automatic = time

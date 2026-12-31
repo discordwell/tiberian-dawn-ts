@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive, cellOf } from '../player.ts'
-import { alone, at, building, EMPTY, lines, man, ME, trigger, team, unit, until } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, team, trigger, unit, until } from './stage.ts'
 
 const CARS = ['HTNK', 'MTNK', 'LTNK', 'STNK', 'FTNK', 'APC', 'MSAM', 'JEEP', 'BGGY', 'HARV', 'ARTY', 'MLRS', 'MHQ', 'MCV', 'BIKE']
 export const change = `${EMPTY}

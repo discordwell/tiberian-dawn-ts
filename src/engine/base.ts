@@ -19,8 +19,8 @@
 // Translated to TypeScript and changed: BASE.CPP and its header.
 
 import {
-  BuildingTypeClass, Coord_Cell, HOUSE_BAD, HOUSE_GOOD, HouseTypeClass, Map, RTTI_BUILDING, STRUCT_NONE, Tokens, WWGetPrivateProfileInt, WWGetPrivateProfileString, atoi,
-  type BuildingClass, type ObjectClass,
+  BuildingTypeClass, Coord_Cell, HOUSE_BAD, HOUSE_GOOD, HouseTypeClass, Map, RTTI_BUILDING, STRUCT_NONE, Tokens, WWGetPrivateProfileInt,
+  WWGetPrivateProfileString, atoi, type BuildingClass, type ObjectClass,
 } from './all.ts'
 
 /** One building of a pre-built base: what to build, and where. */

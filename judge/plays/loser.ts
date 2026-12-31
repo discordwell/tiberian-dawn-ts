@@ -4,7 +4,7 @@ import * as td from '../../src/engine/all.ts'
 import { General, type Foot } from './general.ts'
 import type { Hands } from './hands.ts'
 import { beside, ways, weaponsOf } from './paths.ts'
-import { cellOf, HARMLESS, nameOf, Player } from './player.ts'
+import { HARMLESS, Player, cellOf, nameOf } from './player.ts'
 
 export class Loser extends Player {
   override think(): void {

@@ -5,7 +5,7 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { beside, ways, type Ways } from '../paths.ts'
-import { alive, apart, cellOf, HARMLESS, isAircraft, isBuilding, nameOf } from '../player.ts'
+import { HARMLESS, alive, apart, cellOf, isAircraft, isBuilding, nameOf } from '../player.ts'
 
 const at = td.XY_Cell
 

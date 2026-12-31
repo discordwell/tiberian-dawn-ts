@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import { weapon } from '../../possible.ts'
 import type { General, Script } from '../general.ts'
-import { alone, at, building, EMPTY, lines, man, unit, until } from './stage.ts'
+import { EMPTY, alone, at, building, lines, man, unit, until } from './stage.ts'
 
 const [ME, FOE] = ['BadGuy', 'GoodGuy']
 const CRATES = [[14, 52], [16, 50], [12, 54], [10, 52]] as const

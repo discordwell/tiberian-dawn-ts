@@ -20,10 +20,9 @@
 // The screens are in src/browser/draw/score.ts: how they are drawn, what they play, the wait for a click and the input of a name.
 
 import {
-  Cardinal_To_Fixed, Fixed_To_Cardinal, G, HOUSE_BAD, HOUSE_GOOD, HOUSE_NEUTRAL, HouseClass, Logic, MAX_MULTI_GAMES, Special, THEME_WIN1,
+  Cardinal_To_Fixed, Fixed_To_Cardinal, G, HOUSE_BAD, HOUSE_GOOD, HOUSE_NEUTRAL, HouseClass, Logic, MAX_MULTI_GAMES, MPlayerScore, Special, THEME_WIN1,
   TIMER_MINUTE, Theme,
 } from './all.ts'
-import * as Engine from './all.ts'
 
 /** What the score screen shows of a mission. */
 export interface ScoreResult {
@@ -171,9 +170,6 @@ export function Enter_Hall_Of_Fame(hallfame: Fame[], result: ScoreResult): numbe
   return index
 }
 
-// globals.ts gets it with the start of the program. Until then nothing starts a game of several houses either.
-const Get_MPlayerScore = () => (Engine as unknown as { readonly MPlayerScore: readonly { readonly Kills: Int32Array }[] }).MPlayerScore
-
 /**
  * The score of a game against others. This moves the columns. Multi_Score_Screen of the browser shows them, when it has announced the end of the mission,
  * and plays THEME_WIN1 to it.
@@ -185,7 +181,7 @@ export function Multi_Score_Presentation(): void {
   ** shown (which is known by MPlayerCurGame == MAX_MULTI_GAMES-1);
   */
   if (G.MPlayerCurGame === MAX_MULTI_GAMES - 1) {
-    for (const { Kills } of Get_MPlayerScore()) {
+    for (const { Kills } of MPlayerScore) {
       for (let k = 0; k < MAX_MULTI_GAMES - 1; k++) {
         Kills[k] = Kills[k + 1]
       }

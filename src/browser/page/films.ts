@@ -4,7 +4,7 @@
 import { Read_Disc } from '../../formats/disc.ts'
 import { Of_Blob, type Source } from '../../formats/source.ts'
 import { Open_Mix } from './sources.ts'
-import { Finished, Store, Written } from './storage.ts'
+import { Entries, Finished, Store, Written } from './storage.ts'
 
 /** The image of a disc. */
 const Is_Disc = (path: string): boolean => /\.(ISO|CDR|IMG|TOAST)$/i.test(path)
@@ -113,11 +113,9 @@ export class FilmsClass {
 
   /** Takes in what the browser has kept. */
   async Load(): Promise<void> {
-    const store = await Store('films', 'readonly')
-    const [marks, all] = await Promise.all([Finished(store.getAllKeys()), Finished<KeptType[]>(store.getAll())])
-    for (const [index, kept] of all.entries()) {
+    for (const [mark, kept] of await Entries<KeptType>(await Store('films', 'readonly'))) {
       if ('Film' in kept) {
-        this.Copied.add(String(marks[index]))
+        this.Copied.add(String(mark))
         await this.Take(kept.Name, Of_Blob(kept.Film))
       } else this.Ways.push(kept)
     }

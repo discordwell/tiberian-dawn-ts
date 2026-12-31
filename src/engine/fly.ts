@@ -18,11 +18,7 @@
 
 // Translated to TypeScript and changed: FLY.CPP and its header.
 
-import {
-  Coord_Move, Fixed_To_Cardinal,
-  IMPACT_EDGE, IMPACT_NONE, IMPACT_NORMAL, MPH_IMMOBILE, PIXEL_LEPTON_W,
-  type Ref,
-} from './all.ts'
+import { Coord_Move, Fixed_To_Cardinal, IMPACT_EDGE, IMPACT_NONE, IMPACT_NORMAL, MPH_IMMOBILE, PIXEL_LEPTON_W, type Ref } from './all.ts'
 
 export class FlyClass {
   /** Leptons that were too few for a pixel, and wait for the next tick. */

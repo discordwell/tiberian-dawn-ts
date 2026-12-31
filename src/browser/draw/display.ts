@@ -19,12 +19,13 @@
 // Translated to TypeScript and changed: the drawing half of DISPLAY.CPP, and what OPTIONS.CPP does with the palette.
 
 import {
-  BLACK, Bound, CELL_LEPTON_H, CELL_LEPTON_W, CELL_PIXEL_H, CELL_PIXEL_W, Cell_Coord, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Coord_XLepton, Coord_YLepton, DisplayClass, G, LAYER_COUNT, LAYER_GROUND, Lepton_To_Pixel, Load_Alloc_Data,
-  MapClass, Options, OptionsClass, REFRESH_EOL, REFRESH_SIDEBAR, Theaters, WHITE, WINDOW_TACTICAL, XY_Cell, XY_Coord, type CellClass,
+  BLACK, Bound, CELL_LEPTON_H, CELL_LEPTON_W, CELL_PIXEL_H, CELL_PIXEL_W, Cell_Coord, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Coord_XLepton, Coord_YLepton,
+  DisplayClass, G, LAYER_COUNT, LAYER_GROUND, Lepton_To_Pixel, Load_Alloc_Data, MapClass, Options, OptionsClass, REFRESH_EOL, REFRESH_SIDEBAR, Theaters, WHITE,
+  WINDOW_TACTICAL, XY_Cell, XY_Coord, type CellClass,
 } from '../../engine/all.ts'
 import {
-  Adjust_Palette, CC_Draw_Shape, Clip_Rect, Draw, Font, GamePalette, HidPage, Init_Theater_Tables, LogicPage, OriginalPalette, Retrieve, SHAPE_GHOST,
-  SeenBuff, Set_Palette, Set_Window, ShadowTrans, String_Pixel_Width,
+  Adjust_Palette, CC_Draw_Shape, Clip_Rect, Draw, Font, GamePalette, HidPage, Init_Theater_Tables, LogicPage, OriginalPalette, Retrieve, SHAPE_GHOST, SeenBuff,
+  Set_Palette, Set_Window, ShadowTrans, String_Pixel_Width,
 } from './shared.ts'
 
 /** The marks under the cursor of a building to place: one for a cell where it can stand, one for a cell where it cannot. */

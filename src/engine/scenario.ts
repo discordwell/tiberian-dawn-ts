@@ -19,10 +19,11 @@
 // Translated to TypeScript and changed: SCENARIO.CPP and its header.
 
 import {
-  AircraftClass, AnimClass, Base, BuildingClass, Buildings, BulletClass, CrateTimer, CurrentObject, FactoryClass, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HouseClass, InfantryClass,
-  Is_Film_Available, Keyboard, Logic, Map, MAX_MULTI_GAMES, MOUSE_NORMAL, Multi_Score_Presentation, ObjectClass, Options, OverlayClass, Play_Movie, Read_Scenario_Ini, Score, Set_Scenario_Name,
-  SmudgeClass, Speak, Special, Stop_Speaking, STRUCT_AIRSTRIP, STRUCT_NONE, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, Theme, THEME_AOI, THEME_NONE, TICKS_PER_SECOND, TriggerClass,
-  TXT_NONE, TXT_OBJECTIVE, TXT_OK, UnitClass, VOX_ACCOMPLISHED, VOX_FAIL,
+  AircraftClass, AnimClass, Base, BuildingClass, Buildings, BulletClass, CrateTimer, CurrentObject, FactoryClass, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD,
+  HouseClass, InfantryClass, Is_Film_Available, Keyboard, Logic, MAX_MULTI_GAMES, MOUSE_NORMAL, Map, Multi_Score_Presentation, ObjectClass, Options,
+  OverlayClass, Play_Movie, Read_Scenario_Ini, STRUCT_AIRSTRIP, STRUCT_NONE, Score, Set_Scenario_Name, SmudgeClass, Speak, Special, Stop_Speaking, THEME_AOI,
+  THEME_NONE, TICKS_PER_SECOND, TXT_NONE, TXT_OBJECTIVE, TXT_OK, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, Theme, TriggerClass, UnitClass,
+  VOX_ACCOMPLISHED, VOX_FAIL,
 } from './all.ts'
 
 /** A box with a text and one or two buttons (TXT_NONE for none), as the C++ hands it to CCMessageBox. */

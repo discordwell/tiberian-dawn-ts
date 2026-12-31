@@ -19,7 +19,8 @@
 // Translated to TypeScript and changed: INTRO.CPP, where the player chooses his side at the start of a campaign.
 
 import {
-  G, HOUSE_BAD, HOUSE_GOOD, KN_LMOUSE, Keyboard, Load_Alloc_Data, RESFACTOR, SCEN_PLAYER_GDI, SCEN_PLAYER_NOD, Special, TXT_GDI_NAME, TXT_NOD_NAME, TXT_SEL_TRANS,
+  G, HOUSE_BAD, HOUSE_GOOD, KN_LMOUSE, Keyboard, Load_Alloc_Data, RESFACTOR, SCEN_PLAYER_GDI, SCEN_PLAYER_NOD, Special, TXT_GDI_NAME, TXT_NOD_NAME,
+  TXT_SEL_TRANS,
 } from '../../engine/all.ts'
 import { Animate_Frame, Get_Animation_Frame_Count, Open_Animation } from '../../formats/wsa.ts'
 import { Interpolate_2X_Scale, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'

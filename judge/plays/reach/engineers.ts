@@ -4,7 +4,7 @@
 
 import * as td from '../../../src/engine/all.ts'
 import type { General, Script } from '../general.ts'
-import { alone, building, EMPTY, lines, man } from './stage.ts'
+import { EMPTY, alone, building, lines, man } from './stage.ts'
 
 const TYPES = ['TMPL', 'EYE', 'WEAP', 'GTWR', 'ATWR', 'OBLI', 'GUN', 'FACT', 'PROC', 'SILO', 'HPAD', 'HQ', 'SAM', 'AFLD', 'NUKE', 'NUK2', 'HOSP', 'BIO', 'PYLE', 'HAND', 'FIX', 'MISS', 'V01', 'ARCO', 'V19']
 const spot = (i: number): [number, number] => [5 + (i % 5) * 6, 32 + Math.floor(i / 5) * 5]

@@ -19,9 +19,7 @@
 // Translated to TypeScript and changed: TAB.CPP and its header.
 // Draw_It only clears the flags that ask for drawing. src/browser/draw/tab.ts draws the bar at the top.
 
-import {
-  CreditClass, G, Hires_Retrieve, KN_LMOUSE, KN_NONE, MOUSE_NORMAL, Map, Queue_Options, SidebarClass, Special, Undrawn, type Ref,
-} from './all.ts'
+import { CreditClass, G, Hires_Retrieve, KN_LMOUSE, KN_NONE, MOUSE_NORMAL, Map, Queue_Options, SidebarClass, Special, Undrawn, type Ref } from './all.ts'
 
 export class TabClass extends SidebarClass {
   Credits = new CreditClass()

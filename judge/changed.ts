@@ -6,7 +6,7 @@
 //
 // The changed mission goes into a MIX file, in a folder that comes before those of the data. Both sides read it there like any other.
 
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Calculate_CRC } from '../src/formats/crc.ts'
 import { WWWritePrivateProfileString } from '../src/engine/profile.ts'

@@ -4,7 +4,7 @@
 
 import type { General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { alone, at, building, EMPTY, lines, man, team, trigger, unit, until } from './stage.ts'
+import { EMPTY, alone, at, building, lines, man, team, trigger, unit, until } from './stage.ts'
 
 const [ME, FOE] = ['GoodGuy', 'BadGuy']
 /** What the list of the base holds. The first ones stand already. */

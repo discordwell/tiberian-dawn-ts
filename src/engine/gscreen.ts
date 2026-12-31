@@ -19,9 +19,7 @@
 // Translated to TypeScript and changed: GSCREEN.CPP and its header.
 // Left out: the pages in memory (HidPage, ShadowPage and which of them is the logic page). They belong to the drawing.
 
-import {
-  Keyboard, THEATER_NONE, Undrawn, type GadgetClass, type Ref,
-} from './all.ts'
+import { Keyboard, THEATER_NONE, Undrawn, type GadgetClass, type Ref } from './all.ts'
 
 export class GScreenClass {
   /** The buttons that take part in the input. All of the derived classes attach theirs to this list. */

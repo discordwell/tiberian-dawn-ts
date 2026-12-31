@@ -21,8 +21,7 @@
 import {
   AIRCRAFT_NONE, AbstractTypeClass, AircraftTypeClass, G, HOUSE_NONE, HouseClass, HouseTypeClass, INFANTRY_NONE, InfantryTypeClass, RTTI_INFANTRYTYPE,
   RTTI_UNITTYPE, SHAPE_BUFFER_SIZE, TMISSION_COUNT, TMISSION_FIRST, TMISSION_NONE, TeamClass, TeamTypes, Teams, Tokens, UNIT_NONE, UnitTypeClass,
-  WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, stricmp,
-  type TechnoTypeClass,
+  WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, stricmp, type TechnoTypeClass,
 } from './all.ts'
 
 /** The number in a token. Where there is no token the C++ reads through a null pointer and dies. */

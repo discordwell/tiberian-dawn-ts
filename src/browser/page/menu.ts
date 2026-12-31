@@ -1,8 +1,8 @@
 // The way through the main menu, with what the page adds to it, and the introduction behind one of its entries: Select_Game of INIT.CPP.
 
 import {
-  FADE_PALETTE_MEDIUM, Is_Available, Keyboard, Load_Alloc_Data, MPlayerScenarios, THEME_MAP1, THEME_NONE, TIMER_SECOND, TXT_BONUS_MISSIONS, TXT_INTRO, TXT_LOAD_MISSION, TXT_MISSION_DESCRIPTION,
-  TXT_NEW_MISSIONS, TXT_START_NEW_GAME, Theme,
+  FADE_PALETTE_MEDIUM, Is_Available, Keyboard, Load_Alloc_Data, MPlayerScenarios, THEME_MAP1, THEME_NONE, TIMER_SECOND, TXT_BONUS_MISSIONS, TXT_INTRO,
+  TXT_LOAD_MISSION, TXT_MISSION_DESCRIPTION, TXT_NEW_MISSIONS, TXT_START_NEW_GAME, Theme,
 } from '../../engine/all.ts'
 import { Load_Uncompress } from '../../formats/cps.ts'
 import { Load_Dialog } from '../draw/loaddlg.ts'

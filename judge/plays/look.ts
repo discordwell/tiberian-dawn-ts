@@ -23,7 +23,7 @@ export function look(player: Player, [x0 = map.MapCellX, y0 = map.MapCellY, x1 =
   const signs = new Map<number, string>()
   const lists: string[] = []
   for (const [letter, heap] of [['b', td.Buildings], ['u', td.Units], ['i', td.Infantry], ['a', td.Aircraft]] as const) {
-    const found = all(heap as unknown as td.TFixedIHeapClass<Mine>)
+    const found = all(heap as td.TFixedIHeapClass<Mine>)
     for (const object of found) {
       const small = isBuilding(object) && object.Is_Weapon_Equipped() ? 't' : letter
       for (const cell of isBuilding(object) ? standsOn(object) : [cellOf(object)]) signs.set(cell, player.mine(object) ? small.toUpperCase() : small)
@@ -32,7 +32,7 @@ export function look(player: Player, [x0 = map.MapCellX, y0 = map.MapCellY, x1 =
     for (const house of new Set(inside.map((o) => o.House))) {
       lists.push(`${house.Class.IniName}: ${inside.filter((o) => o.House === house).map((o) => {
         const to = isBuilding(o) ? 0 : (o as td.FootClass).NavCom || o.TarCom
-        return `${nameOf(o)}:${(heap as unknown as td.TFixedIHeapClass<Mine>).ID(o)}@${where(cellOf(o))} ${o.Strength}${to ? `->${where(td.As_Cell(to))}` : ''}`
+        return `${nameOf(o)}:${(heap as td.TFixedIHeapClass<Mine>).ID(o)}@${where(cellOf(o))} ${o.Strength}${to ? `->${where(td.As_Cell(to))}` : ''}`
       }).join(', ')}`)
     }
   }
@@ -49,7 +49,7 @@ export function rules(): void {
   const names = (prefix: string) => new Map(Object.entries(td).filter(([name, value]) => name.startsWith(prefix) && !/(FIRST|LAST|COUNT)$/.test(name) && typeof value === 'number').map(([name, value]) => [value as number, name.slice(prefix.length)]))
   const [events, actions, missions] = [names('EVENT_'), names('TriggerClass_ACTION_'), names('TMISSION_')]
   const house = (id: number) => (id === td.HOUSE_NONE ? '-' : td.HouseTypeClass.As_Reference(id).IniName)
-  const heaps = [td.Buildings, td.Units, td.Infantry, td.Aircraft, td.Terrains] as unknown as td.TFixedIHeapClass<td.ObjectClass>[]
+  const heaps = [td.Buildings, td.Units, td.Infantry, td.Aircraft, td.Terrains] as td.TFixedIHeapClass<td.ObjectClass>[]
   for (const t of td.Triggers.ActivePointers) {
     console.log(`trigger ${t.Name}: ${events.get(t.Event)} ${t.Data || ''} of ${house(t.House)} -> ${actions.get(t.Action)} ${t.Team?.IniName ?? ''}${t.IsPersistant ? ' (again and again)' : ''}`)
     const cells = td.CellTriggers.flatMap((other, cell) => (other === t ? [cell] : []))

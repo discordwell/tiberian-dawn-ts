@@ -19,16 +19,17 @@
 // Translated to TypeScript and changed: RADAR.CPP, the picture of the radar.
 
 import {
-  BLACK, BOXSTYLE_RAISED, CLOAKED, Cell_X, Cell_Y, Coord_Cell, Coord_XLepton, Coord_YLepton, DKGREY, DisplayClass, G, GREY, HOUSE_COUNT, HOUSE_FIRST, HOUSE_MULTI1, HouseClass,
-  HouseTypeClass, LTGREEN, LTGREY, Lepton_To_Cell, MAP_CELL_TOTAL, MPlayerID, MPlayerNames, MPlayerTColors, Map, OVERLAY_NONE, OverlayTypeClass, RTTI_AIRCRAFT, RTTI_INFANTRY, RTTI_TERRAIN,
-  RTTI_UNIT, RadarClass, RadarClass_MAX_RADAR_FRAMES as MAX_RADAR_FRAMES, RadarClass_PIXELSTACK as PIXELSTACK, RadarClass_RADAR_ACTIVATED_FRAME as RADAR_ACTIVATED_FRAME, Special, TBLACK,
-  TEMPLATE_CLEAR1, TEMPLATE_NONE, TPF_6PT_GRAD, TPF_NOSHADOW, TPF_RIGHT, TPF_USE_GRAD_PAL, TXT_COMPUTER, TXT_KILLS_COLON, TXT_NAME_COLON, TemplateTypeClass, Text_String, WINDOW_MAIN, XY_Cell,
+  BLACK, BOXSTYLE_RAISED, CLOAKED, Cell_X, Cell_Y, Coord_Cell, Coord_XLepton, Coord_YLepton, DKGREY, DisplayClass, G, GREY, HOUSE_COUNT, HOUSE_FIRST,
+  HOUSE_MULTI1, HouseClass, HouseTypeClass, LTGREEN, LTGREY, Lepton_To_Cell, MAP_CELL_TOTAL, MPlayerID, MPlayerNames, MPlayerTColors, Map, OVERLAY_NONE,
+  OverlayTypeClass, RTTI_AIRCRAFT, RTTI_INFANTRY, RTTI_TERRAIN, RTTI_UNIT, RadarClass, RadarClass_MAX_RADAR_FRAMES as MAX_RADAR_FRAMES,
+  RadarClass_PIXELSTACK as PIXELSTACK, RadarClass_RADAR_ACTIVATED_FRAME as RADAR_ACTIVATED_FRAME, Special, TBLACK, TEMPLATE_CLEAR1, TEMPLATE_NONE, TPF_6PT_GRAD,
+  TPF_NOSHADOW, TPF_RIGHT, TPF_USE_GRAD_PAL, TXT_COMPUTER, TXT_KILLS_COLON, TXT_NAME_COLON, TemplateTypeClass, Text_String, WINDOW_MAIN, XY_Cell,
   type TechnoClass, type TerrainClass,
 } from '../../engine/all.ts'
 import { Get_Stamp } from '../../formats/iconset.ts'
 import {
-  CC_Draw_Shape, Draw_Box, FadingBrighten, FadingGreen, Fancy_Text_Print, Fat_Put_Pixel, GraphicBufferClass, GraphicViewPortClass, HidPage, Hires_Retrieve, LogicPage, SHAPE_NORMAL, SeenBuff,
-  Set_Logic_Page,
+  CC_Draw_Shape, Draw_Box, FadingBrighten, FadingGreen, Fancy_Text_Print, Fat_Put_Pixel, GraphicBufferClass, GraphicViewPortClass, HidPage, Hires_Retrieve,
+  LogicPage, SHAPE_NORMAL, SeenBuff, Set_Logic_Page,
 } from './shared.ts'
 
 /** The file of RadarAnim. The original asks only whether the house is another one, but here the dinosaurs come and go between two missions. */

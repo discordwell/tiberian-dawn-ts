@@ -5,7 +5,7 @@
 
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
-import { alone, at, build, building, EMPTY, lines, man, ME, team, trigger, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, build, building, lines, man, team, trigger, unit } from './stage.ts'
 
 const [FOE, THIRD] = ['BadGuy', 'GoodGuy']
 export const change = `${EMPTY}

@@ -19,10 +19,11 @@
 // Translated to TypeScript and changed: BULLET.CPP and its header.
 
 import {
-  ANIM_NONE, ANIM_SMOKE_PUFF, AnimClass, As_Aircraft, As_Coord, As_Object, BULLET_BULLET, BULLET_FLAME, BULLET_GRENADE, BULLET_NUKE_DOWN, BULLET_NUKE_UP, BULLET_TOW, Build_Target, BulletTypeClass,
-  Bullets, Cell_Coord, Coord_Cell, Coord_Move, Coord_Scatter, Coord_Spillage_List, Coord_Sub, DIR_N, Direction, Distance, Explosion_Damage, FacingClass, FlyClass, Frame, FuseClass, G, IMPACT_EDGE,
-  Is_Target_Aircraft, Is_Target_Cell, Is_Target_Infantry, KIND_BULLET, LAYER_GROUND, LAYER_TOP, MAP_CELL_TOTAL, MARK_CHANGE, MPH_IMMOBILE, MPH_LIGHT_SPEED, Map, OVERLAY_NONE, ObjectClass,
-  OverlayTypeClass, Pixel_To_Lepton, REFRESH_EOL, RTTI_BULLET, Random_Pick, TARGET_NONE, Target_Legal, Undrawn, WARHEAD_AP, XY_Coord, type ObjectTypeClass, type Ref, type TechnoClass,
+  ANIM_NONE, ANIM_SMOKE_PUFF, AnimClass, As_Aircraft, As_Coord, As_Object, BULLET_BULLET, BULLET_FLAME, BULLET_GRENADE, BULLET_NUKE_DOWN, BULLET_NUKE_UP,
+  BULLET_TOW, Build_Target, BulletTypeClass, Bullets, Cell_Coord, Coord_Cell, Coord_Move, Coord_Scatter, Coord_Spillage_List, Coord_Sub, DIR_N, Direction,
+  Distance, Explosion_Damage, FacingClass, FlyClass, Frame, FuseClass, G, IMPACT_EDGE, Is_Target_Aircraft, Is_Target_Cell, Is_Target_Infantry, KIND_BULLET,
+  LAYER_GROUND, LAYER_TOP, MAP_CELL_TOTAL, MARK_CHANGE, MPH_IMMOBILE, MPH_LIGHT_SPEED, Map, OVERLAY_NONE, ObjectClass, OverlayTypeClass, Pixel_To_Lepton,
+  REFRESH_EOL, RTTI_BULLET, Random_Pick, TARGET_NONE, Target_Legal, Undrawn, WARHEAD_AP, XY_Coord, type ObjectTypeClass, type Ref, type TechnoClass,
 } from './all.ts'
 
 const GRAVITY = 3

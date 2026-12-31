@@ -27,9 +27,7 @@
 
 import { MixFileClass } from '../formats/mixfile.ts'
 import * as Engine from './all.ts'
-import {
-  Clear_Scenario, Frame, G, Map as TheMap, Options, Set_Frame, Set_System_Ticks, SoundQueue, TFixedIHeapClass, THEATER_NONE,
-} from './all.ts'
+import { Clear_Scenario, Frame, G, Map as TheMap, Options, Set_Frame, Set_System_Ticks, SoundQueue, TFixedIHeapClass, THEATER_NONE } from './all.ts'
 
 /** What does not belong to a game, by its place. Loading leaves it as it is. */
 export const LEFT_OUT: Readonly<Record<string, string>> = {
@@ -279,7 +277,7 @@ export function Save_Game(): string {
     }
     return `["${path}",[${active}],[${places}]]`
   })
-  const variables = Object.fromEntries(Object.keys(VARIABLES).map((name) => [name, (Engine as unknown as Fields)[name] as number]))
+  const variables = Object.fromEntries(Object.keys(VARIABLES).map((name) => [name, (Engine as Fields)[name] as number]))
   const game: Omit<SavedGame, 'Fixed' | 'Heaps'> = {
     Variables: variables, GameSpeed: Options.GameSpeed, Theater: TheMap.Theater, Files: writer.Files, Classes: writer.Classes,
   }

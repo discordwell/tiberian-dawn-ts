@@ -5,7 +5,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { alone, at, building, EMPTY, lines, man, ME, unit, until } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 /** A refinery of the player's stands here, with a field below it and a harvester in it. */

@@ -18,9 +18,7 @@
 
 // Translated to TypeScript and changed: CREDITS.CPP and its header.
 
-import {
-  Bound, G, Map, Sound_Effect_Voctype_Voltype_Int_Short, VOC_DOWN, VOC_UP, VOL_1,
-} from './all.ts'
+import { Bound, G, Map, Sound_Effect_Voctype_Voltype_Int_Short, VOC_DOWN, VOC_UP, VOL_1 } from './all.ts'
 
 /** The number of credits on the screen, which runs after the player's money. */
 export class CreditClass {

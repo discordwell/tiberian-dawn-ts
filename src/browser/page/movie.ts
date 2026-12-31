@@ -26,7 +26,8 @@ import { Load_Interpolated_Palettes } from '../blit.ts'
 import { Comfort } from '../comfort.ts'
 import { Fade_To, type Screen } from '../draw/score.ts'
 import {
-  BlackPalette, Create_Palette_Interpolation_Table, GraphicBufferClass, Increase_Palette_Luminance, Interpolate_2X_Scale, SeenBuff, Set_Palette, SysMemPage, VisiblePage,
+  BlackPalette, Create_Palette_Interpolation_Table, GraphicBufferClass, Increase_Palette_Luminance, Interpolate_2X_Scale, SeenBuff, Set_Palette, SysMemPage,
+  VisiblePage,
 } from '../draw/shared.ts'
 import type { PlayerFolder } from './files.ts'
 import type { PageSound } from './sound.ts'

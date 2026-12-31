@@ -19,15 +19,15 @@
 // Translated to TypeScript and changed: TRIGGER.CPP and its header.
 
 import {
-  ANIM_LZ_SMOKE, EVENT_ANY, EVENT_BUILD, EVENT_COUNT, EVENT_CREDITS, EVENT_DESTROYED,
-  EVENT_NBUILDINGS_DESTROYED, EVENT_NONE, EVENT_NUNITS_DESTROYED, EVENT_PLAYER_ENTERED, EVENT_TIME, HOUSE_BAD, HOUSE_COUNT,
-  HOUSE_FIRST, HOUSE_GOOD, HOUSE_NONE, MAP_CELL_TOTAL, MISSION_HUNT, RTTI_SPECIAL, SHAPE_BUFFER_SIZE, SPC_AIR_STRIKE, TICKS_PER_SECOND,
-  TriggerClass_ACTION_AIRSTRIKE, TriggerClass_ACTION_ALLOWWIN, TriggerClass_ACTION_ALL_HUNT, TriggerClass_ACTION_AUTOCREATE, TriggerClass_ACTION_BEGIN_PRODUCTION, TriggerClass_ACTION_COUNT,
-  TriggerClass_ACTION_CREATE_TEAM, TriggerClass_ACTION_DESTROY_TEAM, TriggerClass_ACTION_DESTROY_XXXX, TriggerClass_ACTION_DESTROY_YYYY, TriggerClass_ACTION_DESTROY_ZZZZ, TriggerClass_ACTION_DZ,
-  TriggerClass_ACTION_ION, TriggerClass_ACTION_LOSE, TriggerClass_ACTION_NONE, TriggerClass_ACTION_NUKE, TriggerClass_ACTION_REINFORCEMENTS, TriggerClass_ACTION_WIN, TriggerClass_ACTION_WINLOSE,
-  TriggerClass_SEMIPERSISTANT, TriggerClass_VOLATILE,
-  AnimClass, Buildings, CellTriggers, Cell_Coord, Do_Reinforcements, G, HouseClass, HouseTriggers, HouseTypeClass, Houses, Infantry, Map, TeamTypeClass, Terrains, Tokens, Triggers, Units, Waypoint,
-  WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, stricmp, type ObjectClass, type TechnoClass,
+  ANIM_LZ_SMOKE, AnimClass, Buildings, CellTriggers, Cell_Coord, Do_Reinforcements, EVENT_ANY, EVENT_BUILD, EVENT_COUNT, EVENT_CREDITS, EVENT_DESTROYED,
+  EVENT_NBUILDINGS_DESTROYED, EVENT_NONE, EVENT_NUNITS_DESTROYED, EVENT_PLAYER_ENTERED, EVENT_TIME, G, HOUSE_BAD, HOUSE_COUNT, HOUSE_FIRST, HOUSE_GOOD,
+  HOUSE_NONE, HouseClass, HouseTriggers, HouseTypeClass, Houses, Infantry, MAP_CELL_TOTAL, MISSION_HUNT, Map, RTTI_SPECIAL, SHAPE_BUFFER_SIZE, SPC_AIR_STRIKE,
+  TICKS_PER_SECOND, TeamTypeClass, Terrains, Tokens, TriggerClass_ACTION_AIRSTRIKE, TriggerClass_ACTION_ALLOWWIN, TriggerClass_ACTION_ALL_HUNT,
+  TriggerClass_ACTION_AUTOCREATE, TriggerClass_ACTION_BEGIN_PRODUCTION, TriggerClass_ACTION_COUNT, TriggerClass_ACTION_CREATE_TEAM,
+  TriggerClass_ACTION_DESTROY_TEAM, TriggerClass_ACTION_DESTROY_XXXX, TriggerClass_ACTION_DESTROY_YYYY, TriggerClass_ACTION_DESTROY_ZZZZ,
+  TriggerClass_ACTION_DZ, TriggerClass_ACTION_ION, TriggerClass_ACTION_LOSE, TriggerClass_ACTION_NONE, TriggerClass_ACTION_NUKE,
+  TriggerClass_ACTION_REINFORCEMENTS, TriggerClass_ACTION_WIN, TriggerClass_ACTION_WINLOSE, TriggerClass_SEMIPERSISTANT, TriggerClass_VOLATILE, Triggers, Units,
+  WWGetPrivateProfileEntries, WWGetPrivateProfileString, Waypoint, atoi, stricmp, type ObjectClass, type TechnoClass,
 } from './all.ts'
 
 /** By EventType + 1. */

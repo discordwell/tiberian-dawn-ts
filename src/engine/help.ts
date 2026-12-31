@@ -18,9 +18,7 @@
 
 // Translated to TypeScript and changed: HELP.CPP and its header. The browser side, which alone knows the fonts, measures and draws the text.
 
-import {
-  CountDownTimerClass, Coord_Cell, Get_Mouse_X, Get_Mouse_Y, LTGREY, REFRESH_EOL, TIMER_SECOND, TXT_NONE, TabClass, type Ref,
-} from './all.ts'
+import { Coord_Cell, CountDownTimerClass, Get_Mouse_X, Get_Mouse_Y, LTGREY, REFRESH_EOL, TIMER_SECOND, TXT_NONE, TabClass, type Ref } from './all.ts'
 
 /** The delay before the text pops up, in sixtieths of a second. */
 const HELP_DELAY = TIMER_SECOND * 1

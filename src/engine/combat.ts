@@ -19,8 +19,8 @@
 // Translated to TypeScript and changed: COMBAT.CPP.
 
 import {
-  Bound, Coord_Cell, Distance, FACING_COUNT, FACING_NONE, Fixed_To_Cardinal, ICON_LEPTON_W, MAP_CELL_TOTAL, Map, OVERLAY_NONE, OverlayTypeClass, RTTI_AIRCRAFT, RTTI_BUILDING, Special, WARHEAD_HE,
-  WARHEAD_NONE, Warheads, type ObjectClass, type TechnoClass,
+  Bound, Coord_Cell, Distance, FACING_COUNT, FACING_NONE, Fixed_To_Cardinal, ICON_LEPTON_W, MAP_CELL_TOTAL, Map, OVERLAY_NONE, OverlayTypeClass, RTTI_AIRCRAFT,
+  RTTI_BUILDING, Special, WARHEAD_HE, WARHEAD_NONE, Warheads, type ObjectClass, type TechnoClass,
 } from './all.ts'
 
 /** The damage points to inflict on a target, from its armor and its distance in leptons to the impact. They can be 0. */

@@ -4,7 +4,7 @@
 
 import type { General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { alone, at, building, EMPTY, lines, man, ME, unit } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, unit } from './stage.ts'
 
 const FOE = 'BadGuy'
 const field = (x: number, y: number, w: number, h: number): string => Array.from({ length: w * h }, (_, i) => `[OVERLAY] ${at(x + (i % w), y + Math.floor(i / w))}=TI${1 + (i % 12)}\n`).join('')

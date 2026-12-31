@@ -19,11 +19,11 @@
 // Translated to TypeScript and changed: TERRAIN.CPP and its header.
 
 import {
-  ANIM_BURN_BIG, ANIM_BURN_MED, ANIM_SMOKE_M, DIR_N, FACING_NONE, KIND_TERRAIN, MAP_CELL_TOTAL, MARK_CHANGE, MARK_DOWN, MARK_UP, MOVE_NO, MOVE_OK, REFRESH_EOL, RESULT_DESTROYED, RESULT_NONE, RTTI_TERRAIN,
-  SHAPE_BUFFER_SIZE, TERRAIN_NONE, WARHEAD_FIRE, WARHEAD_SA, WARHEAD_SPORE,
-  AnimClass, Build_Target, Cell_Coord, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Explosion_Damage, G, Map, ObjectClass, Options, Random, Random_Pick, Shorten_Attached_Anims, StageClass, TerrainTypeClass,
-  Terrains, Tokens, TriggerClass, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
-  type ObjectTypeClass, type Ref, type TechnoClass,
+  ANIM_BURN_BIG, ANIM_BURN_MED, ANIM_SMOKE_M, AnimClass, Build_Target, Cell_Coord, Cell_X, Cell_Y, Coord_Add, Coord_Cell, DIR_N, Explosion_Damage, FACING_NONE,
+  G, KIND_TERRAIN, MAP_CELL_TOTAL, MARK_CHANGE, MARK_DOWN, MARK_UP, MOVE_NO, MOVE_OK, Map, ObjectClass, Options, REFRESH_EOL, RESULT_DESTROYED, RESULT_NONE,
+  RTTI_TERRAIN, Random, Random_Pick, SHAPE_BUFFER_SIZE, Shorten_Attached_Anims, StageClass, TERRAIN_NONE, TerrainTypeClass, Terrains, Tokens, TriggerClass,
+  Undrawn, WARHEAD_FIRE, WARHEAD_SA, WARHEAD_SPORE, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass, type Ref,
+  type TechnoClass,
 } from './all.ts'
 import { Get_Build_Frame_Count } from '../formats/keyframe.ts'
 

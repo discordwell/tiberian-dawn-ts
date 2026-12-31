@@ -20,21 +20,22 @@
 // follows from it, is in the engine's mapsel.ts.
 
 import {
-  BLACK, Choose_Country, Country_Choices, Country_Row, FADE_PALETTE_MEDIUM, G, Get_Mouse_X, Get_Mouse_Y, HOUSE_GOOD, IRandom, KN_LMOUSE, Keyboard, Load_Alloc_Data, Options, RESFACTOR, Stop_Speaking, TBLACK,
-  THEME_MAP1, THEME_NONE, TXT_ANALYZING, TXT_ENHANCING_IMAGE, TXT_ENHANCING_IMAGE_DATA, TXT_ESTABLISHING_TRADITIONAL_BOUNDARIES, TXT_FOR_VISUAL_REFERENCE, TXT_ISOLATING_OPERATIONAL_THEATER,
-  TXT_MAP_A00, TXT_MAP_ARMY0, TXT_MAP_C00, TXT_MAP_CLICK2, TXT_MAP_COUNTRYNAME0, TXT_MAP_GDI, TXT_MAP_GDISTAT0, TXT_MAP_GDISTAT2, TXT_MAP_GDISTAT3, TXT_MAP_GDISTAT5, TXT_MAP_GDP00, TXT_MAP_GOVT0,
-  TXT_MAP_LOCATE, TXT_MAP_MILITARY0, TXT_MAP_NEXT_MISSION, TXT_MAP_NOD, TXT_MAP_NODSTAT0, TXT_MAP_NODSTAT1, TXT_MAP_NODSTAT2, TXT_MAP_NODSTAT3, TXT_MAP_NODSTAT4, TXT_MAP_P01, TXT_MAP_PC00,
-  TXT_MAP_SELECT, TXT_MAP_TO_ATTACK, TXT_READING_IMAGE_DATA, Text_String, Theme, WINDOW_MAIN, type EastWest, type Three,
+  BLACK, Choose_Country, Country_Choices, Country_Row, FADE_PALETTE_MEDIUM, G, Get_Mouse_X, Get_Mouse_Y, HOUSE_GOOD, IRandom, KN_LMOUSE, Keyboard,
+  Load_Alloc_Data, Options, RESFACTOR, Stop_Speaking, TBLACK, THEME_MAP1, THEME_NONE, TXT_ANALYZING, TXT_ENHANCING_IMAGE, TXT_ENHANCING_IMAGE_DATA,
+  TXT_ESTABLISHING_TRADITIONAL_BOUNDARIES, TXT_FOR_VISUAL_REFERENCE, TXT_ISOLATING_OPERATIONAL_THEATER, TXT_MAP_A00, TXT_MAP_ARMY0, TXT_MAP_C00, TXT_MAP_CLICK2,
+  TXT_MAP_COUNTRYNAME0, TXT_MAP_GDI, TXT_MAP_GDISTAT0, TXT_MAP_GDISTAT2, TXT_MAP_GDISTAT3, TXT_MAP_GDISTAT5, TXT_MAP_GDP00, TXT_MAP_GOVT0, TXT_MAP_LOCATE,
+  TXT_MAP_MILITARY0, TXT_MAP_NEXT_MISSION, TXT_MAP_NOD, TXT_MAP_NODSTAT0, TXT_MAP_NODSTAT1, TXT_MAP_NODSTAT2, TXT_MAP_NODSTAT3, TXT_MAP_NODSTAT4, TXT_MAP_P01,
+  TXT_MAP_PC00, TXT_MAP_SELECT, TXT_MAP_TO_ATTACK, TXT_READING_IMAGE_DATA, Text_String, Theme, WINDOW_MAIN, type EastWest, type Three,
 } from '../../engine/all.ts'
 import { Animate_Frame, Get_Animation_Frame_Count, Open_Animation, type SysAnimHeaderType } from '../../formats/wsa.ts'
 import { Interpolate_2X_Scale, Load_Picture, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
 import {
-  Alloc_Object, BlitList, Call_Back_Delay, Fade_To, MultiStagePrintClass, Play_Sample, PseudoSeenBuff, ScoreObjs, ScorePrintClass, ScoreStatics, Set_Font_Palette, Set_Play_Sample, TextPrintBuffer,
-  type PlaySample, type Screen,
+  Alloc_Object, BlitList, Call_Back_Delay, Fade_To, MultiStagePrintClass, Play_Sample, PseudoSeenBuff, ScoreObjs, ScorePrintClass, ScoreStatics,
+  Set_Font_Palette, Set_Play_Sample, TextPrintBuffer, type PlaySample, type Screen,
 } from './score.ts'
 import {
-  BlackPalette, CC_Draw_Shape, CurrentPalette, GraphicBufferClass, HidPage, HiddenPage, Increase_Palette_Luminance, PALETTE_BYTES, Palette, Retrieve, SHAPE_CENTER, SHAPE_WIN_REL, ScoreFontPtr, SeenBuff,
-  Set_Font, Set_Logic_Page, Set_Palette, String_Pixel_Width, SysMemPage,
+  BlackPalette, CC_Draw_Shape, CurrentPalette, GraphicBufferClass, HidPage, HiddenPage, Increase_Palette_Luminance, PALETTE_BYTES, Palette, Retrieve,
+  SHAPE_CENTER, SHAPE_WIN_REL, ScoreFontPtr, SeenBuff, Set_Font, Set_Logic_Page, Set_Palette, String_Pixel_Width, SysMemPage,
 } from './shared.ts'
 
 /**

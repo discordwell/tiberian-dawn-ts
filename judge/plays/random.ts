@@ -4,7 +4,7 @@
 import * as td from '../../src/engine/all.ts'
 import { factoryOf, weapon } from '../possible.ts'
 import type { Hands, Mine } from './hands.ts'
-import { all, cellOf, isAircraft, isBuilding, isInfantry, nameOf, onMap, Player } from './player.ts'
+import { Player, all, cellOf, isAircraft, isBuilding, isInfantry, nameOf, onMap } from './player.ts'
 
 const { G, Map: map } = td
 

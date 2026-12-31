@@ -6,7 +6,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import { alive, cellOf } from '../player.ts'
-import { alone, at, build, building, EMPTY, lines, man, ME, unit, until } from './stage.ts'
+import { EMPTY, ME, alone, at, build, building, lines, man, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 export const change = `${EMPTY}

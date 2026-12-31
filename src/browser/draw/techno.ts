@@ -21,8 +21,7 @@
 import {
   BLACK, Bound, Fixed_To_Cardinal, G, INFANTRY_E7, INFANTRY_RAMBO, LTGREEN, ObjectTypeClass, PIP_CIVILIAN, PIP_COMMANDO, PIP_EMPTY, PIP_ENGINEER, PIP_FULL,
   PIP_PRIMARY, RED, RTTI_BUILDING, RTTI_INFANTRY, STRUCT_BARRACKS, Special, TechnoClass, VISUAL_DARKEN, VISUAL_HIDDEN, VISUAL_NORMAL, VISUAL_RIPPLE,
-  VISUAL_SHADOWY, WHITE, YELLOW,
-  type BuildingClass, type InfantryClass, type ObjectClass,
+  VISUAL_SHADOWY, WHITE, YELLOW, type BuildingClass, type InfantryClass, type ObjectClass,
 } from '../../engine/all.ts'
 import {
   CC_Draw_Shape, FadingShade, GraphicViewPortClass, LogicPage, SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_PREDATOR, SHAPE_WIN_REL, UnitShadow, WindowList,
@@ -45,7 +44,7 @@ TechnoClass.prototype.Draw_It = function (this: TechnoClass, x, y, window) {
     y -= 6
   }
 
-  if (this.What_Am_I() === RTTI_BUILDING && (this as unknown as BuildingClass).Class.Type === STRUCT_BARRACKS) {
+  if (this.What_Am_I() === RTTI_BUILDING && (this as BuildingClass).Class.Type === STRUCT_BARRACKS) {
     y -= 5
   }
 

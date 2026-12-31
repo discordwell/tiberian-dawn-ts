@@ -19,8 +19,8 @@
 // Translated to TypeScript and changed: the drawing half of CELL.CPP.
 
 import {
-  CELL_BLIT_ONLY, CELL_DRAW_ONLY, CELL_PIXEL_H, CELL_PIXEL_W, CellClass, Frame, HouseClass, ICON_PIXEL_H, ICON_PIXEL_W, Map, OVERLAY_NONE,
-  OverlayTypeClass, SMUDGE_NONE, SmudgeTypeClass, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, WINDOW_TACTICAL,
+  CELL_BLIT_ONLY, CELL_DRAW_ONLY, CELL_PIXEL_H, CELL_PIXEL_W, CellClass, Frame, HouseClass, ICON_PIXEL_H, ICON_PIXEL_W, Map, OVERLAY_NONE, OverlayTypeClass,
+  SMUDGE_NONE, SmudgeTypeClass, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, WINDOW_TACTICAL,
 } from '../../engine/all.ts'
 import { TransIconset } from './display.ts'
 import { CC_Draw_Shape, LogicPage, Retrieve, SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_WIN_REL, UnitShadow } from './shared.ts'

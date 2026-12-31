@@ -18,9 +18,7 @@
 
 // Translated to TypeScript and changed: SUPER.CPP and its header.
 
-import {
-  Cardinal_To_Fixed, Fixed_To_Cardinal, Speak, TCountDownTimerClass, VOX_NONE,
-} from './all.ts'
+import { Cardinal_To_Fixed, Fixed_To_Cardinal, Speak, TCountDownTimerClass, VOX_NONE } from './all.ts'
 
 const ANIMATION_STAGES = 102
 

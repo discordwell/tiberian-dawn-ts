@@ -18,9 +18,7 @@
 
 // Translated to TypeScript and changed: KEYBOARD.H and KEYBOARD.CPP of the library, as the SDL port and the first release have them, and the class Keyboard of JSHELL.H.
 
-import {
-  KN_A, KN_ALT_BIT, KN_CTRL_BIT, KN_LALT, KN_LCTRL, KN_LMOUSE, KN_LSHIFT, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, KN_SHIFT_BIT, VK_MBUTTON,
-} from './defines.ts'
+import { KN_A, KN_ALT_BIT, KN_CTRL_BIT, KN_LALT, KN_LCTRL, KN_LMOUSE, KN_LSHIFT, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, KN_SHIFT_BIT, VK_MBUTTON } from './defines.ts'
 
 /** What the keys from KN_A to KN_SLASH write on an American keyboard. */
 const Unshifted = 'abcdefghijklmnopqrstuvwxyz1234567890\r\x1b\b\t -=[]\\\0;\'`,./'

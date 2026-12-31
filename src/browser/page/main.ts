@@ -1,9 +1,10 @@
 // The page on which a person plays: files, menu, game and what comes between two missions.
 
 import {
-  FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Alloc_Data, Load_Game, Main_Game, Map,
-  NUMFAMENAMES, Next_Mission, Next_Scenario_Name, Play_Again, Queue_First_Song, Save_Game, Set_Jurassic, ScenarioStatics, SoundQueue, THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_CANCEL,
-  TXT_CD_DIALOG_2, TXT_NO, TXT_OK, TXT_RESTARTING, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, TXT_TO_REPLAY, TXT_UNABLE_READ_SCENARIO, TXT_YES, Text_String, Theme, sprintf, type Fame,
+  FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Alloc_Data,
+  Load_Game, Main_Game, Map, NUMFAMENAMES, Next_Mission, Next_Scenario_Name, Play_Again, Queue_First_Song, Save_Game, ScenarioStatics, Set_Jurassic, SoundQueue,
+  THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_CANCEL, TXT_CD_DIALOG_2, TXT_NO, TXT_OK, TXT_RESTARTING, TXT_SCENARIO_LOST, TXT_SCENARIO_WON,
+  TXT_TO_REPLAY, TXT_UNABLE_READ_SCENARIO, TXT_YES, Text_String, Theme, sprintf, type Fame,
 } from '../../engine/all.ts'
 import { Is_Paused } from '../comfort.ts'
 import { Forget_Dialog } from '../draw/dialog.ts'

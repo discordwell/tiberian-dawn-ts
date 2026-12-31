@@ -26,19 +26,21 @@
 // and BlitList has the places where they stand. The shaking of the screen when the building falls is left out: Shake_Screen of the original does nothing.
 
 import {
-  BLACK, DO_GUN_DEATH, DO_STAND_READY, DO_WALK, Enter_Hall_Of_Fame, FADE_PALETTE_FAST, G, INFANTRY_C1, INFANTRY_E1, INFANTRY_E5, InfantryTypeClass, KA_BACKSPACE,
-  KA_NONE, KA_RETURN, KA_SPACE, KA_TILDA, KN_ALT_BIT, KN_CTRL_BIT, KN_LCTRL, KN_Q, Keyboard, LTBLUE, LTCYAN, Lepton_To_Pixel, Load_Alloc_Data, MAX_FAMENAME_LENGTH, MOUSE_NORMAL, MPlayerScore, Map, NUMFAMENAMES,
-  Options, RED, RESFACTOR, Random, Score, Sound_Effect_Voctype_Voltype_Int_Short, TBLACK, THEME_NONE, THEME_WIN1, TIMER_SECOND, TPF_CENTER, TPF_VCR, TXT_MAP_CLICK2, TXT_MISSION,
-  TXT_SCORE_BUIL, TXT_SCORE_BUIL1, TXT_SCORE_BUIL2, TXT_SCORE_CASU, TXT_SCORE_EFFI, TXT_SCORE_ENDCRED, TXT_SCORE_GDI, TXT_SCORE_LEAD, TXT_SCORE_NEUT, TXT_SCORE_NOD, TXT_SCORE_TIME,
-  TXT_SCORE_TIMEFORMAT1, TXT_SCORE_TIMEFORMAT2, TXT_SCORE_TOP, TXT_SCORE_TOTA, Text_String, Theme, VOC_CRUMBLE, VOL_FULL, WHITE, WINDOW_MAIN, sprintf, type Fame, type ScoreResult,
+  BLACK, DO_GUN_DEATH, DO_STAND_READY, DO_WALK, Enter_Hall_Of_Fame, FADE_PALETTE_FAST, G, INFANTRY_C1, INFANTRY_E1, INFANTRY_E5, InfantryTypeClass,
+  KA_BACKSPACE, KA_NONE, KA_RETURN, KA_SPACE, KA_TILDA, KN_ALT_BIT, KN_CTRL_BIT, KN_LCTRL, KN_Q, Keyboard, LTBLUE, LTCYAN, Lepton_To_Pixel, Load_Alloc_Data,
+  MAX_FAMENAME_LENGTH, MOUSE_NORMAL, MPlayerScore, Map, NUMFAMENAMES, Options, RED, RESFACTOR, Random, Score, Sound_Effect_Voctype_Voltype_Int_Short, TBLACK,
+  THEME_NONE, THEME_WIN1, TIMER_SECOND, TPF_CENTER, TPF_VCR, TXT_MAP_CLICK2, TXT_MISSION, TXT_SCORE_BUIL, TXT_SCORE_BUIL1, TXT_SCORE_BUIL2, TXT_SCORE_CASU,
+  TXT_SCORE_EFFI, TXT_SCORE_ENDCRED, TXT_SCORE_GDI, TXT_SCORE_LEAD, TXT_SCORE_NEUT, TXT_SCORE_NOD, TXT_SCORE_TIME, TXT_SCORE_TIMEFORMAT1, TXT_SCORE_TIMEFORMAT2,
+  TXT_SCORE_TOP, TXT_SCORE_TOTA, Text_String, Theme, VOC_CRUMBLE, VOL_FULL, WHITE, WINDOW_MAIN, sprintf, type Fame, type ScoreResult,
 } from '../../engine/all.ts'
 import { Get_Build_Frame_Count } from '../../formats/keyframe.ts'
 import { Animate_Frame, Get_Animation_Frame_Count, Open_Animation } from '../../formats/wsa.ts'
 import { Interpolate_2X_Scale, Set_Interpolation_Palette } from './interpal.ts'
 import { Bit_It_In_Scale } from './mapsel.ts'
 import {
-  BlackPalette, CC_Draw_Shape, Fade_Palette_To, Fancy_Text_Print, Font, GamePalette, GraphicBufferClass, HidPage, HiddenPage, Increase_Palette_Luminance, LogicPage, Palette, Retrieve,
-  SHAPE_CENTER, SHAPE_FADING, SHAPE_WIN_REL, ScoreFontPtr, SeenBuff, Set_Font, Set_Font_Palette_Range, Set_Logic_Page, Set_Palette, String_Pixel_Width, SysMemPage, VisiblePage,
+  BlackPalette, CC_Draw_Shape, Fade_Palette_To, Fancy_Text_Print, Font, GamePalette, GraphicBufferClass, HidPage, HiddenPage, Increase_Palette_Luminance,
+  LogicPage, Palette, Retrieve, SHAPE_CENTER, SHAPE_FADING, SHAPE_WIN_REL, ScoreFontPtr, SeenBuff, Set_Font, Set_Font_Palette_Range, Set_Logic_Page,
+  Set_Palette, String_Pixel_Width, SysMemPage, VisiblePage,
 } from './shared.ts'
 
 const BUILDING_X = 256

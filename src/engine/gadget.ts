@@ -21,8 +21,8 @@
 
 import {
   GadgetClass_KEYBOARD, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, GadgetClass_LEFTUP, GadgetClass_RIGHTHELD, GadgetClass_RIGHTPRESS,
-  GadgetClass_RIGHTRELEASE, GadgetClass_RIGHTUP, Get_Mouse_X, Get_Mouse_Y, KN_BUTTON, KN_LMOUSE, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, Keyboard, TXT_NONE, Text_String, Undrawn,
-  type Ref,
+  GadgetClass_RIGHTRELEASE, GadgetClass_RIGHTUP, Get_Mouse_X, Get_Mouse_Y, KN_BUTTON, KN_LMOUSE, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, Keyboard, TXT_NONE,
+  Text_String, Undrawn, type Ref,
 } from './all.ts'
 import { Get_Build_Frame_Height, Get_Build_Frame_Width } from '../formats/keyframe.ts'
 

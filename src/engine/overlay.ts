@@ -19,10 +19,9 @@
 // Translated to TypeScript and changed: OVERLAY.CPP and its header.
 
 import {
-  FACING_E, FACING_N, FACING_S, FACING_W, GAME_NORMAL, HOUSE_NONE, LAND_TIBERIUM, MAP_CELL_TOTAL, MAP_CELL_W, MARK_DOWN, OVERLAY_CONCRETE, OVERLAY_FLAG_SPOT, OVERLAY_NONE, OVERLAY_ROAD, OVERLAY_SQUISH,
-  RTTI_OVERLAY, SHAPE_BUFFER_SIZE, SMUDGE_NONE,
-  Adjacent_Cell, Cell_Coord, Cell_X, Coord_Cell, G, Ground, Map, ObjectClass, Overlays, OverlayTypeClass, Special, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
-  type ObjectTypeClass,
+  Adjacent_Cell, Cell_Coord, Cell_X, Coord_Cell, FACING_E, FACING_N, FACING_S, FACING_W, G, GAME_NORMAL, Ground, HOUSE_NONE, LAND_TIBERIUM, MAP_CELL_TOTAL,
+  MAP_CELL_W, MARK_DOWN, Map, OVERLAY_CONCRETE, OVERLAY_FLAG_SPOT, OVERLAY_NONE, OVERLAY_ROAD, OVERLAY_SQUISH, ObjectClass, OverlayTypeClass, Overlays,
+  RTTI_OVERLAY, SHAPE_BUFFER_SIZE, SMUDGE_NONE, Special, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectTypeClass,
 } from './all.ts'
 
 const _face: readonly number[] = [FACING_N, FACING_E, FACING_S, FACING_W]

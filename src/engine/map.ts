@@ -22,10 +22,11 @@
 import { Get_Icon_Set_Map } from '../formats/iconset.ts'
 import { MixFileClass } from '../formats/mixfile.ts'
 import {
-  Cell_Coord, Cell_X, Cell_Y, CellClass, CellTriggers, CLOAKED, Coord_Cell, Distance, Distance_Cell, FACING_COUNT, FACING_N, FACING_NW, G, GAME_NORMAL, GScreenClass, HOUSE_NONE,
-  HouseClass, LAND_CLEAR, LAND_TIBERIUM, Map, MAP_CELL_H, MAP_CELL_TOTAL, MAP_CELL_W, MAP_REGION_WIDTH, OVERLAY_NONE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, OVERLAY_WOOD_CRATE,
-  OverlayClass, Overlays, Random_Pick, REFRESH_EOL, REGION_HEIGHT, REGION_WIDTH, RTTI_BUILDING, SMUDGE_NONE, Special, TEMPLATE_BRIDGE1, TEMPLATE_BRIDGE2, TEMPLATE_BRIDGE3,
-  TEMPLATE_BRIDGE4, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, XY_Cell, type ObjectClass, type TechnoClass,
+  CLOAKED, CellClass, CellTriggers, Cell_Coord, Cell_X, Cell_Y, Coord_Cell, Distance, Distance_Cell, FACING_COUNT, FACING_N, FACING_NW, G, GAME_NORMAL,
+  GScreenClass, HOUSE_NONE, HouseClass, LAND_CLEAR, LAND_TIBERIUM, MAP_CELL_H, MAP_CELL_TOTAL, MAP_CELL_W, MAP_REGION_WIDTH, Map, OVERLAY_NONE,
+  OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, OVERLAY_WOOD_CRATE, OverlayClass, Overlays, REFRESH_EOL, REGION_HEIGHT, REGION_WIDTH, RTTI_BUILDING, Random_Pick,
+  SMUDGE_NONE, Special, TEMPLATE_BRIDGE1, TEMPLATE_BRIDGE2, TEMPLATE_BRIDGE3, TEMPLATE_BRIDGE4, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, XY_Cell,
+  type ObjectClass, type TechnoClass,
 } from './all.ts'
 
 /** Close_Object looks at the cell itself and at the eight around it. */

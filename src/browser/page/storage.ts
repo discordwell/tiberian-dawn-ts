@@ -9,6 +9,12 @@ export const Finished = <T>(request: IDBRequest<T>): Promise<T> =>
     request.onerror = () => reject(request.error)
   })
 
+/** All that is in a store, each with the key under which it is kept. */
+export async function Entries<T>(store: IDBObjectStore): Promise<[key: IDBValidKey, value: T][]> {
+  const [keys, values] = await Promise.all([Finished(store.getAllKeys()), Finished<T[]>(store.getAll())])
+  return keys.map((key, index) => [key, values[index]])
+}
+
 /** A request to write succeeds before anything is written. Only the end of its transaction says that the browser had room for it. */
 export const Written = ({ transaction }: IDBObjectStore): Promise<void> =>
   new Promise((resolve, reject) => {

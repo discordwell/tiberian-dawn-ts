@@ -1,11 +1,11 @@
 // The engine as the judge and other programs in Node use it: the game's data from the disk, and a mission from its name, without sound.
 
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  EventClass_Anim, EventClass_Int, EventClass_Int_Cell, EventClass_Mission, EventClass_Rtti_Cell, EventClass_Rtti_Int, EventClass_Special, EventClass_Target,
-  EventClass_Type, Choose_Skirmish, G, Handle_Team, Init_Game, As_Object, Keyboard, Main_Game, MPlayerFilenum, OutList, SAMPLE_NONE, STRUCT_WEAP, Special, SpecialClass, Unselect_All, type EventClass, type FolderType,
-  Coord_Cell, CurrentObject, KN_LALT, KN_LCTRL, KN_LSHIFT, Map as TheMap,
+  As_Object, Choose_Skirmish, Coord_Cell, CurrentObject, EventClass_Anim, EventClass_Int, EventClass_Int_Cell, EventClass_Mission, EventClass_Rtti_Cell,
+  EventClass_Rtti_Int, EventClass_Special, EventClass_Target, EventClass_Type, G, Handle_Team, Init_Game, KN_LALT, KN_LCTRL, KN_LSHIFT, Keyboard,
+  MPlayerFilenum, Main_Game, Map as TheMap, OutList, SAMPLE_NONE, STRUCT_WEAP, Special, SpecialClass, Unselect_All, type EventClass, type FolderType,
 } from './all.ts'
 import * as defines from './defines.ts'
 
@@ -129,7 +129,7 @@ export function Give_Order(type: string, values: readonly number[]): void {
   const at_once = AT_ONCE[type]
   if (at_once !== undefined) return at_once(values)
   const make = EVENTS[type]
-  const number = (defines as unknown as Record<string, number>)[`EventClass_${type}`]
+  const number = (defines as Record<string, number>)[`EventClass_${type}`]
   if (make === undefined || number === undefined) throw new Error(`an order of an unknown type: ${type}`)
   if (!OutList.Add(make(number, values))) throw new Error('the queue of orders is full')
 }

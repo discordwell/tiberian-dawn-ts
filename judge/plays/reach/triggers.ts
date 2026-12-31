@@ -4,7 +4,7 @@
 
 import type { General, Script } from '../general.ts'
 import { alive } from '../player.ts'
-import { alone, at, building, EMPTY, lines, man, ME, team, trigger, unit, until } from './stage.ts'
+import { EMPTY, ME, alone, at, building, lines, man, team, trigger, unit, until } from './stage.ts'
 
 const FOE = 'BadGuy'
 /** Each action by its name in TriggerClass, and its team. The first ones leave the enemy as he is. */

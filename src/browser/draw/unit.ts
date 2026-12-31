@@ -21,8 +21,7 @@
 import {
   Coord_Add, DIR_NE, DIR_NW, Dir_Facing, FACING_E, FACING_NE, FACING_SE, Facing_To_32, Frame, HOUSE_NONE, HouseClass, Map, Recoil_Adjust, StoppingCoordAbs,
   TarComClass, TechnoClass, Turret_Adjust, UNIT_ARTY, UNIT_BUGGY, UNIT_GUNBOAT, UNIT_HARVESTER, UNIT_HOVER, UNIT_JEEP, UNIT_MCV, UNIT_MLRS, UNIT_MSAM,
-  UNIT_RAPT, UNIT_TREX, UnitClass, UnitTypeClass, VISUAL_HIDDEN, WINDOW_TACTICAL,
-  type ObjectClass,
+  UNIT_RAPT, UNIT_TREX, UnitClass, UnitTypeClass, VISUAL_HIDDEN, WINDOW_TACTICAL, type ObjectClass,
 } from '../../engine/all.ts'
 import { CC_Draw_Shape, Retrieve, SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_WIN_REL, UnitShadow } from './shared.ts'
 

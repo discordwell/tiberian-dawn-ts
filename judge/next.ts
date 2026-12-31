@@ -2,8 +2,8 @@
 // gets through it. The screens draw random numbers of the game, so they are run also when nobody looks.
 
 import {
-  FADE_PALETTE_FAST, Frame, G, HOUSE_BAD, KN_BACKSPACE, KN_D, KN_E, KN_G, KN_J, KN_LMOUSE, KN_RETURN, KN_U, Keyboard, NUMFAMENAMES, Next_Mission, RESFACTOR, Set_System_Ticks,
-  Skip_Sabotaged_Mission, Special, SystemTicks, Country_Choices, Country_Row, type Fame,
+  Country_Choices, Country_Row, FADE_PALETTE_FAST, Frame, G, HOUSE_BAD, KN_BACKSPACE, KN_D, KN_E, KN_G, KN_J, KN_LMOUSE, KN_RETURN, KN_U, Keyboard,
+  NUMFAMENAMES, Next_Mission, RESFACTOR, Set_System_Ticks, Skip_Sabotaged_Mission, Special, SystemTicks, type Fame,
 } from '../src/engine/all.ts'
 import { Victory } from '../src/browser/draw/ending.ts'
 import { Load_Picture } from '../src/browser/draw/interpal.ts'

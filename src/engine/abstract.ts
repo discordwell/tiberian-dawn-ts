@@ -18,9 +18,7 @@
 
 // Translated to TypeScript and changed: ABSTRACT.CPP and its header. AbstractTypeClass of ABSTRACT.CPP is in type.ts.
 
-import {
-  As_Building, As_Coord, Coord_Cell, Direction, Direction_Cell, Distance, Distance_Cell, FACING_NONE, HOUSE_NONE, MOVE_OK,
-} from './all.ts'
+import { As_Building, As_Coord, Coord_Cell, Direction, Direction_Cell, Distance, Distance_Cell, FACING_NONE, HOUSE_NONE, MOVE_OK } from './all.ts'
 
 /** The base class of all objects that can be on the map. */
 export class AbstractClass {

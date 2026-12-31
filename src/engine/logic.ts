@@ -19,7 +19,8 @@
 // Translated to TypeScript and changed: LOGIC.CPP and LOGIC.H.
 
 import {
-  Aircraft, Buildings, CrateTimer, Factories, G, GAME_NORMAL, HOUSE_COUNT, HOUSE_FIRST, HouseClass, Infantry, LayerClass, Map, Random_Pick, TICKS_PER_MINUTE, Teams, Units, type ObjectClass,
+  Aircraft, Buildings, CrateTimer, Factories, G, GAME_NORMAL, HOUSE_COUNT, HOUSE_FIRST, HouseClass, Infantry, LayerClass, Map, Random_Pick, TICKS_PER_MINUTE,
+  Teams, Units, type ObjectClass,
 } from './all.ts'
 
 /** All objects that think, in the order in which they were placed on the map. */
