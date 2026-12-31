@@ -42,7 +42,7 @@ const BUFFSIZE = 511
  * A box with a text and up to three buttons, which are given from left to right. Returns the number of the button that was pressed, from 0. Without a button the box
  * goes away by itself after a second.
  *
- * The Escape key stands for the last button. In the original it does so only where there are three: with less it reads a number that was never set.
+ * The Escape key stands for the last button. In the original it does so only where there are three. With less it takes a number that was never set.
  */
 export function* Message_Box(msg: number | string, texts: readonly (number | string)[] = [TXT_OK], caption: number | string = TXT_NONE): Screen<number> {
   const labels = texts.map((text) => (typeof text === 'number' ? Text_String(text) : text))

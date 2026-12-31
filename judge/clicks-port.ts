@@ -34,7 +34,11 @@ export class Clicks {
   private orders = 0
   private text = ''
 
-  constructor(clicks: string, given: string | undefined) {
+  /** With -dialogs the dialogs open that he asks for. */
+  readonly HasDialogs: boolean
+
+  constructor(clicks: string, given: string | undefined, dialogs = false) {
+    this.HasDialogs = dialogs
     this.lines = readFileSync(clicks, 'utf8').trim().split('\n').map((line) => line.split(' '))
     this.given = given
     // The original writes behind the input and before the picture. The class gets it, since a saved game holds the fields of Map.
@@ -53,7 +57,7 @@ export class Clicks {
   }
 
   /** The next sixtieth of a second, with what the player does in it. */
-  private read(): void {
+  read(): void {
     td.Set_System_Ticks(td.SystemTicks + 1)
     for (this.step++; Number(this.lines[this.next]?.[0]) <= this.step; this.next++) {
       const [, what, a, b] = this.lines[this.next]!
@@ -71,7 +75,7 @@ export class Clicks {
   }
 
   private input(): void {
-    td.G.SpecialDialog = td.SDLG_NONE // the key R asks whether to give up
+    if (!this.HasDialogs) td.G.SpecialDialog = td.SDLG_NONE // the key R asks whether to give up
     for (; this.orders < OutList.Count; this.orders++) {
       const order = OutList.Array[this.orders]!
       const name = NAMES.find(([, value]) => value === order.Type)![0].slice('EventClass_'.length)
@@ -82,6 +86,11 @@ export class Clicks {
     const { DesiredTacticalCoord, CurrentMouseShape, IsRubberBand, IsRepairMode, IsSellMode, IsSidebarActive } = Map
     this.text += `${this.step} sees view=${DesiredTacticalCoord | 0} pointer=${CurrentMouseShape} band=${Number(IsRubberBand)} repair=${Number(IsRepairMode)} sell=${Number(IsSellMode)} `
     this.text += `sidebar=${Number(IsSidebarActive)} selected=${CurrentObject.map((object) => object.As_Target() | 0).join(',')}\n`
+  }
+
+  /** He does nothing more. */
+  get IsOver(): boolean {
+    return this.next >= this.lines.length
   }
 
   /** Behind Queue_AI. */

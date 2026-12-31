@@ -22,9 +22,9 @@
 
 import {
   BOXSTYLE_GREEN_BORDER, CC_GREEN, DKGREY, EventClass_DESTRUCT, EventClass_GAMESPEED, EventClass_Int, EventClass_Type, G, GAME_NORMAL, KN_BUTTON, KN_DOWN, KN_ESC, KN_LEFT, KN_RETURN, KN_RIGHT, KN_SPACE, KN_UP,
-  Keyboard, Options, OptionsClass_MAX_SCROLL_SETTING, OptionsClass_MAX_SPEED_SETTING, OutList, Queue_Exit, ShapeButtonClass, TBLACK, THEME_NONE, THEME_PICK_ANOTHER, TPF_6POINT, TPF_BRIGHT_COLOR,
+  Keyboard, MOUSE_NORMAL, Map, Options, OptionsClass_MAX_SCROLL_SETTING, OptionsClass_MAX_SPEED_SETTING, OutList, Queue_Exit, SDLG_NONE, SDLG_SURRENDER, ShapeButtonClass, TBLACK, THEME_NONE, THEME_PICK_ANOTHER, TPF_6POINT, TPF_BRIGHT_COLOR,
   TPF_CENTER, TPF_NOSHADOW, TPF_RIGHT, TXT_ABORT, TXT_BRIGHTNESS, TXT_CANCEL, TXT_COLOR, TXT_CONFIRM_EXIT, TXT_CONTRAST, TXT_DELETE_MISSION, TXT_FASTER, TXT_GAME_CONTROLS, TXT_LOAD_MISSION,
-  TXT_MUSIC_VOLUME, TXT_OBJECTIVE, TXT_OFF, TXT_OK, TXT_ON, TXT_OPTIONS, TXT_OPTIONS_MENU, TXT_PLAY, TXT_QUIT_MISSION, TXT_REPEAT, TXT_RESET_MENU, TXT_RESIGN, TXT_RESTART, TXT_RESTATE_MISSION,
+  TXT_MUSIC_VOLUME, TXT_NONE, TXT_OBJECTIVE, TXT_OFF, TXT_OK, TXT_ON, TXT_OPTIONS, TXT_OPTIONS_MENU, TXT_PLAY, TXT_QUIT_MISSION, TXT_REPEAT, TXT_RESET_MENU, TXT_RESIGN, TXT_RESTART, TXT_RESTATE_MISSION,
   TXT_RESUME_MISSION, TXT_SAVE_MISSION, TXT_SCROLLRATE, TXT_SHUFFLE, TXT_SLOWER, TXT_SOUND_CONTROLS, TXT_SOUND_VOLUME, TXT_SPEED, TXT_STOP, TXT_TINT, TXT_VIDEO, TXT_VISUAL_CONTROLS, TabClass,
   TextButtonClass, Theme, WINDOW_EDITOR,
 } from '../../engine/all.ts'
@@ -49,8 +49,19 @@ export interface OptionsStage<T extends GameEntry = GameEntry> extends Pick<Scre
   readonly More?: { readonly Text: string; Show(): Screen }
 }
 
+/** Shows the dialog that the player has asked for, while the game stands still: from Main_Game of CONQUER.CPP. */
+export function* Special_Dialog<T extends GameEntry>(stage: OptionsStage<T>): Screen {
+  Map.Help_Text(TXT_NONE)
+  Map.Override_Mouse_Shape(MOUSE_NORMAL, false)
+  if (G.SpecialDialog === SDLG_SURRENDER) {
+    if (yield* Surrender_Dialog()) OutList.Add(EventClass_Type(EventClass_DESTRUCT))
+  } else yield* Options_Dialog(stage)
+  G.SpecialDialog = SDLG_NONE
+  Map.Revert_Mouse_Shape()
+}
+
 /** The options in a mission. */
-export function* Options_Dialog<T extends GameEntry>(stage: OptionsStage<T>): Screen {
+function* Options_Dialog<T extends GameEntry>(stage: OptionsStage<T>): Screen {
   const { More } = stage
   const [BUTTON_LOAD, BUTTON_SAVE, BUTTON_DELETE, BUTTON_GAME, BUTTON_QUIT, BUTTON_RESUME, BUTTON_RESTATE, BUTTON_MORE] = [1, 2, 3, 4, 5, 6, 7, 8]
   const [OptionWidth, OptionHeight, ButtonY, OButtonHeight, Margin] = [448, 200, 42, 18, 10]

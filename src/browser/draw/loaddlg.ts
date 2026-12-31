@@ -108,7 +108,10 @@ export function* Load_Dialog<T extends GameEntry>(store: GameStore<T>, style: Lo
   const commands = button
   cancelbtn.Add_Tail(commands)
   listbtn.Add_Tail(commands)
-  if (style === 'save') editbtn.Add_Tail(commands)
+  if (style === 'save') {
+    editbtn.Add_Tail(commands)
+    editbtn.Set_Focus()
+  }
   more.forEach(({ Text }, index) => {
     const extra = Button(BUTTON_MORE + index, Text, list_x)
     if (index === 1) extra.X = list_x + list_w - extra.Width

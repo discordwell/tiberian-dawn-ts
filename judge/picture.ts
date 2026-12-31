@@ -11,6 +11,8 @@
 //                                              come the screens between two missions, a page for each sixtieth of a second, with numbers from -1 down
 //     --skirmish random                        on the maps for several players, as in run.ts
 //     --player 7 --plan wild --clicker 7       the same by chance. Orders and clicks can go together
+//     --asker 7                                somebody opens the options over and over, or the main menu with `menu` in place of a mission, and uses what he finds there by
+//                                              chance: plays/asker.ts. A page for each sixtieth of a second in a dialog, with numbers from -1 down
 //     --save folder                            writes the page of the original, that of the port and the difference as PNG, for the first tick in which
 //                                              a part differs. They hold the game's art, so the folder must lie outside the repository
 //     --at 100,250                             saves these ticks instead
@@ -28,6 +30,7 @@ import { parseArgs } from 'node:util'
 import { crc32, deflateSync } from 'node:zlib'
 import { compare as compareRecords, report } from './compare.ts'
 import { randomSettings } from './options.ts'
+import { Dice } from './plays/dice.ts'
 import { dataFor, missions, playOf, plays, program, run } from './original.ts'
 
 const WIDTH = 640
@@ -47,6 +50,7 @@ const { values, positionals } = parseArgs({
     player: { type: 'string' },
     plan: { type: 'string', default: 'chance' },
     clicker: { type: 'string' },
+    asker: { type: 'string' },
     plays: { type: 'boolean', default: false },
     skirmish: { type: 'string' },
     save: { type: 'string' },
@@ -206,6 +210,13 @@ async function played(name: string): Promise<string[]> {
     // Where the view stands, reinforcements come in elsewhere. So not every order can be given again
     return [...options, '-clicks', clicks, '-orders', await byChance('player', '1', '-plan', 'nothing', '-play', resolve(name), '-clicks', clicks)]
   }
+  if (values.asker) {
+    // Between none and more than the list has room for. A battle against others cannot be saved
+    const dice = new Dice(Number(values.asker) * 100 + name.length)
+    const games = Array.from({ length: dice.pick([0, 1, 5, 40]) }, (_, i) => `${dice.pick(['before the bridge', 'GDI', 'the last stand at the river', 'x'])} ${i}`).join('|')
+    const asked = ['-dialogs', 'on', ...(games && name !== 'menu' && !settings ? ['-games', games] : [])]
+    return [...options, ...asked, '-clicks', await byChance('asker', values.asker, ...asked)]
+  }
   // Somebody always sits there, since the original's build has a clock only with his hand on the mouse
   const clicks = values.clicker ? await byChance('clicker', values.clicker) : values.clicks ? resolve(values.clicks) : idle
   const orders = values.player ? await byChance('player', values.player, '-plan', values.plan, '-clicks', clicks) : values.orders && resolve(values.orders)
@@ -216,7 +227,7 @@ async function judge(name: string): Promise<boolean> {
   const mission = basename(name, '.txt')
   const play = await played(name)
   const options = [...play, '-every', values.every, '-data', dataFor(play, join(folder, `${mission}.data`))]
-  const expected = Math.ceil(Number(options[options.indexOf('-ticks') + 1]) / every)
+  const expected = name === 'menu' ? 0 : Math.ceil(Number(options[options.indexOf('-ticks') + 1]) / every)
   const records = ['original', 'port'].map((side) => join(folder, `${mission}.${side}`)) as [string, string]
   const original = new Player(program('picture'), [...options, '-record', records[0]])
   const port = new Player(program(values.port), [...options, '-record', records[1], ...(values.pixel ? ['-pixel', values.pixel] : [])])
@@ -234,7 +245,10 @@ async function judge(name: string): Promise<boolean> {
       break
     }
     const theirs = next.value
-    if (ours.tick !== theirs.tick) throw new Error(`${mission}: tick ${ours.tick} of the original stands beside tick ${theirs.tick}`)
+    if (ours.tick !== theirs.tick) {
+      failure = `page ${ours.tick} of the original stands beside page ${theirs.tick} of the port`
+      break
+    }
     if (ours.tick < 0) between++
     else compared++
     const found = compare(ours.pixels, theirs.pixels)
@@ -256,7 +270,7 @@ async function judge(name: string): Promise<boolean> {
   for await (const _ of pages) more++
   if (!failure && (original.error || compared < expected)) failure = `the original: ${original.error || 'it wrote too few pages'}`
   if (!failure && (port.error || more > 0)) failure = `the port: ${port.error || `it wrote ${more} pages more`}`
-  const result = failure ? null : compareRecords(readFileSync(records[0]), readFileSync(records[1]))
+  const result = failure || name === 'menu' ? null : compareRecords(readFileSync(records[0]), readFileSync(records[1]))
   if (result?.failure) failure = result.failure
   const lines: string[] = []
   if (failure) lines.push(`${mission}: FAILED after ${compared} of ${expected} pages: ${failure}`)
@@ -267,7 +281,7 @@ async function judge(name: string): Promise<boolean> {
   // What is shown wrongly may be played wrongly
   if (result && result.tick !== null) lines.push(`  the game differs too. ${report(mission, result)}`)
   console.log(lines.join('\n'))
-  return !failure && firsts.length === 0 && result?.tick === null
+  return !failure && firsts.length === 0 && (name === 'menu' ? between > 0 : result?.tick === null)
 }
 
 const folder = mkdtempSync(join(tmpdir(), 'judge-'))

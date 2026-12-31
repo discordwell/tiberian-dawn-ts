@@ -112,7 +112,9 @@ static void Write(int32_t tick, bool pointer)
 	if (pointer) Draw_Pointer(_page[0]);
 	if (tick == FaultTick) _page[FaultY][FaultX] ^= 1;
 	fwrite(&tick, sizeof(tick), 1, Pages);
-	fwrite(CurrentPalette, 768, 1, Pages);
+	unsigned char colors[768];
+	for (int i = 0; i < 768; i++) colors[i] = ((unsigned char *)CurrentPalette)[i] & 63;	// the graphics card takes no more. The colours of the title have the sign of a byte in the bits above
+	fwrite(colors, 768, 1, Pages);
 	fwrite(_page, sizeof(_page), 1, Pages);
 	fflush(Pages);
 }
@@ -122,11 +124,11 @@ void Picture_Write(void)
 	if (Frame % Every == 0) Write(Frame, true);
 }
 
-// The pages between two missions count down from -1. The player has the pointer only while he chooses
-void Picture_Turn(void)
+// The pages between two missions, and those of a dialog, count down from -1. Between two missions the player has the pointer only while he chooses
+void Picture_Turn(bool dialog)
 {
 	static int32_t _turn = 0;
-	Write(--_turn, Get_Mouse_State() == 0);
+	Write(--_turn, dialog || Get_Mouse_State() == 0);
 }
 
 

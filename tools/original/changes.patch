@@ -529,7 +529,7 @@ index 0156d1c..2674ec3 100644
  						UnitType utype = Random_Pick(UNIT_FIRST, (UnitType)(UNIT_COUNT-1));
  						if (utype != UNIT_MCV || MPlayerBases) {
 diff --git a/TD/conquer.cpp b/TD/conquer.cpp
-index 3a4c1d1..355036b 100644
+index 3a4c1d1..c69063b 100644
 --- a/TD/conquer.cpp
 +++ b/TD/conquer.cpp
 @@ -74,6 +74,7 @@
@@ -540,7 +540,23 @@ index 3a4c1d1..355036b 100644
  
  #define SHAPE_TRANS		0x40
  
-@@ -641,7 +642,8 @@ void Keyboard_Process(KeyNumType &input)
+@@ -274,6 +275,7 @@ void Main_Game(int argc, char *argv[])
+ 			*/
+ 			if (SpecialDialog != SDLG_NONE) {
+ 				//Stop_Profiler();
++				Judge_Open(true);
+ 				switch (SpecialDialog) {
+ 					case SDLG_SPECIAL:
+ 						Map.Help_Text(TXT_NONE);
+@@ -304,6 +306,7 @@ void Main_Game(int argc, char *argv[])
+ 					default:
+ 						break;
+ 				}
++				Judge_Open(false);
+ 			}
+ 		}
+ #endif
+@@ -641,7 +644,8 @@ void Keyboard_Process(KeyNumType &input)
  		case VK_8:
  		case VK_9:
  		case VK_0:
@@ -550,7 +566,16 @@ index 3a4c1d1..355036b 100644
  			break;
  
  		/*
-@@ -1427,9 +1429,11 @@ static void Sync_Delay(void)
+@@ -1131,6 +1135,8 @@ void Call_Back(void)
+ 	unsigned short crc;
+ #endif
+ 
++	Judge_Dialog();
++
+ 	/*
+ 	**	Score maintenance
+ 	*/
+@@ -1427,9 +1433,11 @@ static void Sync_Delay(void)
  	**	This accumulates into a running histogram of performance.
  	*/
  	SpareTicks += FrameTimer.Time();
@@ -562,7 +587,7 @@ index 3a4c1d1..355036b 100644
  
  		if (SpecialDialog == SDLG_NONE) {
  			WWMouse->Erase_Mouse(&HidPage, TRUE);
-@@ -1440,6 +1444,7 @@ static void Sync_Delay(void)
+@@ -1440,6 +1448,7 @@ static void Sync_Delay(void)
  			if (input) {
  				Keyboard_Process(input);
  			}
@@ -570,7 +595,16 @@ index 3a4c1d1..355036b 100644
  			Map.Render();
  		}
  	}
-@@ -1536,6 +1541,8 @@ bool Main_Loop()
+@@ -1473,6 +1482,8 @@ bool Main_Loop()
+ 	int 			y;
+ 	int framedelay;
+ 
++	if (Judge_Dialog()) return(false);	// behind a dialog the game stands still, also that of several players
++
+ //	InMainLoop = true;
+ 
+ 	/*
+@@ -1536,6 +1547,8 @@ bool Main_Loop()
  		FrameTimer.Set(Options.GameSpeed);
  	}
  
@@ -579,7 +613,7 @@ index 3a4c1d1..355036b 100644
  	/*
  	**	Update the display, unless we're inside a dialog.
  	*/
-@@ -1547,6 +1554,7 @@ bool Main_Loop()
+@@ -1547,6 +1560,7 @@ bool Main_Loop()
  			if (input) {
  				Keyboard_Process(input);
  			}
@@ -587,7 +621,7 @@ index 3a4c1d1..355036b 100644
  //			HidPage.Lock();
  			Map.Render();
  //			HidPage.Unlock();
-@@ -1600,6 +1608,8 @@ bool Main_Loop()
+@@ -1600,6 +1614,8 @@ bool Main_Loop()
  	*/
  	Queue_AI();
  
@@ -596,7 +630,7 @@ index 3a4c1d1..355036b 100644
  // Heap_Dump_Check( "After Queue_AI" );
  
  	/*
-@@ -2318,6 +2328,8 @@ extern void Suspend_Audio_Thread(void);
+@@ -2318,6 +2334,8 @@ extern void Suspend_Audio_Thread(void);
  extern void Resume_Audio_Thread(void);
  void Play_Movie(char const * name, ThemeType theme, bool clrscrn)
  {
@@ -1348,6 +1382,34 @@ index 6158351..6fdd2e5 100644
  void Bit_It_In(int x, int y, int w, int h, GraphicBufferClass *src, GraphicBufferClass *dest, int delay, int dagger)
  {
  	Bit_It_In_Scale (x, y, w, h,  src, dest, NULL , delay,  dagger);
+diff --git a/TD/menus.cpp b/TD/menus.cpp
+index 1c87c10..a9235ac 100644
+--- a/TD/menus.cpp
++++ b/TD/menus.cpp
+@@ -881,11 +881,12 @@ int Main_Menu(unsigned long timeout)
+ #ifdef NEWMENU
+ 				if (expansions) {
+ 					if (curbutton < 0) {
+-						curbutton = 6;
++						// 6 is the last entry in the program on the discs, which has none for the bonus missions. With that one the keys never came to the last
++						curbutton = 7;
+ 					}
+ 				} else {
+ 					if (curbutton < 1) {
+-						curbutton = 6;
++						curbutton = 7;
+ 					}
+ 				}
+ #else
+@@ -902,7 +903,7 @@ int Main_Menu(unsigned long timeout)
+ 				buttons[curbutton]->Flag_To_Redraw();
+ 				curbutton++;
+ #ifdef NEWMENU
+-				if (curbutton > 6) {
++				if (curbutton > 7) {
+ 					if (expansions) {
+ 						curbutton = 0;
+ 					} else {
 diff --git a/TD/mplayer.cpp b/TD/mplayer.cpp
 index ff880ce..dbb0e63 100644
 --- a/TD/mplayer.cpp
@@ -1364,7 +1426,7 @@ index ff880ce..dbb0e63 100644
  	Pull off any trailing punctuation
  	------------------------------------------------------------------------*/
 diff --git a/TD/msgbox.cpp b/TD/msgbox.cpp
-index 98134b9..8c0bec0 100644
+index 98134b9..f898e8b 100644
 --- a/TD/msgbox.cpp
 +++ b/TD/msgbox.cpp
 @@ -38,6 +38,7 @@
@@ -1375,7 +1437,7 @@ index 98134b9..8c0bec0 100644
  #include	"msgbox.h"
  #include "gadget.h"
  
-@@ -78,6 +79,8 @@ CCMessageBox::CCMessageBox(int caption, bool pict) : Caption(caption), IsPicture
+@@ -78,10 +79,12 @@ CCMessageBox::CCMessageBox(int caption, bool pict) : Caption(caption), IsPicture
  #define	BUTTON_FLAG	0x8000
  int CCMessageBox::Process(const char *msg, const char *b1txt, const char *b2txt, const char *b3txt, bool preserve)
  {
@@ -1384,6 +1446,35 @@ index 98134b9..8c0bec0 100644
  #define BUFFSIZE (511)
  //#define BUFFSIZE (255)
  	char buffer[BUFFSIZE];
+-	bool retval;
++	int retval;						// 0 to 2. A bool of that time was an int, and the program (4746EDh) writes a 2
+ 	bool process;								// loop while true
+ 	KeyNumType input;							// user input
+ 	int selection;
+@@ -309,7 +312,7 @@ int CCMessageBox::Process(const char *msg, const char *b1txt, const char *b2txt,
+ 						selection = realval[1];
+ 						pressed = true;
+ 					} else {
+-						selection = realval[2];
++						selection = realval[numbuttons - 1];	// realval[2] was never set. The port takes the last button too
+ 						pressed = true;
+ 					}
+ 					break;
+diff --git a/TD/options.cpp b/TD/options.cpp
+index 70a1365..d3a1cd7 100644
+--- a/TD/options.cpp
++++ b/TD/options.cpp
+@@ -537,8 +537,8 @@ void OptionsClass::Load_Settings (void)
+ 	GameSpeed = WWGetPrivateProfileInt("Options", "GameSpeed", 4, buffer);
+ 	ScrollRate = WWGetPrivateProfileInt("Options", "ScrollRate", 4, buffer);
+ 	Set_Brightness(WWGetPrivateProfileInt("Options", "Brightness", 0x80, buffer));
+-	Set_Sound_Volume(WWGetPrivateProfileInt("Options", "Volume", 0x66, buffer),false);
+-	Set_Score_Volume(WWGetPrivateProfileInt("Options", "ScoreVolume", 0x40, buffer));
++	Set_Sound_Volume(WWGetPrivateProfileInt("Options", "Volume", 0xA0, buffer),false);
++	Set_Score_Volume(WWGetPrivateProfileInt("Options", "ScoreVolume", 0xFF, buffer));
+ 	Set_Contrast(WWGetPrivateProfileInt("Options", "Contrast", 0x80, buffer));
+ 	Set_Color(WWGetPrivateProfileInt("Options", "Color", 0x80, buffer));
+ 	Set_Tint(WWGetPrivateProfileInt("Options", "Tint", 0x80, buffer));
 diff --git a/TD/overlay.cpp b/TD/overlay.cpp
 index aeb7e4f..ff759ce 100644
 --- a/TD/overlay.cpp
@@ -1572,7 +1663,7 @@ index 13268cc..ae4b4b8 100644
  				**	Find a suitable map entry location. Cargo planes will try to find a cell that
  				**	exactly lines up with the airfield they will unload at.
 diff --git a/TD/scenario.cpp b/TD/scenario.cpp
-index 683ab80..8de1599 100644
+index 683ab80..3df3067 100644
 --- a/TD/scenario.cpp
 +++ b/TD/scenario.cpp
 @@ -47,6 +47,7 @@
@@ -1603,7 +1694,7 @@ index 683ab80..8de1599 100644
   *=============================================================================================*/
  bool Restate_Mission(char const * name, int button1, int button2)
  {
-+	return(false);		// nobody reads it here
++	if (!Judge_Is_Open()) return(false);		// nobody reads it when the mission begins
 +
  	if (name) {
  #ifdef JAPANESE

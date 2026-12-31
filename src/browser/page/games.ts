@@ -226,7 +226,7 @@ function* Load(game: PackedGame): Screen<boolean> {
 /** The game that runs now. */
 const Running_Game = async (Name: string): Promise<SavedGame> => ({ Name, Mission: Current_Mission(), Game: await Pack(Save_Game()) })
 
-interface ListedGame extends GameEntry {
+export interface ListedGame extends GameEntry {
   readonly Time: number
   readonly Game: SavedGame
 }

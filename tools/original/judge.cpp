@@ -26,7 +26,10 @@
 #include <limits.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <utime.h>
 #include <algorithm>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -588,9 +591,10 @@ void Judge_Spring(TriggerClass const *trigger)
 	if (Watching) Write_Event("spring %d", Triggers.ID(trigger));
 }
 
+static bool Dialogs;						// -dialogs: what the player asks for opens
 void Judge_Message(char const *text)
 {
-	Fail("a message box asks", text);
+	if (!Dialogs) Fail("a message box asks", text);
 }
 
 
@@ -814,11 +818,11 @@ bool Judge_Between(void)
 	return(!Hand.empty() && GameActive);		// behind the last mission the menu comes
 }
 
-extern void Picture_Turn(void) __attribute__((weak));		// only the variant picture has it
+extern void Picture_Turn(bool dialog) __attribute__((weak));		// only the variant picture has it
 void Judge_Turn(void)
 {
 	if (!Judge_Between()) return;
-	if (Picture_Turn) Picture_Turn();
+	if (Picture_Turn) Picture_Turn(false);
 	Turns++;
 	Stub_Player().waits = -100000;	// a key hurries the graphs of the score, which ask for it again and again. No time goes by for that
 	Stub_Tick();
@@ -883,11 +887,99 @@ void Judge_Step(void)
 	Stub_Tick();
 }
 
+/*
+**	-dialogs: the options and all that lies behind them open when the player asks for them, and his clicks go there. The game stands still meanwhile, also that of
+**	several players. Each sixtieth of a second has a page, which counts down as those between two missions.
+**
+**	td menu -clicks file -pages file: the main menu, its list of missions if there are additional ones, that of the saved games and some boxes, until the clicks
+**	are over.
+*/
+static bool IsOpen, IsMenu;
+static std::vector<std::string> GameNames;		// -games: the names of games that are there from the start, the newest first
+
+void Judge_Open(bool open)
+{
+	IsOpen = open;
+	if (!SoundType) SoundType = SFX_SDL;	// or there are no dialogs for the sound
+}
+
+bool Judge_Is_Open(void)
+{
+	return(IsOpen);
+}
+
+// The list of saved games goes by the time of the file, which counts whole seconds
+static void Date_Games(void)
+{
+	for (std::string const &name : Files(".")) {
+		struct stat info;
+		if (name.compare(0, 9, "SAVEGAME.") != 0 || stat(name.c_str(), &info) != 0 || info.st_mtime < 1000000000) continue;
+		struct utimbuf now = {1000000 + Step, 1000000 + Step};
+		utime(name.c_str(), &now);
+	}
+}
+
+bool Judge_Dialog(void)
+{
+	if (!IsOpen) return(false);
+	Date_Games();
+	if (Picture_Turn) Picture_Turn(true);
+	if (IsMenu && NextClick >= Clicks.size()) Finish(0);
+	Judge_Step();
+	return(true);
+}
+
+// Saves the game that has just begun under each of the names. Only the first time it is written by the game itself, whose clock goes on meanwhile
+static void Save_Games(void)
+{
+	std::string game;
+	for (int i = 0; i < (int)GameNames.size(); i++) {
+		char name[20];
+		sprintf(name, "SAVEGAME.%03d", i);
+		if (i == 0) {
+			if (!Save_Game(i, const_cast<char *>(GameNames[i].c_str()))) Fail("cannot save", GameNames[i].c_str());
+			std::ifstream file(name, std::ios::binary);
+			game.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+		} else {
+			std::string text = GameNames[i] + "\r\n";
+			text.resize(DESCRIP_MAX);
+			std::ofstream(name, std::ios::binary) << text << game.substr(DESCRIP_MAX);
+		}
+		struct utimbuf then = {(time_t)(1000 - i), (time_t)(1000 - i)};
+		utime(name, &then);
+	}
+}
+
+extern void Load_Title_Page(int visible);
+extern bool Expansion_Dialog(void);
+static void Show_Menu(void)
+{
+	Load_Title_Page(true);
+	Set_Palette(Palette);
+	Update_Mouse_Pos(PointerX, PointerY);
+	IsOpen = IsMenu = true;
+	for (;;) {
+		char buffer[128];
+		switch (Main_Menu(0)) {
+			case 1: if (CCFileClass("SCG20EA.INI").Is_Available()) Expansion_Dialog(); break;
+			case 4: LoadOptionsClass(LoadOptionsClass::LOAD).Process(); break;
+			// In place of what does not run here, boxes that the game shows elsewhere: behind a lost mission, when it begins anew or cannot be read, and for the other disc
+			case 2: CCMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO); break;
+			case 3: CCMessageBox().Process(TXT_RESTARTING, TXT_NONE); break;
+			case 5: CCMessageBox().Process(TXT_UNABLE_READ_SCENARIO); break;
+			case 6:
+				sprintf(buffer, Text_String(TXT_CD_DIALOG_2), 1, "GDI");
+				CCMessageBox().Process(buffer, TXT_OK, TXT_CANCEL);
+				break;
+		}
+	}
+}
+
 // The orders that are new, and what the player sees and has selected if he did something
 void Judge_Input(void)
 {
 	static size_t _seen = 0;
-	SpecialDialog = SDLG_NONE;		// the key R asks whether to give up
+	if (!Dialogs) SpecialDialog = SDLG_NONE;		// the key R asks whether to give up
 	if (!Given) return;
 	for (; OrdersGiven < OutList.Count; OrdersGiven++) {
 		EventClass const &event = OutList[OrdersGiven];
@@ -932,6 +1024,7 @@ void Judge_Orders(void)
 		_ready = true;
 		Get_Ready();
 		Write_Start();
+		Save_Games();
 	}
 	if (Frame < (long)Selected.size()) for (TARGET target : Selected[Frame]) {
 		ObjectClass const *object = As_Object(target);
@@ -961,7 +1054,7 @@ void Judge_Tick(void)
 {
 	OrdersGiven = 0;
 	Watching = false;
-	SpecialDialog = SDLG_NONE;		// the options, which nobody can close
+	if (!Dialogs) SpecialDialog = SDLG_NONE;		// the options, which nobody can close
 	// How long a message stays goes by the clock, which only runs evenly when somebody is at the mouse. It marks the cells under it to be drawn.
 	if (!Stub_Player().Next) Messages.Init(Map.TacPixelX, Map.TacPixelY, 6, MAX_MESSAGE_LENGTH, 6*Get_Resolution_Factor()+1);
 	if (Detail && Frame >= DetailLast) Finish(0);
@@ -1143,6 +1236,7 @@ void Judge_Select_Game(void)
 {
 	Judge_Over();
 	if (strcmp(Mission, "list") == 0) List_Missions();
+	if (strcmp(Mission, "menu") == 0) Show_Menu();
 	if (!Playback.empty()) { Write_Playback(); return; }
 
 	// What the menus leave behind when the player starts a new game, or picks a mission of an expansion
@@ -1191,6 +1285,7 @@ static void Make_Folder(char const *data)
 // td <mission> [-seed n] [-difficulty 0..2] [-ticks n] [-orders file] [-data folder:folder] -record file
 //    [-skirmish "side colour credits bases tiberium crates units level computers"]    with a map in place of the mission
 //    [-clicks file] [-given file]                                 mouse and keys, and the file for the orders that come of them
+//    [-dialogs on] [-games "name|name"]                           what he asks for opens, and these games are saved already
 //    [-playback file]                                             the game in this recording, with its own mission, seed and orders
 //    [-detail tick file | -detail first-last file] [-cell id]    the log of these ticks, and the cell to watch in it
 //    [-fault tick draw | -fault tick UNIT id]                     one draw too many, or one point of health lost
@@ -1210,6 +1305,14 @@ void Judge_Command_Line(int argc, char *argv[])
 		else if (option == "-orders") Read_Orders(value);
 		else if (option == "-skirmish") Skirmish = value;
 		else if (option == "-clicks") Read_Clicks(value);
+		else if (option == "-dialogs") Dialogs = true;
+		else if (option == "-games") {
+			std::string const names = value;
+			for (size_t at = 0, end; at < names.size(); at = end + 1) {
+				end = std::min(names.find('|', at), names.size());
+				GameNames.push_back(names.substr(at, end - at));
+			}
+		}
 		else if (option == "-given") {
 			Given = fopen(value, "w");
 			if (!Given) Fail("cannot write", value);

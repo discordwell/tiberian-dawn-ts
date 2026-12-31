@@ -484,14 +484,6 @@ export class ListClass extends ControlClass {
     return this.List.length
   }
 
-  Get_Item(index: number): string | null {
-    return this.List[Math.min(index, this.List.length - 1)] ?? null
-  }
-
-  Current_Item(): string | null {
-    return this.List[this.SelectedIndex] ?? null
-  }
-
   Current_Index(): number {
     return this.SelectedIndex
   }
@@ -585,27 +577,6 @@ export class ListClass extends ControlClass {
     this.Tabs = tabs
   }
 
-  override Add(list: LinkClass): LinkClass {
-    /*
-    **	Add the scroll bar gadgets if they're active.
-    */
-    if (this.IsScrollActive) {
-      this.ScrollGadget.Add(list)
-      this.DownGadget.Add(list)
-      this.UpGadget.Add(list)
-    }
-    return super.Add(list)
-  }
-
-  override Add_Head(list: LinkClass): LinkClass {
-    if (this.IsScrollActive) {
-      this.ScrollGadget.Add_Head(list)
-      this.DownGadget.Add_Head(list)
-      this.UpGadget.Add_Head(list)
-    }
-    return super.Add_Head(list)
-  }
-
   override Add_Tail(list: LinkClass): LinkClass {
     super.Add_Tail(list)
 
@@ -615,15 +586,6 @@ export class ListClass extends ControlClass {
       this.ScrollGadget.Add_Tail(list)
     }
     return this.Head_Of_List()
-  }
-
-  override Remove(): GadgetClass | null {
-    if (this.IsScrollActive) {
-      this.ScrollGadget.Remove()
-      this.DownGadget.Remove()
-      this.UpGadget.Remove()
-    }
-    return super.Remove()
   }
 
   Set_Selected_Index(index: number): void {

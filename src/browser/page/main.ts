@@ -8,7 +8,7 @@ import {
 import { Is_Paused } from '../comfort.ts'
 import { Forget_Dialog } from '../draw/dialog.ts'
 import { Victory } from '../draw/ending.ts'
-import { Restate_Mission } from '../draw/goptions.ts'
+import { Restate_Mission, Special_Dialog } from '../draw/goptions.ts'
 import { Choose_Side, type ScreenStage } from '../draw/intro.ts'
 import { Map_Selection } from '../draw/mapsel.ts'
 import { Message_Box } from '../draw/msgbox.ts'
@@ -23,7 +23,7 @@ import { MoviesClass } from './movie.ts'
 import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, Remember_Unplayed, Take_In_Left } from './games.ts'
 import { LoopClass } from './loop.ts'
 import { Introduction, Is_Jurassic, List_Missions, Select_Game, Show_Title, type GameChoice } from './menu.ts'
-import { Is_Introduction_Due, Special_Dialog } from './options.ts'
+import { Is_Introduction_Due, Options_Stage } from './options.ts'
 import { Ask, Make, Tell } from './panel.ts'
 import { Skirmish_Dialog } from './skirmish.ts'
 import { PageSound } from './sound.ts'
@@ -270,7 +270,7 @@ async function Play_On(): Promise<void> {
   switch (G.Waits || (await With_Input(() => loop.Run()))) {
     case 'dialog':
       setTimeout(() => void Keep_By_Itself(), 50) // The dialog is there by then, and the game stands still.
-      return Show(Special_Dialog(folder, movies))
+      return Show(Special_Dialog(Options_Stage(folder, movies)))
     case 'restarted':
       await Show(Message_Box(TXT_RESTARTING, []))
       return Begin(FADE_PALETTE_MEDIUM, true)

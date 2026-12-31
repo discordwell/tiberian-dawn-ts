@@ -1,18 +1,18 @@
 // What the page adds to the options of the game, in the look of the game, and its CONQUER.INI. The options of the original are in draw/goptions.ts.
 
 import {
-  CC_GREEN, ControlClass, EventClass_DESTRUCT, EventClass_Type, G, GadgetClass_LEFTPRESS, KN_BUTTON, KN_ESC, KN_RETURN, Load_Alloc_Data, MOUSE_NORMAL, Map, Options, OutList, SDLG_NONE, SDLG_SURRENDER,
-  TBLACK, TPF_CENTER, TPF_MEDIUM_COLOR, TXT_NONE, TXT_OK, TextButtonClass, WWGetPrivateProfileString, WWWritePrivateProfileInt, WWWritePrivateProfileString,
+  CC_GREEN, ControlClass, GadgetClass_LEFTPRESS, KN_BUTTON, KN_ESC, KN_RETURN, Load_Alloc_Data, Options, TBLACK, TPF_CENTER, TPF_MEDIUM_COLOR, TXT_OK, TextButtonClass, WWGetPrivateProfileString,
+  WWWritePrivateProfileInt, WWWritePrivateProfileString,
 } from '../../engine/all.ts'
 import { Comfort, Set_Comfort } from '../comfort.ts'
 import { CheckBoxClass, Draw_Caption, GRAD, Named, PLAIN } from '../draw/dialog.ts'
-import { Options_Dialog } from '../draw/goptions.ts'
+import type { OptionsStage } from '../draw/goptions.ts'
 import { Load_Title_Screen } from '../draw/menus.ts'
-import { Show_Map, Surrender_Dialog } from '../draw/msgbox.ts'
+import { Show_Map } from '../draw/msgbox.ts'
 import type { Screen } from '../draw/score.ts'
 import { Dialog_Box, Draw, Fancy_Text_Print, SeenBuff, Set_Logic_Page } from '../draw/shared.ts'
 import type { PlayerFolder } from './files.ts'
-import { Kept_Games } from './games.ts'
+import { Kept_Games, type ListedGame } from './games.ts'
 import type { MoviesClass } from './movie.ts'
 
 /** Which state of this code it is. Set by tools/page.ts. */
@@ -168,23 +168,11 @@ export function* More_Options(is_menu: boolean): Screen<boolean> {
   }
 }
 
-/** Shows the dialog that the game asked for, while it stands still. */
-export function* Special_Dialog(folder: PlayerFolder, movies: MoviesClass): Screen {
-  Map.Help_Text(TXT_NONE)
-  Map.Override_Mouse_Shape(MOUSE_NORMAL, false)
-
-  if (G.SpecialDialog === SDLG_SURRENDER) {
-    if (yield* Surrender_Dialog()) OutList.Add(EventClass_Type(EventClass_DESTRUCT))
-  } else {
-    yield* Options_Dialog({
-      Games: Kept_Games, Version,
-      Has_Movie: (name) => movies.Has(name),
-      Play_Movie: (name) => movies.Play_Movie(name),
-      Save_Settings: (speed) => void Save_Settings(folder, speed),
-      More: { Text: 'More Options', *Show() { yield* More_Options(false) } },
-    })
-  }
-
-  Map.Revert_Mouse_Shape()
-  G.SpecialDialog = SDLG_NONE
-}
+/** What the options in a mission get from the page. */
+export const Options_Stage = (folder: PlayerFolder, movies: MoviesClass): OptionsStage<ListedGame> => ({
+  Games: Kept_Games, Version,
+  Has_Movie: (name) => movies.Has(name),
+  Play_Movie: (name) => movies.Play_Movie(name),
+  Save_Settings: (speed) => void Save_Settings(folder, speed),
+  More: { Text: 'More Options', *Show() { yield* More_Options(false) } },
+})

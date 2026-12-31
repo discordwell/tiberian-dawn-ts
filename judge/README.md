@@ -161,6 +161,8 @@ node judge/picture.ts --player 7 --clicker 7             # with orders and click
 node judge/picture.ts --skirmish random --player 7       # the same in skirmishes
 node judge/picture.ts --plays                            # every whole play, while somebody at the mouse follows it with the view (clicker.ts -plan look)
 node judge/crowd.ts 1 ../crowded && TD_DATA=../crowded:$TD_DATA node judge/picture.ts --player 1 --plan wild --clicker 1    # one of everything at once
+node judge/picture.ts --asker 7 --ticks 60               # somebody opens the options over and over, and uses what he finds there by chance
+node judge/picture.ts menu --asker 7 --ticks 5000        # the main menu and the lists behind it, for so many sixtieths of a second
 node judge/picture.ts --port picture                     # the original against itself
 ```
 
@@ -185,6 +187,12 @@ library's assembly (`WWMOUSE.ASM`) draws it onto the page that is written, also 
 Behind `NEXT` there is a page for each sixtieth of a second, with numbers that count down from -1: the announcement, the score, the name, the map and the endings, but no films. The pointer
 is on it while the player has it.
 
+**The dialogs.** With `--asker` the options in a mission open, and what lies behind them: loading, saving and deleting, speed, sound, songs, colours, the briefing, and the questions whether to leave
+or to give up. `plays/asker.ts` plays the mission in the port, asks for them again and again, uses every button, slider, list and key by chance, and moves the view in between. In place of a mission
+`menu` stands for the main menu, the list of additional missions if the data has some, that of the saved games, and boxes that come elsewhere in the game. These pages count down from -1 too,
+one for each sixtieth of a second. The page shows the same dialogs with a few buttons more (`src/browser/draw/goptions.ts`, `loaddlg.ts`, `menus.ts`, `msgbox.ts`). The asker leaves alone what ends
+the run, and loading a game. Saving changes the original a little: what a cell still points at and is deleted already, it forgets. In one run in a hundred the game differs by that, and no page does.
+
 On 2026-12-31 no page differed in any of these. Orders and clicks were by chance, but for the last two:
 
 | What | Runs | Ticks of each |
@@ -194,9 +202,11 @@ On 2026-12-31 no page differed in any of these. Orders and clicks were by chance
 | Skirmishes on all maps, two seeds, and one with one of everything | 48 | 4,000 to 6,000 |
 | The whole plays in `judge/orders`, every third page | 75 | to their end |
 | The campaigns from mission to mission (`campaign-ways-*`), with all pages between two missions | 9 | to their end |
+| The dialogs in every mission, three seeds, and in skirmishes on all maps: 517,000 pages | 184 | 60 and 200, and what goes by in the dialogs |
+| The main menu, with additional missions and without | 11 | 4,000 to 6,000 sixtieths of a second |
 
 And every mission for 1,000 ticks with a page for each sixtieth of a second, for which both sides were changed. Not compared: the steps of the white flash of a nuclear explosion, for which the
-game stands still, and the dialogs, which are the page's own. The campaigns need `MOVIES.MIX` in the data: the original asks whether a film is there.
+game stands still. The campaigns need `MOVIES.MIX` in the data: the original asks whether a film is there.
 
 `src/browser` has the same drawing in TypeScript. This holds each of its functions against the assembly, with calls and pages made by chance:
 
@@ -207,7 +217,7 @@ node tools/original/picture/drawing.ts build/original/drawing/drawing --cases 20
 
 ## What the original's build changes
 
-No rule of the game. There is no window, no sound and no clock: time passes when the game asks for events. No menu, film or box with text opens. The mission is
+No rule of the game. There is no window, no sound and no clock: time passes when the game asks for events. No film is shown, and no menu or box with text opens, but with `-dialogs`. The mission is
 given with its variation, which the game else draws by chance. A mission that is won or lost goes on until the last tick, since nobody is there to be asked. The messages
 that a battle against the computer shows are taken away at once, on both sides, when nobody is at the mouse: how long they stay goes by the clock.
 
@@ -246,6 +256,9 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - Palettes fade as in the library (`WIN32LIB/PALETTE/PALETTE.CPP`), which decides how long that takes. `LCW_Uncompress` writes a long run no further than it goes, as `LCWUNCMP.ASM` does.
 - Who typed the first letter of his name while the lines of the best scores were still being written waited for ever, and so did Nod's ending on a machine without a sound card. Both are put right.
 - **The key 0** has the number before the 1 on Windows, so the program asks for the group -1, which nobody is in: the key only drops what is selected. The port to SDL has other numbers, and there it is a tenth group.
+- **Boxes with a question.** Whoever chose `Cancel` when the game asked whether to abort the mission began it anew: `CCMessageBox::Process` keeps the number of the button in a `bool`, which was an `int`
+  then, and the program writes a 2 there. In a box with one or two buttons the Escape key takes a number that was never set. In the patch it takes the last button. So does the port.
+- **The keys of the main menu** never come to its last entry, since the released source has one more than the program, for the bonus missions, and goes on counting to 6. The patch counts to 7.
 - **The control key.** The port to SDL asked for the shift key in its place, so nobody could force a shot.
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
 - **What lies beside two tables.** A plane that brings a vehicle and is sent to hunt fires a weapon that it does not have, and a passenger who finds no free cell around his helicopter takes the ninth of eight directions.

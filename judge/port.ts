@@ -4,7 +4,7 @@
 //
 // With -impossible FILE it writes there which orders no person could have given: see possible.ts.
 // With -saved "300 1000" the game is saved before these ticks. Another mission is played for a while, and then the saved game goes on.
-// With -clicks it is played with mouse and keyboard: see clicks-port.ts. With -pages, -every or -pixel it also draws: see picture-port.ts.
+// With -clicks it is played with mouse and keyboard: see clicks-port.ts, and with -dialogs the options open: see dialogs-port.ts. With -pages, -every or -pixel it also draws: see picture-port.ts.
 
 import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs'
 import { HOUSE_NONE, MAP_CELL_TOTAL, SDLG_NONE, TARGET_MANTISSA } from '../src/engine/defines.ts'
@@ -88,8 +88,8 @@ export interface Engine {
   readonly Templates: Heap
 }
 
-const { run, data, rest } = parseRun(process.argv.slice(2), 'record', 'impossible', 'saved', 'clicks', 'given', 'pages', 'every', 'pixel')
-const { record = '/dev/null', impossible: report, saved = '', clicks, given, ...show } = rest
+const { run, data, rest } = parseRun(process.argv.slice(2), 'record', 'impossible', 'saved', 'clicks', 'given', 'dialogs', 'games', 'pages', 'every', 'pixel')
+const { record = '/dev/null', impossible: report, saved = '', clicks, given, dialogs, games = '', ...show } = rest
 
 const index: string = '../src/engine/index.ts'
 const td = (await import(index)) as Engine
@@ -245,10 +245,20 @@ function write(tick: number, events: string[]): void {
 const shown = Object.keys(show).length > 0 || clicks !== undefined ? new (await import('./picture-port.ts')).Shown(show) : undefined
 const { next: goOn } = run.orders.some(({ type }) => type === 'NEXT') ? await import('./next.ts') : {}
 td.Open_Folder(data)
+const asked = dialogs === undefined && run.mission !== 'menu' ? undefined : new (await import('./dialogs-port.ts')).Dialogs(games, data)
+if (run.mission === 'menu') {
+  const player = new (await import('./clicks-port.ts')).Clicks(clicks!, given, true)
+  td.Start_Mission('SCG01EA', 1, 1)
+  asked!.menu(() => {
+    shown?.turn(true)
+    if (player.IsOver) process.exit()
+    player.read()
+  })
+}
 td.Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
 if (clicks === undefined) td.Keyboard.MouseY = 8 // without a hand the pointer rests on the bar above the map: see SDL.h
 shown?.start()
-const player = clicks === undefined ? undefined : new (await import('./clicks-port.ts')).Clicks(clicks, given)
+const player = clicks === undefined ? undefined : new (await import('./clicks-port.ts')).Clicks(clicks, given, asked !== undefined)
 const sprung = () => td.Sprung.splice(0).map((name) => `spring ${name}`)
 write(-1, sprung())
 const { impossible } = report === undefined ? {} : await import('./possible.ts')
@@ -307,7 +317,7 @@ for (let tick = 0; tick < run.ticks; tick++) {
       if (choice !== null) return
       // Or else the game would go on to the next mission here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick, as in the original.
       td.G.PlayerWins = td.G.PlayerLoses = td.G.PlayerRestarts = false
-      td.G.SpecialDialog = SDLG_NONE // the options, which nobody can close
+      if (asked === undefined) td.G.SpecialDialog = SDLG_NONE // the options, which nobody can close
     },
   )
   if (choice !== null) {
@@ -319,7 +329,13 @@ for (let tick = 0; tick < run.ticks; tick++) {
     else if (tick + 1 < run.ticks) throw new Error('no mission follows, but the run is longer')
     continue
   }
-  if (tick + 1 < run.ticks) player?.wait(() => shown?.cycle())
+  if (tick + 1 < run.ticks) {
+    player?.wait(() => shown?.cycle())
+    asked?.open(() => {
+      shown?.turn(true)
+      player?.read()
+    })
+  }
   if (!td.G.GameActive) throw new Error(`the game was left in tick ${tick}`)
 }
 player?.end()
