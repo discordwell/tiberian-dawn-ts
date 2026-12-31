@@ -78,7 +78,7 @@ export class TeamClass extends AbstractClass {
   Quantity = new Uint8Array(5)
   static Success = new Uint8Array(40)
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Teams.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(type: TeamTypeClass | null, owner: HouseClass | null): TeamClass | null {
     const object = Teams.Allocate()
     if (object === null) return null

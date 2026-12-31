@@ -7,7 +7,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import ts from 'typescript'
 import { parseOrders } from '../../judge/format.ts'
 import '../../src/browser/draw/all.ts'
-import { HiddenPage, SeenBuff } from '../../src/browser/draw/shared.ts'
+import { HiddenPage, VisiblePage } from '../../src/browser/draw/shared.ts'
 import { G, Houses, Load_Game, Map as TheMap, Save_Game } from '../../src/engine/all.ts'
 import { Give_Order, Main_Loop, Open_Folder, Start_Mission } from '../../src/engine/index.ts'
 import { LEFT_OUT, VARIABLES } from '../../src/engine/saveload.ts'
@@ -121,8 +121,7 @@ function Without_Flag(game: string): string {
 /** Plays on. Returns what the player sees after 20 ticks, and the whole state after 1000. */
 function Go_On(): string {
   Play(3000, 3020)
-  const page = Buffer.alloc(640 * 400)
-  SeenBuff.To_Buffer(0, 0, 640, 400, page)
+  const page = Buffer.from(VisiblePage.Buffer)
   Play(3020, 4000)
   return page.toString('base64') + Save_Game()
 }

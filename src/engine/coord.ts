@@ -62,7 +62,7 @@ export const AdjacentCell: readonly number[] = [
 ]
 
 /** By FacingType: what to add with `Coord_Add` to a coordinate for the same place in the cell beside it. */
-export const AdjacentCoord: readonly COORDINATE[] = [
+const AdjacentCoord: readonly COORDINATE[] = [
   0xFF000000 | 0,
   0xFF000100 | 0,
   0x00000100,

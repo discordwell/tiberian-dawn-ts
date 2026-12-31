@@ -47,7 +47,7 @@ const As_CELL = (value: number): number => (value << 16) >> 16
  *
  * This is CLIPRECT.ASM of the first release, not the C++ that stands in for it. When the rectangle is larger than the space, it can start below 0.
  */
-function Confine_Rect(x: Ref<number>, y: Ref<number>, dw: number, dh: number, width: number, height: number): boolean {
+export function Confine_Rect(x: Ref<number>, y: Ref<number>, dw: number, dh: number, width: number, height: number): boolean {
   let shifted = false
   if (x.Value <= 0) {
     x.Value = 0

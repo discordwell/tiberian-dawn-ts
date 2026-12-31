@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: the colors of a house, and the page when the player is defeated, from TD/house.cpp.
+// Translated to TypeScript and changed: the colors of a house, and the page when the player is defeated, from HOUSE.CPP.
 
 import { G, GAME_NORMAL, HOUSE_BAD, HouseClass, RemapRed } from '../../engine/all.ts'
 import { FadingLight, HiddenPage } from './shared.ts'

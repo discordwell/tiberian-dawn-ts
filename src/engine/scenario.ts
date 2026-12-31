@@ -120,7 +120,7 @@ export function Read_Scenario(root: string): boolean {
 }
 
 /** Recreate all data that is not loaded with scenario: infers the game state from the scenario INI data. */
-export function Fill_In_Data(): void {
+function Fill_In_Data(): void {
   /*
   **	The basic scenario data load does not contain the full set of
   **	game data. We now must fill in the missing pieces.

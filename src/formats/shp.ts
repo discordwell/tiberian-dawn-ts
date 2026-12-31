@@ -37,7 +37,7 @@ export interface ShapeType {
   Pixels: Uint8Array
 }
 
-export function Extract_Shape_Count(buffer: Uint8Array): number {
+function Extract_Shape_Count(buffer: Uint8Array): number {
   return Word(buffer, 0)
 }
 

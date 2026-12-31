@@ -54,7 +54,7 @@ export class BulletClass extends ObjectClass {
   /** Nothing reads it. */
   IsLocked: boolean = false
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Bullets.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(id: number): BulletClass | null {
     const object = Bullets.Allocate()
     if (object === null) return null

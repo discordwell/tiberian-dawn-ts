@@ -7,7 +7,7 @@ import { ask, clicks, clicksOn, inReach, press, selectable, type Click } from '.
 const { CurrentObject, G, Keyboard, Map: map, OutList } = td
 
 /** The keys that change what a click means. */
-export const HELD: readonly (readonly number[])[] = [[], [td.KN_LCTRL], [td.KN_LALT], [td.KN_LCTRL, td.KN_LALT], [td.KN_LSHIFT]]
+const HELD: readonly (readonly number[])[] = [[], [td.KN_LCTRL], [td.KN_LALT], [td.KN_LCTRL, td.KN_LALT], [td.KN_LSHIFT]]
 
 export const nameOf = (o: td.ObjectClass): string => o.Class_Of().IniName
 const show = (o: td.ObjectClass | null): string => {

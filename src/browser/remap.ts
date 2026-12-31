@@ -17,7 +17,7 @@
 */
 
 // Translated to TypeScript and changed: the tables that turn colors into others, from WIN32LIB/MISC/FADING.ASM and SUPPORT.ASM, and those of a
-// theater, from DisplayClass::Init_Theater in TD/display.cpp and SidebarClass::StripClass::Init_Theater in TD/sidebar.cpp.
+// theater, from DisplayClass::Init_Theater in DISPLAY.CPP and SidebarClass::StripClass::Init_Theater in SIDEBAR.CPP.
 
 import { BLACK, DisplayClass, WHITE } from '../engine/all.ts'
 import { COLOR_COUNT } from './remap-palette.ts'
@@ -79,7 +79,7 @@ export function Conquer_Build_Fading_Table(palette: Uint8Array, dest: Uint8Array
 export const {
   FadingBrighten, FadingShade, FadingLight, FadingGreen, FadingYellow, FadingRed, RemapTables, TranslucentTable, WhiteTranslucentTable, MouseTranslucentTable, ShadowTrans, UnitShadow, SpecialGhost,
 } = DisplayClass
-/** For the clock on the sidebar, from TD/sidebar.cpp. */
+/** For the clock on the sidebar, from SIDEBAR.CPP. */
 export const ClockTranslucentTable = new Uint8Array(2 * COLOR_COUNT)
 
 const Files: [base: string, table: Uint8Array][] = [

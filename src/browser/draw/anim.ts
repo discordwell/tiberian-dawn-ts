@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what TD/anim.cpp draws.
+// Translated to TypeScript and changed: what ANIM.CPP draws.
 
 import { ANIM_ATOM_BLAST, ANIM_ION_CANNON, ANIM_RAPT_DIE, ANIM_STEG_DIE, ANIM_TREX_DIE, ANIM_TRIC_DIE, AnimClass, G, GAME_NORMAL } from '../../engine/all.ts'
 import { Get_Build_Frame_Height } from '../../formats/keyframe.ts'

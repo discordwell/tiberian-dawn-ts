@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what TD/odata.cpp and TD/overlay.h draw.
+// Translated to TypeScript and changed: what ODATA.CPP and OVERLAY.H draw.
 
 import { CELL_PIXEL_H, CELL_PIXEL_W, Map, OverlayClass, OverlayTypeClass, WINDOW_MAIN } from '../../engine/all.ts'
 import { CC_Draw_Shape, SHAPE_CENTER, SHAPE_GHOST, SHAPE_WIN_REL, UnitShadow } from './shared.ts'

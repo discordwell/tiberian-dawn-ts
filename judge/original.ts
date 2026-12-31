@@ -8,7 +8,7 @@ import { basename, join, resolve } from 'node:path'
 import { dataOf } from './changed.ts'
 
 /** The folder that tools/original/build.sh builds into, and the folder with the game's data, or several with `:` between them. */
-export const BUILD = resolve(process.env.TD_ORIGINAL ?? 'build/original')
+const BUILD = resolve(process.env.TD_ORIGINAL ?? 'build/original')
 export const DATA = (process.env.TD_DATA ?? 'data').split(':').map((folder) => resolve(folder)).join(':')
 
 /** What to run for a name: a variant of the original, the port, or any other command line. */

@@ -55,21 +55,21 @@ import {
 **	SAMState: what the Status of a SAM site means in its attack mission.
 */
 /** Launcher is underground and awaiting orders. */
-export const SAM_UNDERGROUND = 0
+const SAM_UNDERGROUND = 0
 /** Doors open and launcher rises to normal locked down position. */
-export const SAM_RISING = 1
+const SAM_RISING = 1
 /** Launcher can be facing any direction tracking targets. */
-export const SAM_READY = 2
+const SAM_READY = 2
 /** Stationary while missile is being fired. */
-export const SAM_FIRING = 3
+const SAM_FIRING = 3
 /** Launcher can be facing any direction tracking targets. */
-export const SAM_READY2 = 4
+const SAM_READY2 = 4
 /** Stationary while missile is being fired. */
-export const SAM_FIRING2 = 5
+const SAM_FIRING2 = 5
 /** Rotating to locked position in preparation for lowering. */
-export const SAM_LOCKING = 6
+const SAM_LOCKING = 6
 /** Launcher is lowering into the ground. */
-export const SAM_LOWERING = 7
+const SAM_LOWERING = 7
 
 export class BuildingClass extends TechnoClass {
   Class: BuildingTypeClass = null!
@@ -134,7 +134,7 @@ export class BuildingClass extends TechnoClass {
     0x02800280,
   ]
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Buildings.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(type: number, house: number): BuildingClass | null {
     const object = Buildings.Allocate()
     if (object === null) return null

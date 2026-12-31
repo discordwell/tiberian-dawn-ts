@@ -21,7 +21,7 @@
 import { TIMER_SECOND } from '../engine/defines.ts'
 
 /** One voice of these is left over for the music. */
-export const MAX_SFX = 5
+const MAX_SFX = 5
 
 /** A sound out of the archives: the numbers from its header, and its samples when they are to be heard. */
 export interface Sample {
@@ -43,7 +43,7 @@ export interface SoundOutput {
   Callback(): void
 }
 
-export const Silence: SoundOutput = { Play() {}, Stop() {}, Set_Volume() {}, Callback() {} }
+const Silence: SoundOutput = { Play() {}, Stop() {}, Set_Volume() {}, Callback() {} }
 
 class SampleTrackerType {
   Active = false
@@ -65,7 +65,7 @@ export const Playback_Rate = ({ Rate }: Sample): number => (Rate > 20000 && Rate
 const Sample_Length = (sample: Sample): number => Math.trunc(sample.Length / Math.trunc(Playback_Rate(sample) / TIMER_SECOND))
 
 /** DirectSound counts in hundredths of a decibel below full volume. This is the curve from the game's 0 to 255 to them. */
-export function Convert_HMI_To_Direct_Sound_Volume(volume: number): number {
+function Convert_HMI_To_Direct_Sound_Volume(volume: number): number {
   if (volume === 0) return -10000
   if (volume === 255) return 0
   return Math.trunc(-Math.fround(Math.exp((255 - volume) / 27.68597374) - 1))

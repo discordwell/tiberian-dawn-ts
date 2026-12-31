@@ -38,10 +38,7 @@ export const TemplateStatics = {
 export class TemplateClass extends ObjectClass {
   Class: TemplateTypeClass = null!
 
-  /**
-   * C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Templates.Avail() first.
-   * A template that went onto the map has been deleted again, and is returned all the same.
-   */
+  /** C++ new: null when the heap is full. A template that went onto the map has been deleted again, and is returned all the same. */
   static New(type: number, pos: number = -1): TemplateClass | null {
     const object = Templates.Allocate()
     if (object === null) return null

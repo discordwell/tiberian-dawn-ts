@@ -94,7 +94,7 @@ export class AircraftClass extends FootClass {
   /** How many attack runs are left. 8 bits, with a sign. */
   AttacksRemaining: number = 0
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Aircraft.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(classid: number, house: number): AircraftClass | null {
     const object = Aircraft.Allocate()
     if (object === null) return null

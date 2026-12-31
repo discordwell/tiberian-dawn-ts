@@ -173,7 +173,7 @@ export class HouseClass {
   SpeakMoneyDelay = new TCountDownTimerClass()
   SpeakMaxedDelay = new TCountDownTimerClass()
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Houses.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(house: number): HouseClass | null {
     const object = Houses.Allocate()
     if (object === null) return null

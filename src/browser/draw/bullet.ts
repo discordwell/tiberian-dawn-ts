@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what TD/bullet.cpp draws.
+// Translated to TypeScript and changed: what BULLET.CPP draws.
 
 import { BULLET_GRENADE, BULLET_NAPALM, BulletClass, Facing_To_32, Frame, Lepton_To_Pixel, TechnoClass } from '../../engine/all.ts'
 import { CC_Draw_Shape, FadingShade, SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_NORMAL, SHAPE_PREDATOR, SHAPE_WIN_REL, UnitShadow } from './shared.ts'

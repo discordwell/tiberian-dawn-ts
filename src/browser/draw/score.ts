@@ -621,7 +621,7 @@ function* Presentation(result: ScoreResult, hallfame: Fame[]): Screen {
 }
 
 /** Waits for a key or a click, but not for the first third of a second. Some colors of the picture move meanwhile. */
-export function* Cycle_Wait_Click(): Screen {
+function* Cycle_Wait_Click(): Screen {
   let counter = 0
   let minclicks = 20
 

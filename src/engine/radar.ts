@@ -22,20 +22,9 @@ import {
   ACTION_ATTACK, ACTION_CAPTURE, ACTION_ENTER, ACTION_MOVE, ACTION_NOMOVE, ACTION_NONE, ACTION_SABOTAGE, GAME_NORMAL, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS,
   GadgetClass_LEFTRELEASE, GadgetClass_LEFTUP, GadgetClass_RIGHTPRESS, GadgetClass_RIGHTRELEASE, MAP_CELL_TOTAL, MOUSE_NORMAL, MOUSE_RADAR_CURSOR, REFRESH_SIDEBAR,
   RadarClass_MAX_RADAR_FRAMES, RadarClass_PIXELSTACK, RadarClass_RADAR_ACTIVATED_FRAME, TXT_NONE, VOC_RADAR_OFF, VOC_RADAR_ON,
-  Cell_Coord, Cell_X, Cell_Y, Coord_Cell, CurrentObject, DisplayClass, G, GadgetClass, Get_Mouse_X, Get_Mouse_Y, Keyboard, Lepton_To_Cell, Map, SidebarClass,
+  Cell_Coord, Cell_X, Cell_Y, Confine_Rect, Coord_Cell, CurrentObject, DisplayClass, G, GadgetClass, Get_Mouse_X, Get_Mouse_Y, Keyboard, Lepton_To_Cell, Map, SidebarClass,
   Sound_Effect_Voctype_Coordinate_Int, Undrawn, XY_Cell, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
-
-/**
- * Moves a rectangle into one that begins at 0, 0. This is CLIPRECT.ASM of the first release: a rectangle that is larger than the space can end up
- * below 0.
- */
-function Confine_Rect(x: Ref<number>, y: Ref<number>, dw: number, dh: number, width: number, height: number): void {
-  if (x.Value <= 0) x.Value = 0
-  else if (x.Value + dw > width) x.Value = width - dw
-  if (y.Value <= 0) y.Value = 0
-  else if (y.Value + dh > height) y.Value = height - dh
-}
 
 /** The C++ `RadarClass::TacticalClass`: all input to the radar map goes through this gadget. */
 export class RadarTacticalClass extends GadgetClass {

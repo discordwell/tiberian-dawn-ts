@@ -19,7 +19,7 @@ export const Comfort = {
   IsPauseAway: false,
   /**
    * Each line of a film stands twice. The original leaves every second line of the screen black.
-   * 2026-12-30, asked for in Red Alert's port and the same here: off by default. Films keep their black lines unless the player switches this on.
+   * 2026-12-30, as asked: off by default. Films keep their black lines unless the player switches this on.
    */
   IsFilmFilled: false,
 }

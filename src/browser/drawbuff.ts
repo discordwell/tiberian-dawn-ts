@@ -17,7 +17,7 @@
 */
 
 // Translated to TypeScript and changed: pixels, lines, fills and copies, from the assembly in WIN32LIB/DRAWBUFF
-// (PUTPIX, GETPIX, CLEAR, DRAWLINE, FILLRECT, REMAP, TOBUFF, TOPAGE), WIN32LIB/MISC/CLIPRECT.ASM and SUPPORT.ASM.
+// (PUTPIX, GETPIX, CLEAR, DRAWLINE, FILLRECT, REMAP), WIN32LIB/MISC/CLIPRECT.ASM and SUPPORT.ASM.
 
 import type { GraphicViewPortClass } from './screen.ts'
 
@@ -141,26 +141,6 @@ export function Buffer_Remap(vp: GraphicViewPortClass, x: number, y: number, wid
   }
 }
 
-/** Copies a part of the page to buff, whose lines are pixel_width long. Copies nothing if buff is too small. */
-export function Buffer_To_Buffer(vp: GraphicViewPortClass, x: number, y: number, pixel_width: number, pixel_height: number, buff: Uint8Array, size: number): void {
-  const left = Math.max(x, 0)
-  const top = Math.max(y, 0)
-  const width = Math.min(x + pixel_width, vp.Width) - left
-  const height = Math.min(y + pixel_height, vp.Height) - top
-  if (width <= 0 || height <= 0 || pixel_width * height > size) return
-  Copy(vp.Buffer, vp.Offset + top * (vp.Width + vp.XAdd) + left, vp.Width + vp.XAdd, buff, (top - y) * pixel_width + left - x, pixel_width, width, height)
-}
-
-/** Copies buff, whose lines are pixel_width long, to a place on the page. */
-export function Buffer_To_Page(x: number, y: number, pixel_width: number, pixel_height: number, buff: Uint8Array, vp: GraphicViewPortClass): void {
-  const left = Math.max(x, 0)
-  const top = Math.max(y, 0)
-  const width = Math.min(x + pixel_width, vp.Width) - left
-  const height = Math.min(y + pixel_height, vp.Height) - top
-  if (width <= 0 || height <= 0) return
-  Copy(buff, (top - y) * pixel_width + left - x, pixel_width, vp.Buffer, vp.Offset + top * (vp.Width + vp.XAdd) + left, vp.Width + vp.XAdd, width, height)
-}
-
 /** Lines from one buffer to another, first line first. The steps may be negative. */
 export function Copy(source: Uint8Array, from: number, fromstep: number, dest: Uint8Array, to: number, tostep: number, width: number, height: number): void {
   for (; height > 0; height--, from += fromstep, to += tostep) dest.set(source.subarray(from, from + width), to)
@@ -196,20 +176,4 @@ export function Clip_Rect(rect: RectType, width: number, height: number): number
     if (rect.h <= 0) return -1
   }
   return 1
-}
-
-/**
- * Moves a rectangle into a window at 0, 0. Returns 1 if it had to, and also if the rectangle only touches the
- * left or the upper edge.
- */
-export function Confine_Rect(rect: RectType, width: number, height: number): number {
-  let moved = 0
-  const Confine = (at: number, size: number, limit: number) => {
-    if (at > 0 && at + size <= limit) return at
-    moved = 1
-    return at <= 0 ? 0 : limit - size
-  }
-  rect.x = Confine(rect.x, rect.w, width)
-  rect.y = Confine(rect.y, rect.h, height)
-  return moved
 }

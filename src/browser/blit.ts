@@ -17,7 +17,7 @@
 */
 
 // Translated to TypeScript and changed: copies from page to page, from WIN32LIB/DRAWBUFF/BITBLIT.ASM and SCALE.ASM,
-// and the doubling of 320 by 200 pictures, from TD/interpal.cpp and WINASM.ASM.
+// and the doubling of 320 by 200 pictures, from INTERPAL.CPP and WINASM.ASM.
 
 import { Copy } from './drawbuff.ts'
 import type { GraphicViewPortClass } from './screen.ts'

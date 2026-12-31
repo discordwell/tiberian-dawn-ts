@@ -37,10 +37,7 @@ export class OverlayClass extends ObjectClass {
   static ToOwn: number = HOUSE_NONE // HousesType, 1 byte
   Class: OverlayTypeClass = null!
 
-  /**
-   * C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Overlays.Avail() first.
-   * An overlay that went onto the map has been deleted again, and is returned all the same.
-   */
+  /** C++ new: null when the heap is full. An overlay that went onto the map has been deleted again, and is returned all the same. */
   static New(type: number, pos: number = -1, house: number = HOUSE_NONE): OverlayClass | null {
     const object = Overlays.Allocate()
     if (object === null) return null

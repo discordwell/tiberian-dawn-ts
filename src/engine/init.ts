@@ -43,7 +43,7 @@ export interface FolderType {
 let Folder: FolderType = { Names: [], Read: () => null }
 
 /** Starts with another folder, with no MIX file open. */
-export function Set_Folder(folder: FolderType): void {
+function Set_Folder(folder: FolderType): void {
   Folder = folder
   MixFileClass.MixList.length = 0
 }

@@ -58,7 +58,7 @@ export function Tick(input?: () => void, judge?: () => void): boolean {
 }
 
 /** Acts on a key that no button took. Sets `input` to KN_NONE when nobody else is to see it. */
-export function Keyboard_Process(input: Ref<number>): void {
+function Keyboard_Process(input: Ref<number>): void {
   let obj: ObjectClass | null
 
   /*
@@ -369,7 +369,7 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
   if (G.EndCountDown) G.EndCountDown--
 
   /*
-  **	Check for player wins or loses according to global event flag. Unlike Red Alert, this game goes on behind it, with the next mission if there is one.
+  **	Check for player wins or loses according to global event flag. The game goes on behind it, with the next mission if there is one.
   */
   if (G.PlayerWins) {
     G.PlayerLoses = false
@@ -637,7 +637,7 @@ export function Handle_Team(team: number, action: number = 0): void {
 }
 
 /** Goes to one of the player's four bookmarks, or with an `action` above 0 sets it to the current view. */
-export function Handle_View(view: number, action: number = 0): void {
+function Handle_View(view: number, action: number = 0): void {
   if (view >>> 0 < Views.length) {
     if (action === 0) {
       Map.Set_Tactical_Position(Cell_Coord(Views[view]) & 0xFF00FF00)

@@ -34,9 +34,9 @@ import {
   CC_Draw_Shape as Draw_Frame, Draw, GraphicBufferClass, GraphicViewPortClass, LogicPage, Set_Logic_Page, WINDOWHEIGHT, WINDOWWIDTH, WINDOWX, WINDOWY, WindowList, type ShapeFileType,
 } from '../screen.ts'
 
-export { SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_NORMAL, SHAPE_PREDATOR, SHAPE_TRANS, SHAPE_WIN_REL } from '../blit-keyfbuf.ts'
+export { SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_NORMAL, SHAPE_PREDATOR, SHAPE_WIN_REL } from '../blit-keyfbuf.ts'
 export { Interpolate_2X_Scale, Create_Palette_Interpolation_Table } from '../blit.ts'
-export { Clip_Rect, Confine_Rect, Fat_Put_Pixel, type RectType } from '../drawbuff.ts'
+export { Clip_Rect, Fat_Put_Pixel } from '../drawbuff.ts'
 export { Char_Pixel_Width, Font, Set_Font, Set_Font_Palette_Range, String_Pixel_Width } from '../drawbuff-font.ts'
 export * from '../remap-palette.ts'
 export * from '../remap.ts'
@@ -63,14 +63,14 @@ export const Palette = new Uint8Array(PALETTE_BYTES)
 export const BlackPalette = new Uint8Array(PALETTE_BYTES)
 export const WhitePalette = new Uint8Array(PALETTE_BYTES).fill(63)
 
-export let Green12FontPtr: Uint8Array | null = null
-export let Green12GradFontPtr: Uint8Array | null = null
-export let MapFontPtr: Uint8Array | null = null
-export let Font3Ptr: Uint8Array | null = null
-export let Font6Ptr: Uint8Array | null = null
-export let Font8Ptr: Uint8Array | null = null
-export let FontLEDPtr: Uint8Array | null = null
-export let VCRFontPtr: Uint8Array | null = null
+let Green12FontPtr: Uint8Array | null = null
+let Green12GradFontPtr: Uint8Array | null = null
+let MapFontPtr: Uint8Array | null = null
+let Font3Ptr: Uint8Array | null = null
+let Font6Ptr: Uint8Array | null = null
+let Font8Ptr: Uint8Array | null = null
+let FontLEDPtr: Uint8Array | null = null
+let VCRFontPtr: Uint8Array | null = null
 export let ScoreFontPtr: Uint8Array | null = null
 export let GradFont6Ptr: Uint8Array | null = null
 
@@ -147,7 +147,7 @@ export function CC_Draw_Shape(
 }
 
 /** Fills a rectangle of the logic page with a frame, over and over. */
-export function CC_Texture_Fill(shapefile: Uint8Array | null, shapenum: number, xpos: number, ypos: number, width: number, height: number): void {
+function CC_Texture_Fill(shapefile: Uint8Array | null, shapenum: number, xpos: number, ypos: number, width: number, height: number): void {
   if (!shapefile || shapenum === -1) return
   const file = Shape_File(shapefile)
   const shape = file.Build_Frame(shapenum)
@@ -308,7 +308,7 @@ const _textpalmedium = [0, 25, 119, 41, 0, 158, 0, 178, 125, 0, 202, 0, 0, 0, 0,
 const _textpalbright = [0, 24, 2, 4, 0, 5, 0, 176, 127, 0, 201, 0, 0, 0, 0, 0]
 
 /** Prints a text, or only sets the font for it when there is none. back is the color behind the letters, TBLACK for none. */
-export function Simple_Text_Print(text: string | null, x: number, y: number, fore: number, back: number, flag: number): void {
+function Simple_Text_Print(text: string | null, x: number, y: number, fore: number, back: number, flag: number): void {
   let yspace = 0 // Y spacing adjustment for font.
   let xspace = 1 // Spacing adjustment for font.
   let font: Uint8Array | null // Font to use.

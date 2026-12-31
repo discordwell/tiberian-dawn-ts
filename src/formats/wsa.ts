@@ -163,7 +163,7 @@ export function Apply_XOR_Delta(target: Uint8Array, delta: Uint8Array): void {
 }
 
 /** Applies XOR delta data to a picture of the given width on a page with nextrow bytes a line. */
-export function Apply_XOR_Delta_To_Page_Or_Viewport(
+function Apply_XOR_Delta_To_Page_Or_Viewport(
   target: Uint8Array,
   delta: Uint8Array,
   width: number,

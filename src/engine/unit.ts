@@ -132,7 +132,7 @@ export class UnitClass extends TarComClass {
   /** The house whose flag this unit carries. */
   Flagged: number = 0 // HousesType, 1 byte
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Units.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(classid: number, house: number): UnitClass | null {
     const object = Units.Allocate()
     if (object === null) return null

@@ -13,12 +13,13 @@ import { parseArgs } from 'node:util'
 import { Interpolate_2X_Scale, Linear_Blit_To_Linear, Linear_Scale_To_Linear } from '../../../src/browser/blit.ts'
 import { Buffer_Frame_To_Page, SHAPE_CENTER, SHAPE_FADING, SHAPE_GHOST, SHAPE_PREDATOR, SHAPE_TRANS, Shapes } from '../../../src/browser/blit-keyfbuf.ts'
 import {
-  Buffer_Clear, Buffer_Draw_Line, Buffer_Fill_Rect, Buffer_Get_Pixel, Buffer_Put_Pixel, Buffer_Remap, Buffer_To_Buffer, Buffer_To_Page, Clip_Rect, Confine_Rect, Fat_Put_Pixel,
+  Buffer_Clear, Buffer_Draw_Line, Buffer_Fill_Rect, Buffer_Get_Pixel, Buffer_Put_Pixel, Buffer_Remap, Clip_Rect, Fat_Put_Pixel,
 } from '../../../src/browser/drawbuff.ts'
 import { Buffer_Print, Font, Set_Font_Palette_Range } from '../../../src/browser/drawbuff-font.ts'
 import { Buffer_Draw_Stamp_Clip } from '../../../src/browser/drawbuff-stamp.ts'
 import { Build_Fading_Table, Conquer_Build_Fading_Table } from '../../../src/browser/remap.ts'
 import { GraphicBufferClass, GraphicViewPortClass } from '../../../src/browser/screen.ts'
+import { Confine_Rect } from '../../../src/engine/all.ts'
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -291,22 +292,15 @@ const FUNCTIONS: Record<string, () => Case> = {
     const buffers = [page.pixels, Chance(95) ? Bytes(256) : new Uint8Array(0)]
     return { numbers: [...page.port, ...rect], buffers, ours: ([pixels, table]) => Buffer_Remap(page.View(pixels), ...rect, table.length > 0 ? table : null) }
   },
-  tobuffer: () => {
-    const page = new Page()
-    const rect = Rect(page)
-    const size = rect[2] * rect[3]
-    const told = Chance(90) ? size : Pick(0, size)
-    return { numbers: [...page.port, ...rect, told], buffers: [page.pixels, Bytes(size)], ours: ([pixels, buff]) => Buffer_To_Buffer(page.View(pixels), ...rect, buff, told) }
-  },
-  topage: () => {
-    const page = new Page()
-    const rect = Rect(page)
-    return { numbers: [...page.port, ...rect], buffers: [page.pixels, Bytes(rect[2] * rect[3])], ours: ([pixels, buff]) => Buffer_To_Page(...rect, buff, page.View(pixels)) }
-  },
   blit: TwoPages(false),
   scale: TwoPages(true),
   clip: Rectangle(Clip_Rect),
-  confine: Rectangle(Confine_Rect),
+  confine: Rectangle((rect, width, height) => {
+    const [x, y] = [{ Value: rect.x }, { Value: rect.y }]
+    const moved = Confine_Rect(x, y, rect.w, rect.h, width, height)
+    Object.assign(rect, { x: x.Value, y: y.Value })
+    return Number(moved)
+  }),
   stamp: Stamp,
   text: Text,
   frame: Frame,

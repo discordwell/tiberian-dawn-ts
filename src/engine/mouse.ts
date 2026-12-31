@@ -70,7 +70,7 @@ export const MouseControl: readonly MouseStruct[] = [
 export const MouseCursor = { HotX: 0, HotY: 0, Shape: null as Uint8Array | null }
 
 /** A shape that does not exist leaves the pointer as it is. */
-export function Set_Mouse_Cursor(hotx: number, hoty: number, cursor: Uint8Array | null): void {
+function Set_Mouse_Cursor(hotx: number, hoty: number, cursor: Uint8Array | null): void {
   if (cursor !== null) {
     MouseCursor.HotX = hotx
     MouseCursor.HotY = hoty

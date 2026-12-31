@@ -32,7 +32,7 @@ const empty = (): Facts => ({ fns: {}, classes: {}, globals: {}, operands: [], f
 
 // 32 bits, as the original was.
 const COMMON = ['-m32', '-std=c++11', '-DWIN32', '-D__cdecl=', '-D__far=', '-D__stdcall=', '-Dcdecl=', '-Dfar=']
-export const FLAGS = [...COMMON, '-DPORTABLE=1', '-DTD=1', '-ITD', '-IRA', '-ISDLLIB/include', '-Iport', '-IWINVQ/INCLUDE']
+const FLAGS = [...COMMON, '-DPORTABLE=1', '-DTD=1', '-ITD', '-IRA', '-ISDLLIB/include', '-Iport', '-IWINVQ/INCLUDE']
 
 /** What the build of the original compiles, from its CMakeLists.txt, with the flags given there. `sdl` is a folder with an SDL.h. */
 export function units(root: string, sdl: string): Unit[] {
@@ -63,7 +63,7 @@ const OPERANDS = new Set(['CallExpr', 'CXXMemberCallExpr', 'CXXOperatorCallExpr'
 const DEBUG = /^(Debug_(?!Check_Map)\w+)$/
 
 /** `HeapClass<AnimClass> *` and `const AnimClass &` are named by their class alone. */
-export const className = (type: string) => type.replace(/\b(?:const|volatile|class|struct|enum|union)\b/g, '').replace(/\[.*$/, '').replace(/[*&]/g, '').trim()
+const className = (type: string) => type.replace(/\b(?:const|volatile|class|struct|enum|union)\b/g, '').replace(/\[.*$/, '').replace(/[*&]/g, '').trim()
 
 function parse(unit: Unit, root: string, tree: Node): Facts {
   const facts = empty()

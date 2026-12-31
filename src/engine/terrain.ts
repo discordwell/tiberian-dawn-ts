@@ -50,10 +50,7 @@ export class TerrainClass extends ObjectClass {
   /** If this is a blossom tree that is barnacled, is it pulsing and spewing out spores? */
   IsSporing: boolean = false
 
-  /**
-   * C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Terrains.Avail() first.
-   * An object that the constructor has deleted again is returned all the same.
-   */
+  /** C++ new: null when the heap is full. An object that the constructor has deleted again is returned all the same. */
   static New(type: number, cell: number): TerrainClass | null {
     const object = Terrains.Allocate()
     if (object === null) return null

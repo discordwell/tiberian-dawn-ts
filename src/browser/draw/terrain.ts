@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what TD/terrain.cpp draws.
+// Translated to TypeScript and changed: what TERRAIN.CPP draws.
 
 import { TerrainClass } from '../../engine/all.ts'
 import { CC_Draw_Shape, FadingLight, SHAPE_GHOST, SHAPE_WIN_REL, UnitShadow } from './shared.ts'

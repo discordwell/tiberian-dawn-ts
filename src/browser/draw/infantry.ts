@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what TD/infantry.cpp draws.
+// Translated to TypeScript and changed: what INFANTRY.CPP draws.
 
 import { DO_NOTHING, DO_STAND_READY, Facing_To_32, FootClass, InfantryClass } from '../../engine/all.ts'
 

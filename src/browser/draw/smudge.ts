@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what TD/sdata.cpp and TD/smudge.h draw.
+// Translated to TypeScript and changed: what SDATA.CPP and SMUDGE.H draw.
 
 import { SmudgeClass, SmudgeTypeClass, WINDOW_TACTICAL } from '../../engine/all.ts'
 import { CC_Draw_Shape, SHAPE_WIN_REL } from './shared.ts'

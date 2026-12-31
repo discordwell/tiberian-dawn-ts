@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: text, from SDLLIB/font.cpp, WIN32LIB/FONT/SETFPAL.ASM and TXTPRNT.ASM.
+// Translated to TypeScript and changed: text, from FONT.CPP of the SDL port, WIN32LIB/FONT/SETFPAL.ASM and TXTPRNT.ASM.
 
 import { Word } from '../formats/bytes.ts'
 import type { GraphicViewPortClass } from './screen.ts'

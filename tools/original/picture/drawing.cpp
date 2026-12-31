@@ -22,8 +22,6 @@ extern "C" {
 	void Buffer_Fill_Rect(void *, int, int, int, int, int);
 	void Buffer_Draw_Line(void *, int, int, int, int, int);
 	void Buffer_Remap(void *, int, int, int, int, void *);
-	int Buffer_To_Buffer(void *, int, int, int, int, void *, int);
-	int Buffer_To_Page(int, int, int, int, void *, void *);
 	int Linear_Blit_To_Linear(void *, void *, int, int, int, int, int, int, int);
 	int Linear_Scale_To_Linear(void *, void *, int, int, int, int, int, int, int, int, int, void *);
 	int Clip_Rect(int *, int *, int *, int *, int, int);
@@ -46,6 +44,10 @@ extern "C" {
 	uint8_t PaletteInterpolationTable[65536];
 	void *InterpolationPalette;
 	void _IPX_Initialise() {}
+	char *ShapeBuffer;	// and that of the pointer, which nobody calls here
+	int Get_Shape_Uncomp_Size(void *) { return 0; }
+	int Get_Shape_Width(void *) { return 0; }
+	int Get_Shape_Original_Height(void *) { return 0; }
 }
 
 enum { SHAPE_FADING = 0x0100, SHAPE_PREDATOR = 0x0200, SHAPE_GHOST = 0x1000 };
@@ -96,30 +98,28 @@ int main()
 			case 3: Buffer_Fill_Rect(&page, a[4], a[5], a[6], a[7], a[8]); break;
 			case 4: Buffer_Draw_Line(&page, a[4], a[5], a[6], a[7], a[8]); break;
 			case 5: Buffer_Remap(&page, a[4], a[5], a[6], a[7], Table(1)); break;
-			case 6: Buffer_To_Buffer(&page, a[4], a[5], a[6], a[7], Table(1), a[8]); break;
-			case 7: Buffer_To_Page(a[4], a[5], a[6], a[7], Table(1), &page); break;
-			case 8:		// from page to page, or on the same one when there is no second buffer
-			case 9:
+			case 6:		// from page to page, or on the same one when there is no second buffer
+			case 7:
 				other = {&b[Table(1) ? 1 : 0][a[4]], a[5], a[6], a[7], 0, 0, 0, nullptr};
-				if (function == 8) Linear_Blit_To_Linear(&page, &other, a[8], a[9], a[10], a[11], a[12], a[13], a[14]);
+				if (function == 6) Linear_Blit_To_Linear(&page, &other, a[8], a[9], a[10], a[11], a[12], a[13], a[14]);
 				else Linear_Scale_To_Linear(&page, &other, a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], Table(2));
 				break;
-			case 10: {
+			case 8: {
 				int *rect = (int *)b[0].data();
 				result = Clip_Rect(&rect[0], &rect[1], &rect[2], &rect[3], a[0], a[1]);
 				break;
 			}
-			case 11: {
+			case 9: {
 				int *rect = (int *)b[0].data();
 				result = Confine_Rect(&rect[0], &rect[1], rect[2], rect[3], a[0], a[1]);
 				break;
 			}
-			case 12:
+			case 10:
 				// It remembers the last set by its address
 				Buffer_Draw_Stamp_Clip(&page, _noicons, 0, 0, 0, nullptr, 0, 0, 0, 0);
 				Buffer_Draw_Stamp_Clip(&page, Table(1), a[4], a[5], a[6], Table(2), a[7], a[8], a[9], a[10]);
 				break;
-			case 13: {
+			case 11: {
 				FontPtr = Table(1);
 				FontXSpacing = a[8];
 				FontYSpacing = a[9];
@@ -129,7 +129,7 @@ int main()
 				result = next ? next - b[0].data() : 0;
 				break;
 			}
-			case 14: {	// x, y, width, height, flags, count of fades, offset for the predator, big shape buffer, first draw with these flags (-1: none)
+			case 12: {	// x, y, width, height, flags, count of fades, offset for the predator, big shape buffer, first draw with these flags (-1: none)
 				int flags = a[8];
 				int options[5], *option = options;
 				if (flags & SHAPE_GHOST) *option++ = (int)Table(2);
@@ -154,10 +154,10 @@ int main()
 				Buffer_Frame_To_Page(a[4], a[5], a[6], a[7], source, &page, flags, options[0], options[1], options[2], options[3], options[4]);
 				break;
 			}
-			case 15: Build_Fading_Table(Table(0), Table(1), a[0], a[1]); break;
-			case 16: Conquer_Build_Fading_Table(Table(0), Table(1), a[0], a[1]); break;
-			case 17: Fat_Put_Pixel(a[4], a[5], a[6], a[7], &page); break;
-			case 18:	// lines, width, bytes from each second line of the page to the next
+			case 13: Build_Fading_Table(Table(0), Table(1), a[0], a[1]); break;
+			case 14: Conquer_Build_Fading_Table(Table(0), Table(1), a[0], a[1]); break;
+			case 15: Fat_Put_Pixel(a[4], a[5], a[6], a[7], &page); break;
+			case 16:	// lines, width, bytes from each second line of the page to the next
 				memcpy(PaletteInterpolationTable, Table(2), 65536);
 				Asm_Interpolate(Table(0), Table(1), a[0], a[1], a[2]);
 				break;

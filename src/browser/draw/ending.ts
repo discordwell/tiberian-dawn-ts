@@ -51,7 +51,7 @@ export function* Victory(stage: ScreenStage, Is_Speaking: () => boolean): Screen
 }
 
 /** Films, the score, and films. The caller goes on with it once in every sixtieth of a second. */
-export function* GDI_Ending(stage: ScreenStage): Screen {
+function* GDI_Ending(stage: ScreenStage): Screen {
   yield* stage.Play_Movie(G.TempleIoned ? 'GDIFINB' : 'GDIFINA')
   yield* stage.Score_Screen()
   yield* stage.Play_Movie(G.TempleIoned ? 'GDIEND2' : 'GDIEND1')
@@ -59,7 +59,7 @@ export function* GDI_Ending(stage: ScreenStage): Screen {
 }
 
 /** Nod_Ending -- play ending movies for Nod players, who choose what they shoot at. A step yields true while the player has the pointer. */
-export function* Nod_Ending(stage: ScreenStage): Screen {
+function* Nod_Ending(stage: ScreenStage): Screen {
   const KANEFINL = 'KANEFINL.AUD'
   const LOOPIE6M = 'LOOPIE6M.AUD'
   const oldfontxspacing = Font.FontXSpacing

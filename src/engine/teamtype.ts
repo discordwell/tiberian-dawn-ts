@@ -98,7 +98,7 @@ export class TeamTypeClass extends AbstractTypeClass {
     'Unload',
   ]
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks TeamTypes.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(): TeamTypeClass | null {
     const object = TeamTypes.Allocate()
     if (object === null) return null

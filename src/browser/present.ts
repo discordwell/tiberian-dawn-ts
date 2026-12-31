@@ -23,7 +23,7 @@ import { COLOR_COUNT, CurrentPalette } from './remap-palette.ts'
 import type { GraphicViewPortClass } from './screen.ts'
 
 /** The palette as pixels of a canvas. The guns go from 0..63 to 0..255. DirectDraw got them times 4, so its white was 252. */
-export function Palette_Pixels(palette: Uint8Array, pixels = new Uint32Array(COLOR_COUNT)): Uint32Array {
+function Palette_Pixels(palette: Uint8Array, pixels = new Uint32Array(COLOR_COUNT)): Uint32Array {
   const gun = (at: number) => ((palette[at] << 2) | (palette[at] >> 4)) & 0xff
   for (let index = 0; index < COLOR_COUNT; index++) {
     pixels[index] = 0xff000000 | (gun(index * 3 + 2) << 16) | (gun(index * 3 + 1) << 8) | gun(index * 3)
@@ -35,7 +35,7 @@ export function Palette_Pixels(palette: Uint8Array, pixels = new Uint32Array(COL
  * How many pixels of the screen one pixel of the page takes on each side. A whole number, so that all are the same size, unless the page would then stay much
  * smaller than its room, or not fit: that of a small laptop holds 640 by 400 pixels nearly twice.
  */
-export function Scale(width: number, height: number, room_width: number, room_height: number): number {
+function Scale(width: number, height: number, room_width: number, room_height: number): number {
   const most = Math.min(room_width / width, room_height / height)
   const whole = Math.floor(most)
   return most > whole * 1.25 ? most : whole

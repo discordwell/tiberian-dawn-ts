@@ -130,7 +130,7 @@ export function writtenBy({ kind, field }: Difference): string[] {
   return WRITERS[`${kind}.${field}`] ?? []
 }
 
-export function describe(difference: Difference): string {
+function describe(difference: Difference): string {
   const { kind, id, field, original, port } = difference
   const what = kind === 'RANDOM' ? `the generator of ${field}()` : kind === 'EVENT' ? 'the triggers that sprang' : `${kind} ${id} ${field}`
   const functions = writtenBy(difference)

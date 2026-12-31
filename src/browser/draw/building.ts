@@ -16,7 +16,7 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: what TD/building.cpp draws.
+// Translated to TypeScript and changed: what BUILDING.CPP draws.
 
 import {
   BSTATE_ACTIVE, BSTATE_AUX1, BSTATE_AUX2, BSTATE_CONSTRUCTION, BSTATE_IDLE, Bound, BuildingClass, BuildingTypeClass, Facing_To_32, MISSION_DECONSTRUCTION, Map,

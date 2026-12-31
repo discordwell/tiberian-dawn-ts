@@ -140,7 +140,7 @@ export class InfantryClass extends FootClass {
     { Interrupt: true, IsMobile: false, RandomStart: false, Rate: 2 }, // DO_PLEAD_DEATH
   ]
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Infantry.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(classid: number, house: number): InfantryClass | null {
     const object = Infantry.Allocate()
     if (object === null) return null

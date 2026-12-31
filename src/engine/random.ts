@@ -45,7 +45,7 @@ export function rand(): number {
 }
 
 /** All bits up to the highest one of maxval. It is 1 for 0: so a range of one number still draws until the lowest bit is 0. */
-export const Get_Random_Mask = (maxval: number): number => (maxval === 0 ? 1 : -1 >>> Math.clz32(maxval))
+const Get_Random_Mask = (maxval: number): number => (maxval === 0 ? 1 : -1 >>> Math.clz32(maxval))
 
 /** A number from minval to maxval, both included. They can be given in any order. */
 export function IRandom(minval: number, maxval: number): number {

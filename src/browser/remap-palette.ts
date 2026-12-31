@@ -17,7 +17,7 @@
 */
 
 // Translated to TypeScript and changed: the palette, from WIN32LIB/PALETTE/PALETTE.CPP, the hues from WIN32LIB/MISC/LIB.CPP, and what the
-// game does with its colors: Color_Cycle from TD/conquer.cpp, Adjust_Palette from TD/options.cpp, Increase_Palette_Luminance from TD/interpal.cpp.
+// game does with its colors: Color_Cycle from CONQUER.CPP, Adjust_Palette from OPTIONS.CPP, Increase_Palette_Luminance from INTERPAL.CPP.
 //
 // A palette is 256 times red, green and blue, each from 0 to 63, as a .PAL file has them.
 
@@ -82,7 +82,7 @@ const RGB_BASE = 63
 type Three = [number, number, number]
 
 /** Guns from 0 to 63 to hue, saturation and value, each from 0 to 255. */
-export function Convert_RGB_To_HSV(r: number, g: number, b: number): Three {
+function Convert_RGB_To_HSV(r: number, g: number, b: number): Three {
   r = Divide_With_Round(r * HSV_BASE, RGB_BASE)
   g = Divide_With_Round(g * HSV_BASE, RGB_BASE)
   b = Divide_With_Round(b * HSV_BASE, RGB_BASE)
@@ -102,7 +102,7 @@ export function Convert_RGB_To_HSV(r: number, g: number, b: number): Three {
   return [Divide_With_Round(h, 6), s, v]
 }
 
-export function Convert_HSV_To_RGB(h: number, s: number, v: number): Three {
+function Convert_HSV_To_RGB(h: number, s: number, v: number): Three {
   h *= 6
   const f = h % HSV_BASE
   const low = Divide_With_Round(v * (HSV_BASE - s), HSV_BASE)

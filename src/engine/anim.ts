@@ -93,7 +93,7 @@ export class AnimClass extends ObjectClass {
   /** 256ths of a damage point that wait to be done to the object. */
   Accum: number = 0 // 8 bits, no sign
 
-  /** C++ new: null when the heap is full. The C++ then does not evaluate the arguments: where one draws a random number, the caller asks Anims.Avail() first. */
+  /** C++ new: null when the heap is full. */
   static New(animnum: number, coord: number, timedelay: number = 0, loop: number = 1, alt: boolean = false): AnimClass | null {
     const object = Anims.Allocate()
     if (object === null) return null

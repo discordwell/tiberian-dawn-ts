@@ -62,9 +62,9 @@ export class PathType {
 /** The facing from one cell to another. */
 const CELL_FACING = (a: CELL, b: CELL): FacingType => Dir_Facing(Direction_Cell(a, b))
 
-export const Opposite = (face: FacingType): FacingType => face ^ 4
+const Opposite = (face: FacingType): FacingType => face ^ 4
 
-export const Next_Direction = (facing: FacingType, dir: number): FacingType => (facing + dir) & 0x07
+const Next_Direction = (facing: FacingType, dir: number): FacingType => (facing + dir) & 0x07
 
 // Nothing below keeps a value for later: each call of `Find_Path` starts it anew.
 
@@ -79,7 +79,7 @@ let DestLocation: CELL = 0
  *
  * Assuming (x1,z1) is north, (x2,z2) is south: 0 is on the line, above 0 is east of it, below 0 is west of it.
  */
-export function Point_Relative_To_Line(x: number, z: number, x1: number, z1: number, x2: number, z2: number): number {
+function Point_Relative_To_Line(x: number, z: number, x1: number, z1: number, x2: number, z2: number): number {
   return ((x - x2) * (z1 - z2) - (z - z2) * (x1 - x2)) | 0
 }
 
@@ -94,7 +94,7 @@ export function Point_Relative_To_Line(x: number, z: number, x1: number, z1: num
  * `cell` is the cell we tried to enter that generated the double overlap condition, and `dir` the direction we tried to
  * enter it from. (sx, sy) and (dx, dy) are the ends of this path segment. Returns false when the loop can not be unravelled.
  */
-export function Unravel_Loop(
+function Unravel_Loop(
   foot: FootClass, path: PathType, cell: Ref<CELL>, dir: Ref<FacingType>, sx: number, sy: number, dx: number, dy: number, threshhold: MoveType,
 ): boolean {
   /*
@@ -171,7 +171,7 @@ export function Unravel_Loop(
  *
  * Returns false when the path runs in a loop.
  */
-export function Register_Cell(foot: FootClass, path: PathType, cell: CELL, dir: FacingType, cost: number, threshhold: MoveType): boolean {
+function Register_Cell(foot: FootClass, path: PathType, cell: CELL, dir: FacingType, cost: number, threshhold: MoveType): boolean {
   const Command = path.Command!
   const Overlap = path.Overlap!
   const pos = cell >> 5
@@ -549,7 +549,7 @@ function Next_Threat(stage: number, threat: number, unit_threat: number): number
  * `start` is the cell to head from, `target` the cell to head to, `search` the direction of search (1=clock, -1=counterclock)
  * and `olddir` the facing impassible direction from start. Returns whether a path could be found to the desired cell.
  */
-export function Follow_Edge(
+function Follow_Edge(
   foot: FootClass, start: CELL, target: CELL, path: PathType | null, search: number, olddir: FacingType, threat: number, _threat_stage: number, max_cells: number, threshhold: MoveType,
 ): boolean {
   let newdir: FacingType // Direction of facing before surrounding cell check.
@@ -990,7 +990,7 @@ const _value = [
 ]
 
 /** What it costs to enter the cell, or 0 when the object cannot, or when more than `threat` waits there. -1 looks at no threat. */
-export function Passable_Cell(foot: FootClass, cell: CELL, face: FacingType, threat: number, threshhold: MoveType): number {
+function Passable_Cell(foot: FootClass, cell: CELL, face: FacingType, threat: number, threshhold: MoveType): number {
   const move = foot.Can_Enter_Cell(cell, face)
 
   if (move < MOVE_MOVING_BLOCK && foot.Distance_Cell(cell) > 1) threshhold = MOVE_MOVING_BLOCK
