@@ -350,7 +350,7 @@ export function Select_Game(name: string | null, difficulty: number): boolean {
   **	Load the scenario. Without a variation Set_Scenario_Name picks a random one. That is what the original's menu does with a mission too, but here the
   **	name of a mission holds it.
   */
-  G.ScenarioName = Scenario_Name(G.Scenario, G.ScenPlayer, G.ScenDir, G.ScenVar)
+  G.ScenarioName = Set_Scenario_Name(G.Scenario, G.ScenPlayer, G.ScenDir, G.ScenVar)
   if (!Start_Scenario(G.ScenarioName)) {
     return false
   }
@@ -382,16 +382,12 @@ function Set_Jurassic(on: boolean): void {
   G.LastTheater = THEATER_NONE
 }
 
-// ini.ts comes with these parameters. Its skeleton still has those of the C++.
-const Scenario_Name = (...name: [scenario: number, player: number, dir: number, var_: number]): string =>
-  (Set_Scenario_Name as unknown as (...name: number[]) => string)(...name)
-
 /** Looks for the maps for several players, and reads their names. */
 function Read_Scenario_Descriptions(): void {
   MPlayerScenarios.length = 0
   MPlayerFilenum.length = 0
   for (let i = 0; i < 100; i++) {
-    const name = `${Scenario_Name(i, SCEN_PLAYER_MPLAYER, SCEN_DIR_EAST, SCEN_VAR_A)}.INI`
+    const name = `${Set_Scenario_Name(i, SCEN_PLAYER_MPLAYER, SCEN_DIR_EAST, SCEN_VAR_A)}.INI`
     if (!Is_Available(name)) continue
     MPlayerFilenum.push(i)
     MPlayerScenarios.push(WWGetPrivateProfileString('Basic', 'Name', 'Nulls-Ville', 40, Read_Profile(Load_Alloc_Data(name)!, SHAPE_BUFFER_SIZE - 1)))
