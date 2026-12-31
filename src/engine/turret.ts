@@ -76,6 +76,8 @@ export class TurretClass extends DriveClass {
 
   /** The direction that a projectile would travel if it was fired now. */
   override Fire_Direction(): number {
+    if (!this.IsActive) return super.Fire_Direction()
+
     if (this.Class.IsTurretEquipped) {
       if (this.Class.Type === UNIT_MSAM) {
         const diff1 = Math.abs(this.SecondaryFacing.Difference(DIR_E))
@@ -98,7 +100,7 @@ export class TurretClass extends DriveClass {
   override Can_Fire(target: number, which: number = 0): number {
     const fire = super.Can_Fire(target, which)
 
-    if (fire === FIRE_OK) {
+    if (fire === FIRE_OK && this.IsActive) {
       const weapon = Weapons[which === 0 ? this.Class.Primary : this.Class.Secondary]!
 
       /*
@@ -200,6 +202,8 @@ export class TurretClass extends DriveClass {
 
   /** Where a projectile would appear if it was fired now: with a turret usually at the end of the barrel. */
   override Fire_Coord(which: number): number {
+    if (!this.IsActive) return super.Fire_Coord(which)
+
     let coord = this.Center_Coord()
     let dist = 0
     let lateral = 0

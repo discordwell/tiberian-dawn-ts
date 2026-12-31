@@ -345,6 +345,8 @@ export class UnitClass extends TarComClass {
 
   override Can_Fire(target: number, which: number = 0): number {
     let cf = super.Can_Fire(target, which)
+    if (!this.IsActive) return cf
+
     if (cf === FIRE_OK) {
       /*
       ** If it's a dinosaur, when it's OK to fire we should start the firing
