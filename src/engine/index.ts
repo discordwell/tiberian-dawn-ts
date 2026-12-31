@@ -123,6 +123,9 @@ const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
   CLICK: ([coord, keys]) => Click(coord, keys),
   // Not the player: the judge wants to see the next mission.
   WIN: () => void (G.PlayerWins = true),
+  LOSE: () => void (G.PlayerLoses = true),
+  // In the options, which the judge does not always open.
+  RESTART: () => void (G.PlayerRestarts = true),
   LEAVES: ([building, ioned]) => void ([G.SabotagedType, G.TempleIoned] = [building, ioned !== 0]),
 }
 

@@ -1,14 +1,15 @@
-// What judge/port.ts loads for the order NEXT: all that the player sees between two missions, as the page shows it, and the hand of tools/original/judge.cpp, which
-// gets through it. The screens draw random numbers of the game, so they are run also when nobody looks.
+// What judge/port.ts loads for the orders NEXT, AGAIN and RESTART: all that the player sees between two missions, as the page shows it, and the hand of
+// tools/original/judge.cpp, which gets through it. The screens draw random numbers of the game, so they are run also when nobody looks.
 
 import {
-  Country_Choices, Country_Row, FADE_PALETTE_FAST, Frame, G, HOUSE_BAD, KN_BACKSPACE, KN_D, KN_E, KN_G, KN_J, KN_LMOUSE, KN_RETURN, KN_U, Keyboard,
-  NUMFAMENAMES, Next_Mission, RESFACTOR, Set_System_Ticks, Skip_Sabotaged_Mission, Special, SystemTicks, type Fame,
+  Country_Choices, Country_Row, FADE_PALETTE_FAST, Frame, G, HOUSE_BAD, KN_BACKSPACE, KN_D, KN_E, KN_ESC, KN_G, KN_J, KN_LMOUSE, KN_RETURN, KN_U, Keyboard,
+  NUMFAMENAMES, Next_Mission, Play_Again, RESFACTOR, Set_System_Ticks, Skip_Sabotaged_Mission, Special, SystemTicks, TXT_RESTARTING, type Fame,
 } from '../src/engine/all.ts'
-import { Victory } from '../src/browser/draw/ending.ts'
+import { Defeat, Victory } from '../src/browser/draw/ending.ts'
 import { Load_Picture } from '../src/browser/draw/interpal.ts'
 import type { ScreenStage } from '../src/browser/draw/intro.ts'
 import { CountryArray, Map_Selection } from '../src/browser/draw/mapsel.ts'
+import { Message_Box } from '../src/browser/draw/msgbox.ts'
 import { Fade_To, Score_Screen, type Screen } from '../src/browser/draw/score.ts'
 import { GamePalette, GraphicBufferClass } from '../src/browser/draw/shared.ts'
 
@@ -42,30 +43,41 @@ function place(n: number): [x: number, y: number] {
   return [at % 320, Math.floor(at / 320)]
 }
 
-/** Goes on to the next mission, if there is one. `turn` comes in each sixtieth of a second, when its page is there, and hears whether the player has the pointer. */
+/**
+ * Goes on behind a mission that is won, to the next one by the n-th country, if there is one. One that is lost begins again, or with 0 does not, and one that the player began anew
+ * always does. `turn` comes in each sixtieth of a second, when its page is there, and hears whether the player has the pointer.
+ */
 export function next(n: number, turn: (pointing: boolean) => void = () => {}): void {
-  const [x, y] = place(n)
   const press = (key: number, release: boolean) =>
     key === KN_LMOUSE ? Keyboard.Put_Mouse_Message(key, Keyboard.MouseX, Keyboard.MouseY, release) : Keyboard.Put_Key_Message(key, release)
   const point = (x: number, y: number) => ([Keyboard.MouseX, Keyboard.MouseY] = [x, y])
   const { MouseX, MouseY } = Keyboard
-  const hand = [
-    () => point(x * RESFACTOR, y * RESFACTOR),
-    ...[KN_J, KN_U, KN_D, KN_G, KN_E, KN_BACKSPACE, KN_RETURN, KN_LMOUSE].flatMap((key) => [() => press(key, false), () => press(key, true)]),
-  ]
+  const { Waits } = G
+  const [x, y] = Waits === 'won' ? place(n).map((at) => at * RESFACTOR) : [MouseX, MouseY]
+  const keys = Waits === 'won' ? [KN_J, KN_U, KN_D, KN_G, KN_E, KN_BACKSPACE, KN_RETURN, KN_LMOUSE] : Waits === 'lost' ? [n === 0 ? KN_ESC : KN_RETURN] : []
+  const hand = [() => point(x, y), ...keys.flatMap((key) => [() => press(key, false), () => press(key, true)])]
+  Keyboard.Held.clear() // he lets go of what he held down
   let turns = -(Frame % 1500)
   let done = 0
-  const show = (screen: Screen) => {
-    for (const pointing of screen) {
-      turn(pointing === true)
+  const show = <T>(screen: Screen<T>): T => {
+    for (;;) {
+      const { done: is_over, value } = screen.next()
+      if (is_over) return value as T
+      turn(value === true)
       Set_System_Ticks(SystemTicks + 1)
       if (done < Math.floor(++turns / 3)) hand[done++ % hand.length]()
     }
   }
-  show(Victory(stage, () => false))
-  if (G.Waits === 'scored') show(Map_Selection(stage.Play_Sample))
-  Next_Mission()
-  if (G.GameActive) show(Fade_To(GamePalette, FADE_PALETTE_FAST))
+  if (Waits === 'won') {
+    show(Victory(stage, () => false))
+    if (G.Waits === 'scored') show(Map_Selection(stage.Play_Sample))
+    Next_Mission()
+  } else if (Waits === 'lost') Play_Again(show(Defeat(stage, () => false)))
+  else {
+    show(Message_Box(TXT_RESTARTING, []))
+    Play_Again(true)
+  }
+  if (G.GameActive && Waits !== 'restarted') show(Fade_To(GamePalette, FADE_PALETTE_FAST))
   point(MouseX, MouseY)
   Keyboard.Held.clear()
   Keyboard.Clear()

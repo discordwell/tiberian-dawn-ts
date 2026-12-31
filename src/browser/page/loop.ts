@@ -4,7 +4,6 @@ import { FrameTimer, G, Process_Input, SDLG_NONE, Set_System_Ticks, SystemTicks,
 import { Scroll_By_Arrows } from '../comfort.ts'
 import { Fades } from '../draw/anim.ts'
 import { Fade_To, type Screen } from '../draw/score.ts'
-import { VisiblePage } from '../draw/shared.ts'
 
 /** Why the game stands still: the original waits here for the player, inside Main_Game, Do_Win, Do_Lose and Do_Restart. */
 export type StopType = 'dialog' | 'won' | 'scored' | 'lost' | 'restarted' | 'over'
@@ -135,16 +134,12 @@ export class LoopClass {
   }
 
   private Play(): void {
-    /** What was there when a mission begins anew. The engine draws its map at once, but its films come first. */
-    let seen: Uint8Array | null = null
     const over = Tick(undefined, () => {
       this.IsWon = G.PlayerWins
       this.IsLeft = !G.PlayerWins && !G.PlayerLoses
-      if (this.IsLeft && G.PlayerRestarts) seen = VisiblePage.Buffer.slice()
     })
-    if (seen !== null) VisiblePage.Buffer.set(seen)
     this.Left = FrameTimer
-    this.Why = G.Waits !== '' ? G.Waits : over ? 'over' : seen !== null ? 'restarted' : G.SpecialDialog !== SDLG_NONE ? 'dialog' : null
+    this.Why = G.Waits !== '' ? G.Waits : over ? 'over' : G.SpecialDialog !== SDLG_NONE ? 'dialog' : null
     if (Fades.length > 0) this.Flash = Flashes()
     else if (this.Why !== null) this.Stop(this.Why)
   }

@@ -22,6 +22,7 @@ import {
   CC_GREEN, ControlClass, GadgetClass, GadgetClass_LEFTPRESS, GadgetClass_RIGHTPRESS, KN_BUTTON, KN_ESC, KN_LEFT, KN_RETURN, KN_RIGHT, Keyboard, Map, TBLACK,
   TICKS_PER_SECOND, TPF_CENTER, TXT_CANCEL, TXT_CONFIRMATION, TXT_NO, TXT_NONE, TXT_OK, TXT_SURRENDER, TXT_YES, TextButtonClass, Text_String,
 } from '../../engine/all.ts'
+import './gadget.ts' // It draws the buttons.
 import { ButtonsClass, Draw_Caption, GRAD, PLAIN, Said } from './dialog.ts'
 import type { Screen } from './score.ts'
 import { Dialog_Box, Fancy_Text_Print, Font, Format_Window_String, HiddenPage, SeenBuff, Set_Logic_Page, String_Pixel_Width } from './shared.ts'
@@ -91,8 +92,10 @@ export function* Message_Box(msg: number | string, texts: readonly (number | str
 
   const [commands] = buttons
   if (commands === undefined) {
+    const { LastList } = GadgetClass
     GadgetClass.LastList = null // Nothing can be pressed.
     for (let left = TICKS_PER_SECOND * 4; left > 0; left--) yield true
+    GadgetClass.LastList = LastList
     Keyboard.Clear()
     return 0
   }

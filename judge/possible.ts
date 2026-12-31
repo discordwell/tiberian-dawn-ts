@@ -134,11 +134,11 @@ function check(type: string, values: readonly number[]): string | null {
     case 'ANIMATION': return first === td.ANIM_MOVE_FLASH && second === G.PlayerPtr!.Class.House && CurrentObject.length > 0 ? null : 'no click makes this mark'
     case 'GAMESPEED': return first >= 0 && first < 7 ? null : 'the slider does not go there'
     case 'CLICK': return map.In_Radar(td.Coord_Cell(first)) ? null : 'the place is beside the map'
-    case 'UNSELECT': case 'DESTRUCT': return null // the right button, and the key R
+    case 'UNSELECT': case 'DESTRUCT': case 'RESTART': return null // the right button, the key R, and the options
     case 'ALLY': return G.GameToPlay !== td.GAME_NORMAL ? null : 'a mission has no key for it'
     // It stands for the secret words in CONQUER.INI, which are read before a mission begins
     case 'SPECIAL': return td.Frame === 0 && ((first ^ rulesBy([])) & ~(rulesBy(Object.keys(WORDS)) ^ rulesBy([]))) === 0 ? null : 'only secret words in CONQUER.INI change the rules, before the mission'
-    case 'WIN': return 'no player can order to win'
+    case 'WIN': case 'LOSE': return 'no player can order how it ends'
     default: return `${type} is not looked at`
   }
 }

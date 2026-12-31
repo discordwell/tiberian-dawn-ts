@@ -179,19 +179,19 @@ try {
         next()
         for (; run.orders[0]?.tick === tick; run.orders.shift()) {
           const { type, values } = run.orders[0]
-          if (type === 'NEXT') choice = values[0]
-          else if (impossible(type, values) === null) Give_Order(type, values)
+          if (type === 'NEXT' || type === 'AGAIN') choice = values[0]
+          else if (type === 'WIN' || type === 'LOSE' || impossible(type, values) === null) Give_Order(type, values)
         }
       },
       () => {
         shown.behind(tick)
-        if (choice !== null) return
-        G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
+        if (choice !== null || G.PlayerRestarts) return
+        G.PlayerWins = G.PlayerLoses = false
         G.SpecialDialog = td.SDLG_NONE
       },
     )
-    if (choice !== null) {
-      go_on(choice)
+    if (G.Waits !== '') {
+      go_on(choice ?? 0)
       shown.cycle()
       continue
     }

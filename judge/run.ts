@@ -6,7 +6,7 @@
 //                                              behind NEXT comes the next mission of the campaign
 //   node judge/run.ts --plays                  every whole play in judge/orders whose mission is in the data, and whether a person could have given its orders
 //     --ticks 5000 --seed 1 --difficulty 1     0 easy, 1 normal, 2 hard
-//     --orders file                            the orders of the player, for one mission (see parseOrders in format.ts)
+//     --orders file                            the orders of the player (see parseOrders in format.ts). With --player he gives these too, whatever they are
 //     --player 7                               orders by chance: a player with this seed plays each mission in the port (judge/plays/random.ts)
 //     --plan wild                              and what the player is after: see judge/plays/generate.ts
 //     --skirmish "0 1 3000 1 0 0 6 7 3"         skirmishes: the missions are maps for several players, SCM01EA and so on, all if none is named (settings: see
@@ -122,7 +122,12 @@ async function judgeRun(name: string, mission: string, options: string[], ends?:
   }
   if (values.clicker) options.push('-clicks', await byChance('clicker', `clicks-${values.clicker}`, ['-player', values.clicker]))
   else if (values.clicks) options.push('-clicks', resolve(values.clicks))
-  if (values.player) options.push('-orders', await byChance('player', `${values.plan}-${values.player}`, ['-player', values.player, '-plan', values.plan]))
+  if (values.player) {
+    const orders = await byChance('player', `${values.plan}-${values.player}`, ['-player', values.player, '-plan', values.plan])
+    const given = options.indexOf('-orders') // He has written those down too
+    if (given >= 0) options.splice(given, 2)
+    options.push('-orders', orders)
+  }
   const given = options.includes('-clicks') ? ([join(folder, `${name}.given`), join(folder, `${name}.given.port`)] as const) : null
   const [ours, theirs] = [join(folder, `${name}.original`), join(folder, `${name}.port`)]
   const fault = values.fault ? ['-fault', ...values.fault.split(' ')] : []

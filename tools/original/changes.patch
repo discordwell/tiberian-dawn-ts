@@ -1426,7 +1426,7 @@ index ff880ce..dbb0e63 100644
  	Pull off any trailing punctuation
  	------------------------------------------------------------------------*/
 diff --git a/TD/msgbox.cpp b/TD/msgbox.cpp
-index 98134b9..f898e8b 100644
+index 98134b9..07324ea 100644
 --- a/TD/msgbox.cpp
 +++ b/TD/msgbox.cpp
 @@ -38,6 +38,7 @@
@@ -1451,7 +1451,15 @@ index 98134b9..f898e8b 100644
  	bool process;								// loop while true
  	KeyNumType input;							// user input
  	int selection;
-@@ -309,7 +312,7 @@ int CCMessageBox::Process(const char *msg, const char *b1txt, const char *b2txt,
+@@ -293,6 +296,7 @@ int CCMessageBox::Process(const char *msg, const char *b1txt, const char *b2txt,
+ 			**	Invoke game callback.
+ 			*/
+ 			Call_Back();
++			Judge_Turn();
+ 
+ 			/*
+ 			**	Fetch and process input.
+@@ -309,7 +313,7 @@ int CCMessageBox::Process(const char *msg, const char *b1txt, const char *b2txt,
  						selection = realval[1];
  						pressed = true;
  					} else {
@@ -1460,6 +1468,14 @@ index 98134b9..f898e8b 100644
  						pressed = true;
  					}
  					break;
+@@ -410,6 +414,7 @@ int CCMessageBox::Process(const char *msg, const char *b1txt, const char *b2txt,
+ 		timer.Set(TICKS_PER_SECOND*4);
+ 		while (timer.Time() > 0) {
+ 			Call_Back();
++			Judge_Turn();
+ 		}
+ 		Keyboard::Clear();
+ 	}
 diff --git a/TD/options.cpp b/TD/options.cpp
 index 70a1365..d3a1cd7 100644
 --- a/TD/options.cpp
@@ -1663,7 +1679,7 @@ index 13268cc..ae4b4b8 100644
  				**	Find a suitable map entry location. Cargo planes will try to find a cell that
  				**	exactly lines up with the airfield they will unload at.
 diff --git a/TD/scenario.cpp b/TD/scenario.cpp
-index 683ab80..3df3067 100644
+index 683ab80..73b815e 100644
 --- a/TD/scenario.cpp
 +++ b/TD/scenario.cpp
 @@ -47,6 +47,7 @@
@@ -1690,7 +1706,15 @@ index 683ab80..3df3067 100644
  			Prog_End();
  			exit(0);
  		}
-@@ -675,6 +678,8 @@ void Do_Restart(void)
+@@ -575,6 +578,7 @@ void Do_Lose(void)
+ 	Speak(VOX_FAIL);
+ 	while (CountDownTimer.Time() || Is_Speaking()) {
+ 		Call_Back();
++		Judge_Turn();
+ 	}
+ 
+ #ifdef OBSOLETE
+@@ -675,6 +679,8 @@ void Do_Restart(void)
   *=============================================================================================*/
  bool Restate_Mission(char const * name, int button1, int button2)
  {

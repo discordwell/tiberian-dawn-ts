@@ -67,14 +67,14 @@ export function missions(kind: 'mission' | 'map' = 'mission'): string[] {
 }
 
 /**
- * The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. A campaign that is won to its end is `over`, and a play that only shows something, and is no whole game, is
+ * The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. A campaign that is won to its end, or left behind a lost mission, is `over`, and a play that only shows something, and is no whole game, is
  * `done`. Without the last word nobody has looked at how it ends. `ends` says how each of its missions ends, and is empty for one that is `done`.
  */
 export function playOf(path: string): { mission: string; options: string[]; ends?: string[] } | null {
   const text = readFileSync(path, 'utf8')
   const [, mission, options, end] = /^# (\w+) (.*-ticks \d+)(?: (won|lost|over|done))?$/m.exec(text.split('\n', 1)[0]) ?? []
-  const wins = text.match(/^\d+ NEXT \d$/gm)?.map(() => 'won') ?? []
-  return mission === undefined ? null : { mission, options: options.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), ends: end === undefined ? undefined : end === 'done' ? [] : end === 'over' ? wins : [...wins, end] }
+  const before = Array.from(text.matchAll(/^\d+ (NEXT|AGAIN) \d$/gm), ([, order]) => (order === 'NEXT' ? 'won' : 'lost'))
+  return mission === undefined ? null : { mission, options: options.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), ends: end === undefined ? undefined : end === 'done' ? [] : end === 'over' ? before : [...before, end] }
 }
 
 /** The files of the plays in judge/orders whose mission is in the data. */

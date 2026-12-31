@@ -204,7 +204,7 @@ async function played(name: string): Promise<string[]> {
   }
   const idle = join(folder, 'idle')
   // A play through several missions goes on only if every order is given
-  if (play && /^\d+ NEXT /m.test(readFileSync(name, 'utf8'))) return [...options, '-clicks', idle, '-orders', resolve(name)]
+  if (play && /^\d+ (NEXT|AGAIN|RESTART)\b/m.test(readFileSync(name, 'utf8'))) return [...options, '-clicks', idle, '-orders', resolve(name)]
   if (play) {
     const clicks = await byChance('clicker', values.clicker ?? '1', '-plan', 'look', '-orders', resolve(name))
     // Where the view stands, reinforcements come in elsewhere. So not every order can be given again
@@ -218,8 +218,9 @@ async function played(name: string): Promise<string[]> {
     return [...options, ...asked, '-clicks', await byChance('asker', values.asker, ...asked)]
   }
   // Somebody always sits there, since the original's build has a clock only with his hand on the mouse
-  const clicks = values.clicker ? await byChance('clicker', values.clicker) : values.clicks ? resolve(values.clicks) : idle
-  const orders = values.player ? await byChance('player', values.player, '-plan', values.plan, '-clicks', clicks) : values.orders && resolve(values.orders)
+  const given = values.orders ? ['-orders', resolve(values.orders)] : []
+  const clicks = values.clicker ? await byChance('clicker', values.clicker, ...given) : values.clicks ? resolve(values.clicks) : idle
+  const orders = values.player ? await byChance('player', values.player, '-plan', values.plan, '-clicks', clicks, ...given) : values.orders && resolve(values.orders)
   return [...options, '-clicks', clicks, ...(orders ? ['-orders', orders] : [])]
 }
 

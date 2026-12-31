@@ -380,7 +380,6 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
     Map.Help_Text(TXT_NONE)
     Do_Win()
   }
-  // Page: test/browser/page.test.ts
   if (G.PlayerLoses) {
     G.PlayerWins = false
     G.PlayerLoses = false
@@ -388,7 +387,6 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
     Map.Help_Text(TXT_NONE)
     Do_Lose()
   }
-  // Page: test/browser/page.test.ts
   if (G.PlayerRestarts) {
     G.PlayerWins = false
     G.PlayerLoses = false
@@ -405,7 +403,7 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
   return !G.GameActive
 }
 
-/** What Main_Loop does behind Do_Win and Do_Lose. When the game waits for the player there, it comes at the start of the next tick, with the next mission loaded. */
+/** What Main_Loop does behind Do_Win, Do_Lose and Do_Restart. When the game waits for the player there, it comes at the start of the next tick, with the next mission loaded. */
 function End_Loop(): void {
   G.IsLoopUnfinished = false
 

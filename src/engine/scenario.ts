@@ -329,7 +329,7 @@ export function Do_Lose(): void {
   G.Waits = 'lost'
 }
 
-/** The rest of the C++ Do_Lose, with the player's answer. */
+/** The rest of the C++ Do_Lose, with the player's answer, and that of Do_Restart. */
 export function Play_Again(yes: boolean): void {
   G.Waits = ''
 
@@ -337,22 +337,19 @@ export function Play_Again(yes: boolean): void {
   ** Start same scenario again
   */
   if (yes) {
+    Map.Set_Default_Mouse(MOUSE_NORMAL)
     Keyboard.Clear()
     Start_Scenario(G.ScenarioName, false)
+    Keyboard.Clear()
     Map.Render()
   } else {
     G.GameActive = false
   }
 }
 
-/** Handle the restart mission process: throws away the current game and reloads the appropriate mission. */
-// Page: test/browser/page.test.ts
+/** The player begins the mission anew. It stops with G.Waits where the C++ says so in a box. Behind it comes Play_Again. */
 export function Do_Restart(): void {
-  Map.Set_Default_Mouse(MOUSE_NORMAL)
-  Keyboard.Clear()
-  Start_Scenario(G.ScenarioName, false)
-  Keyboard.Clear()
-  Map.Render()
+  G.Waits = 'restarted'
 }
 
 /**

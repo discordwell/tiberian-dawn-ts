@@ -109,7 +109,8 @@ node judge/run.ts judge/orders/SCG01EA-won.txt                                  
 ```
 
 **The kept plays.** `orders/` holds whole plays, won and lost. The first line of each says which run it is and how it ends. All of them hold only orders that a person could have given, but
-`campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN`. `campaign-gdi` and `campaign-nod` are whole
+`campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN`. `again-gdi` and `again-dinosaurs` lose the first mission, play it again and win
+it and the next one. `campaign-gdi` and `campaign-nod` are whole
 campaigns, won mission by mission. Those that end with `done` are no whole games and only show something, such as `SCB13EB-edge.txt`, in which a tank drives around the corner of the map, and
 `SCJ03EA-meal.txt`, in which a dinosaur dies of a soldier that it eats.
 
@@ -229,6 +230,7 @@ On 2026-12-31 no page differed in any of these. Orders and clicks were by chance
 | The campaigns from mission to mission (`campaign-ways-*`), with all pages between two missions | 9 | to their end |
 | The dialogs in every mission, three seeds, and in skirmishes on all maps: 517,000 pages | 184 | 60 and 200, and what goes by in the dialogs |
 | The main menu, with additional missions and without | 11 | 4,000 to 6,000 sixtieths of a second |
+| Every mission played again behind a defeat and begun anew, with orders and clicks, two seeds | 112 | 6,000 |
 
 And every mission for 1,000 ticks with a page for each sixtieth of a second, for which both sides were changed. Not compared: the steps of the white flash of a nuclear explosion, for which the
 game stands still. The campaigns need `MOVIES.MIX` in the data: the original asks whether a film is there.
@@ -251,6 +253,16 @@ country of the map, or behind the last mission of Nod on the n-th target. The sc
 key. So both sides count the time there in the same way, one sixtieth of a second for each page (`Judge_Turn`), and the hand does one thing in every third (`next.ts` is the same hand for the
 port). When it begins depends on the tick of the victory, from at once to 25 seconds later. What a mission leaves to the next is in the record: money, pieces of the nuclear bomb, `SabotagedType`,
 `TempleIoned` and the three generators. The best scores are kept for the run only.
+
+**The same mission again.** The order `AGAIN 1` in the tick that loses a mission answers yes to the question whether to play it again, and `AGAIN 0` answers no, which ends the run. `RESTART` begins the mission anew, as the
+button in the options does. `Do_Lose` and `Do_Restart` run as they are, and what the first try leaves behind is compared with everything else in the second one. A player by chance hardly ever loses. So `LOSE` loses at once, as `WIN` wins. With
+`--orders` beside `--player` or `--clicker` these stand in a file of their own, for all missions:
+
+```sh
+printf '1500 LOSE\n1500 AGAIN 1\n3000 RESTART\n4500 WIN\n4500 NEXT 0\n' > again.txt
+node judge/run.ts --orders again.txt --player 7 --ticks 6000        # not behind the last mission of a side, which has no next one
+node judge/picture.ts --orders again.txt --player 7 --clicker 7 --ticks 6000
+```
 
 The C++ of the port to SDL is not quite the game of 1996: its author wrote anew what was assembly, and today's compilers read some places in another way than Watcom's did. The patch
 puts these right. Where it says "the program", the instructions of the game's own `C&C95.EXE` were read.
@@ -306,7 +318,7 @@ processor takes modulo 32 as JavaScript does, the address of a weapon that a sol
 |---|---|
 | `run.ts`, `picture.ts` | Compare the state and the pictures: all their options stand at their top |
 | `original.ts`, `options.ts` | Run the original, or whatever takes the same command line, and read that command line |
-| `port.ts` | Plays a mission in the port. It loads `clicks-port.ts` for the mouse, `dialogs-port.ts` for the dialogs, `next.ts` for what comes between two missions, and `picture-port.ts` for the pictures |
+| `port.ts` | Plays a mission in the port. It loads `clicks-port.ts` for the mouse, `dialogs-port.ts` for the dialogs, `next.ts` for what comes between two missions or two tries, and `picture-port.ts` for the pictures |
 | `format.ts`, `compare.ts` | The record, and how two of them are compared |
 | `detail.ts` | What happens in one tick of the original |
 | `writers.ts` | Which function of the C++ writes a field. `find-writers.ts` makes it |

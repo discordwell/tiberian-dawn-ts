@@ -1,20 +1,20 @@
 // The page on which a person plays: files, menu, game and what comes between two missions.
 
 import {
-  FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Alloc_Data,
-  Load_Game, Main_Game, Map, NUMFAMENAMES, Next_Mission, Next_Scenario_Name, Play_Again, Queue_First_Song, Save_Game, ScenarioStatics, Set_Jurassic, SoundQueue,
-  THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_CANCEL, TXT_CD_DIALOG_2, TXT_NO, TXT_OK, TXT_RESTARTING, TXT_SCENARIO_LOST, TXT_SCENARIO_WON,
-  TXT_TO_REPLAY, TXT_UNABLE_READ_SCENARIO, TXT_YES, Text_String, Theme, sprintf, type Fame,
+  FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Alloc_Data, Load_Game, Main_Game,
+  NUMFAMENAMES, Next_Mission, Next_Scenario_Name, Play_Again, Queue_First_Song, SDLG_NONE, Save_Game, ScenarioStatics, Set_Jurassic, SoundQueue, THEME_AOI, THEME_MAP1,
+  THEME_NONE, TIMER_MINUTE, TXT_CANCEL, TXT_CD_DIALOG_2, TXT_OK, TXT_RESTARTING, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, TXT_UNABLE_READ_SCENARIO, Text_String,
+  Theme, sprintf, type Fame,
 } from '../../engine/all.ts'
 import { Is_Paused } from '../comfort.ts'
 import { Forget_Dialog } from '../draw/dialog.ts'
-import { Victory } from '../draw/ending.ts'
+import { Defeat, Victory } from '../draw/ending.ts'
 import { Restate_Mission, Special_Dialog } from '../draw/goptions.ts'
 import { Choose_Side, type ScreenStage } from '../draw/intro.ts'
 import { Map_Selection } from '../draw/mapsel.ts'
-import { Message_Box } from '../draw/msgbox.ts'
+import { Message_Box, Show_Map } from '../draw/msgbox.ts'
 import { Announce, Fade_To, Multi_Score_Screen, Score_Screen, type Screen } from '../draw/score.ts'
-import { BlackPalette, Draw, GamePalette, HiddenPage, Set_Palette, VisiblePage } from '../draw/shared.ts'
+import { BlackPalette, Draw, GamePalette, Set_Palette, VisiblePage } from '../draw/shared.ts'
 import { Attach_Input } from '../input.ts'
 import { ColorCycle } from '../remap-palette.ts'
 import { Change_Files, Choose_Files } from './choose.ts'
@@ -143,7 +143,7 @@ async function Main(): Promise<void> {
     else if (choice === 'loaded') {
       Theme.Pending = THEME_NONE // In a mission another song begins here.
       Theme.Queue_Song(THEME_AOI)
-      if (G.Waits !== 'scored') await Appear(FADE_PALETTE_MEDIUM)
+      if (G.Waits !== 'scored') await Appear()
       await Play()
     } else await Campaign(choice)
   }
@@ -217,7 +217,7 @@ async function Skirmishes(): Promise<void> {
     G.CustomSeed = New_Seed()
     Theme.Fade_Out()
     if (Load(() => Main_Game(null, 1))) {
-      await Begin(FADE_PALETTE_MEDIUM, false)
+      await Begin('first')
       await Play()
     } else await Show(In_The_Dark(Message_Box(TXT_UNABLE_READ_SCENARIO)))
     document.body.classList.remove('in-game')
@@ -241,7 +241,7 @@ async function Start({ Name, Difficulty }: GameChoice): Promise<boolean> {
   const name = Name ?? (G.Whom === HOUSE_BAD ? 'SCB01EA' : 'SCG01EA')
   if (Load(() => Main_Game(name, Difficulty))) {
     // Whoever chooses the side sees this film there.
-    await Begin(FADE_PALETTE_MEDIUM, false, Name === 'SCG01EA' ? [G.BriefMovie] : [])
+    await Begin('first', Name === 'SCG01EA' ? [G.BriefMovie] : [])
     return true
   }
   await Show(In_The_Dark(Message_Box(TXT_UNABLE_READ_SCENARIO)))
@@ -268,19 +268,19 @@ async function Play(): Promise<void> {
 /** To the next dialog. */
 async function Play_On(): Promise<void> {
   // A game may have been saved by itself behind its end.
-  switch (G.Waits || (await With_Input(() => loop.Run()))) {
+  switch (G.Waits || (G.SpecialDialog !== SDLG_NONE ? 'dialog' : await With_Input(() => loop.Run()))) {
     case 'dialog':
       setTimeout(() => void Keep_By_Itself(), 50) // The dialog is there by then, and the game stands still.
       return Show(Special_Dialog(Options_Stage(folder, movies)))
     case 'restarted':
       await Show(Message_Box(TXT_RESTARTING, []))
-      return Begin(FADE_PALETTE_MEDIUM, true)
+      return Again(true)
     case 'won':
       return Won()
     case 'scored':
       return Scored()
     case 'lost':
-      return Lost()
+      return Again(await Show(Defeat(stage, () => sound.Is_Speaking())))
     case 'over':
       if (G.GameToPlay !== GAME_NORMAL) await Skirmish_Over()
   }
@@ -313,9 +313,9 @@ function Report(error: unknown): HTMLElement {
 
 /**
  * A mission is loaded, and has asked for its films. They come after those in `before`. Behind them stands the briefing as text for whoever has no film of it, unless
- * a mission of the campaign is played `again`, and then the map appears.
+ * a mission of the campaign is played again, and then the map appears: out of the dark behind the menu, and at once behind another mission.
  */
-async function Begin(time: number, again: boolean, before: readonly string[] = []): Promise<void> {
+async function Begin(which: 'first' | 'next' | 'again', before: readonly string[] = []): Promise<void> {
   Keep_From_Now_On()
   const films = [...before, ...SoundQueue.flatMap((request) => (request.What === 'Play_Movie' ? [request.name] : []))]
   SoundQueue.length = 0
@@ -329,20 +329,21 @@ async function Begin(time: number, again: boolean, before: readonly string[] = [
   }
   const is_asked = ScenarioStatics.Message !== null // An additional mission shows its briefing each time.
   ScenarioStatics.Message = null
-  if ((is_asked || !again) && G.GameToPlay === GAME_NORMAL && !movies.Has(G.BriefMovie)) await Show(In_The_Dark(Restate_Mission(false)))
+  if ((is_asked || which !== 'again') && G.GameToPlay === GAME_NORMAL && !movies.Has(G.BriefMovie)) await Show(In_The_Dark(Restate_Mission(false)))
   if (!is_song) Queue_First_Song()
 
-  await Appear(time)
+  if (which === 'first') return Appear()
+  VisiblePage.Clear()
+  Set_Palette(GamePalette)
+  Show_Map()
 }
 
 /** The map comes out of the dark. */
-async function Appear(time: number): Promise<void> {
+async function Appear(): Promise<void> {
   await loop.Show(Fade_To(BlackPalette, FADE_PALETTE_MEDIUM))
-  HiddenPage.Clear()
   VisiblePage.Clear()
-  Map.Flag_To_Redraw(true)
-  Map.Render()
-  await loop.Show(Fade_To(GamePalette, time))
+  Show_Map()
+  await loop.Show(Fade_To(GamePalette, FADE_PALETTE_MEDIUM))
 }
 
 /** The keys and the mouse belong to the game while it runs, and not to the page. */
@@ -387,7 +388,7 @@ async function Go_On(): Promise<void> {
     return
   }
   Load(Next_Mission)
-  if (G.GameActive) await Begin(FADE_PALETTE_FAST, false)
+  if (G.GameActive) await Begin('next')
 }
 
 /** The first mission of each side is on both discs, and the others are not. For those the original asks for the disc: Force_CD_Available. False when the player leaves instead. */
@@ -416,12 +417,10 @@ function Read_Fame(): Fame[] {
   return Array.from({ length: NUMFAMENAMES }, () => ({ name: '', score: 0, level: 0 }))
 }
 
-async function Lost(): Promise<void> {
-  await Say_The_End(TXT_SCENARIO_LOST)
-  await movies.Play(G.LoseMovie)
-  const answer = await Show(In_The_Dark(Message_Box(TXT_TO_REPLAY, [TXT_YES, TXT_NO])))
-  Load(() => Play_Again(answer === 0))
-  if (G.GameActive) await Begin(FADE_PALETTE_FAST, true)
+/** The same mission once more, or not. */
+async function Again(yes: boolean): Promise<void> {
+  Load(() => Play_Again(yes))
+  if (G.GameActive) await Begin('again')
 }
 
 async function Skirmish_Over(): Promise<void> {

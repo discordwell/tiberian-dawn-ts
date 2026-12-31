@@ -10,6 +10,7 @@ import { writeFileSync } from 'node:fs'
 import { ListClass, Said, SliderClass } from '../../src/browser/draw/dialog.ts'
 import * as td from '../../src/engine/all.ts'
 import { Dialogs } from '../dialogs-port.ts'
+import { next as go_on } from '../next.ts'
 import { parseRun } from '../options.ts'
 import { Shown } from '../picture-port.ts'
 import type { Engine } from '../port.ts'
@@ -152,10 +153,11 @@ try {
       },
       () => {
         shown.behind(tick)
-        G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
+        G.PlayerWins = G.PlayerLoses = false
       },
     )
     if (tick + 1 === run.ticks) break
+    if (G.Waits === 'restarted') go_on(0)
     shown.cycle()
     while (td.SystemTicks < ends) {
       next()

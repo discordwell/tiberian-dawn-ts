@@ -7,6 +7,7 @@
 //   -watch n                 says every n ticks how it goes
 //   -words "MCV Bibs"        with these secret words in CONQUER.INI, or "all" of them: see WORDS in possible.ts
 //   -play FILE -after n      gives the orders of this play again for the first n ticks, but none that no person could give. Then the player takes over
+//   -orders FILE             these are given too, whatever they are: LOSE, AGAIN and RESTART let him play the mission again
 //   -clicks FILE             somebody else's mouse and keys, at the same time: see clicks-port.ts
 //   -script FILE             what the general does beside beating everybody: `export default function* (g: General): Script`, in place of the one in missions/.
 //                            With `export const change`, text as in judge/changed.ts but without the #, it is played in a changed mission. With g.plan.alone the script
@@ -108,9 +109,15 @@ try {
     Main_Loop(
       () => {
         clicks?.begin()
+        for (; run.orders[0]?.tick === tick; run.orders.shift()) {
+          const { type, values } = run.orders[0]
+          hands.lines.push([tick, type, ...values].join(' '))
+          if (/^(NEXT|AGAIN)$/.test(type)) choice = values[0]
+          else Give_Order(type, values)
+        }
         for (; given[0]?.tick === tick; given.shift()) {
           const line = written.shift()!
-          if (given[0].type === 'NEXT') {
+          if (/^(NEXT|AGAIN)$/.test(given[0].type)) {
             hands.lines.push(line)
             choice = given[0].values[0]
             continue
@@ -128,7 +135,7 @@ try {
       () => {
         clicks?.tick()
         shown?.behind(tick)
-        if (choice !== null) return
+        if (choice !== null || G.PlayerRestarts) return
         if (G.PlayerWins && rest.next !== undefined) {
           choice = Number(rest.next)
           hands.lines.push(`${tick} NEXT ${choice}`)
@@ -136,15 +143,15 @@ try {
           return
         }
         if (!['chance', 'wild', 'tinker'].includes(plan)) end = G.PlayerWins ? 'won' : G.PlayerLoses ? 'lost' : player instanceof General && player.over ? 'done' : ''
-        G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
+        G.PlayerWins = G.PlayerLoses = false
         G.SpecialDialog = td.SDLG_NONE // the options, which nobody can close
       },
     )
-    if (choice === null) {
+    if (G.Waits === '') {
       clicks?.wait(() => shown?.cycle())
       continue
     }
-    go_on(choice)
+    go_on(choice ?? 0)
     player = new Player(hands, 0)
     hands.began = tick + 1
     if (!G.GameActive) end = 'over'

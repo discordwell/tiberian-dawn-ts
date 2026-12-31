@@ -63,6 +63,7 @@ struct OrderType {
 };
 static std::vector<OrderType> Orders;
 static int Next = -1;						// the order NEXT was given in this tick: the country on the map, from 0
+static int Again = -1;						// or AGAIN: 1 to play the lost mission once more, 0 not to
 
 // The files of a folder
 static std::vector<std::string> Files(std::string const &folder)
@@ -316,7 +317,7 @@ template<class R> static void Read(MouseClass *o, R &row)
 	FIELD("TiberiumSpread", Hash(o->TiberiumSpread, o->TiberiumSpreadCount)); GET(TiberiumSpreadCount); GET(TacticalCoord);
 	FIELD("NKilled", Score.NKilled); FIELD("GKilled", Score.GKilled); FIELD("CKilled", Score.CKilled); FIELD("NBKilled", Score.NBKilled);
 	FIELD("GBKilled", Score.GBKilled); FIELD("CBKilled", Score.CBKilled); FIELD("NHarvested", Score.NHarvested); FIELD("GHarvested", Score.GHarvested);
-	FIELD("CHarvested", Score.CHarvested);
+	FIELD("CHarvested", Score.CHarvested); FIELD("Began", Frame - Score.ElapsedTime / 4);
 }
 
 struct KindInfo {
@@ -594,7 +595,7 @@ void Judge_Spring(TriggerClass const *trigger)
 static bool Dialogs;						// -dialogs: what the player asks for opens
 void Judge_Message(char const *text)
 {
-	if (!Dialogs) Fail("a message box asks", text);
+	if (!Dialogs && !Judge_Between()) Fail("a message box asks", text);
 }
 
 
@@ -800,11 +801,13 @@ static int Next_Event(SDL_Event *event)
 **	NEXT n: the player goes on to the next mission. Behind the score he writes a name, and on the map he clicks on the n-th country, or behind the last mission
 **	of Nod on the n-th target. This hand knows nothing of that: it does all of it over and over, one thing in each three sixtieths of a second, as judge/next.ts
 **	does. When it begins depends on the tick of the victory: a player who sees all of the score is as good as one who cannot wait.
+**
+**	AGAIN 1 or 0: he answers yes or no when the game asks behind a lost mission whether to play it again. Behind RESTART he only waits.
 */
 static std::vector<ClickType> Hand;
 static size_t NextOfHand;
 static int Turns;							// sixtieths of a second since the victory, less those in which the hand rests
-static long Won;							// the tick of the victory
+static long Won;							// the tick of the victory, or of the defeat
 static int RestX, RestY;					// where the pointer was then
 
 static int Hand_Event(SDL_Event *event)
@@ -831,6 +834,21 @@ void Judge_Turn(void)
 
 static void Start_Hand(void)
 {
+	RestX = Get_Mouse_X();
+	RestY = Get_Mouse_Y();
+	NextOfHand = 0;
+	Turns = -(Frame % 1500);
+	Stub_Player() = StubPlayer();		// he lets go of what he held down
+	Stub_Player().Next = Hand_Event;
+	Won = Frame;
+	Hand = {{0, "move", RestX, RestY}};
+	if (PlayerRestarts) return;
+	if (PlayerLoses) {
+		int const key = Again ? KN_RETURN : KN_ESC;
+		Hand.push_back({0, "down", key, 0});
+		Hand.push_back({0, "up", key, 0});
+		return;
+	}
 	bool const nod = PlayerPtr->Class->House == HOUSE_BAD;
 	int x = 0, y = 0;
 	if (Scenario == 13 && nod) {
@@ -845,15 +863,9 @@ static void Start_Hand(void)
 		Hand.push_back({0, "down", key, 0});
 		Hand.push_back({0, "up", key, 0});
 	}
-	RestX = Get_Mouse_X();
-	RestY = Get_Mouse_Y();
-	NextOfHand = 0;
-	Turns = -(Frame % 1500);
-	Stub_Player().Next = Hand_Event;
-	Won = Frame;
 }
 
-// The next mission is loaded
+// The next mission is loaded, or the same one again
 static void Stop_Hand(void)
 {
 	Hand.clear();
@@ -1034,8 +1046,11 @@ void Judge_Orders(void)
 		std::vector<std::string> const &word = Orders[_next].Word;
 		if (Orders[_next].Tick != Frame || Select(word)) continue;
 		if (word[0] == "WIN" && word.size() == 1) PlayerWins = true;
+		else if (word[0] == "LOSE" && word.size() == 1) PlayerLoses = true;
+		else if (word[0] == "RESTART" && word.size() == 1) PlayerRestarts = true;
 		else if (word[0] == "CLICK" && word.size() == 3) Click(Number(word[1]), Number(word[2]));
 		else if (word[0] == "NEXT" && word.size() == 2) Next = Number(word[1]);
+		else if (word[0] == "AGAIN" && word.size() == 2) Again = Number(word[1]);
 		else if (word[0] == "LEAVES" && word.size() == 3) {
 			SabotagedType = (StructType)Number(word[1]);
 			TempleIoned = Number(word[2]);
@@ -1063,16 +1078,17 @@ void Judge_Tick(void)
 	if (PlayerRestarts) Events += "event restarted\n";
 	Write_Tick(Frame);
 
-	// Do_Win() goes on to the next mission, whose first tick is the next one
-	if (Next >= 0) {
-		if (!PlayerWins) Fail("NEXT, but the mission is not won in this tick", "");
+	// Do_Win() goes on to the next mission, whose first tick is the next one, and Do_Lose() and Do_Restart() to the same one
+	if (Next >= 0 || Again >= 0 || PlayerRestarts) {
+		if (Next >= 0 && !PlayerWins) Fail("NEXT, but the mission is not won in this tick", "");
+		if (Again >= 0 && (!PlayerLoses || PlayerWins)) Fail("AGAIN, but the mission is not lost in this tick", "");
 		Start_Hand();
-		Next = -1;
+		Next = Again = -1;
 		return;
 	}
 
 	// Or else the game would do so here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick.
-	PlayerWins = PlayerLoses = PlayerRestarts = false;
+	PlayerWins = PlayerLoses = false;
 
 	if (Frame + 1 >= Ticks || !GameActive) {
 		fprintf(Record, "end %ld%s\n", Frame, GameActive ? "" : " left");

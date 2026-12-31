@@ -8,7 +8,7 @@
 
 import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs'
 import { HOUSE_NONE, MAP_CELL_TOTAL, SDLG_NONE, TARGET_MANTISSA } from '../src/engine/defines.ts'
-import { FIELDS, KINDS, RecordWriter, type Kind } from './format.ts'
+import { FIELDS, KINDS, RecordWriter, type Kind, type Order } from './format.ts'
 import { parseRun } from './options.ts'
 
 interface Heap {
@@ -58,7 +58,7 @@ export interface Engine {
   readonly Keyboard: { MouseY: number }
   readonly Special: object
   readonly CrateTimer: { Time(): number }
-  readonly Score: Record<'NKilled' | 'GKilled' | 'CKilled' | 'NBKilled' | 'GBKilled' | 'CBKilled' | 'NHarvested' | 'GHarvested' | 'CHarvested', number>
+  readonly Score: Record<'NKilled' | 'GKilled' | 'CKilled' | 'NBKilled' | 'GBKilled' | 'CBKilled' | 'NHarvested' | 'GHarvested' | 'CHarvested' | 'ElapsedTime', number>
   readonly Messages: { readonly List: object[] }
   readonly Map: {
     IsToRedraw: boolean
@@ -188,7 +188,7 @@ function game(): Record<(typeof FIELDS.GAME)[number], number | boolean> {
     TotalValue: Map.TotalValue, TiberiumScan: Map.TiberiumScan, IsForwardScan: Map.IsForwardScan, TiberiumGrowth: hash(Map.TiberiumGrowth, Map.TiberiumGrowthCount),
     TiberiumGrowthCount: Map.TiberiumGrowthCount, TiberiumSpread: hash(Map.TiberiumSpread, Map.TiberiumSpreadCount), TiberiumSpreadCount: Map.TiberiumSpreadCount, TacticalCoord: Map.TacticalCoord,
     NKilled: Score.NKilled, GKilled: Score.GKilled, CKilled: Score.CKilled, NBKilled: Score.NBKilled, GBKilled: Score.GBKilled, CBKilled: Score.CBKilled, NHarvested: Score.NHarvested,
-    GHarvested: Score.GHarvested, CHarvested: Score.CHarvested,
+    GHarvested: Score.GHarvested, CHarvested: Score.CHarvested, Began: td.Frame - Score.ElapsedTime / 4,
   }
 }
 /** One row for each of these, by its number. */
@@ -243,7 +243,7 @@ function write(tick: number, events: string[]): void {
 // The drawing is loaded when somebody wants to see it, and when there is a mouse: a text of help marks the cells under it as it goes, and only the drawing knows how
 // wide it was
 const shown = Object.keys(show).length > 0 || clicks !== undefined ? new (await import('./picture-port.ts')).Shown(show) : undefined
-const { next: goOn } = run.orders.some(({ type }) => type === 'NEXT') ? await import('./next.ts') : {}
+const { next: goOn } = dialogs !== undefined || run.orders.some(({ type }) => /^(NEXT|AGAIN|RESTART)$/.test(type)) ? await import('./next.ts') : {}
 td.Open_Folder(data)
 const asked = dialogs === undefined && run.mission !== 'menu' ? undefined : new (await import('./dialogs-port.ts')).Dialogs(games, data)
 if (run.mission === 'menu') {
@@ -266,8 +266,8 @@ const never: string[] = []
 const saves = new Set(saved.split(' ').filter(Boolean).map(Number))
 if (saves.size > 0 && ![...saves].some((tick) => tick >= 0 && tick < run.ticks)) throw new Error(`-saved ${saved}: the run has no such tick, so nothing would be saved`)
 let next = 0
-/** NEXT was given in this tick, with this choice on the map. */
-let choice: number | null = null
+/** NEXT or AGAIN was given in this tick, with this choice. */
+let choice = null as Order | null
 /** What happened before the tick. */
 let before: string[] = []
 for (let tick = 0; tick < run.ticks; tick++) {
@@ -295,8 +295,8 @@ for (let tick = 0; tick < run.ticks; tick++) {
       player?.begin()
       for (; run.orders[next]?.tick === tick; next++) {
         const { type, values } = run.orders[next]
-        if (type === 'NEXT') {
-          choice = values[0]
+        if (type === 'NEXT' || type === 'AGAIN') {
+          choice = run.orders[next]
           continue
         }
         const why = impossible?.(type, values)
@@ -314,23 +314,22 @@ for (let tick = 0; tick < run.ticks; tick++) {
       if (td.G.PlayerLoses) events.push('lost')
       if (td.G.PlayerRestarts) events.push('restarted')
       write(tick, events)
-      if (choice !== null) return
+      if (choice !== null || td.G.PlayerRestarts) return
       // Or else the game would go on to the next mission here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick, as in the original.
-      td.G.PlayerWins = td.G.PlayerLoses = td.G.PlayerRestarts = false
+      td.G.PlayerWins = td.G.PlayerLoses = false
       if (asked === undefined) td.G.SpecialDialog = SDLG_NONE // the options, which nobody can close
     },
   )
-  if (choice !== null) {
-    if (td.G.Waits !== 'won') throw new Error(`NEXT, but the mission is not won in tick ${tick}`)
-    goOn!(choice, (pointing) => shown?.turn(pointing))
+  if (choice !== null || td.G.Waits !== '') {
+    if (td.G.Waits !== (choice === null ? 'restarted' : choice.type === 'NEXT' ? 'won' : 'lost')) throw new Error(`${choice?.type}, but the mission is not over like that in tick ${tick}`)
+    goOn!(choice?.values[0] ?? 0, (pointing) => shown?.turn(pointing))
     choice = null
     shown?.cycle()
     if (td.G.GameActive) before = [...sprung(), `mission ${td.G.ScenarioName}`]
     else if (tick + 1 < run.ticks) throw new Error('no mission follows, but the run is longer')
-    continue
-  }
+    else break
+  } else if (tick + 1 < run.ticks) player?.wait(() => shown?.cycle())
   if (tick + 1 < run.ticks) {
-    player?.wait(() => shown?.cycle())
     asked?.open(() => {
       shown?.turn(true)
       player?.read()

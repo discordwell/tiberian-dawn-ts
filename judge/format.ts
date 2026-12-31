@@ -19,6 +19,7 @@
 // Every value is a signed 32-bit number in decimal. An id is the object's place in its heap. What it means:
 // - A timer and a counter that goes down each tick (Arm, Stage.StageTimer) hold the frame at which they run out and 0 when they have, so that they stand
 //   still while they count.
+// - Began is the tick from which the score counts the time of the mission (Score.ElapsedTime goes on by 4 in each).
 // - A pointer to an object, trigger, team or team type is written as a TARGET, 0 for none, a pointer to a factory as if there were a kind 15 for it.
 //   A pointer to a type or a house is the number of the type or house.
 // - Regions, UnitsKilled, BuildingsKilled, HouseTriggers, TiberiumGrowth and TiberiumSpread are lists, and written as one number: see hash() in port.ts.
@@ -50,7 +51,7 @@ export const FIELDS = {
     'PlayerPtr', 'GameSpeed', 'Special', 'BuildLevel', 'ScenarioInit', 'EndCountDown', 'CrateCount', 'CrateTimer', 'CrateMaker',
     'SabotagedType', 'TempleIoned', 'MPlayerBlitz', 'MPlayerCount', 'MPlayerMaxAhead', 'MPlayerObiWan', 'Wins', 'Kills', 'Overlays', 'Smudges', 'Templates', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
     'TiberiumGrowth', 'TiberiumGrowthCount', 'TiberiumSpread', 'TiberiumSpreadCount', 'TacticalCoord', 'NKilled', 'GKilled', 'CKilled', 'NBKilled',
-    'GBKilled', 'CBKilled', 'NHarvested', 'GHarvested', 'CHarvested',
+    'GBKilled', 'CBKilled', 'NHarvested', 'GHarvested', 'CHarvested', 'Began',
   ],
   NODE: ['Type', 'Coord'],
   HOUSE: [
@@ -161,8 +162,11 @@ const ORDER_VALUES: Record<string, string> = {
   TEAM: 'number action', // the keys 1 to 0, as numbers 0 to 9, for Handle_Team(): 2 makes a group of what is selected, 0 selects it
   CLICK: 'coord keys', // the left button on the map, with 1 ctrl, 2 alt and 4 shift held down: gives those who are selected the orders that the game makes of it
   WIN: '',
+  LOSE: '',
+  RESTART: '',
   LEAVES: 'building ioned', // SabotagedType and TempleIoned
   NEXT: 'choice', // on the map, from 0. Where nothing is to be chosen it is 0
+  AGAIN: 'yes', // 1 or 0
 }
 
 /**
