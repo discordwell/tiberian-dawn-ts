@@ -299,6 +299,15 @@ export function Do_Reinforcements(teamtype: TeamTypeClass | null): boolean {
         const next = thisone.Next as AircraftClass | null
 
         /*
+        **	With no room for the helicopter its passengers stand here. They do not come. (The original crashes.)
+        */
+        if (thisone.What_Am_I() !== RTTI_AIRCRAFT) {
+          thisone.Delete()
+          thisone = next
+          continue
+        }
+
+        /*
         **	Find a suitable map entry location. Cargo planes will try to find a cell that
         **	exactly lines up with the airfield they will unload at.
         */

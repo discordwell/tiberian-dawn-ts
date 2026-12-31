@@ -229,6 +229,8 @@ puts these right. Where it says "the program", the instructions of the game's ow
   with a flamethrower, dies of the explosion, and is to gain health by its meal. The patch lets the object name the class that it had. So does the port.
 - **No room for one more soldier.** When 300 are there and an unarmed vehicle explodes, or the building that holds Dr. Moebius, the original writes to the one who gets out without looking whether there is one, and crashes.
   The patch looks. So does the port.
+- **A helicopter for which there is no room.** When 30 aircraft are there, the one that a reinforcement comes with cannot be made. The original takes its first soldier for an aircraft and crashes. The patch lets nobody
+  come. So does the port.
 - **A crate with a vehicle, found by a civilian** in a game with several players. He may own none of these vehicles, and the original looks for one that he may, for ever. The patch gives money, as other crates do. So does the port. (Only what belongs to a person steps on crates on purpose, so hardly anybody has seen it.)
 - **`Base_Is_Attacked`** compares with the number behind the end of a list of 6. For vehicles that is the loop's own counter. For soldiers it is chance, and here the comparison fails.
 - **Waypoints that are none.** The teams of `SCG07EA` and `SCB04EA` go to the waypoints -14 to -16. In the program they are the ends of the lists of triggers in front, 10, 0 and 0. The plane that
