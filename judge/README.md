@@ -190,7 +190,8 @@ puts these right. Where it says "the program", the instructions of the game's ow
   `Random` follows `RANDOM.ASM` with all its carries. `Shake_Screen` does nothing, as in the library: what the port to SDL has there drew numbers.
 - **Assembly that is back in its own words:** `Desired_Facing256` (`FACINGFF.ASM`), `Cardinal_To_Fixed` with a base of 0, `Bound` and `Confine_Rect`.
 - **Arguments.** 13 calls draw two or three random numbers in one list of arguments, and C++ leaves the order open. Watcom took the last argument first, and none when the heap is full.
-- **Shifts.** `1L << type` with the types of 32 and more, the houses of villages, starts again at bit 0.
+- **Shifts.** `1L << type` with the types of 32 and more, the houses of villages, starts again at bit 0. The lists of cells in
+  `findpath.cpp` begin with bit -1, which is bit 31.
 - **Deleted objects.** The game goes on asking some of them for a moment. In the program they still answer, a building as a building, a soldier or vehicle as `FootClass`. The patch puts
   these functions back and takes out the nine checks that the port to SDL had put in their place, since those change the game.
 - **A deleted soldier or vehicle that is asked for its class.** `FootClass` cannot answer that, and the program ends there ("pure virtual function called!"). It happens in an explosion that hurts
@@ -218,5 +219,5 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - The byte in front of an empty path is 0, and so is what lies in `Path` behind its end. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 
 All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set. They do so too
-with the orders of a player who does things by chance, also under the sanitizers for addresses and undefined behaviour. What those still name changes nothing: shifts by -1 and 255, which the
+with the orders of a player who does things by chance, also under the sanitizers for addresses and undefined behaviour. What those still name changes nothing: a shift by 255, which the
 processor takes modulo 32 as JavaScript does, the address of a weapon that a soldier does not have, and 16 bytes of colours behind the end of their table.
