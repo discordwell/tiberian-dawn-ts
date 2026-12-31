@@ -35,7 +35,7 @@ node judge/run.ts --clicker 7 --ticks 2000                # a player with mouse 
 node judge/run.ts --skirmish random --seed 4 --player 7                    # a skirmish on each map for several players, with other settings for each map and seed
 node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3"                 # GDI in red, 3000 credits, bases, no growth of Tiberium, crates, 6 units, level 7, against 3 computers
 node judge/run.ts --player 7 --saved "300 1000"          # the port saves before these ticks, plays another mission, and goes on with the saved game
-node judge/run.ts judge/orders/campaign-ways-nod-1.txt    # a whole campaign, from one mission to the next over the map
+node judge/run.ts judge/orders/campaign-gdi.txt    # a whole campaign, from one mission to the next over the map
 node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3 1"               # a tenth number: capture the flag, which the original offers only without computers, and the page not at all
 node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
 node judge/reach.ts --plays --missions    # which lines of the engine none of these runs has ever reached
@@ -131,7 +131,7 @@ node judge/reach.ts reached.json my-play.txt --only aircraft       # and what is
 | `plays/loser.ts` | Wants to lose |
 | `plays/reach/` | Scripts for changed missions, one for each thing to see. `stage.ts` has what they share |
 | `plays/look.ts` | Shows the map as text, and the triggers and teams of a mission |
-| `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map, and `SCJ03EA-meal.txt`, in which a dinosaur dies of a soldier that it eats. The first line says which run it is. All of them hold only orders that a person could have given, but `campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN` |
+| `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map, and `SCJ03EA-meal.txt`, in which a dinosaur dies of a soldier that it eats. The first line says which run it is. All of them hold only orders that a person could have given, but `campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN`. `campaign-gdi` is a whole campaign, won mission by mission |
 | `plays/clicker.ts` | Moves the mouse, clicks and presses keys by chance, mostly where something is: units, sidebar, radar, the edge of the screen. `-clicks` plays the file in both |
 | `clicks-port.ts` | What `port.ts` loads for `-clicks` |
 | `crowd.ts` | Writes missions into which one of every vehicle, soldier, building and weapon has been put for both sides, near the place where the view starts |
