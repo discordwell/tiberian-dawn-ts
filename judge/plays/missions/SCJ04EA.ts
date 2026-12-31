@@ -41,6 +41,15 @@ export default function* (g: General): Script {
         left -= o.Ammo * 30
       }
     }
+    // One of them walks about on the island, out of sight. A helicopter that lands beside it uncovers it
+    const [scout] = [...orcas].filter(ready)
+    const last = g.foes.filter(island)
+    if (!smoke || scout === undefined || last.length === 0 || last.some(seen) || td.Target_Legal(scout.NavCom)) return
+    const at = cellOf(last[0]!)
+    for (let far = 1; far < 6; far++) {
+      const cell = [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x) => at + far * (y * td.MAP_CELL_W + x))).find((c) => c !== cellOf(scout) && td.Map.In_Radar(c) && td.Map.Cell(c).IsVisible)
+      if (cell !== undefined) return hands.click([scout], cell)
+    }
   }
 
   for (;; yield) {
@@ -54,6 +63,10 @@ export default function* (g: General): Script {
     for (const o of g.take(/^ORCA$/) as Orca[]) orcas.add(o)
     for (const o of orcas) if (!alive(o)) orcas.delete(o)
     if (td.Frame % 4 === 1) fly()
+    // One that has lost its helipad stands about without rockets until somebody shows it another one
+    const pad = g.buildings.find((b) => b.Class.Type === STRUCT_HELIPAD && !b.In_Radio_Contact())
+    const empty = [...orcas].find((o) => o.Altitude === 0 && o.Ammo < 6 && !o.In_Radio_Contact())
+    if (td.Frame % 60 === 0 && pad !== undefined && empty !== undefined) hands.click([empty], pad)
     // Once the south is empty, or nobody is left on the mainland
     if (!smoke && td.Frame % 15 === 0 && plan.attack && g.foes.every((o) => apart(cellOf(o), SMOKE) > 12)) {
       if (driver === undefined || !alive(driver)) driver = (tanks as Foot[]).filter((o) => o.Strength > 100).sort((a, b) => apart(cellOf(a), SMOKE) - apart(cellOf(b), SMOKE))[0]
