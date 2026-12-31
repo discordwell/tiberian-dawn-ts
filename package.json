@@ -11,6 +11,9 @@
     "page": "node tools/page.ts",
     "test": "node --test 'test/**/*.test.ts'"
   },
+  "pnpm": {
+    "ignoredBuiltDependencies": ["esbuild"]
+  },
   "devDependencies": {
     "@types/node": "24.0.0",
     "esbuild": "0.28.2",

@@ -83,13 +83,15 @@ one to five houses, with bases and without, with many seeds and other settings e
 
 ## Play it
 
-You need Node 24, pnpm, and the files of a copy of your own of Command & Conquer for Windows 95. Electronic Arts gave the game away in 2007. Any of these will do:
+You need Node 24, pnpm (`npm install -g pnpm`), and the files of a copy of your own of Command & Conquer for Windows 95. Electronic Arts gave the game away in 2007. Any of these will do:
 
 - the images of its two discs (`GDI95.ISO` and `NOD95.ISO`), or the discs themselves
 - the folder of an installed game together with the MIX files of a disc
 - a folder with all the MIX files
 
 ```sh
+git clone https://github.com/discordwell/tiberian-dawn-ts
+cd tiberian-dawn-ts
 pnpm install
 node tools/page.ts --serve 8000    # then open http://localhost:8000/ and choose the files
 ```
@@ -157,4 +159,11 @@ The options also offer what the game of 1995 had not. All of it is off until you
 
 ## Work on it
 
-From images of the two discs `node tools/data.ts GDI95.ISO NOD95.ISO` takes what the game needs into `data/`. `judge/README.md` says how to compare a mission with the original. `pnpm test` runs the tests; those of the page need Playwright's browsers (`npx playwright install --with-deps chromium firefox webkit`), and `TD_DATA` and `TD_DISCS` to name the folders with the game's files and with the images. What is missing is skipped.
+```sh
+node tools/data.ts GDI95.ISO NOD95.ISO                        # takes what the game needs out of the images of the discs, into data/
+npx playwright install --with-deps chromium firefox webkit    # the browsers in which the page is tested
+TD_DATA=data TD_DISCS=/folder/with/the/images pnpm test       # what is missing is skipped
+pnpm check                                                    # the types
+```
+
+`judge/README.md` says how to compare a mission with the original, `docs/translating.md` how the C++ was translated, and `docs/source-map.md` what each file of it holds and where a straightforward translation goes wrong.

@@ -21,6 +21,7 @@ for (const entry of await log(mission, options, ticks, kind === 'CELL' ? Number(
   if (entry.tick !== tick) console.log(`tick ${(tick = entry.tick)}`)
   console.log(`  ${text(entry)}\n      ${entry.stack.slice(0, 8).join(' < ')}`)
 }
+if (tick === -1) console.log(`nothing is drawn or written there${kind ? ` for ${kind} ${id}` : ''}`)
 
 function text({ type, words }: Entry): string {
   if (type === 'draw') return words.length > 2 ? `draw ${words[2]}..${words[3]} = ${words[4]}, ${words[1]} steps` : `draw by ${words[0]}()`

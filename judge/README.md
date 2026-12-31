@@ -40,7 +40,7 @@ node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3 1"               # a 
 node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
 node judge/reach.ts --plays --missions    # which lines of the engine none of these runs has ever reached
 node judge/detail.ts SCB01EA 77           # what the original does in tick 77, function by function
-node judge/detail.ts SCB01EA 77 UNIT 1    # and only to this vehicle
+node judge/detail.ts SCB01EA 77 INFANTRY 1    # and only to this soldier
 ```
 
 A run that crashes, stops early or cannot load is reported as `FAILED`, never as an agreement.
