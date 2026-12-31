@@ -343,7 +343,7 @@ export class UnitClass extends TarComClass {
     }
   }
 
-  override Can_Fire(target: number, which: number): number {
+  override Can_Fire(target: number, which: number = 0): number {
     let cf = super.Can_Fire(target, which)
     if (cf === FIRE_OK) {
       /*
@@ -1783,7 +1783,7 @@ export class UnitClass extends TarComClass {
   }
 
   /** Moves the unit to a cell beside it, roughly away from the threat. */
-  override Scatter(threat: number, forced: boolean = false): void {
+  override Scatter(threat: number = 0, forced: boolean = false): void {
     if (!this.IsActive) return super.Scatter(threat, forced)
 
     if (this.Class.Type !== UNIT_GUNBOAT && this.Class.Type !== UNIT_HOVER) {
