@@ -28,7 +28,7 @@
 import { MixFileClass } from '../formats/mixfile.ts'
 import * as Engine from './all.ts'
 import {
-  Clear_Scenario, Frame, G, Map as TheMap, Options, Set_Frame, Set_System_Ticks, SoundQueue, TFixedIHeapClass, THEATER_NONE, THEME_FIRST, THEME_NONE, Theme,
+  Clear_Scenario, Frame, G, Map as TheMap, Options, Set_Frame, Set_System_Ticks, SoundQueue, TFixedIHeapClass, THEATER_NONE,
 } from './all.ts'
 
 /** What does not belong to a game, by its place. Loading leaves it as it is. */
@@ -486,6 +486,5 @@ export function Load_Game(text: string, fresh?: string): string[] {
 
   SoundQueue.length = 0
   TheMap.Flag_To_Redraw(true)
-  Theme.Queue_Song(G.TransitTheme === THEME_NONE ? THEME_FIRST : G.TransitTheme)
   return [...new Set(odd)]
 }
