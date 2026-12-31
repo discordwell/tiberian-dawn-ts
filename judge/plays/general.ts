@@ -51,9 +51,13 @@ export class General extends Player {
     build: true,
     /** Buildings that are enough for a script, in this order, in place of a whole base. */
     order: null as readonly number[] | null,
+    /** Where he may build. A mission with two bases has another place later. */
+    place: (_cell: number): boolean => true,
     train: true,
     /** Whether damaged buildings are repaired. */
     repair: true,
+    /** The vehicles that he makes, the best one first. */
+    tanks: TANKS as readonly string[],
     /** Whether damaged vehicles go back to the workshop. */
     heal: true,
     attack: true,
@@ -303,7 +307,7 @@ export class General extends Player {
 
   /** The best place for a finished building. */
   private site(building: td.BuildingClass): number {
-    const own = this.buildings
+    const own = this.buildings.filter((b) => this.plan.place(cellOf(b)))
     if (own.length === 0) return -1
     const { Type } = building.Class
     const middle = cellOf(own.find((b) => b.Class.Type === td.STRUCT_CONST) ?? own[0]!)
@@ -341,7 +345,7 @@ export class General extends Player {
     if (refineries > 0 && men.filter((o) => nameOf(o) === 'HARV').length < Math.min(plan.harvesters, refineries + 1) && named('HARV') !== undefined) start(td.RTTI_UNITTYPE, named('HARV'))
     else if (money > 400) {
       const guns = men.filter((o) => /^(ARTY|MSAM|MLRS)$/.test(nameOf(o))).length
-      const tank = TANKS.map(named).find((type) => type !== undefined)
+      const tank = plan.tanks.map(named).find((type) => type !== undefined)
       start(td.RTTI_UNITTYPE, guns < plan.artillery * (men.length - 8) ? (named('MLRS') ?? named('MSAM') ?? named('ARTY') ?? tank) : tank)
     }
     const infantry = men.filter(isInfantry).length
