@@ -12,15 +12,17 @@ const crate = (cell: number): boolean => {
   return Overlay !== td.OVERLAY_NONE && td.OverlayTypeClass.As_Reference(Overlay).IsCrate
 }
 
+/** The cells with a crate. */
+export const crates = (): number[] => [...Array(td.MAP_CELL_TOTAL).keys()].filter((cell) => td.Map.In_Radar(cell) && crate(cell))
+
 export default function* (g: General): Script {
   alone(g)
   yield* g.wait(10)
   for (;;) {
     if (td.Frame % 20 === 0) {
-      const crates = [...Array(td.MAP_CELL_TOTAL).keys()].filter((cell) => td.Map.In_Radar(cell) && crate(cell))
       const men = (g.men as Foot[]).filter((o) => alive(o) && o.What_Am_I() !== td.RTTI_AIRCRAFT && o.Class_Of().IniName !== 'MCV')
       const sent = new Set(men.map((man) => (td.Is_Target_Cell(man.NavCom) ? td.As_Cell(man.NavCom) : -1)))
-      for (const cell of crates) {
+      for (const cell of crates()) {
         const [next] = men.filter((man) => !man.NavCom).sort((a, b) => apart(cellOf(a), cell) - apart(cellOf(b), cell))
         if (next !== undefined && !sent.has(cell)) g.hands.click([next], cell)
       }
