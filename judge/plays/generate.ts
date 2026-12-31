@@ -52,6 +52,7 @@ if (campaign !== null) Object.assign(run, campaign.run)
 const shown = rest.clicks === undefined ? null : new (await import('../picture-port.ts')).Shown({})
 Open_Folder(data)
 Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
+if (rest.clicks === undefined) td.Keyboard.MouseY = 8 // as in port.ts
 shown?.start()
 const clicks = rest.clicks === undefined ? null : new Clicks(rest.clicks, undefined)
 

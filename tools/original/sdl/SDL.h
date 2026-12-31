@@ -96,7 +96,8 @@ inline SDL_bool SDL_RemoveTimer(SDL_TimerID id)
 }
 inline Uint32 SDL_GetTicks() { return Stub_Clock().polls * 16; }
 
-// The first two polls give the window its focus and put the pointer on the middle of the map, where it does not scroll.
+// The first two polls give the window its focus and put the pointer on the bar above the map. There it does not
+// scroll, and no help text comes up beside it, which would mark the cells under it when it goes.
 inline int SDL_PollEvent(SDL_Event *event)
 {
 	StubClock &clock = Stub_Clock();
@@ -115,7 +116,7 @@ inline int SDL_PollEvent(SDL_Event *event)
 	if (clock.polls == 2) {
 		event->type = SDL_MOUSEMOTION;
 		event->motion.x = 240;
-		event->motion.y = 200;
+		event->motion.y = 8;
 		return 1;
 	}
 	return 0;

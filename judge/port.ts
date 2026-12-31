@@ -55,7 +55,7 @@ export interface Engine {
   }
   readonly MPlayerScore: readonly { readonly Wins: number; readonly Kills: ArrayLike<number> }[]
   readonly Options: { GameSpeed: number }
-  readonly Keyboard: object
+  readonly Keyboard: { MouseY: number }
   readonly Special: object
   readonly CrateTimer: { Time(): number }
   readonly Score: Record<'NKilled' | 'GKilled' | 'CKilled' | 'NBKilled' | 'GBKilled' | 'CBKilled' | 'NHarvested' | 'GHarvested' | 'CHarvested', number>
@@ -246,6 +246,7 @@ const shown = Object.keys(show).length > 0 || clicks !== undefined ? new (await 
 const { next: goOn } = run.orders.some(({ type }) => type === 'NEXT') ? await import('./next.ts') : {}
 td.Open_Folder(data)
 td.Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)
+if (clicks === undefined) td.Keyboard.MouseY = 8 // without a hand the pointer rests on the bar above the map: see SDL.h
 shown?.start()
 const player = clicks === undefined ? undefined : new (await import('./clicks-port.ts')).Clicks(clicks, given)
 const sprung = () => td.Sprung.splice(0).map((name) => `spring ${name}`)
