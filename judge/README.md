@@ -105,6 +105,9 @@ node judge/run.ts nod.txt
 
 A script counts with `g.now` from the start of its mission, and not with `Frame`.
 
+`-pause "9000 12000"` lets a player do nothing in these ticks. Up to the first one the play stays as it was, and behind it chance falls otherwise. So a play that went well until late can be given
+another end, a script included: play a few dozen of them a little further, keep the one that stands best (`-watch` says what both sides are worth), and go on from there with one pause more.
+
 **A changed mission.** Some things happen in no mission, or only by luck: an engineer in every kind of building, a helicopter whose pad was sold. A play for that says in its comments how its
 mission differs from the one on the disc, as `# [UNITS] 900=GoodGuy,HTNK,256,1234,0,Guard,None`, and the judge changes the player's copy when it runs (`changed.ts`). Such plays end with `done`, and
 the scripts that made them are in `plays/reach/`. Each names its command. To find out what is still missing:

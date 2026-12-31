@@ -13,6 +13,7 @@
 //   -look "x y x y"          shows this part of the map at the end, or all of it with "all", and then the triggers and teams of the mission too.
 //                            -plan nothing leaves the orders of the file alone
 //
+//   -pause "n n n"          he does nothing in these ticks. Up to the first one the play stays as it was, and behind it all comes otherwise: so a play that went well for long can get another end
 //   -next n -save FILE       behind a won mission he goes on to the next one of the campaign, by the n-th country of the map (the order NEXT), and the game is saved as that begins
 //   -load FILE               the next mission from there. -out then gets the whole campaign so far. `-seed` and `-difficulty` are those of its first mission
 //
@@ -40,7 +41,7 @@ import { Tinkerer, WildPlayer } from './wild.ts'
 
 const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, tinker: Tinkerer, win: General, lose: Loser, quit: Quitter, nothing: Player }
 
-const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'clicks', 'script', 'look', 'next', 'save', 'load')
+const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'clicks', 'script', 'look', 'next', 'save', 'load', 'pause')
 const { player: seed = '1', plan = 'chance', watch, out, script, look: box } = rest
 const Plan = PLANS[plan]
 if (out === undefined || Plan === undefined) throw new Error('where shall the orders go (-out), and which plan is it?')
@@ -80,6 +81,8 @@ const names = (list: readonly Mine[]) => {
   for (const object of list) count.set(nameOf(object), (count.get(nameOf(object)) ?? 0) + 1)
   return [...count].map(([name, number]) => (number > 1 ? `${number} ${name}` : name)).join(' ')
 }
+/** What they cost, less what they have lost of their strength. */
+const worth = (list: readonly Mine[]) => Math.round(list.reduce((sum, object) => sum + ((object.Class_Of() as td.TechnoTypeClass).Cost * object.Health_Ratio()) / 256, 0))
 let failure: unknown = null
 let end = ''
 let tick = 0
@@ -91,6 +94,7 @@ if (campaign !== null) {
 }
 if (scripted !== undefined) SCRIPTS[G.ScenarioName] = scripted.default
 const longest = tick + run.ticks
+const pauses = new Set(rest.pause?.split(' ').map(Number))
 try {
   for (; tick < longest && end === ''; tick++) {
     if (tick === Math.max(after, hands.began)) player = new Plan(hands, Number(seed), G.ScenarioName)
@@ -98,6 +102,7 @@ try {
     if (watch !== undefined && tick % Number(watch) === 0) {
       console.log(`${tick}: money ${player.house.Available_Money()} power ${player.house.Power}/${player.house.Drain} men ${names(player.men)} base ${names(player.buildings)}`)
       console.log(`    against ${names(player.foes)}`)
+      console.log(`    worth ${player.house.Available_Money()} + ${worth([...player.men, ...player.buildings])} against ${worth(player.foes)}`)
     }
     Main_Loop(
       () => {
@@ -116,7 +121,7 @@ try {
           hands.lines.push(line)
           Give_Order(given[0].type, given[0].values)
         }
-        player.think()
+        if (!pauses.has(tick)) player.think()
       },
       () => {
         clicks?.tick()
