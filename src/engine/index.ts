@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import {
   As_Object, Choose_Skirmish, Coord_Cell, CurrentObject, EventClass_Anim, EventClass_Int, EventClass_Int_Cell, EventClass_Mission, EventClass_Rtti_Cell,
   EventClass_Rtti_Int, EventClass_Special, EventClass_Target, EventClass_Type, G, Handle_Team, Init_Game, KN_LALT, KN_LCTRL, KN_LSHIFT, Keyboard,
-  MPlayerFilenum, Main_Game, Map as TheMap, OutList, SAMPLE_NONE, STRUCT_WEAP, Special, SpecialClass, Unselect_All, type EventClass, type FolderType,
+  Load_Game, MPlayerFilenum, Main_Game, Map as TheMap, OutList, Player_Saves, SAMPLE_NONE, STRUCT_WEAP, Special, SpecialClass, Unselect_All, type EventClass, type FolderType,
 } from './all.ts'
 import * as defines from './defines.ts'
 
@@ -113,6 +113,9 @@ function Click(coord: number, keys: number): void {
 }
 
 /** What the player does without an event: it takes effect at once. */
+/** The games of the orders SAVE and LOAD, by their numbers. */
+const Saved: string[] = []
+
 const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
   SELECT: ([whom]) => {
     const object = As_Object(whom)
@@ -126,6 +129,9 @@ const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
   LOSE: () => void (G.PlayerLoses = true),
   // In the options, which the judge does not always open.
   RESTART: () => void (G.PlayerRestarts = true),
+  // The player's own dialog does it: see saveload.ts.
+  SAVE: ([place]) => void (Saved[place] = Player_Saves()),
+  LOAD: ([place]) => void Load_Game(Saved[place], undefined, true),
   LEAVES: ([building, ioned]) => void ([G.SabotagedType, G.TempleIoned] = [building, ioned !== 0]),
 }
 

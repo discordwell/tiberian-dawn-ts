@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: SCENARIO.CPP and its header.
 
 import {
-  AircraftClass, AnimClass, Base, BuildingClass, Buildings, BulletClass, CrateTimer, CurrentObject, FactoryClass, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD,
+  AircraftClass, AnimClass, Base, BuildingClass, Buildings, BulletClass, CrateTimer, CurrentObject, End_Loop, FactoryClass, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD,
   HouseClass, InfantryClass, Is_Film_Available, Keyboard, Logic, MAX_MULTI_GAMES, MOUSE_NORMAL, Map, Multi_Score_Presentation, ObjectClass, Options,
   OverlayClass, Play_Movie, Read_Scenario_Ini, STRUCT_AIRSTRIP, STRUCT_NONE, Score, Set_Scenario_Name, SmudgeClass, Speak, Special, Stop_Speaking, THEME_AOI,
   THEME_NONE, TICKS_PER_SECOND, TXT_NONE, TXT_OBJECTIVE, TXT_OK, TeamClass, TeamTypeClass, TemplateClass, TerrainClass, Theme, TriggerClass, UnitClass,
@@ -305,10 +305,10 @@ export function Next_Mission(): void {
   G.SabotagedType = STRUCT_NONE
 
   Map.Render()
+  End_Loop()
 }
 
 /** The player has lost. After a mission it stops with G.Waits where the C++ shows the movie G.LoseMovie and asks whether to play again. */
-// Page: test/browser/page.test.ts
 export function Do_Lose(): void {
   Map.Set_Default_Mouse(MOUSE_NORMAL)
 
@@ -342,6 +342,7 @@ export function Play_Again(yes: boolean): void {
     Start_Scenario(G.ScenarioName, false)
     Keyboard.Clear()
     Map.Render()
+    End_Loop()
   } else {
     G.GameActive = false
   }

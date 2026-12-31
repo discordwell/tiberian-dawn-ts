@@ -42,6 +42,7 @@ static char const *Mission = "SCG01EA";
 static char const *Skirmish;				// side, colour, credits, bases, tiberium, crates, units, level, computers, as the dialog of a new network game leaves them
 static int Level = 1;						// 0 easy, 1 normal, 2 hard
 static int Ticks = 5000;
+int Judge_Now = -1;						// the tick of the run. Frame is another one behind a game that was loaded
 static int DetailTick = -2, DetailLast = -2;
 static int DetailCell = -1;				// the one cell that is watched
 static int FaultTick = -2;
@@ -93,7 +94,7 @@ static void Finish(int code)
 
 static void Fail(char const *why, char const *what)
 {
-	fprintf(stderr, "judge: %s: %s (%s, tick %ld)\n", why, what ? what : "", Mission, Frame);
+	fprintf(stderr, "judge: %s: %s (%s, tick %d)\n", why, what ? what : "", Mission, Judge_Now);
 	Finish(3);
 }
 
@@ -317,7 +318,7 @@ template<class R> static void Read(MouseClass *o, R &row)
 	FIELD("TiberiumSpread", Hash(o->TiberiumSpread, o->TiberiumSpreadCount)); GET(TiberiumSpreadCount); GET(TacticalCoord);
 	FIELD("NKilled", Score.NKilled); FIELD("GKilled", Score.GKilled); FIELD("CKilled", Score.CKilled); FIELD("NBKilled", Score.NBKilled);
 	FIELD("GBKilled", Score.GBKilled); FIELD("CBKilled", Score.CBKilled); FIELD("NHarvested", Score.NHarvested); FIELD("GHarvested", Score.GHarvested);
-	FIELD("CHarvested", Score.CHarvested); FIELD("Began", Frame - Score.ElapsedTime / 4);
+	FIELD("CHarvested", Score.CHarvested); FIELD("Began", Frame - Score.ElapsedTime / 4); FIELD("Frame", Frame - Judge_Now);
 }
 
 struct KindInfo {
@@ -807,7 +808,7 @@ static int Next_Event(SDL_Event *event)
 static std::vector<ClickType> Hand;
 static size_t NextOfHand;
 static int Turns;							// sixtieths of a second since the victory, less those in which the hand rests
-static long Won;							// the tick of the victory, or of the defeat
+static int Won;							// the tick of the victory, or of the defeat
 static int RestX, RestY;					// where the pointer was then
 
 static int Hand_Event(SDL_Event *event)
@@ -840,10 +841,10 @@ static void Start_Hand(void)
 	Turns = -(Frame % 1500);
 	Stub_Player() = StubPlayer();		// he lets go of what he held down
 	Stub_Player().Next = Hand_Event;
-	Won = Frame;
+	Won = Judge_Now;
 	Hand = {{0, "move", RestX, RestY}};
-	if (PlayerRestarts) return;
-	if (PlayerLoses) {
+	if (!PlayerWins && !PlayerLoses) return;
+	if (!PlayerWins) {
 		int const key = Again ? KN_RETURN : KN_ESC;
 		Hand.push_back({0, "down", key, 0});
 		Hand.push_back({0, "up", key, 0});
@@ -880,7 +881,7 @@ void Judge_Over(void)
 {
 	if (Hand.empty()) return;
 	if (Won + 1 < Ticks) Fail("no mission follows, but the run is longer", "");
-	fprintf(Record, "end %ld\n", Won);
+	fprintf(Record, "end %d\n", Won);
 	Finish(0);
 }
 
@@ -901,7 +902,8 @@ void Judge_Step(void)
 
 /*
 **	-dialogs: the options and all that lies behind them open when the player asks for them, and his clicks go there. The game stands still meanwhile, also that of
-**	several players. Each sixtieth of a second has a page, which counts down as those between two missions.
+**	several players. Each sixtieth of a second has a page, which counts down as those between two missions. Whoever leaves the mission comes to the main menu, and
+**	goes on with a saved game.
 **
 **	td menu -clicks file -pages file: the main menu, its list of missions if there are additional ones, that of the saved games and some boxes, until the clicks
 **	are over.
@@ -909,8 +911,17 @@ void Judge_Step(void)
 static bool IsOpen, IsMenu;
 static std::vector<std::string> GameNames;		// -games: the names of games that are there from the start, the newest first
 
+// What comes behind the last tick was only to be seen
+static void End_Run(void)
+{
+	if (Judge_Now + 1 < Ticks) return;
+	fprintf(Record, "end %d\n", Ticks - 1);
+	Finish(0);
+}
+
 void Judge_Open(bool open)
 {
+	End_Run();
 	IsOpen = open;
 	if (!SoundType) SoundType = SFX_SDL;	// or there are no dialogs for the sound
 }
@@ -1026,10 +1037,8 @@ void Judge_Orders(void)
 		_Kbd->Check();					// where the pointer is counts for the order CLICK
 	}
 	if (!Hand.empty()) Stop_Hand();
-	if (Frame >= Ticks) {				// NEXT in the last tick only shows what comes between the missions
-		fprintf(Record, "end %d\n", Ticks - 1);
-		Finish(0);
-	}
+	End_Run();
+	Judge_Now++;
 	static size_t _next = 0;
 	static bool _ready = false;
 	if (!_ready) {
@@ -1038,13 +1047,13 @@ void Judge_Orders(void)
 		Write_Start();
 		Save_Games();
 	}
-	if (Frame < (long)Selected.size()) for (TARGET target : Selected[Frame]) {
+	if (Judge_Now < (int)Selected.size()) for (TARGET target : Selected[Judge_Now]) {
 		ObjectClass const *object = As_Object(target);
 		if (!object || !object->IsActive) Fail("the recording has selected what is gone here", std::to_string(target).c_str());
 	}
-	for (; _next < Orders.size() && Orders[_next].Tick <= Frame; _next++) {
+	for (; _next < Orders.size() && Orders[_next].Tick <= Judge_Now; _next++) {
 		std::vector<std::string> const &word = Orders[_next].Word;
-		if (Orders[_next].Tick != Frame || Select(word)) continue;
+		if (Orders[_next].Tick != Judge_Now || Select(word)) continue;
 		if (word[0] == "WIN" && word.size() == 1) PlayerWins = true;
 		else if (word[0] == "LOSE" && word.size() == 1) PlayerLoses = true;
 		else if (word[0] == "RESTART" && word.size() == 1) PlayerRestarts = true;
@@ -1055,11 +1064,16 @@ void Judge_Orders(void)
 			SabotagedType = (StructType)Number(word[1]);
 			TempleIoned = Number(word[2]);
 		}
+		else if (word[0] == "SAVE" && word.size() == 2) Save_Game(Number(word[1]), const_cast<char *>("judge"));
+		else if (word[0] == "LOAD" && word.size() == 2) {
+			if (!Load_Game(Number(word[1]))) Fail("no such game is saved", word[1].c_str());
+			Set_Palette(GamePalette);	// as the dialog does, since the game may be of another theater
+		}
 		else if (!OutList.Add(Event(word))) Fail("the queue of orders is full", "");
 	}
-	if (Frame == FaultTick) Make_Fault();
-	if (Frame >= DetailTick && Frame <= DetailLast) {
-		fprintf(Detail, "tick %ld\n", Frame);
+	if (Judge_Now == FaultTick) Make_Fault();
+	if (Judge_Now >= DetailTick && Judge_Now <= DetailLast) {
+		fprintf(Detail, "tick %d\n", Judge_Now);
 		Look(false);			// timers that ran out with the new frame
 		Watching = true;
 	}
@@ -1072,14 +1086,14 @@ void Judge_Tick(void)
 	if (!Dialogs) SpecialDialog = SDLG_NONE;		// the options, which nobody can close
 	// How long a message stays goes by the clock, which only runs evenly when somebody is at the mouse. It marks the cells under it to be drawn.
 	if (!Stub_Player().Next) Messages.Init(Map.TacPixelX, Map.TacPixelY, 6, MAX_MESSAGE_LENGTH, 6*Get_Resolution_Factor()+1);
-	if (Detail && Frame >= DetailLast) Finish(0);
+	if (Detail && Judge_Now >= DetailLast) Finish(0);
 	if (PlayerWins) Events += "event won\n";
 	if (PlayerLoses) Events += "event lost\n";
 	if (PlayerRestarts) Events += "event restarted\n";
-	Write_Tick(Frame);
+	Write_Tick(Judge_Now);
 
 	// Do_Win() goes on to the next mission, whose first tick is the next one, and Do_Lose() and Do_Restart() to the same one
-	if (Next >= 0 || Again >= 0 || PlayerRestarts) {
+	if (Next >= 0 || Again >= 0) {
 		if (Next >= 0 && !PlayerWins) Fail("NEXT, but the mission is not won in this tick", "");
 		if (Again >= 0 && (!PlayerLoses || PlayerWins)) Fail("AGAIN, but the mission is not lost in this tick", "");
 		Start_Hand();
@@ -1089,9 +1103,14 @@ void Judge_Tick(void)
 
 	// Or else the game would do so here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick.
 	PlayerWins = PlayerLoses = false;
+	if (PlayerRestarts) {
+		Start_Hand();
+		return;
+	}
 
-	if (Frame + 1 >= Ticks || !GameActive) {
-		fprintf(Record, "end %ld%s\n", Frame, GameActive ? "" : " left");
+	bool const left = !GameActive && !Dialogs;
+	if (Judge_Now + 1 >= Ticks || left) {
+		fprintf(Record, "end %d%s\n", Judge_Now, left ? " left" : "");
 		Finish(0);
 	}
 }
@@ -1248,12 +1267,15 @@ void Judge_Init_Game(void)
 	Special.IsJurassic = AreThingiesEnabled = Mission[2] == 'J';
 }
 
-void Judge_Select_Game(void)
+bool Judge_Select_Game(void)
 {
+	static bool _begun = false;
 	Judge_Over();
+	if (_begun) return(true);
+	_begun = true;
 	if (strcmp(Mission, "list") == 0) List_Missions();
 	if (strcmp(Mission, "menu") == 0) Show_Menu();
-	if (!Playback.empty()) { Write_Playback(); return; }
+	if (!Playback.empty()) { Write_Playback(); return(false); }
 
 	// What the menus leave behind when the player starts a new game, or picks a mission of an expansion
 	char side, direction, variation;
@@ -1271,6 +1293,7 @@ void Judge_Select_Game(void)
 	Special.IsEasy = Level == 0;
 	Special.IsDifficult = Level == 2;
 	if (Skirmish) Set_Skirmish();
+	return(false);
 }
 
 // The game reads its data from the folder that it runs in, and writes some files there. So each run gets a folder of its own, with links to the data.

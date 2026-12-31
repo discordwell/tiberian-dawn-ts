@@ -41,6 +41,8 @@ export interface Keys {
 
 export class Hands {
   readonly lines: string[] = []
+  /** The tick of the run. Frame is another one behind a game that was loaded. */
+  now = 0
   /** The tick in which the mission began. In a campaign the ticks go on from one mission to the next. */
   began = 0
   /** Whether a click to move also shows its mark on the ground. It is an animation of the game and takes a place in its heap. */
@@ -53,7 +55,7 @@ export class Hands {
   }
 
   private write(line: string): void {
-    this.lines.push(`${td.Frame} ${line}`)
+    this.lines.push(`${this.now} ${line}`)
   }
 
   /** An order that needs no click on the map. Targets are TARGET numbers. What nobody could order does not happen: then it returns false. */

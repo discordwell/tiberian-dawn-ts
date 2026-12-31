@@ -4,7 +4,7 @@
 //   node judge/plays/asker.ts SCG01EA -ticks 40 -player 7 -games "one|two" -out clicks
 //   node judge/plays/asker.ts menu -ticks 3000 -player 7 -out clicks        3000 sixtieths of a second
 //
-// He leaves alone what ends the run, and loading a game, after which the two sides are not quite the same.
+// He leaves a mission only when a game is saved with which he can go on from the main menu, and does nothing else there. In the run that is only the menu no game can be loaded.
 
 import { writeFileSync } from 'node:fs'
 import { ListClass, Said, SliderClass } from '../../src/browser/draw/dialog.ts'
@@ -57,12 +57,15 @@ function controls(): td.GadgetClass[] {
 
 function isForbidden(key: number): boolean {
   const buttons = controls().filter((gadget) => gadget instanceof td.TextButtonClass)
-  const loads = Said.Caption === td.Text_String(td.TXT_LOAD_MISSION) && Said.Text === ''
-  const leaves = Said.Text === td.Text_String(td.TXT_CONFIRM_EXIT)
-  if (key === td.KN_RETURN) return loads || leaves
+  const loads = run.mission === 'menu' && Said.Caption === td.Text_String(td.TXT_LOAD_MISSION) && Said.Text === ''
+  const leaves = Said.Text === td.Text_String(td.TXT_CONFIRM_EXIT) && !dialogs.HasGames
+  // The main menu behind a mission
+  const load = G.GameActive ? undefined : buttons.find((button) => button.String === td.Text_String(td.TXT_LOAD_MISSION))
+  if (key === td.KN_RETURN) return loads || leaves || load?.IsOn === false
   if (key !== KN_LMOUSE) return false
   const button = buttons.find(({ X, Y, Width, Height }) => Keyboard.MouseX >= X && Keyboard.MouseX < X + Width && Keyboard.MouseY >= Y && Keyboard.MouseY < Y + Height)
   if (button === undefined) return false
+  if (load !== undefined) return button !== load
   return (loads && button.String === td.Text_String(td.TXT_LOAD_BUTTON)) || (leaves && [td.TXT_ABORT, td.TXT_YES].some((text) => button.String === td.Text_String(text)))
 }
 
@@ -150,6 +153,7 @@ try {
       () => {
         ends = td.SystemTicks + td.FrameTimer
         next()
+        if (tick === 0) dialogs.begin()
       },
       () => {
         shown.behind(tick)
@@ -164,10 +168,10 @@ try {
       td.Process_Input()
       shown.cycle()
     }
-    if (G.SpecialDialog === td.SDLG_NONE) continue
+    if (G.GameActive && G.SpecialDialog === td.SDLG_NONE) continue
     is_open = true
     plan.length = 0
-    dialogs.open(next)
+    dialogs[G.GameActive ? 'open' : 'leave'](next)
     is_open = false
     plan.splice(0, Infinity, ...[...Keyboard.Held].map((key) => press(key, false)))
     Said.Caption = Said.Text = ''

@@ -185,7 +185,7 @@ try {
       },
       () => {
         shown.behind(tick)
-        if (choice !== null || G.PlayerRestarts) return
+        if (choice !== null) return
         G.PlayerWins = G.PlayerLoses = false
         G.SpecialDialog = td.SDLG_NONE
       },

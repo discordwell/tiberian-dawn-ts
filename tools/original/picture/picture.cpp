@@ -24,6 +24,7 @@
 
 #include "function.h"
 #include "picture.h"
+#include "judge.h"
 #include <SDL.h>
 #include <string>
 
@@ -121,7 +122,7 @@ static void Write(int32_t tick, bool pointer)
 
 void Picture_Write(void)
 {
-	if (Frame % Every == 0) Write(Frame, true);
+	if (Judge_Now % Every == 0) Write(Judge_Now, true);
 }
 
 // The pages between two missions, and those of a dialog, count down from -1. Between two missions the player has the pointer only while he chooses

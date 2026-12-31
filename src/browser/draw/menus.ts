@@ -20,13 +20,14 @@
 // INIT.CPP.
 
 import {
-  DKGREY, KN_BUTTON, KN_DOWN, KN_ESC, KN_RETURN, KN_UP, Keyboard, Load_Alloc_Data, TBLACK, TPF_6POINT, TPF_CENTER, TPF_FULLSHADOW, TPF_RIGHT, TXT_CANCEL,
-  TXT_MISSION_DESCRIPTION, TXT_NONE, TXT_OK, TextButtonClass,
+  DKGREY, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, KN_BUTTON, KN_DOWN, KN_ESC, KN_RETURN, KN_UP, Keyboard, Load_Alloc_Data, MOUSE_NORMAL, Map, TBLACK,
+  TPF_6POINT, TPF_CENTER, TPF_FULLSHADOW, TPF_RIGHT, TXT_CANCEL, TXT_MISSION_DESCRIPTION, TXT_NONE, TXT_OK, TextButtonClass,
 } from '../../engine/all.ts'
 import { Read_PCX_File } from '../../formats/cps.ts'
 import { ButtonsClass, Draw_Caption, GRAD, ListClass, List_Arrows, Named, PLAIN } from './dialog.ts'
-import type { Screen } from './score.ts'
-import { Dialog_Box, Fancy_Text_Print, HidPage, HiddenPage, Palette, SeenBuff, Set_Logic_Page } from './shared.ts'
+import { Show_Map } from './msgbox.ts'
+import { Fade_To, type Screen } from './score.ts'
+import { BlackPalette, Dialog_Box, Fancy_Text_Print, GamePalette, HidPage, HiddenPage, Palette, SeenBuff, Set_Logic_Page, VisiblePage } from './shared.ts'
 
 /** The picture behind the menu, and its colours in Palette. */
 export function Load_Title_Screen(): void {
@@ -35,6 +36,23 @@ export function Load_Title_Screen(): void {
   if (picture) HiddenPage.Buffer.set(picture.Pixels)
   for (let gun = 0; gun < Palette.length; gun++) Palette[gun] &= 63 // Its reader leaves the sign of a byte in there, and the colours would flicker while they come.
   HidPage.Blit(SeenBuff)
+}
+
+/** What Select_Game shows before each menu: the title picture, out of the dark when a game was there before, and then the version in its corner. */
+export function* Show_Title(version: string, is_dark: boolean): Screen {
+  Map.Set_Default_Mouse(MOUSE_NORMAL, false)
+  Load_Title_Screen()
+  if (is_dark) yield* Fade_To(Palette, FADE_PALETTE_SLOW)
+  Set_Logic_Page(SeenBuff)
+  Fancy_Text_Print('V.%s', 639, 390, DKGREY, TBLACK, TPF_6POINT | TPF_FULLSHADOW | TPF_RIGHT, version)
+}
+
+/** The map comes out of the dark behind the menu. */
+export function* Appear(): Screen {
+  yield* Fade_To(BlackPalette, FADE_PALETTE_MEDIUM)
+  VisiblePage.Clear()
+  Show_Map()
+  yield* Fade_To(GamePalette, FADE_PALETTE_MEDIUM)
 }
 
 export interface MenuEntry {

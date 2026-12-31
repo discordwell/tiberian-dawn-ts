@@ -171,10 +171,31 @@ node judge/reach.ts reached.json my-play.txt --only aircraft       # and what is
 
 ## Saved games
 
-With `--saved` the port saves the game before the given ticks, plays another mission for a while, loads the game and goes on. Its record has to agree with the original that never stopped: what is
-judged is that nothing is lost, and not how the original saves. `SAVELOAD.CPP` leaves some things out: the three random generators, the difficulty, how many teams of each type there are, the timer
-of the crates, and what the sixth mission of GDI leaves to the seventh. So a loaded game of the original goes on in another way each time. The port keeps all of it, and need not lose what the
-original loses. `test/engine/saveload.test.ts` also finds a new variable that a file of the engine keeps to itself, where `Save_Game` cannot see it.
+The orders `SAVE n` and `LOAD n` save the game under a number and load it, on both sides with their own function: the original reads the file that it wrote itself. The two games then have to go on
+alike. The file of orders may stand beside `--player`, as above:
+
+```sh
+printf '1000 SAVE 1\n1600 LOAD 1\n2500 SAVE 2\n3000 LOAD 1\n3500 LOAD 2\n' > load.txt
+node judge/run.ts --orders load.txt --player 7 --ticks 5000
+node judge/picture.ts --asker 7 --ticks 100      # and in the dialogs of a mission, and from the main menu
+```
+
+`SAVELOAD.CPP` leaves some things out, and a game that is loaded gets those of the game that the player leaves:
+
+- The three random generators. A battle that is fought again may end otherwise. From the menu they begin anew, with a number from the clock.
+- `TeamClass::Number`, how many teams of each type there are. It is 0 then, although the teams come back. So the computer sends more of them than the mission allows, and when one of the old ones is gone the
+  number turns to 255, and no more of that type come.
+- What the sixth mission of GDI leaves to the seventh (`SabotagedType`), and how the temple fell (`TempleIoned`). Who saves behind the airstrip that he blew up, and loads in a new program, has to play the seventh.
+- The difficulty and the speed. The first belongs to the command line there. Here the player chooses it with each mission, so it is saved.
+- Orders of the last moment, buttons that are held, the memory of objects that are gone, and how many pictures a fire has, which the game counts when it makes the first of its type.
+- Cells of which nothing is known but that they are a waypoint. This changes nothing.
+
+Saving changes the game that goes on, too: a cell forgets soldiers, vehicles and aircraft that are gone, and the side of the player is set anew. A dinosaur mission that begins again behind that lets him build what his own
+house can, and not what GDI can.
+
+The port does the same with the games that the player saves and loads (`LOST` in `saveload.ts`). Those that the page saves by itself, which the original does not have, keep everything. That nothing is lost there shows
+`--saved`: the port saves before the given ticks, plays another mission for a while, loads the game and goes on, and its record has to agree with the original that never stopped. `test/engine/saveload.test.ts`
+also finds a new variable that a file of the engine keeps to itself, where `Save_Game` cannot see it.
 
 ## What both show
 
@@ -216,8 +237,8 @@ is on it while the player has it.
 **The dialogs.** With `--asker` the options in a mission open, and what lies behind them: loading, saving and deleting, speed, sound, songs, colours, the briefing, and the questions whether to leave
 or to give up. `plays/asker.ts` plays the mission in the port, asks for them again and again, uses every button, slider, list and key by chance, and moves the view in between. In place of a mission
 `menu` stands for the main menu, the list of additional missions if the data has some, that of the saved games, and boxes that come elsewhere in the game. These pages count down from -1 too,
-one for each sixtieth of a second. The page shows the same dialogs with a few buttons more (`src/browser/draw/goptions.ts`, `loaddlg.ts`, `menus.ts`, `msgbox.ts`). The asker leaves alone what ends
-the run, and loading a game. Saving changes the original a little: what a cell still points at and is deleted already, it forgets. In one run in a hundred the game differs by that, and no page does.
+one for each sixtieth of a second. The page shows the same dialogs with a few buttons more (`src/browser/draw/goptions.ts`, `loaddlg.ts`, `menus.ts`, `msgbox.ts`). The asker begins the mission anew and loads games, and
+when one is saved he also leaves the mission. Then the original's own menu comes (`Select_Game`), from which he goes on with a saved game. The pages of the fades around it are not compared.
 
 On 2026-12-31 no page differed in any of these. Orders and clicks were by chance, but for the last two:
 
@@ -230,6 +251,9 @@ On 2026-12-31 no page differed in any of these. Orders and clicks were by chance
 | The campaigns from mission to mission (`campaign-ways-*`), with all pages between two missions | 9 | to their end |
 | The dialogs in every mission, three seeds, and in skirmishes on all maps: 517,000 pages | 184 | 60 and 200, and what goes by in the dialogs |
 | The main menu, with additional missions and without | 11 | 4,000 to 6,000 sixtieths of a second |
+| The dialogs in every mission, three more seeds: begun anew, left for the main menu, and 545 games loaded in the mission and from the menu: 1,057,000 pages | 168 | 100 and 150 |
+| Every mission lost, and not played again | 56 | 301 |
+| Saved, loaded, lost, begun anew and won, and behind the next mission a game of the first one loaded, every third page | 49 | 6,000 |
 | Every mission played again behind a defeat and begun anew, with orders and clicks, two seeds | 112 | 6,000 |
 
 And every mission for 1,000 ticks with a page for each sixtieth of a second, for which both sides were changed. Not compared: the steps of the white flash of a nuclear explosion, for which the
@@ -244,7 +268,7 @@ node tools/original/picture/drawing.ts build/original/drawing/drawing --cases 20
 
 ## What the original's build changes
 
-No rule of the game. There is no window, no sound and no clock: time passes when the game asks for events. No film is shown, and no menu or box with text opens, but with `-dialogs`. The mission is
+No rule of the game. There is no window, no sound and no clock: time passes when the game asks for events. No film is shown, and no menu or box with text opens, but with `-dialogs` and behind `AGAIN` and `RESTART`. The mission is
 given with its variation, which the game else draws by chance. A mission that is won or lost goes on until the last tick, since nobody is there to be asked. The messages
 that a battle against the computer shows are taken away at once, on both sides, when nobody is at the mouse: how long they stay goes by the clock.
 
@@ -306,6 +330,7 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - **A cell outside of the map** is an empty one, and what is written to it is lost. A vehicle that comes in over the northern edge and turns, for example, marks a cell above the first row. The original reads and writes
   whatever lies beside its cells and beside the lists in which the search for a path marks them. Made into a target, such a cell runs into the bits for the kind of target and becomes a soldier with a number up to 4095. Nobody is there
   from the 300th on.
+- **A cell that is saved** asks each object that it knows for its number, as in the program. The port to SDL forgot all that are deleted, also a building, which still answers.
 - The byte in front of an empty path is 0, and so is what lies in `Path` behind its end. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 
 All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set. They do so too

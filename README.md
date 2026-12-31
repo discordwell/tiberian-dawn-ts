@@ -15,7 +15,7 @@ fields, the houses, teams, triggers, the 4096 cells of the map and the order of 
 
 How many ticks each mission runs exactly like the original, of 5000, without orders from the player (seed 1, difficulty 1, 2026-12-31). Where it differs, the first field that does stands behind the number, with the C++ function that writes it.
 
-**56 of 56 missions agree in every tick.** With the orders of somebody who plays by chance, 56 of 56 do for 12000 ticks. Of the whole plays, won and lost, 177 of 177 agree from the first tick to the last.
+**56 of 56 missions agree in every tick.** With the orders of somebody who plays by chance, 56 of 56 do for 12000 ticks. Of the whole plays, won and lost, 179 of 179 agree from the first tick to the last.
 
 | Mission | Without orders | With orders by chance | A won play | A lost play |
 |---|---|---|---|---|
@@ -116,7 +116,7 @@ It runs in Chrome, Firefox and Safari from 2023 or later. The tests run in Playw
 
 **Films.** They stay on your disk, and the page reads each while it plays. Chrome finds them again at the next start and asks you first. In Firefox and Safari choose them again, or let the browser keep a copy: the box in which you choose the files has a button for it. A film that is not there is passed over, and the briefing of a mission is then a text. `Restate` in the options shows the briefing again. A browser lets no page make a sound before the first click, so a box with one button may come before the film at the start.
 
-**Saved games.** Games are saved in the browser or to a file, from the options. A game of an older version of the page goes on in a newer one. Those of the program of 1995 cannot be read. The page also saves by itself: when a mission begins, when the options are open, when the tab is hidden or closed, and every two minutes in play, or every six where it takes more than a twentieth of a second. To go on after closing the tab, choose `Load Mission` in the menu. Below the list of the saved games are the buttons for files.
+**Saved games.** Games are saved in the browser or to a file, from the options. A game of an older version of the page goes on in a newer one. One that the player saved goes on as in the original, which forgets a few things ([`judge/README.md`](judge/README.md#saved-games)), such as the random numbers: a battle that is fought again may end otherwise. One that the page saved by itself keeps everything. Those of the program of 1995 cannot be read. The page also saves by itself: when a mission begins, when the options are open, when the tab is hidden or closed, and every two minutes in play, or every six where it takes more than a twentieth of a second. To go on after closing the tab, choose `Load Mission` in the menu. Below the list of the saved games are the buttons for files.
 
 **Mouse and keys** do what they did in 1995:
 

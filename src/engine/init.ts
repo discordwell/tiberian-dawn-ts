@@ -290,6 +290,17 @@ export function Choose_Skirmish(choice: SkirmishType): void {
 }
 
 /**
+ * Initialize the random-number generator. Without a seed from the player the original takes one from the clock, which the engine does not read. So
+ * whoever starts a game gives it.
+ */
+export function Seed_Random(): void {
+  G.Seed = G.CustomSeed
+  srand(G.Seed)
+  RandomState.RandNumb = G.Seed | 0
+  RandomState.SimRandIndex = 0
+}
+
+/**
  * Starts a mission, or a game between several houses, without the menus in which the original asks for it. False when it cannot be read.
  *
  * `name` is the file of a mission, as in SCG01EA.INI. It is null for a skirmish, a game between several houses, one of them the player's and the others the
@@ -377,14 +388,7 @@ export function Select_Game(name: string | null, difficulty: number): boolean {
   */
   Keyboard.Clear()
 
-  /*
-  **	Initialize the random-number generator. Without a seed from the player the original takes one from the clock, which the engine does not read. So
-  **	whoever starts a game gives it.
-  */
-  G.Seed = G.CustomSeed
-  srand(G.Seed)
-  RandomState.RandNumb = G.Seed | 0
-  RandomState.SimRandIndex = 0
+  Seed_Random()
 
   /*
   **	Load the scenario. Without a variation Set_Scenario_Name picks a random one. That is what the original's menu does with a mission too, but here the

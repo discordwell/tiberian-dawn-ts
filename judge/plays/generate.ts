@@ -49,6 +49,8 @@ const Plan = PLANS[plan]
 if (out === undefined || Plan === undefined) throw new Error('where shall the orders go (-out), and which plan is it?')
 interface Campaign {
   run: { mission: string; seed: number; difficulty: number }
+  /** The next tick of the run. */
+  tick: number
   lines: string[]
   fame: typeof fame
   game: string
@@ -92,7 +94,7 @@ if (campaign !== null) {
   td.Load_Game(campaign.game)
   hands.lines.push(...campaign.lines)
   fame.splice(0, Infinity, ...campaign.fame)
-  tick = hands.began = td.Frame + 1
+  tick = hands.began = campaign.tick
 }
 if (scripted !== undefined) SCRIPTS[G.ScenarioName] = scripted.default
 const longest = tick + run.ticks
@@ -101,6 +103,7 @@ try {
   for (; tick < longest && end === ''; tick++) {
     if (tick === Math.max(after, hands.began)) player = new Plan(hands, Number(seed), G.ScenarioName)
     let choice: number | null = null
+    hands.now = tick
     if (watch !== undefined && tick % Number(watch) === 0) {
       console.log(`${tick}: money ${player.house.Available_Money()} power ${player.house.Power}/${player.house.Drain} men ${names(player.men)} base ${names(player.buildings)}`)
       console.log(`    against ${names(player.foes)}`)
@@ -135,7 +138,7 @@ try {
       () => {
         clicks?.tick()
         shown?.behind(tick)
-        if (choice !== null || G.PlayerRestarts) return
+        if (choice !== null) return
         if (G.PlayerWins && rest.next !== undefined) {
           choice = Number(rest.next)
           hands.lines.push(`${tick} NEXT ${choice}`)
@@ -157,7 +160,7 @@ try {
     if (!G.GameActive) end = 'over'
     else if (end !== '' && rest.save !== undefined) {
       const { mission, seed, difficulty } = run
-      const kept: Campaign = { run: { mission, seed, difficulty }, lines: hands.lines, fame, game: td.Save_Game() }
+      const kept: Campaign = { run: { mission, seed, difficulty }, tick: tick + 1, lines: hands.lines, fame, game: td.Save_Game() }
       writeFileSync(rest.save, JSON.stringify(kept))
     }
   }

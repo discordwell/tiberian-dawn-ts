@@ -1,7 +1,7 @@
 // The page on which a person plays: files, menu, game and what comes between two missions.
 
 import {
-  FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Alloc_Data, Load_Game, Main_Game,
+  FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, Init_Game, Is_Available, KN_ESC, Keyboard, Load_Alloc_Data, Load_Game, Main_Game,
   NUMFAMENAMES, Next_Mission, Next_Scenario_Name, Play_Again, Queue_First_Song, SDLG_NONE, Save_Game, ScenarioStatics, Set_Jurassic, SoundQueue, THEME_AOI, THEME_MAP1,
   THEME_NONE, TIMER_MINUTE, TXT_CANCEL, TXT_CD_DIALOG_2, TXT_OK, TXT_RESTARTING, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, TXT_UNABLE_READ_SCENARIO, Text_String,
   Theme, sprintf, type Fame,
@@ -12,6 +12,7 @@ import { Defeat, Victory } from '../draw/ending.ts'
 import { Restate_Mission, Special_Dialog } from '../draw/goptions.ts'
 import { Choose_Side, type ScreenStage } from '../draw/intro.ts'
 import { Map_Selection } from '../draw/mapsel.ts'
+import { Appear, Show_Title } from '../draw/menus.ts'
 import { Message_Box, Show_Map } from '../draw/msgbox.ts'
 import { Announce, Fade_To, Multi_Score_Screen, Score_Screen, type Screen } from '../draw/score.ts'
 import { BlackPalette, Draw, GamePalette, Set_Palette, VisiblePage } from '../draw/shared.ts'
@@ -21,10 +22,10 @@ import { Change_Files, Choose_Files } from './choose.ts'
 import { ControlsClass, Is_Of_Controls } from './controls.ts'
 import { PlayerFolder } from './files.ts'
 import { MoviesClass } from './movie.ts'
-import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, Remember_Unplayed, Take_In_Left } from './games.ts'
+import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, New_Seed, Remember_Unplayed, Take_In_Left } from './games.ts'
 import { LoopClass } from './loop.ts'
-import { Introduction, Is_Jurassic, List_Missions, Select_Game, Show_Title, type GameChoice } from './menu.ts'
-import { Is_Introduction_Due, Options_Stage } from './options.ts'
+import { Introduction, Is_Jurassic, List_Missions, Select_Game, type GameChoice } from './menu.ts'
+import { Is_Introduction_Due, Options_Stage, Version } from './options.ts'
 import { Ask, Make, Tell } from './panel.ts'
 import { Skirmish_Dialog } from './skirmish.ts'
 import { PageSound } from './sound.ts'
@@ -126,7 +127,7 @@ async function Main(): Promise<void> {
   if (await Title()) await Campaign({ Name: null, Difficulty: 1 })
   for (;;) {
     document.body.classList.remove('in-game')
-    await loop.Show(Show_Title())
+    await loop.Show(Show_Title(Version, true))
     const choice = await Show(Select_Game(movies))
     if (choice === 'files') {
       const change = await Change_Files(folder)
@@ -143,7 +144,7 @@ async function Main(): Promise<void> {
     else if (choice === 'loaded') {
       Theme.Pending = THEME_NONE // In a mission another song begins here.
       Theme.Queue_Song(THEME_AOI)
-      if (G.Waits !== 'scored') await Appear()
+      if (G.Waits !== 'scored') await loop.Show(Appear())
       await Play()
     } else await Campaign(choice)
   }
@@ -222,12 +223,9 @@ async function Skirmishes(): Promise<void> {
     } else await Show(In_The_Dark(Message_Box(TXT_UNABLE_READ_SCENARIO)))
     document.body.classList.remove('in-game')
     Theme.Queue_Song(THEME_MAP1)
-    await loop.Show(Show_Title())
+    await loop.Show(Show_Title(Version, true))
   }
 }
-
-/** The original takes it from the clock. */
-const New_Seed = (): number => 1 + Math.floor(Math.random() * 0x7ffe)
 
 /** Returns whether the game is there. */
 async function Start({ Name, Difficulty }: GameChoice): Promise<boolean> {
@@ -332,18 +330,10 @@ async function Begin(which: 'first' | 'next' | 'again', before: readonly string[
   if ((is_asked || which !== 'again') && G.GameToPlay === GAME_NORMAL && !movies.Has(G.BriefMovie)) await Show(In_The_Dark(Restate_Mission(false)))
   if (!is_song) Queue_First_Song()
 
-  if (which === 'first') return Appear()
+  if (which === 'first') return loop.Show(Appear())
   VisiblePage.Clear()
   Set_Palette(GamePalette)
   Show_Map()
-}
-
-/** The map comes out of the dark. */
-async function Appear(): Promise<void> {
-  await loop.Show(Fade_To(BlackPalette, FADE_PALETTE_MEDIUM))
-  VisiblePage.Clear()
-  Show_Map()
-  await loop.Show(Fade_To(GamePalette, FADE_PALETTE_MEDIUM))
 }
 
 /** The keys and the mouse belong to the game while it runs, and not to the page. */

@@ -175,6 +175,8 @@ const changed = new Function('value', 'count', 'otherwise', 'last', `return (o, 
   return changed
 }`)(value, count, OTHERWISE, cells) as (cell: object, at: number) => boolean
 
+/** The tick of the run. Frame is another one behind a game that was loaded. */
+let now = 0
 const readers = new Map(KINDS.map((kind) => [kind, reader(kind)]))
 const inUse = (heap: Heap) => heap.ActivePointers.length
 function game(): Record<(typeof FIELDS.GAME)[number], number | boolean> {
@@ -188,7 +190,7 @@ function game(): Record<(typeof FIELDS.GAME)[number], number | boolean> {
     TotalValue: Map.TotalValue, TiberiumScan: Map.TiberiumScan, IsForwardScan: Map.IsForwardScan, TiberiumGrowth: hash(Map.TiberiumGrowth, Map.TiberiumGrowthCount),
     TiberiumGrowthCount: Map.TiberiumGrowthCount, TiberiumSpread: hash(Map.TiberiumSpread, Map.TiberiumSpreadCount), TiberiumSpreadCount: Map.TiberiumSpreadCount, TacticalCoord: Map.TacticalCoord,
     NKilled: Score.NKilled, GKilled: Score.GKilled, CKilled: Score.CKilled, NBKilled: Score.NBKilled, GBKilled: Score.GBKilled, CBKilled: Score.CBKilled, NHarvested: Score.NHarvested,
-    GHarvested: Score.GHarvested, CHarvested: Score.CHarvested, Began: td.Frame - Score.ElapsedTime / 4,
+    GHarvested: Score.GHarvested, CHarvested: Score.CHarvested, Began: td.Frame - Score.ElapsedTime / 4, Frame: td.Frame - now,
   }
 }
 /** One row for each of these, by its number. */
@@ -271,6 +273,7 @@ let choice = null as Order | null
 /** What happened before the tick. */
 let before: string[] = []
 for (let tick = 0; tick < run.ticks; tick++) {
+  now = tick
   if (saves.has(tick)) {
     // What is no part of a saved game stays as it is: the hand of the player, and the battles since the program started
     const [keys, scores] = structuredClone([{ ...td.Keyboard }, td.MPlayerScore])
@@ -293,6 +296,7 @@ for (let tick = 0; tick < run.ticks; tick++) {
   td.Main_Loop(
     () => {
       player?.begin()
+      if (tick === 0) asked?.begin()
       for (; run.orders[next]?.tick === tick; next++) {
         const { type, values } = run.orders[next]
         if (type === 'NEXT' || type === 'AGAIN') {
@@ -302,6 +306,7 @@ for (let tick = 0; tick < run.ticks; tick++) {
         const why = impossible?.(type, values)
         if (why) never.push(`${tick} ${type} ${values.join(' ')}: ${why}\n`)
         td.Give_Order(type, values)
+        if (type === 'LOAD') shown?.start() // The dialog does it: the game may be of another theater.
       }
     },
     () => {
@@ -314,7 +319,7 @@ for (let tick = 0; tick < run.ticks; tick++) {
       if (td.G.PlayerLoses) events.push('lost')
       if (td.G.PlayerRestarts) events.push('restarted')
       write(tick, events)
-      if (choice !== null || td.G.PlayerRestarts) return
+      if (choice !== null) return
       // Or else the game would go on to the next mission here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick, as in the original.
       td.G.PlayerWins = td.G.PlayerLoses = false
       if (asked === undefined) td.G.SpecialDialog = SDLG_NONE // the options, which nobody can close
@@ -329,13 +334,13 @@ for (let tick = 0; tick < run.ticks; tick++) {
     else if (tick + 1 < run.ticks) throw new Error('no mission follows, but the run is longer')
     else break
   } else if (tick + 1 < run.ticks) player?.wait(() => shown?.cycle())
+  if (!td.G.GameActive && asked === undefined) throw new Error(`the game was left in tick ${tick}`)
   if (tick + 1 < run.ticks) {
-    asked?.open(() => {
+    asked?.[td.G.GameActive ? 'open' : 'leave'](() => {
       shown?.turn(true)
       player?.read()
     })
   }
-  if (!td.G.GameActive) throw new Error(`the game was left in tick ${tick}`)
 }
 player?.end()
 writer.end(run.ticks - 1)

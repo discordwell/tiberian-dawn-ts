@@ -1285,7 +1285,7 @@ index a8cb230..532acec 100644
  	}
  	Infantry.Free((InfantryClass *)ptr);
 diff --git a/TD/init.cpp b/TD/init.cpp
-index 2d1d2e3..1d73bbd 100644
+index 2d1d2e3..467576e 100644
 --- a/TD/init.cpp
 +++ b/TD/init.cpp
 @@ -44,6 +44,7 @@
@@ -1305,17 +1305,32 @@ index 2d1d2e3..1d73bbd 100644
  #ifndef PORTABLE
  	CCDebugString ("C&C95 - About to load reslib.dll\n");
  	hCCLibrary = LoadLibrary("reslib.dll");
-@@ -907,6 +910,9 @@ bool Select_Game(bool fade)
+@@ -907,6 +910,8 @@ bool Select_Game(bool fade)
  			Set_Logic_Page(SeenBuff);
  		}
  
-+		// The mission is given, so there is no menu.
-+		Judge_Select_Game();
-+		process = false;
++		// The mission is given, so there is no menu, until the player leaves it.
++		process = Judge_Select_Game();
  
  		while (process) {
  
-@@ -1661,7 +1667,7 @@ bool Select_Game(bool fade)
+@@ -992,6 +997,7 @@ bool Select_Game(bool fade)
+ 			}
+ #endif
+ 
++			Judge_Open(true);
+ 			if (selection == SEL_NONE) {
+ //				selection = Main_Menu(0);
+ 				selection = Main_Menu(ATTRACT_MODE_TIMEOUT);
+@@ -1554,6 +1560,7 @@ bool Select_Game(bool fade)
+ 				default:
+ 					break;
+ 			}
++			Judge_Open(false);
+ 		}
+ 	} else {
+ 
+@@ -1661,7 +1668,7 @@ bool Select_Game(bool fade)
  		if (Debug_Map) {
  			Set_Scenario_Name(ScenarioName, Scenario, ScenPlayer, ScenDir, SCEN_VAR_A);
  		} else {
@@ -1324,6 +1339,37 @@ index 2d1d2e3..1d73bbd 100644
  		}
  
  		/*
+diff --git a/TD/iomap.cpp b/TD/iomap.cpp
+index bcc6364..c7f67c4 100644
+--- a/TD/iomap.cpp
++++ b/TD/iomap.cpp
+@@ -200,20 +200,17 @@ void CellClass::Code_Pointers(void)
+ 		OccupierPtr = (ObjectClass *)OccupierPtr->As_Target();
+ 	}
+ 
+-	if (Overlapper[0] && Overlapper[0]->IsActive) {
++	if (Overlapper[0]) {
+ 		Overlapper[0] = (ObjectClass *)Overlapper[0]->As_Target();
+-	} else
+-		Overlapper[0] = NULL;
++	}
+ 
+-	if (Overlapper[1] && Overlapper[1]->IsActive) {
++	if (Overlapper[1]) {
+ 		Overlapper[1] = (ObjectClass *)Overlapper[1]->As_Target();
+-	} else
+-		Overlapper[1] = NULL;
++	}
+ 
+-	if (Overlapper[2] && Overlapper[2]->IsActive) {
++	if (Overlapper[2]) {
+ 		Overlapper[2] = (ObjectClass *)Overlapper[2]->As_Target();
+-	} else
+-		Overlapper[2] = NULL;
++	}
+ 
+ 	/*
+ 	------------------------ Convert trigger pointer -------------------------
 diff --git a/TD/jshell.h b/TD/jshell.h
 index 32bcbd8..0ba6835 100644
 --- a/TD/jshell.h

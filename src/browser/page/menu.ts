@@ -6,7 +6,7 @@ import {
 } from '../../engine/all.ts'
 import { Load_Uncompress } from '../../formats/cps.ts'
 import { Load_Dialog } from '../draw/loaddlg.ts'
-import { Load_Title_Screen, Main_Menu, Mission_Dialog, type MenuEntry } from '../draw/menus.ts'
+import { Main_Menu, Mission_Dialog, type MenuEntry } from '../draw/menus.ts'
 import { Fade_To, type Screen } from '../draw/score.ts'
 import { BlackPalette, Palette, SeenBuff, SysMemPage, VisiblePage } from '../draw/shared.ts'
 import { Kept_Games, Mission_Name } from './games.ts'
@@ -49,12 +49,6 @@ export function List_Missions(): void {
     }
   }
   missions = found
-}
-
-/** The picture behind the menu, out of the dark. */
-export function* Show_Title(): Screen {
-  Load_Title_Screen()
-  yield* Fade_To(Palette, FADE_PALETTE_MEDIUM)
 }
 
 /** The original gives the additional missions a list, and here all of them have one. */

@@ -6,9 +6,10 @@
 
 class TriggerClass;
 
+extern int Judge_Now;								// how many ticks have begun, from 0
 void Judge_Command_Line(int argc, char *argv[]);	// main(): before anything else
 void Judge_Init_Game(void);							// Init_Game(): before it loads anything
-void Judge_Select_Game(void);						// Select_Game(): in place of the menu
+bool Judge_Select_Game(void);						// Select_Game(): in place of the menu. True when the menu comes, behind a mission that was left with -dialogs
 void Judge_Orders(void);							// Main_Loop(): where the game reads its input
 void Judge_Input(void);								// Main_Loop(), Sync_Delay(): after the game's answer to it
 bool Judge_Waits(void);								// Sync_Delay(): whether the game waits for its clock
@@ -16,7 +17,7 @@ void Judge_Step(void);								// Sync_Delay(): the next sixtieth of a second
 void Judge_Tick(void);								// Main_Loop(): after Queue_AI()
 void Judge_Turn(void);								// wherever a screen between two missions waits for the clock: a sixtieth of a second goes by
 void Judge_Over(void);								// Do_Win(): behind the last mission with dinosaurs the game leaves its menu out too
-void Judge_Open(bool open);							// Main_Game(): around the dialog that the player has asked for
+void Judge_Open(bool open);							// Main_Game(), Select_Game(): around the dialog that the player has asked for, and the menu
 bool Judge_Is_Open(void);							// Restate_Mission(): whether the player has asked for it
 bool Judge_Dialog(void);							// Call_Back(), Main_Loop(): whether a dialog waits for the player. Then a sixtieth of a second goes by
 bool Judge_Between(void);							// whether there is such a screen, behind the order NEXT

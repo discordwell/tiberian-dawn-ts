@@ -1,7 +1,7 @@
 // Saved games. The engine makes a text of the game, and the browser keeps it. The dialogs for them are in draw/loaddlg.ts.
 
 import {
-  G, GAME_NORMAL, Load_Alloc_Data, Load_Game, Read_Profile, SHAPE_BUFFER_SIZE, Save_Game, THEME_MAP1, TXT_ERROR_LOADING_GAME, Theme, WWGetPrivateProfileString,
+  G, GAME_NORMAL, Load_Alloc_Data, Load_Game, Player_Saves, Read_Profile, SHAPE_BUFFER_SIZE, Save_Game, THEME_MAP1, TXT_ERROR_LOADING_GAME, Theme, WWGetPrivateProfileString,
 } from '../../engine/all.ts'
 import type { GameEntry, GameStore } from '../draw/loaddlg.ts'
 import { Message_Box } from '../draw/msgbox.ts'
@@ -197,12 +197,19 @@ function Read_File(): Promise<File | null> {
 const Is_Kept_For_A_Week = async (): Promise<boolean> => navigator.vendor === 'Apple Computer, Inc.' && !(await navigator.storage?.persisted?.().catch(() => false))
 let is_told = false
 
-/** Starts a game that was saved. Returns whether it runs now, and with nothing missing. If it does not fit, the one that was running goes on. */
-async function Go_On_With(game: PackedGame): Promise<'whole' | 'strange' | null> {
+/** The original takes it from the clock. */
+export const New_Seed = (): number => 1 + Math.floor(Math.random() * 0x7ffe)
+
+/**
+ * Starts a game that was saved. One that the page saved by itself goes on as if nothing had happened, with `is_whole`, and any other as in the original. Returns whether it runs now, and with nothing missing. If it does not fit, the one that was running
+ * goes on.
+ */
+async function Go_On_With(game: PackedGame, is_whole: boolean): Promise<'whole' | 'strange' | null> {
   const before = Save_Game()
   try {
     const text = await Unpack(game)
-    const strange = Load_Game(text, unplayed)
+    if (!G.GameActive) G.CustomSeed = New_Seed()
+    const strange = Load_Game(text, unplayed, !is_whole)
     kept = [] // They are of another game.
     Remember(Save_Game())
     if (strange.length === 0) return 'whole'
@@ -216,14 +223,14 @@ async function Go_On_With(game: PackedGame): Promise<'whole' | 'strange' | null>
   }
 }
 
-function* Load(game: PackedGame): Screen<boolean> {
-  const result = yield* Wait(Go_On_With(game))
+function* Load(game: PackedGame, is_whole: boolean): Screen<boolean> {
+  const result = yield* Wait(Go_On_With(game, is_whole))
   if (result === 'strange') yield* Message_Box('This game is from another version of this page. It goes on, but something in it may be missing or begin anew.')
   return result !== null
 }
 
 /** The game that runs now. */
-const Running_Game = async (Name: string): Promise<SavedGame> => ({ Name, Mission: Current_Mission(), Game: await Pack(Save_Game()) })
+const Running_Game = async (Name: string): Promise<SavedGame> => ({ Name, Mission: Current_Mission(), Game: await Pack(Player_Saves()) })
 
 export interface ListedGame extends GameEntry {
   readonly Time: number
@@ -266,7 +273,7 @@ export const Kept_Games: GameStore<ListedGame> = {
     return true
   },
 
-  Load: ({ Game }) => Load(Game.Game),
+  Load: ({ Game }) => Load(Game.Game, Game.IsAutomatic === true),
 
   *Delete({ Time }) {
     yield* Wait((async () => {
@@ -283,7 +290,7 @@ export const Kept_Games: GameStore<ListedGame> = {
       { Text: 'From a File', *Act() {
         const file = yield* Wait(Read_File())
         if (file === null) return false
-        if (yield* Load(file)) return true
+        if (yield* Load(file, false)) return true
         yield* Message_Box(TXT_ERROR_LOADING_GAME)
         return false
       } },

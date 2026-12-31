@@ -27,7 +27,11 @@
 
 import { MixFileClass } from '../formats/mixfile.ts'
 import * as Engine from './all.ts'
-import { Clear_Scenario, Frame, G, Map as TheMap, Options, Set_Frame, Set_System_Ticks, SoundQueue, TFixedIHeapClass, THEATER_NONE } from './all.ts'
+import {
+  Clear_Scenario, DoList, FootClass, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, HOUSE_JP, HOUSE_NONE, HouseTriggers, MAP_CELL_TOTAL, Map as TheMap,
+  OVERLAY_NONE, Options, OutList, SCEN_PLAYER_GDI, SCEN_PLAYER_JP, SCEN_PLAYER_NOD, SDLG_NONE, SMUDGE_NONE, Seed_Random, Set_Frame, Set_Scenario_Name,
+  Set_System_Ticks, SoundQueue, TEMPLATE_NONE, TFixedIHeapClass, THEATER_NONE, Triggers, type CellClass,
+} from './all.ts'
 
 /** What does not belong to a game, by its place. Loading leaves it as it is. */
 export const LEFT_OUT: Readonly<Record<string, string>> = {
@@ -35,6 +39,7 @@ export const LEFT_OUT: Readonly<Record<string, string>> = {
   FrameTimer: 'how long the last tick is shown',
   Options: 'what the player has set, which CONQUER.INI keeps',
   Theme: 'the song that plays',
+  'ThemeClass._themes': 'the songs, and which of them the player has',
   SoundQueue: 'sounds and films that are about to start',
   'Keyboard.MouseX': 'the mouse now',
   'Keyboard.MouseY': 'the mouse now',
@@ -59,8 +64,46 @@ export const LEFT_OUT: Readonly<Record<string, string>> = {
   'G.MPlayerCurGame': 'the battles since the program started',
 }
 
+const Is_In = (list: Readonly<Record<string, string>>, path: string): boolean => Object.keys(list).some((name) => path === name || path.startsWith(`${name}.`))
+
 /** Another version of the program may still have saved it. */
-const Is_Left_Out = (path: string): boolean => Object.keys(LEFT_OUT).some((left) => path === left || path.startsWith(`${left}.`))
+const Is_Left_Out = (path: string): boolean => Is_In(LEFT_OUT, path)
+
+/**
+ * What the original does not write. When the player loads a game there, all this stays as it is in the game that he leaves, and so it does here. The numbers
+ * of the teams are 0 then, since Clear_Scenario comes first, although the teams come back.
+ */
+const LOST: Readonly<Record<string, string>> = {
+  RandomState: 'the random numbers go on, so a battle that is fought again may end otherwise',
+  'TeamClass.Number': 'how many teams of each type there are: the computer sends more than it should, and when one of the old ones is gone none of its type any more',
+  'TeamClass.Success': 'nobody asks for it',
+  'G.SabotagedType': 'what the sixth mission of GDI leaves to the seventh',
+  'G.TempleIoned': 'how the temple fell, which decides the last film',
+  CrateTimer: 'crates that come by themselves, which no mission has',
+  'G.CrateCount': 'the same',
+  'G.CrateMaker': 'the same',
+  AnimTypeClass: 'how many pictures a fire has, which the game counts when it makes the first of its type',
+  OutList: 'orders that were just given',
+  DoList: 'orders that were just given',
+  SystemTicks: 'the clock',
+  'ScrollClass.Counter': 'counts by the clock',
+  'MouseClass.Timer': 'counts by the clock',
+  HelpClass: 'the text beside the pointer, and the cells under it',
+  'DisplayClass.CellRedraw': 'the cells that are to be drawn',
+  'RadarClass.FullRedraw': 'whether the radar is to be drawn',
+  ScrollStatics: 'where the view last scrolled to',
+  MouseCursor: 'the pointer on the screen',
+  'DisplayClass.TacButton': 'a button',
+  'PowerClass.PowerButton': 'a button',
+  'RadarClass.RadarButton': 'a button',
+  'SidebarClass.Repair': 'a button',
+  'SidebarClass.Upgrade': 'a button',
+  'SidebarClass.Zoom': 'a button',
+  'SidebarClass.Background': 'a button',
+  'StripClass.UpButton': 'a button',
+  'StripClass.DownButton': 'a button',
+  'StripClass.SelectButton': 'a button',
+}
 
 /** The variables that a file exports: another one cannot assign to them. Any that is not here or in LEFT_OUT is an error once it has changed. */
 export const VARIABLES: Readonly<Record<string, (value: number) => void>> = { Frame: Set_Frame, SystemTicks: Set_System_Ticks }
@@ -284,6 +327,30 @@ export function Save_Game(): string {
   return `${JSON.stringify(game).slice(0, -1)},"Fixed":[${fixed}],"Heaps":[${heaps}]}`
 }
 
+/**
+ * What the player saves. SAVELOAD.CPP writes a pointer as a target and makes a pointer of it again, also in the game that goes on. A soldier, vehicle or
+ * aircraft that is gone answers with no target, and the cells that still remember it forget it by that. Then it sets the side of the player anew.
+ */
+export function Player_Saves(): string {
+  for (let index = 0; index < MAP_CELL_TOTAL; index++) {
+    const cell = TheMap.Cell(index)
+    cell.Cell_Occupier() // It looks for one who is still there, and forgets the others.
+    cell.Overlapper.forEach((object, place) => {
+      if (object instanceof FootClass && !object.IsActive) cell.Overlapper[place] = null
+    })
+  }
+  const side = G.PlayerPtr!.Class.House
+  G.Whom = side
+  G.ScenPlayer = { [HOUSE_GOOD]: SCEN_PLAYER_GDI, [HOUSE_BAD]: SCEN_PLAYER_NOD, [HOUSE_JP]: SCEN_PLAYER_JP }[side] ?? G.ScenPlayer
+  G.ScenarioName = Set_Scenario_Name(G.Scenario, G.ScenPlayer, G.ScenDir, G.ScenVar)
+  return Save_Game()
+}
+
+/** CellClass::Should_Save: a cell of which only something else is known, as that it is a waypoint, begins anew. */
+const Should_Save = (cell: CellClass): boolean =>
+  cell.Smudge !== SMUDGE_NONE || cell.TType !== TEMPLATE_NONE || cell.Overlay !== OVERLAY_NONE || cell.IsMapped || cell.IsVisible || cell.IsTrigger || cell.Flag !== 0 ||
+  cell.OccupierPtr !== null || cell.Overlapper.some((object) => object !== null)
+
 /** What is in a place that was never used. The heaps were made in tick 0, and a timer notes the tick in which it is made. */
 function Make_Blank(heap: Heap): object {
   const frame = Frame
@@ -383,21 +450,31 @@ class Reader {
     if (this.KeepEnd && Array.isArray(now) && Array.isArray(value)) value.push(...now.slice(value.length))
   }
 
+  /** Reads what nobody wants, since others may refer to what is in it. */
+  Skip(content: readonly Stored[]): void {
+    for (const stored of content) this.Value(stored)
+  }
+
   Instance(object: object, name: string, content: readonly Stored[]): void {
     const keys = this.Classes[name] ?? []
     content.forEach((stored, index) => this.Field(object, name, keys[index] ?? '', stored, keys[index] in object))
   }
 
-  Fixed(path: string, content: Stored[] | Named): void {
+  /** `Is_Taken` says by the path which of it is wanted. */
+  Fixed(path: string, content: Stored[] | Named, Is_Taken: (path: string) => boolean = () => true): void {
     const object = Resolve(path)
     if (object === undefined || !Start.has(Places.get(object)!)) {
       this.Odd.add(path)
-      for (const stored of Object.values(content)) this.Value(stored)
-    } else if (ArrayBuffer.isView(object)) (object as View).set((content as number[]).slice(0, (object as View).length))
+      this.Skip(Object.values(content))
+    } else if (Array.isArray(content) && !Is_Taken(path)) this.Skip(content)
+    else if (ArrayBuffer.isView(object)) (object as View).set((content as number[]).slice(0, (object as View).length))
     else if (Array.isArray(object)) this.List(object, content as Stored[])
     else {
       const known = Keys_Of(object, Places.get(object)!)
-      for (const [key, stored] of Object.entries(content)) this.Field(object, path, key, stored, known.includes(key))
+      for (const [key, stored] of Object.entries(content)) {
+        if (Is_Taken(`${path}.${key}`)) this.Field(object, path, key, stored, known.includes(key))
+        else this.Skip([stored])
+      }
     }
   }
 }
@@ -434,15 +511,20 @@ function Differences(game: SavedGame): string[] {
   ]
 }
 
-/** Puts a saved game over what is there. */
+/** Puts a saved game over what is there. With `is_lost` only what is in LOST, or only the rest. The memory of objects that are gone is lost too. */
 // Page: test/engine/saveload.test.ts
-function Put(game: SavedGame, keep_end: boolean): Reader {
+function Put(game: SavedGame, keep_end: boolean, is_lost: boolean | null = null): Reader {
+  const Is_Taken = (path: string): boolean => is_lost === null || Is_In(LOST, path) === is_lost
   const reader = new Reader(game.Classes, keep_end)
-  for (const [path, content] of game.Fixed) reader.Fixed(path, content)
+  for (const [path, content] of game.Fixed) reader.Fixed(path, content, Is_Taken)
   for (const [path, active, places] of game.Heaps) {
     const heap = Heaps.get(path)
     if (heap === undefined) reader.Odd.add(path)
     for (const [id, fields] of places) {
+      if (is_lost === false && !active.includes(id)) {
+        reader.Skip(fields)
+        continue
+      }
       const object = heap?.Raw_Ptr(id) ?? {}
       reader.Instance(object, Names.get(Object.getPrototypeOf(object)) ?? path, fields)
     }
@@ -453,7 +535,7 @@ function Put(game: SavedGame, keep_end: boolean): Reader {
     heap['FreeFlag'].fill(0)
     for (const id of there) heap['FreeFlag'][id] = 1
   }
-  for (const [name, Set] of Object.entries(VARIABLES)) if (name in game.Variables) Set(game.Variables[name])
+  for (const [name, Set] of Object.entries(VARIABLES)) if (name in game.Variables && Is_Taken(name)) Set(game.Variables[name])
   return reader
 }
 
@@ -462,9 +544,11 @@ function Put(game: SavedGame, keep_end: boolean): Reader {
  *
  * A game of another version of the program fits when `fresh` is given: what Save_Game wrote in this program before the first game. What this program does not
  * have falls away, and what the saved game lacks is taken from there. Returns the names of these fields.
+ *
+ * With `is_player` a mission goes on as in the original: see LOST. When it is loaded in the menu the random numbers begin anew.
  */
 // Page: test/engine/saveload.test.ts
-export function Load_Game(text: string, fresh?: string): string[] {
+export function Load_Game(text: string, fresh?: string, is_player = false): string[] {
   if (Exports === null) throw new Error('Init_Game has not run')
   const game = JSON.parse(text) as SavedGame
   if (!Array.isArray(game?.Heaps)) throw new Error('This is no saved game')
@@ -475,6 +559,11 @@ export function Load_Game(text: string, fresh?: string): string[] {
   **	The state that these leave is overwritten below. But the drawing clears its page and takes its colours with them, and the MIX file of the theater
   **	holds pictures to which the game refers.
   */
+  const is_menu = !G.GameActive
+  if (is_menu) {
+    Set_Frame(0)
+    G.SpecialDialog = SDLG_NONE // The mission before may have ended with a key for the options.
+  }
   Clear_Scenario()
   G.LastTheater = THEATER_NONE
   TheMap.Init_Theater(game.Theater)
@@ -482,13 +571,29 @@ export function Load_Game(text: string, fresh?: string): string[] {
     if (Mix_File(name)?.DataSize !== size) throw new Error(`This game was saved with another ${name}`)
   }
 
+  // The original saves nothing but missions, and none between two of them.
+  const { GameToPlay, Waits } = (game.Fixed.find(([path]) => path === 'G')?.[1] ?? {}) as Named
+  const running = is_player && GameToPlay === GAME_NORMAL && Waits === '' ? (JSON.parse(Save_Game()) as SavedGame) : null
   const start = new Reader({}, false)
   for (const [path, content] of Start) start.Fixed(path, JSON.parse(content) as Stored[] | Named)
   for (const heap of Heaps.values()) for (let id = 0; id < heap.Length(); id++) Object.assign(heap.Raw_Ptr(id), Make_Blank(heap))
   if (odd.length > 0) Put(JSON.parse(fresh!) as SavedGame, false)
-  odd.push(...[...Put(game, odd.length > 0).Odd].filter((path) => !Is_Left_Out(path)))
+  if (running !== null) Put(running, false, true)
+  odd.push(...[...Put(game, odd.length > 0, running === null ? null : false).Odd].filter((path) => !Is_Left_Out(path)))
   if (odd.length > 0 && fresh === undefined) throw new Error(`This game does not fit the program in ${odd.join(', ')}`)
-  Options.GameSpeed = game.GameSpeed
+  if (running === null) Options.GameSpeed = game.GameSpeed
+  else {
+    for (let index = 0; index < MAP_CELL_TOTAL; index++) if (!Should_Save(TheMap.Cell(index))) TheMap.Cell(index).Construct_Cell()
+    TheMap.TotalValue = 0
+    for (const list of HouseTriggers) list.length = 0
+    for (const trigger of Triggers.ActivePointers) if (trigger.House !== HOUSE_NONE) HouseTriggers[trigger.House].push(trigger)
+    TheMap.Init_IO()
+    if (is_menu) {
+      DoList.Init()
+      OutList.Init()
+      Seed_Random()
+    }
+  }
 
   SoundQueue.length = 0
   TheMap.Flag_To_Redraw(true)

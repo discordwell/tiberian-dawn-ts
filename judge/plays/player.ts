@@ -51,7 +51,7 @@ export class Player {
   }
   /** So many ticks of this mission are over. */
   get now(): number {
-    return td.Frame - this.hands.began
+    return this.hands.now - this.hands.began
   }
   /** Nobody can click on a building that he has not found yet. */
   get buildings(): td.BuildingClass[] {

@@ -305,7 +305,7 @@ export function Process_Input(): void {
  * `input` is called where the original reads what the player does, and `judge` where the comparison with the original looks at the state.
  */
 export function Main_Loop(input?: () => void, judge?: () => void): boolean {
-  if (G.IsLoopUnfinished) End_Loop()
+  if (G.IsLoopUnfinished) End_Loop() // Never: only in a game that an older version of the page saved
   if (!G.GameActive) return true
 
   /*
@@ -403,8 +403,8 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
   return !G.GameActive
 }
 
-/** What Main_Loop does behind Do_Win, Do_Lose and Do_Restart. When the game waits for the player there, it comes at the start of the next tick, with the next mission loaded. */
-function End_Loop(): void {
+/** What Main_Loop does behind Do_Win, Do_Lose and Do_Restart. When the game waits for the player there, it comes as soon as the next mission is loaded. */
+export function End_Loop(): void {
   G.IsLoopUnfinished = false
 
   /*

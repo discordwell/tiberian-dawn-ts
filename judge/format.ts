@@ -19,6 +19,7 @@
 // Every value is a signed 32-bit number in decimal. An id is the object's place in its heap. What it means:
 // - A timer and a counter that goes down each tick (Arm, Stage.StageTimer) hold the frame at which they run out and 0 when they have, so that they stand
 //   still while they count.
+// - Frame is how far the game's own count of ticks is ahead of that of the run: 0 until an older game is loaded.
 // - Began is the tick from which the score counts the time of the mission (Score.ElapsedTime goes on by 4 in each).
 // - A pointer to an object, trigger, team or team type is written as a TARGET, 0 for none, a pointer to a factory as if there were a kind 15 for it.
 //   A pointer to a type or a house is the number of the type or house.
@@ -51,7 +52,7 @@ export const FIELDS = {
     'PlayerPtr', 'GameSpeed', 'Special', 'BuildLevel', 'ScenarioInit', 'EndCountDown', 'CrateCount', 'CrateTimer', 'CrateMaker',
     'SabotagedType', 'TempleIoned', 'MPlayerBlitz', 'MPlayerCount', 'MPlayerMaxAhead', 'MPlayerObiWan', 'Wins', 'Kills', 'Overlays', 'Smudges', 'Templates', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
     'TiberiumGrowth', 'TiberiumGrowthCount', 'TiberiumSpread', 'TiberiumSpreadCount', 'TacticalCoord', 'NKilled', 'GKilled', 'CKilled', 'NBKilled',
-    'GBKilled', 'CBKilled', 'NHarvested', 'GHarvested', 'CHarvested', 'Began',
+    'GBKilled', 'CBKilled', 'NHarvested', 'GHarvested', 'CHarvested', 'Began', 'Frame',
   ],
   NODE: ['Type', 'Coord'],
   HOUSE: [
@@ -128,8 +129,10 @@ export const SKIRMISH = ['Side', 'Color', 'Credits', 'Bases', 'Tiberium', 'Crate
  * One order of the player: the values of an EventClass, given to OutList at the start of the tick. SELECT, UNSELECT and TEAM take effect at once.
  *
  * NEXT stands in the tick that wins the mission: the player goes on to the next one. Behind the last mission of a campaign it leads to the end of the game, and
- * of the run. WIN and LEAVES are no orders of a player. WIN wins the mission at once, for a look at the next one, and LEAVES does what a player can do for it:
- * destroy a building in the sixth mission of GDI, and the temple with the ion cannon in the last one.
+ * of the run. AGAIN stands in the tick that loses it, and answers whether he plays it once more. RESTART, SAVE and LOAD are what he does in the options.
+ *
+ * WIN, LOSE and LEAVES are no orders of a player. The first two end the mission at once, and LEAVES does what a player can do for the next one: destroy a building in the
+ * sixth mission of GDI, and the temple with the ion cannon in the last one.
  */
 export interface Order {
   tick: number
@@ -164,6 +167,8 @@ const ORDER_VALUES: Record<string, string> = {
   WIN: '',
   LOSE: '',
   RESTART: '',
+  SAVE: 'place', // the game, under a number
+  LOAD: 'place',
   LEAVES: 'building ioned', // SabotagedType and TempleIoned
   NEXT: 'choice', // on the map, from 0. Where nothing is to be chosen it is 0
   AGAIN: 'yes', // 1 or 0
