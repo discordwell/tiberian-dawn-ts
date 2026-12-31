@@ -15,66 +15,66 @@ fields, the houses, teams, triggers, the 4096 cells of the map and the order of 
 
 How many ticks each mission runs exactly like the original, of 5000, without orders from the player (seed 1, difficulty 1, 2026-12-31). Where it differs, the first field that does stands behind the number, with the C++ function that writes it.
 
-**56 of 56 missions agree in every tick.**
+**56 of 56 missions agree in every tick.** With the orders of somebody who plays by chance, 56 of 56 do for 12000 ticks. Of the whole plays, won and lost, 162 of 163 agree from the first tick to the last.
 
 | Mission | Without orders | With orders by chance | A won play | A lost play |
 |---|---|---|---|---|
-| SCB01EA | **all 5000** | - | - | - |
-| SCB02EA | **all 5000** | - | - | - |
-| SCB02EB | **all 5000** | - | - | - |
-| SCB03EA | **all 5000** | - | - | - |
-| SCB03EB | **all 5000** | - | - | - |
-| SCB04EA | **all 5000** | - | - | - |
-| SCB04EB | **all 5000** | - | - | - |
-| SCB05EA | **all 5000** | - | - | - |
-| SCB06EA | **all 5000** | - | - | - |
-| SCB06EB | **all 5000** | - | - | - |
-| SCB06EC | **all 5000** | - | - | - |
-| SCB07EA | **all 5000** | - | - | - |
-| SCB07EB | **all 5000** | - | - | - |
-| SCB07EC | **all 5000** | - | - | - |
-| SCB08EA | **all 5000** | - | - | - |
-| SCB08EB | **all 5000** | - | - | - |
-| SCB09EA | **all 5000** | - | - | - |
-| SCB10EA | **all 5000** | - | - | - |
-| SCB10EB | **all 5000** | - | - | - |
-| SCB11EA | **all 5000** | - | - | - |
-| SCB11EB | **all 5000** | - | - | - |
-| SCB12EA | **all 5000** | - | - | - |
-| SCB13EA | **all 5000** | - | - | - |
-| SCB13EB | **all 5000** | - | - | - |
-| SCB13EC | **all 5000** | - | - | - |
-| SCG01EA | **all 5000** | - | - | - |
-| SCG02EA | **all 5000** | - | - | - |
-| SCG03EA | **all 5000** | - | - | - |
-| SCG04EA | **all 5000** | - | - | - |
-| SCG04WA | **all 5000** | - | - | - |
-| SCG04WB | **all 5000** | - | - | - |
-| SCG05EA | **all 5000** | - | - | - |
-| SCG05EB | **all 5000** | - | - | - |
-| SCG05WA | **all 5000** | - | - | - |
-| SCG05WB | **all 5000** | - | - | - |
-| SCG06EA | **all 5000** | - | - | - |
-| SCG07EA | **all 5000** | - | - | - |
-| SCG08EA | **all 5000** | - | - | - |
-| SCG08EB | **all 5000** | - | - | - |
-| SCG09EA | **all 5000** | - | - | - |
-| SCG10EA | **all 5000** | - | - | - |
-| SCG10EB | **all 5000** | - | - | - |
-| SCG11EA | **all 5000** | - | - | - |
-| SCG12EA | **all 5000** | - | - | - |
-| SCG12EB | **all 5000** | - | - | - |
-| SCG13EA | **all 5000** | - | - | - |
-| SCG13EB | **all 5000** | - | - | - |
-| SCG14EA | **all 5000** | - | - | - |
-| SCG15EA | **all 5000** | - | - | - |
-| SCG15EB | **all 5000** | - | - | - |
-| SCG15EC | **all 5000** | - | - | - |
-| SCJ01EA | **all 5000** | - | - | - |
-| SCJ02EA | **all 5000** | - | - | - |
-| SCJ03EA | **all 5000** | - | - | - |
-| SCJ04EA | **all 5000** | - | - | - |
-| SCJ05EA | **all 5000** | - | - | - |
+| SCB01EA | **all 5000** | **all 12000** | **all 3898** | **all 4201** |
+| SCB02EA | **all 5000** | **all 12000** | **all 12015** | **all 13247** |
+| SCB02EB | **all 5000** | **all 12000** | **all 18269** | **all 10543** |
+| SCB03EA | **all 5000** | **all 12000** | **all 30755** | **all 9220** |
+| SCB03EB | **all 5000** | **all 12000** | **all 15863** | **all 14739** |
+| SCB04EA | **all 5000** | **all 12000** | **all 5154** | **all 6145** |
+| SCB04EB | **all 5000** | **all 12000** | **all 6358** | **all 6936** |
+| SCB05EA | **all 5000** | **all 12000** | **all 15994** | **all 6524** |
+| SCB06EA | **all 5000** | **all 12000** | **all 3146** | **all 5891** |
+| SCB06EB | **all 5000** | **all 12000** | **all 2195** | **all 7248** |
+| SCB06EC | **all 5000** | **all 12000** | **all 4704** | **all 4748** |
+| SCB07EA | **all 5000** | **all 12000** | **all 12005** | **all 32779** |
+| SCB07EB | **all 5000** | **all 12000** | **all 22701** | **all 54512** |
+| SCB07EC | **all 5000** | **all 12000** | **all 13054** | **all 9112** |
+| SCB08EA | **all 5000** | **all 12000** | **all 36762** | **all 1062** |
+| SCB08EB | **all 5000** | **all 12000** | **all 64452** | **all 675** |
+| SCB09EA | **all 5000** | **all 12000** | **all 62764** | **all 13992** |
+| SCB10EA | **all 5000** | **all 12000** | **all 7798** | **all 9438** |
+| SCB10EB | **all 5000** | **all 12000** | **all 21891** | **all 3660** |
+| SCB11EA | **all 5000** | **all 12000** | **all 132379** | **all 15637** |
+| SCB11EB | **all 5000** | **all 12000** | **all 65869** | **all 3384** |
+| SCB12EA | **all 5000** | **all 12000** | **all 13287** | **all 32919** |
+| SCB13EA | **all 5000** | **all 12000** | **all 64392** | **all 19814** |
+| SCB13EB | **all 5000** | **all 12000** | **all 90556** | **all 59229** |
+| SCB13EC | **all 5000** | **all 12000** | **all 174482** | **all 36928** |
+| SCG01EA | **all 5000** | **all 12000** | **all 2324** | **all 3546** |
+| SCG02EA | **all 5000** | **all 12000** | **all 6614** | **all 3639** |
+| SCG03EA | **all 5000** | **all 12000** | **all 22640** | **all 9952** |
+| SCG04EA | **all 5000** | **all 12000** | **all 4428** | **all 8414** |
+| SCG04WA | **all 5000** | **all 12000** | **all 2766** | **all 6664** |
+| SCG04WB | **all 5000** | **all 12000** | **all 11184** | **all 5788** |
+| SCG05EA | **all 5000** | **all 12000** | **all 40097** | **all 5486** |
+| SCG05EB | **all 5000** | **all 12000** | **all 46696** | **all 41071** |
+| SCG05WA | **all 5000** | **all 12000** | **all 13417** | **all 5697** |
+| SCG05WB | **all 5000** | **all 12000** | **all 19852** | **all 3792** |
+| SCG06EA | **all 5000** | **all 12000** | **all 5047** | **all 2861** |
+| SCG07EA | **all 5000** | **all 12000** | **all 39334** | **all 11696** |
+| SCG08EA | **all 5000** | **all 12000** | **all 11651** | **all 10017** |
+| SCG08EB | **all 5000** | **all 12000** | **all 43707** | **all 9648** |
+| SCG09EA | **all 5000** | **all 12000** | **all 14603** | **all 12689** |
+| SCG10EA | **all 5000** | **all 12000** | **all 63136** | **all 16066** |
+| SCG10EB | **all 5000** | **all 12000** | **all 53239** | **all 10788** |
+| SCG11EA | **all 5000** | **all 12000** | **all 9085** | **all 5070** |
+| SCG12EA | **all 5000** | **all 12000** | **all 4456** | **all 59763** |
+| SCG12EB | **all 5000** | **all 12000** | **all 25859** | **all 46192** |
+| SCG13EA | **all 5000** | **all 12000** | **all 2911** | **all 11410** |
+| SCG13EB | **all 5000** | **all 12000** | **all 2996** | **all 11410** |
+| SCG14EA | **all 5000** | **all 12000** | **all 17884** | **all 9295** |
+| SCG15EA | **all 5000** | **all 12000** | **all 60556** | **all 13146** |
+| SCG15EB | **all 5000** | **all 12000** | **all 120141** | **all 9383** |
+| SCG15EC | **all 5000** | **all 12000** | **all 109588** | **all 22155** |
+| SCJ01EA | **all 5000** | **all 12000** | **all 5328** | **all 5488** |
+| SCJ02EA | **all 5000** | **all 12000** | **all 11971** | **all 466** |
+| SCJ03EA | **all 5000** | **all 12000** | **all 22803** | **all 1833** |
+| SCJ04EA | **all 5000** | **all 12000** | **all 38076** | **all 6082** |
+| SCJ05EA | **all 5000** | **all 12000** | **all 14309** | **all 8018** |
 
 <!-- to here -->
 
