@@ -5,12 +5,8 @@
 // the towers, whose rockets do little to steel. GDI builds again what it lost, in a fixed order, and waits for ever where a place is taken: a sandbag on the right place,
 // the power plant of the middle and the communications centre of the south west, ends that behind it. Engineers take silos while they are full, factories and yards, which are sold.
 //
-// orders/SCB13EC-won.txt, won at tick 174482, was not played in one go by this script. It was made in seven pieces with -play and -after by earlier versions of it, each going on from
-// the best moment of the one before.
-//
-// From the first tick on the script does not win by itself. Tried with players 1 to 4 over 300000 ticks: 1 and 2 stay undecided, 3 loses at tick 209903 and 4 at 279242. All four take the
-// middle and get no further than the south west, whose towers cost one army after the other while the harvesters bring in less and less. Of about 40 runs of different versions, many of them
-// shorter, one won, at tick 249598, and no longer did after a change to the general.
+// From the first tick on the script does not win by itself: it takes the middle and gets no further than the south west, whose towers cost one army after the other while the harvesters bring in
+// less and less. The play in orders/ was made in seven pieces with -play and -after, each going on from the best moment of the one before.
 
 import * as td from '../../../src/engine/all.ts'
 import { inReach } from '../../mouse.ts'

@@ -31,8 +31,7 @@ const INNER = [at(57, 10), at(59, 12), at(57, 9), at(59, 11), at(57, 12)]
  * on this side until the money is spent. Then the soldiers and tanks clear the way to the gate. A tower keeps shooting at the first who comes into its reach, armed or
  * not: the harvester and one tank stand in the gate and take the fire of all four, while the others run past, through a hole in the wall east of it.
  *
- * It hardly ever works. The play in orders/ is the only win of about 300 tries, most of them with other settings: seed 31 with the general of e3d1904, who repairs the base
- * and fights beside the script. He has changed since, and seed 31 does not win with him any more. With `alone`, and the repairs done here, none of the seeds 1 to 120 won.
+ * It hardly ever works. The play in orders/ is the only win of about 300 tries, with an earlier version of the general. The seeds 1 to 120 do not win with this one.
  */
 export default function* (g: General): Script {
   const { plan, hands } = g

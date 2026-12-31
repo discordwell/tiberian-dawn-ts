@@ -83,8 +83,8 @@ interface War {
  * A first army of tanks empties the north west base and dies there. Engineers rob its silos and take its refinery, whose field pays for the second army. That one first shoots two power
  * plants, for Nod has just enough power: without them all his obelisks are dead.
  *
- * judge/orders/SCG15EC-won.txt is what it does as player 1 on difficulty 1, with the general as he was in 1fd5408. The first army meets as many of Nod's as it can just beat, and each change
- * of the general or the player gives another war: with the general of 3d09c7d none of the players 1 to 5 wins. Three lose, and two are undecided after 150000 ticks.
+ * The play in orders/ was made with an earlier version of the general. The first army meets as many of Nod's as it can just beat, so each change of the general or the player gives another
+ * war, and with this one none of the players 1 to 5 wins.
  */
 export default function* (g: General): Script {
   g.plan.build = g.plan.train = g.plan.attack = false
