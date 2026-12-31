@@ -23,7 +23,7 @@ const shown = new Shown({})
 shown.start()
 
 const dice = new Dice(Number(rest.player ?? 1))
-const lines: string[] = []
+const lines = ['0 move 240 200'] // where Start_Mission puts the pointer. The original's build has it elsewhere
 /** What he does in the next steps, a thing in each. */
 const plan: (() => void)[] = []
 let step = -1
