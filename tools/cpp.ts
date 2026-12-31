@@ -3,6 +3,7 @@
 import { execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 
 /** Where a call stands. `multi`: only reached when several people play. `never`: only with a debug switch. */

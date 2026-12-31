@@ -15,7 +15,7 @@ fields, the houses, teams, triggers, the 4096 cells of the map and the order of 
 
 How many ticks each mission runs exactly like the original, of 5000, without orders from the player (seed 1, difficulty 1, 2026-12-31). Where it differs, the first field that does stands behind the number, with the C++ function that writes it.
 
-**56 of 56 missions agree in every tick.** With the orders of somebody who plays by chance, 56 of 56 do for 12000 ticks. Of the whole plays, won and lost, 176 of 176 agree from the first tick to the last.
+**56 of 56 missions agree in every tick.** With the orders of somebody who plays by chance, 56 of 56 do for 12000 ticks. Of the whole plays, won and lost, 177 of 177 agree from the first tick to the last.
 
 | Mission | Without orders | With orders by chance | A won play | A lost play |
 |---|---|---|---|---|

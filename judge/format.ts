@@ -184,7 +184,7 @@ export function parseOrders(text: string): Order[] {
     })
     if (values.some((value) => !Number.isInteger(value))) throw new Error(`not a number in: ${line}`)
     if (Number(tick) < (orders.at(-1)?.tick ?? 0)) throw new Error(`the orders are not sorted by tick: ${line}`)
-    orders.push({ tick: Number(tick), type: type, values })
+    orders.push({ tick: Number(tick), type, values })
   }
   return orders
 }

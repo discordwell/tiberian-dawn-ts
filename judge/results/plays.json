@@ -1340,6 +1340,14 @@
    "function": null,
    "uncompared": []
   },
+  "campaign-nod": {
+   "agrees": 324765,
+   "of": 324765,
+   "failure": null,
+   "field": null,
+   "function": null,
+   "uncompared": []
+  },
   "campaign-ways-dinosaurs": {
    "agrees": 1955,
    "of": 1955,

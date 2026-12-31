@@ -36,7 +36,7 @@ node judge/run.ts SCB01EA --port native --fault "77 draw"    # first the judge i
 node judge/run.ts SCB01EA --port native --fault "77 UNIT 0"  # and one point of health less
 node judge/run.ts                                            # every mission, 5000 ticks, without orders: a minute
 node judge/run.ts --player 7 --ticks 5000                    # with orders by chance, from a player with this seed: a minute and a half
-node judge/run.ts --plays                                    # every whole play in judge/orders, won and lost, both campaigns, and whether a person could have given its orders: two hours
+node judge/run.ts --plays                                    # every whole play in judge/orders, won and lost, both campaigns, and whether a person could have given its orders: half an hour
 node judge/run.ts --clicker 7 --ticks 2000                   # a player with mouse and keyboard: what each click orders, selects and scrolls has to be the same too: a minute
 node judge/run.ts --skirmish random --seed 4 --player 7      # a skirmish on each map for several players, with other settings for each map and seed: half a minute
 node judge/run.ts --player 7 --saved "300 1000"              # the port saves before these ticks, plays another mission, and goes on with the saved game
@@ -68,7 +68,7 @@ node judge/detail.ts SCB01EA 77               # each random number and each chan
 node judge/detail.ts SCB01EA 77 INFANTRY 1    # only to this soldier
 ```
 
-The first field that differs is often only the first that shows. When the random numbers differ (`RANDOM`), somebody drew one more or one less in that tick, and `detail.ts` names all who did.
+The first field that differs is often only the first that shows. When the random numbers differ, somebody drew one more or one less in that tick, and `detail.ts` names all who did.
 
 ## More runs
 

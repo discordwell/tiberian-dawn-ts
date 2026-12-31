@@ -148,7 +148,7 @@ export class GScreenClass {
     throw new Undrawn('GScreenClass::Blit_Display')
   }
 
-  // These four have no body in the C++ either. MouseClass has them.
+  // These have no body in the C++ either. MouseClass has them.
   Set_Default_Mouse(_mouse: number, _wwsmall: boolean): void {
     throw new Error('GScreenClass::Set_Default_Mouse is pure virtual')
   }
