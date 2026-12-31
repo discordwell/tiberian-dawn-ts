@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs'
 import * as td from '../../src/engine/all.ts'
 import { parseRun } from '../options.ts'
 import type { Engine } from '../port.ts'
+import { next as go_on } from '../next.ts'
 import { Dice } from './dice.ts'
 
 const { G, Keyboard, KN_LMOUSE, KN_RMOUSE, Map } = td
@@ -144,17 +145,26 @@ let failure: unknown = null
 try {
   for (let tick = 0; tick < run.ticks; tick++) {
     let ends = 0
+    let choice: number | null = null
     Main_Loop(
       () => {
         ends = td.SystemTicks + td.FrameTimer
         next()
-        for (; run.orders[0]?.tick === tick; run.orders.shift()) if (run.orders[0].type !== 'NEXT') Give_Order(run.orders[0].type, run.orders[0].values)
+        for (; run.orders[0]?.tick === tick; run.orders.shift()) {
+          if (run.orders[0].type === 'NEXT') choice = run.orders[0].values[0]!
+          else Give_Order(run.orders[0].type, run.orders[0].values)
+        }
       },
       () => {
+        if (choice !== null) return
         G.PlayerWins = G.PlayerLoses = G.PlayerRestarts = false
         G.SpecialDialog = td.SDLG_NONE
       },
     )
+    if (choice !== null) {
+      go_on(choice)
+      continue
+    }
     while (td.SystemTicks < ends) {
       next()
       td.Process_Input()

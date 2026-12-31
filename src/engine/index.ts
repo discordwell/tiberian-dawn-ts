@@ -104,7 +104,9 @@ const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
   },
   UNSELECT: () => Unselect_All(),
   TEAM: ([team, action]) => Handle_Team(team!, action!),
-  WIN: () => void (G.PlayerWins = true), // Not the player: the judge wants to see the next mission.
+  // Not the player: the judge wants to see the next mission.
+  WIN: () => void (G.PlayerWins = true),
+  LEAVES: ([building, ioned]) => void ([G.SabotagedType, G.TempleIoned] = [building!, ioned !== 0]),
 }
 
 /** An order of the player, as the game would queue it after a click. */

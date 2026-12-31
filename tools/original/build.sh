@@ -61,11 +61,11 @@ if [ "$(cat "$tree/.stamp" 2>/dev/null)" != "$treestamp" ]; then
 	patch -s -p1 -d "$tree" < "$here/changes.patch"
 	cp "$here"/judge.h "$here"/judge.cpp "$tree/TD/"
 	cp -r "$here/sdl" "$tree/sdl"
+	# the library's fading of palettes, for palette.cpp. It asks for a file of Watcom's. Between two missions its waiting is a turn like any other
+	tr -d '\r\032' < "$tree/WIN32LIB/PALETTE/PALETTE.CPP" | grep -v '<mem.h>' | sed 's/while (TickCount.Time() < timer) {/& Judge_Turn();/' > "$tree/TD/fading.inc"
 	if [ "$variant" = picture ]; then
 		patch -s -p1 -d "$tree" < "$here/picture/changes.patch"
 		cp "$here"/picture/picture.h "$here"/picture/picture.cpp "$tree/TD/"
-		# the library's fading of palettes, for picture.cpp. It asks for a file of Watcom's
-		tr -d '\r\032' < "$tree/WIN32LIB/PALETTE/PALETTE.CPP" | grep -v '<mem.h>' > "$tree/TD/fading.inc"
 		assemble "$tree" "$tree/asm"
 	fi
 	echo "$treestamp" > "$tree/.stamp"

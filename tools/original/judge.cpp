@@ -59,7 +59,7 @@ struct OrderType {
 	std::vector<std::string> Word;
 };
 static std::vector<OrderType> Orders;
-static int Next = -1;						// the order NEXT was given in this tick: the spot on the map, from 0
+static int Next = -1;						// the order NEXT was given in this tick: the country on the map, from 0
 
 // The files of a folder
 static std::vector<std::string> Files(std::string const &folder)
@@ -306,7 +306,7 @@ template<class R> static void Read(MouseClass *o, R &row)
 {
 	FIELD("PlayerPtr", PlayerPtr); FIELD("GameSpeed", Options.GameSpeed); FIELD("Special", *(uint32_t const *)&Special); FIELD("BuildLevel", BuildLevel);
 	FIELD("ScenarioInit", ScenarioInit); FIELD("EndCountDown", EndCountDown); FIELD("CrateCount", CrateCount); FIELD("CrateTimer", CrateTimer);
-	FIELD("CrateMaker", CrateMaker); FIELD("SabotagedType", SabotagedType);
+	FIELD("CrateMaker", CrateMaker); FIELD("SabotagedType", SabotagedType); FIELD("TempleIoned", TempleIoned);
 	FIELD("MPlayerBlitz", MPlayerBlitz); FIELD("MPlayerCount", MPlayerCount); FIELD("MPlayerMaxAhead", MPlayerMaxAhead); FIELD("MPlayerObiWan", MPlayerObiWan);
 	FIELD("Wins", MPlayerScore[0].Wins); FIELD("Kills", MPlayerScore[0].Kills[0]); FIELD("Overlays", Overlays.Count()); FIELD("Smudges", Smudges.Count()); FIELD("Templates", Templates.Count());
 	GET(TotalValue); GET(TiberiumScan); GET(IsForwardScan); FIELD("TiberiumGrowth", Hash(o->TiberiumGrowth, o->TiberiumGrowthCount)); GET(TiberiumGrowthCount);
@@ -446,6 +446,13 @@ static void Write_Order(KindInfo &kind)
 
 static void Write_Tick(int tick)
 {
+	// Another mission has another list of buildings for its base
+	KindInfo &nodes = Kinds[AT_NODE];
+	nodes.Slots = Base.Nodes.Count();
+	if (nodes.Seen.size() < (size_t)nodes.Slots) {
+		nodes.Seen.resize(nodes.Slots);
+		nodes.Last.resize(nodes.Slots * nodes.Field.size());
+	}
 	fprintf(Record, "tick %d %d %d %d %d\n", tick, (int)RandNext, Draws, (int)RandNumb, SimRandIndex);
 	Draws = 0;
 	fputs(Events.c_str(), Record);
@@ -579,12 +586,6 @@ void Judge_Spring(TriggerClass const *trigger)
 	sprintf(line, "event spring %d %.4s\n", Triggers.ID(trigger), trigger->Get_Name());
 	Events += line;
 	if (Watching) Write_Event("spring %d", Triggers.ID(trigger));
-}
-
-int Judge_Spot(int choices)
-{
-	if (Next >= choices) Fail("the map has no such spot", std::to_string(Next).c_str());
-	return(Next);
 }
 
 void Judge_Message(char const *text)
@@ -743,25 +744,24 @@ static void Read_Clicks(char const *name)
 	fclose(file);
 }
 
-static int Next_Event(SDL_Event *event)
+static int PointerX = 240, PointerY = 200;
+
+static int Do_Click(SDL_Event *event, ClickType const &click)
 {
-	static int _x = 240, _y = 200;
-	if (NextClick >= Clicks.size() || Clicks[NextClick].Step > Step) return(0);
-	ClickType const &click = Clicks[NextClick++];
 	StubPlayer &player = Stub_Player();
 	bool const down = click.What == "down";
 	if (click.What == "move") {
 		event->type = SDL_MOUSEMOTION;
-		event->motion.x = _x = click.A;
-		event->motion.y = _y = click.B;
+		event->motion.x = PointerX = click.A;
+		event->motion.y = PointerY = click.B;
 	} else if (click.A == KN_LMOUSE || click.A == KN_RMOUSE) {
 		int const button = click.A == KN_LMOUSE ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT;
 		if (down) player.buttons |= SDL_BUTTON(button); else player.buttons &= ~SDL_BUTTON(button);
 		event->type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
 		event->button.button = button;
 		event->button.state = down ? SDL_PRESSED : SDL_RELEASED;
-		event->button.x = _x;
-		event->button.y = _y;
+		event->button.x = PointerX;
+		event->button.y = PointerY;
 	} else {
 		int const mod = click.A == KN_LSHIFT ? KMOD_SHIFT : click.A == KN_LCTRL ? KMOD_CTRL : click.A == KN_LALT ? KMOD_ALT : 0;
 		if (down) player.mods |= mod; else player.mods &= ~mod;
@@ -773,6 +773,85 @@ static int Next_Event(SDL_Event *event)
 	return(1);
 }
 
+static int Next_Event(SDL_Event *event)
+{
+	if (NextClick >= Clicks.size() || Clicks[NextClick].Step > Step) return(0);
+	return(Do_Click(event, Clicks[NextClick++]));
+}
+
+/*
+**	NEXT n: the player goes on to the next mission. Behind the score he writes a name, and on the map he clicks on the n-th country, or behind the last mission
+**	of Nod on the n-th target. This hand knows nothing of that: it does all of it over and over, one thing in each three sixtieths of a second, as judge/next.ts
+**	does. When it begins depends on the tick of the victory: a player who sees all of the score is as good as one who cannot wait.
+*/
+static std::vector<ClickType> Hand;
+static size_t NextOfHand;
+static int Turns;							// sixtieths of a second since the victory, less those in which the hand rests
+static long Won;							// the tick of the victory
+
+static int Hand_Event(SDL_Event *event)
+{
+	if (Turns < 0 || NextOfHand >= (size_t)Turns / 3) return(0);
+	return(Do_Click(event, Hand[NextOfHand++ % Hand.size()]));
+}
+
+bool Judge_Between(void)
+{
+	return(!Hand.empty());
+}
+
+extern void Picture_Turn(void) __attribute__((weak));		// only the variant picture has it
+void Judge_Turn(void)
+{
+	if (Hand.empty()) return;
+	if (Picture_Turn) Picture_Turn();
+	Turns++;
+	Stub_Player().waits = -100000;	// a key hurries the graphs of the score, which ask for it again and again. No time goes by for that
+	Stub_Tick();
+	_Kbd->Check();			// what the hand has done comes in
+}
+
+static void Start_Hand(void)
+{
+	bool const nod = PlayerPtr->Class->House == HOUSE_BAD;
+	int x = 0, y = 0;
+	if (Scenario == 13 && nod) {
+		if (Next > 3) Fail("there are four targets", std::to_string(Next).c_str());
+		x = Next == 0 || Next == 3 ? 240 : 80;
+		y = Next < 2 ? 60 : 140;
+	} else if (Scenario < 15 && ScenPlayer != SCEN_PLAYER_JP) {
+		if (!Judge_Country(Next, x, y)) Fail("the map has no such country", std::to_string(Next).c_str());
+	} else if (Next > 0) Fail("there is nothing to choose behind this mission", std::to_string(Next).c_str());
+	Hand = {{0, "move", x * RESFACTOR, y * RESFACTOR}};
+	for (int key : {KN_J, KN_U, KN_D, KN_G, KN_E, KN_BACKSPACE, KN_RETURN, KN_LMOUSE}) {
+		Hand.push_back({0, "down", key, 0});
+		Hand.push_back({0, "up", key, 0});
+	}
+	NextOfHand = 0;
+	Turns = -(Frame % 1500);
+	Stub_Player().Next = Hand_Event;
+	Won = Frame;
+}
+
+// The next mission is loaded
+static void Stop_Hand(void)
+{
+	Hand.clear();
+	Stub_Player() = StubPlayer();
+	Update_Mouse_Pos(PointerX = 240, PointerY = 200);
+	_Kbd->Clear();
+	Events += std::string("event mission ") + ScenarioName + "\n";
+}
+
+// No mission follows: the ending was shown, and the game goes back to its menu, or behind the dinosaurs to the system
+void Judge_Over(void)
+{
+	if (Hand.empty()) return;
+	if (Won + 1 < Ticks) Fail("no mission follows, but the run is longer", "");
+	fprintf(Record, "end %ld\n", Won);
+	Finish(0);
+}
+
 // With a player at the mouse the game waits as long as it does on a PC, and goes on asking for his keys and clicks
 bool Judge_Waits(void)
 {
@@ -781,6 +860,7 @@ bool Judge_Waits(void)
 
 void Judge_Step(void)
 {
+	if (!Hand.empty()) Stop_Hand();
 	Step++;
 	Stub_Player().Next = Next_Event;
 	Stub_Player().waits = 0;
@@ -822,20 +902,17 @@ void Judge_Input(void)
 void Judge_Orders(void)
 {
 	if (Judge_Waits()) Judge_Step();
+	if (!Hand.empty()) Stop_Hand();
+	if (Frame >= Ticks) {				// NEXT in the last tick only shows what comes between the missions
+		fprintf(Record, "end %d\n", Ticks - 1);
+		Finish(0);
+	}
 	static size_t _next = 0;
 	static bool _ready = false;
 	if (!_ready) {
 		_ready = true;
 		Get_Ready();
 		Write_Start();
-	}
-	if (Next >= 0) {
-		Next = -1;
-		Events += std::string("event mission ") + ScenarioName + "\n";
-		KindInfo &nodes = Kinds[AT_NODE];		// another mission, with another base
-		nodes.Slots = Base.Nodes.Count();
-		nodes.Seen.resize(nodes.Slots);
-		nodes.Last.resize(nodes.Slots * nodes.Field.size());
 	}
 	if (Frame < (long)Selected.size()) for (TARGET target : Selected[Frame]) {
 		ObjectClass const *object = As_Object(target);
@@ -846,6 +923,10 @@ void Judge_Orders(void)
 		if (Orders[_next].Tick != Frame || Select(word)) continue;
 		if (word[0] == "WIN" && word.size() == 1) PlayerWins = true;
 		else if (word[0] == "NEXT" && word.size() == 2) Next = Number(word[1]);
+		else if (word[0] == "LEAVES" && word.size() == 3) {
+			SabotagedType = (StructType)Number(word[1]);
+			TempleIoned = Number(word[2]);
+		}
 		else if (!OutList.Add(Event(word))) Fail("the queue of orders is full", "");
 	}
 	if (Frame == FaultTick) Make_Fault();
@@ -867,15 +948,15 @@ void Judge_Tick(void)
 	if (PlayerRestarts) Events += "event restarted\n";
 	Write_Tick(Frame);
 
-	// The player goes on: Do_Win() loads the next mission. Behind the last one of a campaign, and behind one that belongs to none, comes the menu
+	// Do_Win() goes on to the next mission, whose first tick is the next one
 	if (Next >= 0) {
 		if (!PlayerWins) Fail("NEXT, but the mission is not won in this tick", "");
-		bool const last = Scenario >= 20 || (Special.IsJurassic ? Scenario == 5 : Scenario == (PlayerPtr->Class->House == HOUSE_BAD ? 13 : 15));
-		if (last && Frame + 1 < Ticks) Fail("no mission follows, but the run is longer", "");
-		if (!last && Frame + 1 < Ticks) return;
+		Start_Hand();
+		Next = -1;
+		return;
 	}
 
-	// The game would go on to the next mission here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick.
+	// Or else the game would do so here, or ask whether to play again. Nobody answers, so the mission goes on until the last tick.
 	PlayerWins = PlayerLoses = PlayerRestarts = false;
 
 	if (Frame + 1 >= Ticks || !GameActive) {
@@ -1038,6 +1119,7 @@ void Judge_Init_Game(void)
 
 void Judge_Select_Game(void)
 {
+	Judge_Over();
 	if (strcmp(Mission, "list") == 0) List_Missions();
 	if (!Playback.empty()) { Write_Playback(); return; }
 

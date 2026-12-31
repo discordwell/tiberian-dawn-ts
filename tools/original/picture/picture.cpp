@@ -31,7 +31,7 @@ static int const WIDTH = 640, HEIGHT = 400;
 
 static FILE *Pages;
 static int Every = 1;
-static int FaultTick = -1, FaultX, FaultY;
+static int FaultTick = INT32_MIN, FaultX, FaultY;
 
 static void Fail(char const *why, char const *what)
 {
@@ -99,9 +99,9 @@ static void Draw_Pointer(unsigned char *page)
 	Draw_Mouse(&_mouse, &copy, WWMouse->LastX, WWMouse->LastY);
 }
 
-void Picture_Write(void)
+static void Write(int32_t tick, bool pointer)
 {
-	if (!Pages || Frame % Every != 0) return;
+	if (!Pages) return;
 	static unsigned char _page[HEIGHT][WIDTH];
 	if (SeenBuff.Get_Width() != WIDTH || SeenBuff.Get_Height() != HEIGHT) Fail("the page", "has another size");
 	SeenBuff.Lock();
@@ -109,13 +109,24 @@ void Picture_Write(void)
 		memcpy(_page[y], SeenBuff.Get_Offset() + y * (WIDTH + SeenBuff.Get_XAdd() + SeenBuff.Get_Pitch()), WIDTH);
 	}
 	SeenBuff.Unlock();
-	Draw_Pointer(_page[0]);
-	int32_t const tick = Frame;
+	if (pointer) Draw_Pointer(_page[0]);
 	if (tick == FaultTick) _page[FaultY][FaultX] ^= 1;
 	fwrite(&tick, sizeof(tick), 1, Pages);
 	fwrite(CurrentPalette, 768, 1, Pages);
 	fwrite(_page, sizeof(_page), 1, Pages);
 	fflush(Pages);
+}
+
+void Picture_Write(void)
+{
+	if (Frame % Every == 0) Write(Frame, true);
+}
+
+// The pages between two missions count down from -1. The player has the pointer only while he chooses
+void Picture_Turn(void)
+{
+	static int32_t _turn = 0;
+	Write(--_turn, Get_Mouse_State() == 0);
 }
 
 
@@ -126,35 +137,3 @@ void Picture_Write(void)
 extern "C" void MMX_Done(void) {}				// it is only for processors with MMX, and draws the same
 extern "C" void _IPX_Initialise(void) {}
 extern "C" void ModeX_Blit(GraphicBufferClass *) {}	// for a screen of 320 by 200
-
-
-/*
-**	Palettes are the library's again. The port to SDL fades in other steps.
-*/
-
-extern "C" {
-	unsigned char CurrentPalette[768];
-
-	void Set_Palette_Range(void *palette)		// PAL.ASM
-	{
-		memmove(CurrentPalette, palette, 768);
-		Do_Set_Palette(palette);
-	}
-}
-
-// Whoever waits for the clock there lets a sixtieth of a second go by each time that he looks at it.
-static struct {
-	unsigned long Time(void)
-	{
-		Stub_Tick();
-		return(TickCount.Time());
-	}
-} Clock;
-
-#define TickCount Clock
-#define IBM 1
-#define PRIVATE static
-#define RGB_BYTES 3
-#define PALETTE_BYTES 768
-#define BOOL int
-#include "fading.inc"		// WIN32LIB/PALETTE/PALETTE.CPP

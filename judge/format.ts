@@ -48,7 +48,7 @@ const SUPER = (weapon: string) => ['IsPresent', 'IsOneTime', 'IsReady', 'IsSuspe
 export const FIELDS = {
   GAME: [
     'PlayerPtr', 'GameSpeed', 'Special', 'BuildLevel', 'ScenarioInit', 'EndCountDown', 'CrateCount', 'CrateTimer', 'CrateMaker',
-    'SabotagedType', 'MPlayerBlitz', 'MPlayerCount', 'MPlayerMaxAhead', 'MPlayerObiWan', 'Wins', 'Kills', 'Overlays', 'Smudges', 'Templates', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
+    'SabotagedType', 'TempleIoned', 'MPlayerBlitz', 'MPlayerCount', 'MPlayerMaxAhead', 'MPlayerObiWan', 'Wins', 'Kills', 'Overlays', 'Smudges', 'Templates', 'TotalValue', 'TiberiumScan', 'IsForwardScan',
     'TiberiumGrowth', 'TiberiumGrowthCount', 'TiberiumSpread', 'TiberiumSpreadCount', 'TacticalCoord', 'NKilled', 'GKilled', 'CKilled', 'NBKilled',
     'GBKilled', 'CBKilled', 'NHarvested', 'GHarvested', 'CHarvested',
   ],
@@ -125,9 +125,10 @@ export const SKIRMISH = ['Side', 'Color', 'Credits', 'Bases', 'Tiberium', 'Crate
 
 /**
  * One order of the player: the values of an EventClass, given to OutList at the start of the tick. SELECT, UNSELECT and TEAM take effect at once.
- * NEXT stands in the tick that wins the mission: the player clicks on this spot of the map and goes on to the next mission, whose first tick has the next number.
- * Behind the last mission of a campaign nothing follows, and the run ends. The score is not shown, so what it draws from Random() is not drawn on either side.
- * WIN is no order of a player. It wins the mission at once, for a look at the next one.
+ *
+ * NEXT stands in the tick that wins the mission: the player goes on to the next one. Behind the last mission of a campaign it leads to the end of the game, and
+ * of the run. WIN and LEAVES are no orders of a player. WIN wins the mission at once, for a look at the next one, and LEAVES does what a player can do for it:
+ * destroy a building in the sixth mission of GDI, and the temple with the ion cannon in the last one.
  */
 export interface Order {
   tick: number
@@ -158,8 +159,9 @@ const ORDER_VALUES: Record<string, string> = {
   SELECT: 'whom',
   UNSELECT: '',
   TEAM: 'number action', // the keys 1 to 0, as numbers 0 to 9, for Handle_Team(): 2 makes a group of what is selected, 0 selects it
-  NEXT: 'spot', // from 0. Where there is no choice it is 0
   WIN: '',
+  LEAVES: 'building ioned', // SabotagedType and TempleIoned
+  NEXT: 'choice', // on the map, from 0. Where nothing is to be chosen it is 0
 }
 
 /**

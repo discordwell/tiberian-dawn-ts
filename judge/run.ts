@@ -2,7 +2,8 @@
 //
 //   node judge/run.ts                          every mission in the data
 //   node judge/run.ts SCG01EA SCB03EA          these
-//   node judge/run.ts judge/orders/SCG01EA-won.txt    a whole play: the first line of the file says which run it is and how it ends
+//   node judge/run.ts judge/orders/SCG01EA-won.txt    a whole play: the first line of the file says which run it is and how it ends, and
+//                                              behind NEXT comes the next mission of the campaign
 //   node judge/run.ts --plays                  every whole play in judge/orders whose mission is in the data, and whether a person could have given its orders
 //     --ticks 5000 --seed 1 --difficulty 1     0 easy, 1 normal, 2 hard
 //     --orders file                            the orders of the player, for one mission (see parseOrders in format.ts)
@@ -105,11 +106,11 @@ async function judge(name: string): Promise<void> {
   }
   const play = playOf(name)
   if (play === null) throw new Error(`${name} does not begin with the line of a play`)
-  return judgeRun(basename(name, '.txt'), play.mission, [...play.options, '-orders', resolve(name)], play.end)
+  return judgeRun(basename(name, '.txt'), play.mission, [...play.options, '-orders', resolve(name)], play.ends)
 }
 
-/** With `end`, the run has to be won or lost in its last tick. */
-async function judgeRun(name: string, mission: string, options: string[], end?: string): Promise<void> {
+/** With `ends`, each mission of the run has to be won or lost like that, the last one in the last tick. */
+async function judgeRun(name: string, mission: string, options: string[], ends?: string[]): Promise<void> {
   let trouble = ''
   const byChance = async (who: string, name: string, args: string[]): Promise<string> => {
     const file = resolve(values.keep ?? folder, `${mission}-${values.seed}-${name}.txt`)
@@ -125,8 +126,8 @@ async function judgeRun(name: string, mission: string, options: string[], end?: 
   const given = options.includes('-clicks') ? ([join(folder, `${name}.given`), join(folder, `${name}.given.port`)] as const) : null
   const [ours, theirs] = [join(folder, `${name}.original`), join(folder, `${name}.port`)]
   const fault = values.fault ? ['-fault', ...values.fault.split(' ')] : []
-  // Those of a player who does things by chance are asked for as he gives them
-  const looked = end && values.port === 'port' ? join(folder, `${name}.impossible`) : null
+  // Those of a player who does things by chance are asked for as he gives them, and campaign-ways-* win with WIN
+  const looked = ends && !name.startsWith('campaign-ways-') && values.port === 'port' ? join(folder, `${name}.impossible`) : null
   const longest = Math.max(600, Number(options[options.indexOf('-ticks') + 1]) / 100)
   const [outcome, outcomeToo] = await Promise.all([
     run(original, [mission, ...options, ...(given ? ['-given', given[0]] : []), '-record', ours], longest),
@@ -134,9 +135,14 @@ async function judgeRun(name: string, mission: string, options: string[], end?: 
   ])
   const record = bytes(ours)
   const result = compare(record, bytes(theirs))
-  if (end && result.failure === null && result.tick === null) {
-    const last = record.lastIndexOf('\ntick ')
-    if (!record.toString('latin1', last).includes(`\nevent ${end}\n`)) result.failure = `it is not ${end} in its last tick`
+  if (ends && result.failure === null && result.tick === null) {
+    const events: string[] = []
+    let last = 0
+    for (let at = 0; (at = record.indexOf('\nevent ', at + 1)) >= 0; ) {
+      const [, end] = /^(won|lost)\n/.exec(record.toString('latin1', at + 7, at + 12)) ?? []
+      if (end !== undefined) events.push(end), (last = at)
+    }
+    if (events.join() !== ends.join() || record.indexOf('\ntick ', last) >= 0) result.failure = `it is not ${ends.join(' and ')}, with the end in its last tick`
   }
   // A run that crashed is no agreement, whatever it wrote before
   const error = trouble ? trouble : outcome.error ? `the original: ${outcome.error}` : outcomeToo.error ? `the port: ${outcomeToo.error}` : given ? apart(given) : ''

@@ -18,15 +18,37 @@
 
 // Translated to TypeScript and changed: ENDING.CPP, what comes after the last mission of each campaign.
 
-import { FADE_PALETTE_MEDIUM, G, KN_LMOUSE, KN_RLSE_BIT, Keyboard, Load_Alloc_Data, RESFACTOR, TIMER_SECOND, TXT_SEL_TARGET } from '../../engine/all.ts'
+import {
+  FADE_PALETTE_MEDIUM, G, HOUSE_BAD, HOUSE_GOOD, KN_LMOUSE, KN_RLSE_BIT, Keyboard, Load_Alloc_Data, RESFACTOR, Skip_Sabotaged_Mission, Special, TIMER_SECOND, TXT_SCENARIO_WON, TXT_SEL_TARGET,
+} from '../../engine/all.ts'
 import { Interpolate_2X_Scale, Load_Picture, Read_Interpolation_Palette, Set_Interpolation_Palette } from './interpal.ts'
 import type { ScreenStage } from './intro.ts'
-import { Alloc_Object, BlitList, Call_Back_Delay, Fade_To, PseudoSeenBuff, ScoreObjs, ScorePrintClass, TextPrintBuffer, type Screen } from './score.ts'
+import { Alloc_Object, Announce, BlitList, Call_Back_Delay, Fade_To, PseudoSeenBuff, ScoreObjs, ScorePrintClass, TextPrintBuffer, type Screen } from './score.ts'
 import {
   BlackPalette, Font, HidPage, Increase_Palette_Luminance, Palette, ScoreFontPtr, SeenBuff, Set_Font, Set_Palette, SysMemPage,
 } from './shared.ts'
 
 const _tanpal = [0x0, 0xED, 0xED, 0x2C, 0x2C, 0xFB, 0xFB, 0xFD, 0xFD, 0x0, 0x0, 0x0, 0x0, 0x0, 0x52, 0x0]
+
+/**
+ * What Do_Win shows behind a mission that was won. When the player then chooses the next one on the map, it leaves G.Waits as 'scored', and Map_Selection is next.
+ * Behind both comes Next_Mission of the engine.
+ */
+export function* Victory(stage: ScreenStage, Is_Speaking: () => boolean): Screen {
+  const house = G.PlayerPtr!.Class.House
+  yield* Announce(TXT_SCENARIO_WON, Is_Speaking)
+  yield* stage.Play_Movie(G.WinMovie)
+  Keyboard.Clear()
+
+  if (G.Scenario >= 20) yield* stage.Score_Screen()
+  else if (house === HOUSE_BAD && G.Scenario === 13) yield* Nod_Ending(stage)
+  else if (house === HOUSE_GOOD && G.Scenario === 15) yield* GDI_Ending(stage)
+  else if (!Special.IsJurassic || !G.AreThingiesEnabled) {
+    yield* stage.Score_Screen()
+    Skip_Sabotaged_Mission()
+    G.Waits = 'scored'
+  }
+}
 
 /** Films, the score, and films. The caller goes on with it once in every sixtieth of a second. */
 export function* GDI_Ending(stage: ScreenStage): Screen {

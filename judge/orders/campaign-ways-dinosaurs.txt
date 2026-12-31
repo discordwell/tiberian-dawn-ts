@@ -1,0 +1,12 @@
+# SCJ01EA -seed 4 -difficulty 1 -ticks 1955 over
+# From one mission with dinosaurs to the next. WIN wins each after a few seconds.
+346 WIN
+346 NEXT 0
+758 WIN
+758 NEXT 0
+1139 WIN
+1139 NEXT 0
+1594 WIN
+1594 NEXT 0
+1954 WIN
+1954 NEXT 0

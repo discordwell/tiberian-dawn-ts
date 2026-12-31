@@ -5,7 +5,7 @@ import {
   Play_Again, Queue_First_Song, Set_Jurassic, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_MAP1, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
 } from '../../engine/all.ts'
 import { Is_Paused } from '../comfort.ts'
-import { GDI_Ending, Nod_Ending } from '../draw/ending.ts'
+import { Victory } from '../draw/ending.ts'
 import { Choose_Side, type ScreenStage } from '../draw/intro.ts'
 import { Map_Selection } from '../draw/mapsel.ts'
 import { Manage_Messages } from '../draw/msglist.ts'
@@ -319,19 +319,8 @@ const Say_The_End = (text: number): Promise<void> => loop.Show(Announce(text, ()
 
 /** What Do_Win shows, up to the map. */
 async function Won(): Promise<void> {
-  const house = G.PlayerPtr!.Class.House
-  await Say_The_End(TXT_SCENARIO_WON)
-  await movies.Play(G.WinMovie)
-  if (G.Scenario >= 20) await Show(stage.Score_Screen())
-  else if (house === HOUSE_BAD && G.Scenario === 13) await Show(Nod_Ending(stage))
-  else if (house === HOUSE_GOOD && G.Scenario === 15) await Show(GDI_Ending(stage))
-  else if (!Special.IsJurassic || !G.AreThingiesEnabled) {
-    await Show(stage.Score_Screen())
-    Skip_Sabotaged_Mission()
-    G.Waits = 'scored'
-    return
-  }
-  await Go_On()
+  await Show(Victory(stage, () => sound.Is_Speaking()))
+  if (G.Waits === 'won') await Go_On()
 }
 
 /** The map, and the mission behind it. Whoever closes the page on the map comes back to it, and not to the score, or that would stand twice among the best. */

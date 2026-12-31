@@ -4,5 +4,6 @@
 
 void Picture_Command_Line(int &argc, char *argv[]);	// main(): takes its own options out
 void Picture_Write(void);							// Main_Loop(): behind the logic, which draws a laser straight onto the screen
+void Picture_Turn(void);							// Judge_Turn(): a page of what comes between two missions
 
 #endif

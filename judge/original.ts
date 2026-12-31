@@ -55,16 +55,21 @@ export function missions(kind: 'mission' | 'map' = 'mission'): string[] {
   return [...text.matchAll(new RegExp(`^${kind} (\\w+)$`, 'gm'))].map((match) => match[1]!)
 }
 
-/** The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. Without the last word it is not a whole one. */
-export function playOf(path: string): { mission: string; options: string[]; end?: string } | null {
-  const [, mission, options, end] = /^# (\w+) (.*-ticks \d+)(?: (won|lost))?$/m.exec(readFileSync(path, 'utf8').split('\n', 1)[0]!) ?? []
-  return mission === undefined ? null : { mission, options: options!.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), end }
+/**
+ * The first line of a play, as `# SCG01EA -seed 1 -difficulty 0 -ticks 8157 won`. A campaign that is won to its end is `over`. Without the last word it is not a whole one.
+ * `ends` says how each of its missions ends.
+ */
+export function playOf(path: string): { mission: string; options: string[]; ends?: string[] } | null {
+  const text = readFileSync(path, 'utf8')
+  const [, mission, options, end] = /^# (\w+) (.*-ticks \d+)(?: (won|lost|over))?$/m.exec(text.split('\n', 1)[0]!) ?? []
+  const wins = text.match(/^\d+ NEXT \d$/gm)?.map(() => 'won') ?? []
+  return mission === undefined ? null : { mission, options: options!.match(/"[^"]*"|\S+/g)!.map((word) => word.replaceAll('"', '')), ends: end === undefined ? undefined : end === 'over' ? wins : [...wins, end] }
 }
 
 /** The files of the whole plays in judge/orders whose mission is in the data. */
 export function plays(): string[] {
   const folder = join(import.meta.dirname, 'orders')
-  const whole = readdirSync(folder).sort().map((name) => join(folder, name)).filter((path) => playOf(path)?.end)
+  const whole = readdirSync(folder).sort().map((name) => join(folder, name)).filter((path) => playOf(path)?.ends)
   const data = [...missions('mission'), ...missions('map')]
   const absent = whole.filter((path) => !data.includes(playOf(path)!.mission))
   if (absent.length > 0) console.log(`not judged, since the data has no such mission: ${absent.map((path) => basename(path, '.txt')).join(' ')}`)

@@ -35,6 +35,7 @@ node judge/run.ts --clicker 7 --ticks 2000                # a player with mouse 
 node judge/run.ts --skirmish random --seed 4 --player 7                    # a skirmish on each map for several players, with other settings for each map and seed
 node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3"                 # GDI in red, 3000 credits, bases, no growth of Tiberium, crates, 6 units, level 7, against 3 computers
 node judge/run.ts --player 7 --saved "300 1000"          # the port saves before these ticks, plays another mission, and goes on with the saved game
+node judge/run.ts judge/orders/campaign-ways-nod-1.txt    # a whole campaign, from one mission to the next over the map
 node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
 node judge/detail.ts SCB01EA 77           # what the original does in tick 77, function by function
 node judge/detail.ts SCB01EA 77 UNIT 1    # and only to this vehicle
@@ -102,7 +103,7 @@ export default function* (g: General): Script {
 | `plays/general.ts` | Wants to win. `missions/` has his scripts for single missions, `paths.ts` finds his ways |
 | `plays/loser.ts` | Wants to lose |
 | `plays/look.ts` | Shows the map as text, and the triggers and teams of a mission |
-| `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map. The first line says which run it is. All of them hold only orders that a person could have given |
+| `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map. The first line says which run it is. All of them hold only orders that a person could have given, but `campaign-ways-*`: these go through both campaigns and the dinosaurs by every way of the map, and win each mission after a few seconds with `WIN` |
 | `plays/clicker.ts` | Moves the mouse, clicks and presses keys by chance, mostly where something is: units, sidebar, radar, the edge of the screen. `-clicks` plays the file in both |
 | `clicks-port.ts` | What `port.ts` loads for `-clicks` |
 
@@ -134,7 +135,6 @@ The variant `picture` plays the same game: `node judge/run.ts --port picture` ho
   example, takes the red of a color for its green and its blue too. `tools/original/picture/tasm2nasm.py` turns the assembly into a form that NASM takes, instruction for instruction: pixels,
   lines, rectangles, copies, scaling, icons, text, the frames of shapes, the tables for fading, the pointer, and the doubling and unpacking of pictures.
 - Unpacked frames are kept, as on any PC with more than 16 MB.
-- Palettes fade as in the library (`WIN32LIB/PALETTE/PALETTE.CPP`).
 - A cloaked unit shows what lies beside it or on the line below. On the last line of the screen the original reads behind its page. Here that is always black.
 
 `picture.ts` always gives both sides somebody at the mouse, even if he does nothing. Then a tick lasts as many sixtieths of a second as the player's setting for the speed says, 4 if nobody
@@ -142,6 +142,9 @@ changed it, and the original goes on asking for clicks and drawing in each of th
 
 The page is taken once in each tick, behind the game's logic, since that draws the laser of the obelisk straight onto the screen. The port to SDL gives the pointer to the system. Here the
 library's assembly (`WWMOUSE.ASM`) draws it onto the page that is written, also in the first ticks, in which the game still hides it.
+
+Behind `NEXT` there is a page for each sixtieth of a second, with numbers that count down from -1: the announcement, the score, the name, the map and the endings, but no films. The pointer
+is on it while the player has it.
 
 `src/browser` has the same drawing in TypeScript. This holds each of its functions against the assembly, with calls and pages made by chance:
 
@@ -154,8 +157,12 @@ node tools/original/picture/drawing.ts build/original/drawing/drawing --cases 20
 
 No rule of the game. There is no window, no sound and no clock: time passes when the game asks for events. No menu, film or box with text opens. The mission is
 given with its variation, which the game else draws by chance. A mission that is won or lost goes on until the last tick, since nobody is there to be asked.
-With the order `NEXT` the player goes on to the next mission, over the spot of the map that it names, and so through a whole campaign. The score is not shown between them: it draws from `Random`,
-and how often depends on the clock.
+
+**From one mission to the next.** The order `NEXT n` in the tick that wins a mission lets `Do_Win` run as it is, but for the films. A hand types a name behind the score and clicks on the n-th
+country of the map, or behind the last mission of Nod on the n-th target. The score of Nod and the map draw from the game's random generators, and how often depends on when somebody presses a
+key. So both sides count the time there in the same way, one sixtieth of a second for each page (`Judge_Turn`), and the hand does one thing in every third (`next.ts` is the same hand for the
+port). When it begins depends on the tick of the victory, from at once to 25 seconds later. What a mission leaves to the next is in the record: money, pieces of the nuclear bomb, `SabotagedType`,
+`TempleIoned` and the three generators. The best scores are kept for the run only.
 
 The C++ of the port to SDL is not quite the game of 1996: its author wrote anew what was assembly, and today's compilers read some places in another way than Watcom's did. The patch
 puts these right. Where it says "the program", the instructions of the game's own `C&C95.EXE` were read.
@@ -172,6 +179,8 @@ puts these right. Where it says "the program", the instructions of the game's ow
   brings a vehicle takes the number of the airstrip for a waypoint, and finds the table of colours of the last film. Without films that is 0.
 - **The computer's message.** In a skirmish it sometimes repeats what the player wrote last, with the words in another order. When he wrote nothing it takes the byte in front of the empty text for
   punctuation. In the program that is 0 and nothing happens. Here it was the end of a network address, and at the next time that counted as a word and drew numbers.
+- Palettes fade as in the library (`WIN32LIB/PALETTE/PALETTE.CPP`), which decides how long that takes. `LCW_Uncompress` writes a long run no further than it goes, as `LCWUNCMP.ASM` does.
+- Who typed the first letter of his name while the lines of the best scores were still being written waited for ever, and so did Nod's ending on a machine without a sound card. Both are put right.
 - **The control key.** The port to SDL asked for the shift key in its place, so nobody could force a shot.
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
 - The byte in front of an empty path is 0, and so is what lies in `Path` behind its end. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.

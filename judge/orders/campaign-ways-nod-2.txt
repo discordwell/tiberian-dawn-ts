@@ -1,0 +1,28 @@
+# SCB01EA -seed 2 -difficulty 0 -ticks 6441 over
+# To every mission behind the one before it, by one of the ways that the map offers. WIN wins each after a few seconds.
+482 WIN
+482 NEXT 1
+844 WIN
+844 NEXT 1
+1485 WIN
+1485 NEXT 1
+2005 WIN
+2005 NEXT 0
+2404 WIN
+2404 NEXT 1
+3082 WIN
+3082 NEXT 1
+3639 WIN
+3639 NEXT 1
+4075 WIN
+4075 NEXT 0
+4390 WIN
+4390 NEXT 1
+4984 WIN
+4984 NEXT 1
+5457 WIN
+5457 NEXT 0
+5809 WIN
+5809 NEXT 1
+6440 WIN
+6440 NEXT 1

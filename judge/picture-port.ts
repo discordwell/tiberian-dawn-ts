@@ -24,6 +24,7 @@ export class Shown {
   private readonly record = Buffer.alloc(4 + COLORS + WIDTH * HEIGHT)
   private readonly page = new GraphicBufferClass(WIDTH, HEIGHT, this.record.subarray(4 + COLORS))
   private readonly colors = new ColorCycle()
+  private turns = 0
 
   constructor(options: Record<string, string>) {
     this.file = options.pages === undefined ? null : openSync(options.pages, 'w')
@@ -36,13 +37,13 @@ export class Shown {
     Set_Palette(GamePalette)
   }
 
-  private write(tick: number): void {
+  private write(tick: number, pointing = true): void {
     const { file, record } = this
-    if (file === null || tick % this.every !== 0) return
+    if (file === null || (tick >= 0 && tick % this.every !== 0)) return
     record.writeInt32LE(tick)
     record.set(CurrentPalette, 4)
     SeenBuff.Blit(this.page)
-    Draw_Mouse(this.page)
+    if (pointing) Draw_Mouse(this.page)
     const [at, x, y] = this.pixel
     if (tick === at) record[4 + COLORS + y! * WIDTH + x!]! ^= 1
     writeSync(file, record)
@@ -57,6 +58,11 @@ export class Shown {
     }
     Manage_Messages(SystemTicks)
     this.write(tick)
+  }
+
+  /** What comes between two missions, and lasts a sixtieth of a second. These pages count down from -1. */
+  turn(pointing: boolean): void {
+    this.write(--this.turns, pointing)
   }
 
   /** A sixtieth of a second is over. */

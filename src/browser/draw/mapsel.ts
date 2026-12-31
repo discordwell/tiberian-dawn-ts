@@ -41,7 +41,7 @@ import {
  * For each mission, in the order of the engine's list: the frame that shows the land as it was before, the frame at which the arrows to the next countries
  * begin, the color that each of these countries has in CLICK_E.CPS or CLICK_A.CPS, and its shape in COUNTRYE.SHP or COUNTRYA.SHP.
  */
-const CountryArray: readonly (readonly [Start: EastWest<number>, ContAnim: EastWest<number>, CountryColor: EastWest<Three>, CountryShape: EastWest<Three>])[] = [
+export const CountryArray: readonly (readonly [Start: EastWest<number>, ContAnim: EastWest<number>, CountryColor: EastWest<Three>, CountryShape: EastWest<Three>])[] = [
   // GDI, from mission 1
   [[0, 0], [3, 3], [[0x95, 0, 0], [0x95, 0, 0]], [[17, 0, 0], [17, 0, 0]]],
   [[16, 16], [19, 19], [[0x80, 0, 0], [0x80, 0, 0]], [[0, 0, 0], [0, 0, 0]]],

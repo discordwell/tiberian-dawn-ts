@@ -7,7 +7,8 @@
 //   node judge/picture.ts --plays              every whole play in judge/orders
 //     --ticks 1000 --seed 1 --difficulty 1     as in run.ts
 //     --every 1                                only each so many ticks
-//     --orders file --clicks file              the player's orders, his mouse and keys, for one mission, as in run.ts
+//     --orders file --clicks file              the player's orders, his mouse and keys, for one mission, as in run.ts. Behind the order NEXT
+//                                              come the screens between two missions, a page for each sixtieth of a second, with numbers from -1 down
 //     --skirmish random                        on the maps for several players, as in run.ts
 //     --player 7 --plan wild --clicker 7       the same by chance. Orders and clicks can go together
 //     --save folder                            writes the page of the original, that of the port and the difference as PNG, for the first tick in which
@@ -61,7 +62,7 @@ const at = new Set(values.at?.split(',').map(Number))
 const game = ['-ticks', values.ticks, '-seed', values.seed, '-difficulty', values.difficulty]
 const every = Number(values.every)
 if (!(Number(values.ticks) >= 1 && every >= 1)) throw new Error('there is no tick to compare')
-const hasPage = (tick: number) => tick >= 0 && tick < Number(values.ticks) && tick % every === 0
+const hasPage = (tick: number) => tick < 0 || (tick < Number(values.ticks) && tick % every === 0)
 if (![...at].every(Number.isInteger)) throw new Error(`--at ${values.at}: no list of ticks`)
 if (values.at && !save) throw new Error('--at needs --save')
 const planted = values.pixel?.split(' ').map(Number)
@@ -215,6 +216,7 @@ async function judge(name: string): Promise<boolean> {
   const firsts: string[] = []
   const ticks = new Map<string, number>()
   let compared = 0
+  let between = 0
   let same = 0
   let failure = ''
   for await (const ours of original.pages()) {
@@ -225,7 +227,8 @@ async function judge(name: string): Promise<boolean> {
     }
     const theirs = next.value
     if (ours.tick !== theirs.tick) throw new Error(`${mission}: tick ${ours.tick} of the original stands beside tick ${theirs.tick}`)
-    compared++
+    if (ours.tick < 0) between++
+    else compared++
     const found = compare(ours.pixels, theirs.pixels)
     const colors = [...Array(256).keys()].filter((color) => ours.palette.compare(theirs.palette, color * 3, color * 3 + 3, color * 3, color * 3 + 3) !== 0)
     const known = firsts.length
@@ -248,8 +251,8 @@ async function judge(name: string): Promise<boolean> {
   if (result?.failure) failure = result.failure
   const lines: string[] = []
   if (failure) lines.push(`${mission}: FAILED after ${compared} of ${expected} pages: ${failure}`)
-  else if (firsts.length === 0) lines.push(`${mission}: all ${compared} pages are the same`)
-  else lines.push(`${mission}: the first ${same} of ${compared} pages are the same`)
+  else if (firsts.length === 0) lines.push(`${mission}: all ${compared + between} pages are the same`)
+  else lines.push(`${mission}: the first ${same} of ${compared + between} pages are the same`)
   lines.push(...firsts)
   if (firsts.length > 0) lines.push(`  pages that differ: ${[...ticks].map(([part, count]) => `${part} ${count}`).join(', ')}`)
   // What is shown wrongly may be played wrongly
