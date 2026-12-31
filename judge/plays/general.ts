@@ -178,8 +178,10 @@ export class General extends Player {
 
   /** Clicks on an object until it is gone, or until `until`. */
   *press(who: readonly Foot[], on: td.ObjectClass, until: () => boolean = () => false): Script {
+    // Who has just shot somebody can forget what he was to do there, and only walks
+    const forgot = (man: Foot) => man.NavCom === on.As_Target() && man.Mission === td.MISSION_MOVE && man.MissionQueue === td.MISSION_NONE
     while (alive(on) && !until() && who.some(alive)) {
-      if (td.Frame % 30 === 0) for (const man of who) if (alive(man) && idle(man)) this.hands.click([man], on)
+      if (td.Frame % 30 === 0) for (const man of who) if (alive(man) && (idle(man) || forgot(man))) this.hands.click([man], on)
       yield
     }
   }
