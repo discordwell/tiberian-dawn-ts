@@ -7,6 +7,7 @@ import * as td from '../../src/engine/all.ts'
 import { parseRun } from '../options.ts'
 import type { Engine } from '../port.ts'
 import { next as go_on } from '../next.ts'
+import { impossible } from '../possible.ts'
 import { Dice } from './dice.ts'
 
 const { G, Keyboard, KN_LMOUSE, KN_RMOUSE, Map } = td
@@ -151,8 +152,9 @@ try {
         ends = td.SystemTicks + td.FrameTimer
         next()
         for (; run.orders[0]?.tick === tick; run.orders.shift()) {
-          if (run.orders[0].type === 'NEXT') choice = run.orders[0].values[0]!
-          else Give_Order(run.orders[0].type, run.orders[0].values)
+          const { type, values } = run.orders[0]
+          if (type === 'NEXT') choice = values[0]!
+          else if (impossible(type, values) === null) Give_Order(type, values)
         }
       },
       () => {

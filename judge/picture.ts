@@ -198,7 +198,11 @@ async function played(name: string): Promise<string[]> {
     if (error) console.log(`${name}: the port under a ${who}: ${error}`)
     return file
   }
-  if (play) return [...options, '-orders', resolve(name), '-clicks', await byChance('clicker', values.clicker ?? '1', '-plan', 'look', '-orders', resolve(name))]
+  if (play) {
+    const clicks = await byChance('clicker', values.clicker ?? '1', '-plan', 'look', '-orders', resolve(name))
+    // Where the view stands, reinforcements come in elsewhere. So not every order can be given again
+    return [...options, '-clicks', clicks, '-orders', await byChance('player', '1', '-plan', 'nothing', '-play', resolve(name), '-clicks', clicks)]
+  }
   // Somebody always sits there, since the original's build has a clock only with his hand on the mouse
   const clicks = values.clicker ? await byChance('clicker', values.clicker) : values.clicks ? resolve(values.clicks) : join(folder, 'idle')
   const orders = values.player ? await byChance('player', values.player, '-plan', values.plan, '-clicks', clicks) : values.orders && resolve(values.orders)
