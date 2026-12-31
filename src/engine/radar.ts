@@ -23,7 +23,7 @@ import {
   GadgetClass_LEFTRELEASE, GadgetClass_LEFTUP, GadgetClass_RIGHTPRESS, GadgetClass_RIGHTRELEASE, MAP_CELL_TOTAL, MOUSE_NORMAL, MOUSE_RADAR_CURSOR, REFRESH_SIDEBAR,
   RadarClass_MAX_RADAR_FRAMES, RadarClass_PIXELSTACK, RadarClass_RADAR_ACTIVATED_FRAME, TXT_NONE, VOC_RADAR_OFF, VOC_RADAR_ON,
   Cell_Coord, Cell_X, Cell_Y, Coord_Cell, CurrentObject, DisplayClass, G, GadgetClass, Get_Mouse_X, Get_Mouse_Y, Keyboard, Lepton_To_Cell, Map, SidebarClass,
-  Sound_Effect_Voctype_Coordinate_Int, Untranslated, XY_Cell, type HouseClass, type ObjectClass, type Ref,
+  Sound_Effect_Voctype_Coordinate_Int, Undrawn, XY_Cell, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 
 /**
@@ -471,15 +471,15 @@ export class RadarClass extends DisplayClass {
   }
 
   Render_Terrain(cell: number, x: number, y: number, size: number): void {
-    throw new Untranslated('RadarClass::Render_Terrain') // drawing
+    throw new Undrawn('RadarClass::Render_Terrain')
   }
 
   Render_Infantry(cell: number, x: number, y: number, size: number): void {
-    throw new Untranslated('RadarClass::Render_Infantry') // drawing
+    throw new Undrawn('RadarClass::Render_Infantry')
   }
 
   Render_Overlay(cell: number, x: number, y: number, size: number): void {
-    throw new Untranslated('RadarClass::Render_Overlay') // drawing
+    throw new Undrawn('RadarClass::Render_Overlay')
   }
 
   /** Changes between the whole map and one with 6 pixels for each cell, which begins at `cell`. */
@@ -545,7 +545,7 @@ export class RadarClass extends DisplayClass {
   }
 
   Plot_Radar_Pixel(cell: number): void {
-    throw new Untranslated('RadarClass::Plot_Radar_Pixel') // drawing
+    throw new Undrawn('RadarClass::Plot_Radar_Pixel')
   }
 
   /** Marks a cell to be drawn anew on the radar map. */
@@ -614,11 +614,11 @@ export class RadarClass extends DisplayClass {
   }
 
   Cursor_Cell(cell: number, value: number): void {
-    throw new Untranslated('RadarClass::Cursor_Cell') // drawing
+    throw new Undrawn('RadarClass::Cursor_Cell')
   }
 
   Mark_Radar(x1: number, y1: number, x2: number, y2: number, value: number, barlen: number): void {
-    throw new Untranslated('RadarClass::Mark_Radar') // drawing
+    throw new Undrawn('RadarClass::Mark_Radar')
   }
 
   /** The place of a cell in pixels, counted from the upper left corner of the radar map. */
@@ -628,7 +628,7 @@ export class RadarClass extends DisplayClass {
   }
 
   Radar_Cursor(forced: boolean = false): void {
-    throw new Untranslated('RadarClass::Radar_Cursor') // drawing
+    throw new Undrawn('RadarClass::Radar_Cursor')
   }
 
   /** While the radar opens or closes. src/browser/draw/radar.ts replaces this by the whole function, with the picture. */
@@ -812,7 +812,7 @@ export class RadarClass extends DisplayClass {
   }
 
   Draw_Names(): void {
-    throw new Untranslated('RadarClass::Draw_Names') // drawing
+    throw new Undrawn('RadarClass::Draw_Names')
   }
 
   Is_Radar_Active(): boolean {

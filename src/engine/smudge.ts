@@ -20,7 +20,7 @@
 
 import {
   HOUSE_NONE, MAP_CELL_W, MARK_DOWN, OVERLAY_NONE, RTTI_SMUDGE, SHAPE_BUFFER_SIZE, SMUDGE_CRATER1, SMUDGE_NONE,
-  CellClass, Cell_Coord, Coord_Cell, G, Map, ObjectClass, OverlayTypeClass, Smudges, SmudgeTypeClass, Untranslated, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
+  CellClass, Cell_Coord, Coord_Cell, G, Map, ObjectClass, OverlayTypeClass, Smudges, SmudgeTypeClass, Tokens, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
   type ObjectTypeClass,
 } from './all.ts'
 
@@ -85,14 +85,17 @@ export class SmudgeClass extends ObjectClass {
 
     for (const entry of WWGetPrivateProfileEntries(SmudgeClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
       buf = WWGetPrivateProfileString(SmudgeClass.INI_Name(), entry, null, 127, buffer) ?? buf
-      const tokens = buf.split(',').filter((token) => token !== '') // strtok skips empty ones
-      buf = tokens[0] ?? '' // and cuts the text off behind the first.
-      const smudge = SmudgeTypeClass.From_Name(tokens[0] ?? null)
+      const strtok = Tokens(buf)
+      const name = strtok(',')
+      buf = name ?? '' // strtok cuts the text off behind the first token
+      const smudge = SmudgeTypeClass.From_Name(name)
       if (smudge !== SMUDGE_NONE) {
-        if (tokens[1] !== undefined) {
+        let ptr = strtok(',')
+        if (ptr !== null) {
           let data = 0
-          const cell = (atoi(tokens[1]) << 16) >> 16
-          if (tokens[2] !== undefined) data = atoi(tokens[2])
+          const cell = (atoi(ptr) << 16) >> 16
+          ptr = strtok(',')
+          if (ptr !== null) data = atoi(ptr)
           SmudgeClass.New(smudge, Cell_Coord(cell))
           if (Map.Cell(cell).Smudge === smudge && data !== 0) {
             Map.Cell(cell).SmudgeData = data & 0xFF
@@ -167,7 +170,7 @@ export class SmudgeClass extends ObjectClass {
   }
 
   override Draw_It(arg0: number, arg1: number, arg2: number): void {
-    throw new Untranslated('SmudgeClass::Draw_It') // drawing
+    throw new Undrawn('SmudgeClass::Draw_It')
   }
 
   /**

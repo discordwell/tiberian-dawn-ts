@@ -18,6 +18,8 @@
 
 // Translated to TypeScript and changed: LCWUNCMP.CPP.
 
+import { Word } from './bytes.ts'
+
 /*
 **	The codes of the compressed data (b = byte, w = word):
 **	  0xxxyyyy,yyyyyyyy     copy x+3 bytes from y bytes back
@@ -30,7 +32,6 @@
 
 /** Decompresses until `length` bytes are written or the data ends. Returns the number of bytes written. */
 export function LCW_Uncompress(source: Uint8Array, dest: Uint8Array, length: number): number {
-  const word = (at: number) => source[at]! | (source[at + 1]! << 8)
   let from = 0
   let to = 0
   while (to < length && from < source.length) {
@@ -46,18 +47,18 @@ export function LCW_Uncompress(source: Uint8Array, dest: Uint8Array, length: num
       for (count = op_code & 0x3f; count > 0; count--) dest[to++] = source[from++]!
       continue
     } else if (op_code === 0xfe) {
-      count = Math.min(word(from), length - to)
+      count = Math.min(Word(source, from), length - to)
       dest.fill(source[from + 2]!, to, to + count)
       from += 3
       to += count
       continue
     } else if (op_code === 0xff) {
-      count = word(from)
-      copy = word(from + 2)
+      count = Word(source, from)
+      copy = Word(source, from + 2)
       from += 4
     } else {
       count = (op_code & 0x3f) + 3
-      copy = word(from)
+      copy = Word(source, from)
       from += 2
     }
     while (count-- > 0) dest[to++] = dest[copy++]!

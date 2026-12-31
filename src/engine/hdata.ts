@@ -21,7 +21,7 @@
 import {
   HOUSE_NONE, HOUSE_GOOD, HOUSE_BAD, HOUSE_NEUTRAL, HOUSE_JP, HOUSE_MULTI1, HOUSE_MULTI2, HOUSE_MULTI3, HOUSE_MULTI4, HOUSE_MULTI5, HOUSE_MULTI6,
   HOUSE_COUNT, HOUSE_FIRST, REMAP_YELLOW, REMAP_RED, REMAP_AQUA, REMAP_ORANGE, REMAP_GREEN, REMAP_BLUE, TXT_GDI, TXT_NOD, TXT_CIVILIAN, TXT_JP,
-  G, RemapBlue, RemapBlueGreen, RemapGreen, RemapNone, RemapOrange, RemapRed, RemapYellow, Special,
+  G, RemapBlue, RemapBlueGreen, RemapGreen, RemapNone, RemapOrange, RemapRed, RemapYellow, Special, stricmp,
 } from './all.ts'
 
 /*
@@ -64,7 +64,7 @@ export class HouseTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let house = HOUSE_FIRST; house < HOUSE_COUNT; house++) {
-        if (HouseTypeClass.Pointers[house]!.IniName.toLowerCase() === name.toLowerCase()) {
+        if (stricmp(HouseTypeClass.Pointers[house]!.IniName, name) === 0) {
           return house
         }
       }

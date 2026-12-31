@@ -24,7 +24,7 @@
 import {
   BLACK, BLUE, BOXSTYLE_GREEN_BORDER, BOXSTYLE_GREEN_BOX, CC_GREEN_BKGD, DKGREY, Frame, GScreenClass, LTBLUE, LTCYAN, LTGREY, TBLACK, TPF_3POINT, TPF_6POINT, TPF_6PT_GRAD, TPF_8POINT,
   TPF_BRIGHT_COLOR, TPF_CENTER, TPF_DROPSHADOW, TPF_FULLSHADOW, TPF_GREEN12, TPF_GREEN12_GRAD, TPF_LED, TPF_LIGHTSHADOW, TPF_MAP, TPF_MEDIUM_COLOR, TPF_NOSHADOW, TPF_RIGHT,
-  TPF_USE_GRAD_PAL, TPF_VCR, TXT_NONE, WHITE, WINDOW_MAIN, Load_Alloc_Data, Text_String,
+  TPF_USE_GRAD_PAL, TPF_VCR, TXT_NONE, WHITE, WINDOW_MAIN, Load_Alloc_Data, Text_String, sprintf,
 } from '../../engine/all.ts'
 import { Build_Frame, Get_Build_Frame_Height, Get_Build_Frame_Width } from '../../formats/keyframe.ts'
 import { MixFileClass } from '../../formats/mixfile.ts'
@@ -478,17 +478,6 @@ export function Simple_Text_Print(text: string | null, x: number, y: number, for
       LogicPage.Print(text, x, y, fore, back)
     }
   }
-}
-
-/** What the game uses of the C library's sprintf: %d, %i, %u, %ld, %02d, %s, %c and %%. */
-export function sprintf(format: string, ...args: readonly (string | number)[]): string {
-  let index = 0
-  return format.replace(/%(0?)(\d*)l?([diucsxX%])/g, (_, zero: string, width: string, kind: string) => {
-    if (kind === '%') return '%'
-    const arg = args[index++] ?? ''
-    const text = kind === 'c' ? String.fromCharCode(Number(arg)) : kind === 'x' ? Number(arg).toString(16) : kind === 'X' ? Number(arg).toString(16).toUpperCase() : String(arg)
-    return text.padStart(Number(width), zero || ' ')
-  })
 }
 
 /** Prints a text of the game by its number, or a string, with values put in as sprintf does. */

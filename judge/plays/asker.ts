@@ -15,7 +15,7 @@ import { Shown } from '../picture-port.ts'
 import type { Engine } from '../port.ts'
 import { Dice } from './dice.ts'
 
-const { G, GadgetClass, KN_LMOUSE, KN_RMOUSE, Keyboard, Map } = td
+const { G, GadgetClass, KN_LMOUSE, KN_RMOUSE, Keyboard } = td
 const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'out', 'dialogs', 'games')
 if (rest.out === undefined) throw new Error('where shall the clicks go (-out)?')
 

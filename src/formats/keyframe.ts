@@ -18,6 +18,7 @@
 
 // Translated to TypeScript and changed: KEYFRAME.CPP.
 
+import { Word } from './bytes.ts'
 import { LCW_Uncompress } from './lcw.ts'
 import { Apply_XOR_Delta } from './wsa.ts'
 
@@ -33,10 +34,6 @@ const HEADER_SIZE = 14
 
 const KF_DELTA = 0x20 // XOR onto the frame before it; the second long is the number of the key delta.
 const KF_KEYFRAME = 0x80 // Complete. Anything else is a key delta: XOR onto the key frame at the second long.
-
-function Word(data: Uint8Array, at: number): number {
-  return data[at]! | (data[at + 1]! << 8)
-}
 
 /** Where a frame's data lies, without the flags in the upper 8 bits. */
 function Offset(data: Uint8Array, at: number): number {

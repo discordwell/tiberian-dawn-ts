@@ -24,7 +24,7 @@ import {
   ARMOR_ALUMINUM, ARMOR_STEEL, AircraftTypeClass_REPAIR_PERCENT, AircraftTypeClass_REPAIR_STEP, TXT_TRANS, TXT_A10, TXT_C17, TXT_HELI, TXT_ORCA,
   MAP_CELL_W, REFRESH_EOL, HOUSEF_GOOD, HOUSEF_BAD, HOUSEF_JP, HOUSEF_MULTI1, HOUSEF_MULTI2, HOUSEF_MULTI3, HOUSEF_MULTI4, HOUSEF_MULTI5,
   HOUSEF_MULTI6, STRUCTF_NONE, STRUCTF_HELIPAD,
-  AircraftClass, Buildings, Fixed_To_Cardinal, G, TechnoTypeClass, Theaters, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
+  AircraftClass, Buildings, Fixed_To_Cardinal, G, TechnoTypeClass, Theaters, stricmp, type BuildingClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 import { MixFileClass } from '../formats/mixfile.ts'
 
@@ -64,7 +64,7 @@ export class AircraftTypeClass extends TechnoTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let classid = AIRCRAFT_FIRST; classid < AIRCRAFT_COUNT; classid++) {
-        if (AircraftTypeClass.Pointers[classid]!.IniName.toLowerCase() === name.toLowerCase()) {
+        if (stricmp(AircraftTypeClass.Pointers[classid]!.IniName, name) === 0) {
           return classid
         }
       }

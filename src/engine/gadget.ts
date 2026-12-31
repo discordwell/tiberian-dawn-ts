@@ -21,7 +21,7 @@
 
 import {
   GadgetClass_KEYBOARD, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, GadgetClass_LEFTUP, GadgetClass_RIGHTHELD, GadgetClass_RIGHTPRESS,
-  GadgetClass_RIGHTRELEASE, GadgetClass_RIGHTUP, Get_Mouse_X, Get_Mouse_Y, KN_BUTTON, KN_LMOUSE, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, Keyboard, TXT_NONE, Text_String, Untranslated,
+  GadgetClass_RIGHTRELEASE, GadgetClass_RIGHTUP, Get_Mouse_X, Get_Mouse_Y, KN_BUTTON, KN_LMOUSE, KN_NONE, KN_RLSE_BIT, KN_RMOUSE, Keyboard, TXT_NONE, Text_String, Undrawn,
   type Ref,
 } from './all.ts'
 import { Get_Build_Frame_Height, Get_Build_Frame_Width } from '../formats/keyframe.ts'
@@ -647,14 +647,14 @@ export class TextButtonClass extends ToggleClass {
    * has these lines three times.
    */
   Fit_Text(_width: boolean, _height: boolean): void {
-    throw new Untranslated('TextButtonClass::TextButtonClass') // drawing
+    throw new Undrawn('TextButtonClass::TextButtonClass')
   }
 
   Draw_Background(): void {
-    throw new Untranslated('TextButtonClass::Draw_Background') // drawing
+    throw new Undrawn('TextButtonClass::Draw_Background')
   }
 
   Draw_Text(_text: string | null): void {
-    throw new Untranslated('TextButtonClass::Draw_Text') // drawing
+    throw new Undrawn('TextButtonClass::Draw_Text')
   }
 }

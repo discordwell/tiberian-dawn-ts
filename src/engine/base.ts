@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: BASE.CPP and its header.
 
 import {
-  BuildingTypeClass, Coord_Cell, HOUSE_BAD, HOUSE_GOOD, HouseTypeClass, Map, RTTI_BUILDING, STRUCT_NONE, WWGetPrivateProfileInt, WWGetPrivateProfileString, atoi,
+  BuildingTypeClass, Coord_Cell, HOUSE_BAD, HOUSE_GOOD, HouseTypeClass, Map, RTTI_BUILDING, STRUCT_NONE, Tokens, WWGetPrivateProfileInt, WWGetPrivateProfileString, atoi,
   type BuildingClass, type ObjectClass,
 } from './all.ts'
 
@@ -72,14 +72,14 @@ export class BaseClass {
       ** Get an INI entry. Without one, or without its second part, the C++ crashes.
       */
       const uname = `${i}`.padStart(3, '0')
-      const buf = WWGetPrivateProfileString(BaseClass.INI_Name(), uname, null, 127, buffer!)!.split(',').filter((token) => token !== '') // strtok(buf, ",")
+      const strtok = Tokens(WWGetPrivateProfileString(BaseClass.INI_Name(), uname, null, 127, buffer!)!)
 
       /*
       ** Set the node's building type and coordinate, and add it to the Base's list
       */
       const node = new BaseNodeClass()
-      node.Type = BuildingTypeClass.From_Name(buf[0] ?? null)
-      node.Coord = atoi(buf[1]!)
+      node.Type = BuildingTypeClass.From_Name(strtok(','))
+      node.Coord = atoi(strtok(',')!)
       this.Nodes.push(node)
     }
   }

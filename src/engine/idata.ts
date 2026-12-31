@@ -26,7 +26,7 @@ import {
   STRUCTF_NONE, TXT_C1, TXT_C2, TXT_C3, TXT_C4, TXT_C5, TXT_C6, TXT_C7, TXT_C8, TXT_C9, TXT_C10, TXT_CHAN, TXT_CIVILIAN, TXT_DELPHI, TXT_E1, TXT_E2, TXT_E3,
   TXT_E4, TXT_E5, TXT_E7, TXT_MOEBIUS, TXT_RAMBO, WEAPON_CHEMSPRAY, WEAPON_DRAGON, WEAPON_FLAMETHROWER, WEAPON_GRENADE, WEAPON_M16, WEAPON_NONE, WEAPON_PISTOL,
   WEAPON_RIFLE,
-  Buildings, Cell_Coord, DoInfoStruct, G, InfantryClass, Map, Special, TechnoTypeClass, Theaters,
+  Buildings, Cell_Coord, G, InfantryClass, Map, Special, TechnoTypeClass, Theaters, stricmp,
   type BuildingClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 import { MixFileClass } from '../formats/mixfile.ts'
@@ -35,6 +35,13 @@ import { MixFileClass } from '../formats/mixfile.ts'
 type DoTable = readonly (readonly [number, number, number])[]
 
 const _list: readonly number[] = [0, REFRESH_EOL]
+
+/** DoInfoStruct of DEFINES.H: where the frames of an infantry action lie. */
+export class DoInfoStruct {
+  Frame = 0
+  Count = 0
+  Jump = 0
+}
 
 export class InfantryTypeClass extends TechnoTypeClass {
   /** By InfantryType. */
@@ -150,7 +157,7 @@ export class InfantryTypeClass extends TechnoTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let classid = INFANTRY_FIRST; classid < INFANTRY_COUNT; classid++) {
-        if (InfantryTypeClass.Pointers[classid]!.IniName.toLowerCase() === name.toLowerCase()) {
+        if (stricmp(InfantryTypeClass.Pointers[classid]!.IniName, name) === 0) {
           return classid
         }
       }

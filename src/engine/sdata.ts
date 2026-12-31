@@ -19,10 +19,10 @@
 // Translated to TypeScript and changed: SDATA.CPP and its header.
 
 import {
-  G, ObjectTypeClass, Untranslated, Theaters, SmudgeClass,
+  G, ObjectTypeClass, Undrawn, Theaters, SmudgeClass,
   ARMOR_NONE, MAP_CELL_W, REFRESH_EOL, RTTI_SMUDGETYPE, SMUDGE_BIB1, SMUDGE_BIB2, SMUDGE_BIB3, SMUDGE_COUNT, SMUDGE_CRATER1,
   SMUDGE_CRATER2, SMUDGE_CRATER3, SMUDGE_CRATER4, SMUDGE_CRATER5, SMUDGE_CRATER6, SMUDGE_FIRST, SMUDGE_NONE, SMUDGE_SCORCH1, SMUDGE_SCORCH2,
-  SMUDGE_SCORCH3, SMUDGE_SCORCH4, SMUDGE_SCORCH5, SMUDGE_SCORCH6, TXT_BIB, TXT_CRATER, TXT_SCORCH,
+  SMUDGE_SCORCH3, SMUDGE_SCORCH4, SMUDGE_SCORCH5, SMUDGE_SCORCH6, TXT_BIB, TXT_CRATER, TXT_SCORCH, stricmp,
   type HouseClass, type ObjectClass,
 } from './all.ts'
 import { MixFileClass } from '../formats/mixfile.ts'
@@ -58,7 +58,7 @@ export class SmudgeTypeClass extends ObjectTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let index = SMUDGE_FIRST; index < SMUDGE_COUNT; index++) {
-        if (SmudgeTypeClass.As_Reference(index).IniName.toLowerCase() === name.toLowerCase()) {
+        if (stricmp(SmudgeTypeClass.As_Reference(index).IniName, name) === 0) {
           return index
         }
       }
@@ -104,9 +104,8 @@ export class SmudgeTypeClass extends ObjectTypeClass {
     return this.Occupy_List()
   }
 
-  // sdata.cpp:446
   Draw_It(x: number, y: number, data: number): void {
-    throw new Untranslated('SmudgeTypeClass::Draw_It') // drawing
+    throw new Undrawn('SmudgeTypeClass::Draw_It')
   }
 }
 

@@ -46,7 +46,7 @@ import {
   Coord_Cell, Coord_Move, Coord_Scatter, Coord_Snap, Create_Special_Reinforcement, Dir_Facing, Direction, Distance, EventClass_Target, Factories,
   FactoryClass, Fixed_To_Cardinal, Frame, HouseTypeClass, Infantry, InfantryClass, Is_Target_Aircraft, Map, Options, OutList, OverlayClass,
   OverlayTypeClass, Random_Pick, SmudgeClass, Smudges, Sound_Effect_Voctype_Coordinate_Int, Speak, Special, TCountDownTimerClass, Target_Legal,
-  TechnoClass, TriggerClass, UnitClass, UnitTypeClass, Untranslated, WWGetPrivateProfileEntries, WWGetPrivateProfileString, Weapons, XY_Cell,
+  TechnoClass, Tokens, TriggerClass, UnitClass, UnitTypeClass, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, Weapons, XY_Cell,
   XY_Coord, atoi,
   type AnimControlType, type HouseClass, type ObjectClass, type ObjectTypeClass, type RadioClass, type Ref, type TechnoTypeClass,
 } from './all.ts'
@@ -412,7 +412,7 @@ export class BuildingClass extends TechnoClass {
   }
 
   override Draw_It(x: number, y: number, window: number): void {
-    throw new Untranslated('BuildingClass::Draw_It') // drawing
+    throw new Undrawn('BuildingClass::Draw_It')
   }
 
   /** Marks the cells under the building, so that they are drawn again. Placed down, a wall becomes an overlay and other buildings get their bib. */
@@ -1893,40 +1893,40 @@ export class BuildingClass extends TechnoClass {
   static Read_INI(buffer: string): void {
     for (const entry of WWGetPrivateProfileEntries(BuildingClass.INI_Name(), SHAPE_BUFFER_SIZE - (buffer.length + 2), buffer)) {
       /*
-      **	Get a building entry. As strtok does, this passes over empty tokens.
+      **	Get a building entry.
       */
-      const tokens = WWGetPrivateProfileString(BuildingClass.INI_Name(), entry, '', 127, buffer).split(',').filter((token) => token !== '')
+      const strtok = Tokens(WWGetPrivateProfileString(BuildingClass.INI_Name(), entry, '', 127, buffer))
 
       /*
       **	1st token: house name.
       */
-      const bhouse = HouseTypeClass.From_Name(tokens[0] ?? null)
+      const bhouse = HouseTypeClass.From_Name(strtok(','))
 
       /*
       **	2nd token: building name.
       */
-      const classid = BuildingTypeClass.From_Name(tokens[1] ?? null)
+      const classid = BuildingTypeClass.From_Name(strtok(','))
 
       if (bhouse !== HOUSE_NONE && classid !== STRUCT_NONE) {
         /*
         **	3rd token: strength.
         */
-        let strength = atoi(tokens[2]!)
+        let strength = atoi(strtok(',')!)
 
         /*
         **	4th token: cell #.
         */
-        const cell = (atoi(tokens[3]!) << 16) >> 16
+        const cell = (atoi(strtok(',')!) << 16) >> 16
 
         /*
         **	5th token: facing.
         */
-        const facing = atoi(tokens[4]!) & 0xFF
+        const facing = atoi(strtok(',')!) & 0xFF
 
         /*
         **	6th token: triggername (can be NULL).
         */
-        const trigname = tokens[5] ?? null
+        const trigname = strtok(',')
 
         const b = BuildingClass.New(classid, bhouse)
         if (b !== null) {

@@ -29,7 +29,7 @@ import {
   RTTI_AIRCRAFTTYPE, RTTI_BUILDING, RTTI_BUILDINGTYPE, RTTI_INFANTRY, RTTI_INFANTRYTYPE, RTTI_UNIT, RTTI_UNITTYPE, SDLG_NONE, SDLG_SURRENDER, SOURCE_COUNT, SOURCE_FIRST, SOURCE_NONE, STRUCT_CONST, Score, Select_Game, Set_Frame,
   SoundQueue, SourceName, Speak_AI, SystemTicks, THEATER_COUNT, THEATER_FIRST, THEATER_NONE, THEME_NONE, THEME_PICK_ANOTHER, TICKS_PER_SECOND, TIMER_SECOND, TPF_6PT_GRAD,
   TPF_FULLSHADOW, TPF_USE_GRAD_PAL, TXT_COMP_MSG1, TXT_FROM_COMPUTER, TXT_NONE, TXT_READING_IMAGE_DATA, Theaters, Theme, UNIT_MCV, UnitTypeClass, Units, VK_0, VK_1, VK_2, VK_3, VK_4, VK_5,
-  VK_6, VK_7, VK_8, VK_9, VK_A, VK_F10, VK_F7, VK_F8, VK_F9, VK_G, VK_H, VK_HOME, VK_N, VK_R, VK_S, VK_X, Views, Cell_Coord, Coord_Cell, type FootClass, type ObjectClass, type Ref,
+  VK_6, VK_7, VK_8, VK_9, VK_A, VK_F10, VK_F7, VK_F8, VK_F9, VK_G, VK_H, VK_HOME, VK_N, VK_R, VK_S, VK_X, Views, Cell_Coord, Coord_Cell, stricmp, type FootClass, type ObjectClass, type Ref,
   type TechnoTypeClass, type TFixedIHeapClass,
 } from './all.ts'
 
@@ -259,7 +259,7 @@ export const Language_Name = (basename: string): string => `${basename}.ENG`
 export function Source_From_Name(name: string | null): number {
   if (name !== null) {
     for (let source = SOURCE_FIRST; source < SOURCE_COUNT; source++) {
-      if (Same_Name(SourceName[source]!, name)) {
+      if (stricmp(SourceName[source]!, name) === 0) {
         return source
       }
     }
@@ -271,16 +271,13 @@ export function Source_From_Name(name: string | null): number {
 export function Theater_From_Name(name: string | null): number {
   if (name !== null) {
     for (let index = THEATER_FIRST; index < THEATER_COUNT; index++) {
-      if (Same_Name(name, Theaters[index]!.Name)) {
+      if (stricmp(name, Theaters[index]!.Name) === 0) {
         return index
       }
     }
   }
   return THEATER_NONE // Never: no mission of the discs has an unknown name
 }
-
-/** C++ `stricmp(a, b) == 0`. */
-const Same_Name = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
 
 /** How long the current tick is shown, in sixtieths of a second. The original waits so long in Sync_Delay. It changes nothing in the game. */
 export let FrameTimer = 0

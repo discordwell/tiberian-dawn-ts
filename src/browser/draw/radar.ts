@@ -276,7 +276,7 @@ RadarClass.prototype.Plot_Radar_Pixel = function (this: RadarClass, cell: number
       // Color 0 leaves what was there before.
       const stamp = Get_Stamp(ttype.Get_Image_Data()!, icon)
       if (stamp) {
-        new GraphicBufferClass(24, 24, stamp.Pixels).Scale(LogicPage, 0, 0, x, y, 24, 24, ZoomFactor, ZoomFactor, true)
+        new GraphicBufferClass(24, 24, stamp).Scale(LogicPage, 0, 0, x, y, 24, 24, ZoomFactor, ZoomFactor, true)
       }
     } else {
       Fat_Put_Pixel(x, y, cellptr.Cell_Color(false), ZoomFactor, LogicPage)

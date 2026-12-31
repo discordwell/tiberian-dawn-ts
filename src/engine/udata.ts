@@ -30,7 +30,7 @@ import {
   UNIT_VICE, UnitTypeClass_FULL_LOAD_CREDITS, UnitTypeClass_REPAIR_PERCENT, UnitTypeClass_REPAIR_STEP, WEAPON_75MM, WEAPON_105MM, WEAPON_120MM, WEAPON_155MM,
   WEAPON_CHEMSPRAY, WEAPON_DRAGON, WEAPON_FLAME_TONGUE, WEAPON_HONEST_JOHN, WEAPON_M60MG, WEAPON_MAMMOTH_TUSK, WEAPON_MLRS, WEAPON_NONE, WEAPON_STEG,
   WEAPON_TOMAHAWK, WEAPON_TREX,
-  Buildings, Fixed_To_Cardinal, G, Special, TechnoTypeClass, Theaters, UnitClass,
+  Buildings, Fixed_To_Cardinal, G, Special, TechnoTypeClass, Theaters, UnitClass, stricmp,
   type BuildingClass, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 import { Get_Build_Frame_Height, Get_Build_Frame_Width } from '../formats/keyframe.ts'
@@ -156,7 +156,7 @@ export class UnitTypeClass extends TechnoTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let classid = UNIT_FIRST; classid < UNIT_COUNT; classid++) {
-        if (UnitTypeClass.Pointers[classid]!.IniName.toLowerCase() === name.toLowerCase()) {
+        if (stricmp(UnitTypeClass.Pointers[classid]!.IniName, name) === 0) {
           return classid
         }
       }

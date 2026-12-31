@@ -106,7 +106,7 @@ class Player {
     child.stderr.on('data', (data: Buffer) => (words = (words + data).slice(-4000)))
     this.ended = new Promise((done) => {
       child.on('close', (code) => {
-        const last = words.split('\n').findLast((line) => /^(\w*Error|Untranslated|judge|picture)\b/.test(line))
+        const last = words.split('\n').findLast((line) => /^(\w*Error|Undrawn|judge|picture)\b/.test(line))
         // The shell adds 128 to the number of a signal
         const how = code === 124 ? `no end within ${LONGEST} s` : code! > 128 ? `it crashed (signal ${code! - 128})` : `it ended with code ${code}`
         if (code !== 0) this.error = [how, last].filter(Boolean).join(': ')

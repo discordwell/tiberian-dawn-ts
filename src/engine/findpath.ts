@@ -28,7 +28,7 @@
 
 import {
   Adjacent_Cell, Cell_X, Cell_Y, Coord_Cell, Dir_Facing, Direction_Cell, FACING_NE, FACING_NONE, FACING_S, FACING_SE, G, GAME_NORMAL,
-  MAP_CELL_TOTAL, MOVE_MOVING_BLOCK, MOVE_OK, Map, PathType, type CELL, type FacingType, type FootClass, type MoveType, type Ref,
+  MAP_CELL_TOTAL, MOVE_MOVING_BLOCK, MOVE_OK, Map, type CELL, type FacingType, type FootClass, type MoveType, type Ref,
 } from './all.ts'
 
 /*
@@ -47,6 +47,17 @@ const EMPTY = -2
 /** Maximum lookahead cells. The lists have room for two more. */
 const MAX_MLIST_SIZE = 300
 const THREAT_THRESHOLD = 5
+
+/** PathType of DEFINES.H. Command and Overlap belong to whoever asks for the path. */
+export class PathType {
+  Start = 0
+  Cost = 0
+  Length = 0
+  Command: Int32Array | null = null
+  Overlap: Uint32Array | null = null
+  LastOverlap = 0
+  LastFixup = 0
+}
 
 /** The facing from one cell to another. */
 const CELL_FACING = (a: CELL, b: CELL): FacingType => Dir_Facing(Direction_Cell(a, b))

@@ -20,7 +20,7 @@
 // Draw_It only clears the flags that ask for drawing. src/browser/draw/tab.ts draws the bar at the top.
 
 import {
-  CreditClass, G, Hires_Retrieve, KN_LMOUSE, KN_NONE, MOUSE_NORMAL, Map, Queue_Options, SidebarClass, Special, Untranslated, type Ref,
+  CreditClass, G, Hires_Retrieve, KN_LMOUSE, KN_NONE, MOUSE_NORMAL, Map, Queue_Options, SidebarClass, Special, Undrawn, type Ref,
 } from './all.ts'
 
 export class TabClass extends SidebarClass {
@@ -44,11 +44,11 @@ export class TabClass extends SidebarClass {
   }
 
   static Draw_Credits_Tab(): void {
-    throw new Untranslated('TabClass::Draw_Credits_Tab') // drawing
+    throw new Undrawn('TabClass::Draw_Credits_Tab')
   }
 
   static Hilite_Tab(tab: number): void {
-    throw new Untranslated('TabClass::Hilite_Tab') // drawing
+    throw new Undrawn('TabClass::Hilite_Tab')
   }
 
   override AI(input: Ref<number>, x: number, y: number): void {

@@ -20,7 +20,7 @@
 
 import {
   EventClass, EventClass_EXIT, EventClass_Mission, EventClass_OPTIONS, EventClass_RESPONSE_TIME, EventClass_Type, GAME_IPX, GAME_NORMAL, NETWORK_MIN_MAX_AHEAD,
-  DoList, Frame, G, HouseClass, Houses, MPlayerHouses, MPlayerID, OutList, rand, Untranslated,
+  DoList, Frame, G, HouseClass, Houses, MPlayerHouses, MPlayerID, OutList, rand,
 } from './all.ts'
 
 /** A line of entries, first in and first out, with room for `size` of them. */
@@ -92,7 +92,7 @@ export function Queue_AI(): void {
       break
 
     default:
-      throw new Untranslated('Queue_AI_Multiplayer for a modem or the internet')
+      throw new Error('Queue_AI_Multiplayer: no game by modem or over the internet')
   }
 }
 

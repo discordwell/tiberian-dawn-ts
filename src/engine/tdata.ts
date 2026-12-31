@@ -25,7 +25,7 @@ import {
   TERRAIN_ROCK4, TERRAIN_ROCK5, TERRAIN_ROCK6, TERRAIN_ROCK7, TERRAIN_TREE1, TERRAIN_TREE2, TERRAIN_TREE3, TERRAIN_TREE4, TERRAIN_TREE5,
   TERRAIN_TREE6, TERRAIN_TREE7, TERRAIN_TREE8, TERRAIN_TREE9, TERRAIN_TREE10, TERRAIN_TREE11, TERRAIN_TREE12, TERRAIN_TREE13, TERRAIN_TREE14,
   TERRAIN_TREE15, TERRAIN_TREE16, TERRAIN_TREE17, TERRAIN_TREE18, THEATER_TEMPERATE, THEATERF_DESERT, THEATERF_TEMPERATE, THEATERF_WINTER,
-  TXT_BLOSSOM_TREE, TXT_ROCK, TXT_TREE,
+  TXT_BLOSSOM_TREE, TXT_ROCK, TXT_TREE, stricmp,
   type HouseClass, type ObjectClass,
 } from './all.ts'
 import { MixFileClass } from '../formats/mixfile.ts'
@@ -67,7 +67,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let index = TERRAIN_FIRST; index < TERRAIN_COUNT; index++) {
-        if (name.toLowerCase() === TerrainTypeClass.Pointers[index]!.IniName.toLowerCase()) {
+        if (stricmp(name, TerrainTypeClass.Pointers[index]!.IniName) === 0) {
           return index
         }
       }

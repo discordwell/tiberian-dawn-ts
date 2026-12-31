@@ -26,8 +26,8 @@ import {
   TriggerClass_ACTION_CREATE_TEAM, TriggerClass_ACTION_DESTROY_TEAM, TriggerClass_ACTION_DESTROY_XXXX, TriggerClass_ACTION_DESTROY_YYYY, TriggerClass_ACTION_DESTROY_ZZZZ, TriggerClass_ACTION_DZ,
   TriggerClass_ACTION_ION, TriggerClass_ACTION_LOSE, TriggerClass_ACTION_NONE, TriggerClass_ACTION_NUKE, TriggerClass_ACTION_REINFORCEMENTS, TriggerClass_ACTION_WIN, TriggerClass_ACTION_WINLOSE,
   TriggerClass_SEMIPERSISTANT, TriggerClass_VOLATILE,
-  AnimClass, Buildings, CellTriggers, Cell_Coord, Do_Reinforcements, G, HouseClass, HouseTriggers, HouseTypeClass, Houses, Infantry, Map, TeamTypeClass, Terrains, Triggers, Units, Waypoint,
-  WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, type ObjectClass, type TechnoClass,
+  AnimClass, Buildings, CellTriggers, Cell_Coord, Do_Reinforcements, G, HouseClass, HouseTriggers, HouseTypeClass, Houses, Infantry, Map, TeamTypeClass, Terrains, Tokens, Triggers, Units, Waypoint,
+  WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, stricmp, type ObjectClass, type TechnoClass,
 } from './all.ts'
 
 /** By EventType + 1. */
@@ -75,10 +75,6 @@ const ActionText: readonly string[] = [
 
 /** The triggers that sprang, as `<ID> <Name>`. The judge reads and empties it; the game does not use it. */
 export const Sprung: string[] = []
-
-/** C++ `stricmp(a, b) == 0`: only the letters A to Z have two cases. */
-const Same_Name = (a: string, b: string): boolean => Lower(a) === Lower(b)
-const Lower = (text: string): string => text.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
 
 export class TriggerClass {
   /*
@@ -720,9 +716,7 @@ export class TriggerClass {
   }
 
   Fill_In(name: string | null, entry: string | null): void {
-    /** strtok(NULL, ","), which passes over empty parts. */
-    const tokens = entry!.split(',').filter((token) => token !== '')
-    const strtok = (): string | null => tokens.shift() ?? null
+    const strtok = Tokens(entry!)
 
     /*
     **	Set its name.
@@ -732,22 +726,22 @@ export class TriggerClass {
     /*
     **	1st token: Event.
     */
-    this.Event = TriggerClass.Event_From_Name(strtok())
+    this.Event = TriggerClass.Event_From_Name(strtok(','))
 
     /*
     **	2nd token: Action.
     */
-    this.Action = TriggerClass.Action_From_Name(strtok())
+    this.Action = TriggerClass.Action_From_Name(strtok(','))
 
     /*
     **	3rd token: Data.
     */
-    this.DataCopy = this.Data = atoi(strtok()!)
+    this.DataCopy = this.Data = atoi(strtok(',')!)
 
     /*
     **	4th token: House.
     */
-    this.House = HouseTypeClass.From_Name(strtok())
+    this.House = HouseTypeClass.From_Name(strtok(','))
     if (this.House === HOUSE_NONE && this.Event === EVENT_PLAYER_ENTERED) {
       this.House = G.PlayerPtr!.Class.House
     }
@@ -755,13 +749,13 @@ export class TriggerClass {
     /*
     **	5th token: Team.
     */
-    this.Team = TeamTypeClass.As_Pointer(strtok())
+    this.Team = TeamTypeClass.As_Pointer(strtok(','))
 
     /*
     ** 6th token: IsPersistant.  This token was added later, so we must check
     ** for its existence.
     */
-    const p = strtok()
+    const p = strtok(',')
     if (p !== null) {
       this.IsPersistant = atoi(p) & 0xFF
     } else {
@@ -781,7 +775,7 @@ export class TriggerClass {
     for (let i = 0; i < Triggers.Count(); i++) {
       const trigger = Triggers.Ptr(i)
 
-      if (Same_Name(name, trigger.Name)) {
+      if (stricmp(name, trigger.Name) === 0) {
         return trigger
       }
     }
@@ -799,7 +793,7 @@ export class TriggerClass {
     }
 
     for (let i: number = EVENT_NONE; i < EVENT_COUNT; i++) {
-      if (Same_Name(name, EventText[i + 1]!)) {
+      if (stricmp(name, EventText[i + 1]!) === 0) {
         return i
       }
     }
@@ -813,7 +807,7 @@ export class TriggerClass {
     }
 
     for (let i: number = TriggerClass_ACTION_NONE; i < TriggerClass_ACTION_COUNT; i++) {
-      if (Same_Name(name, ActionText[i + 1]!)) {
+      if (stricmp(name, ActionText[i + 1]!) === 0) {
         return i
       }
     }

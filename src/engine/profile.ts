@@ -19,6 +19,8 @@
 // Translated to TypeScript and changed: PROFILE.CPP and strtrim of SUPPORT.ASM. The settings of the sound card are left out (Read_Private_Config_Struct and
 // WWGetPrivateProfileHex).
 
+import { atoi, stricmp } from './all.ts'
+
 /*
 **	The text of an INI file, which is searched anew for each question. Here it is a string with one character for each byte, and nothing changes it: the
 **	functions that write return the new text. What this way of searching does with a file:
@@ -35,19 +37,12 @@
 
 const isspace = (char: string | undefined): boolean => char !== undefined && /[ \t-\r]/.test(char)
 
-const Lower = (text: string): string => text.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
-
 /** Whether `name` stands at `at`, in upper or lower case. */
-const Stands_At = (profile: string, at: number, name: string): boolean => Lower(profile.slice(at, at + name.length)) === Lower(name)
+const Stands_At = (profile: string, at: number, name: string): boolean => stricmp(profile.slice(at, at + name.length), name) === 0
 
-/** Strips spaces and tabs from both ends. Line ends stay, other than with the strtrim that the SDL port has from Red Alert. */
-export function strtrim(text: string): string {
+/** Strips spaces and tabs from both ends. Line ends stay. */
+function strtrim(text: string): string {
   return text.replace(/^[ \t]+|[ \t]+$/g, '')
-}
-
-/** The atoi of the C library: ASCII only, 0 when there is no number, and wrapped to 32 bits. */
-export function atoi(text: string): number {
-  return Number(BigInt.asIntN(32, BigInt(/^[ \t-\r]*([+-]?\d+)/.exec(text)?.[1] ?? 0)))
 }
 
 /** What a function here takes as `profile`, from a file that is read into a buffer. The game's own has only SHAPE_BUFFER_SIZE bytes, and cuts longer files off. */

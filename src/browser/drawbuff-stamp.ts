@@ -18,25 +18,23 @@
 
 // Translated to TypeScript and changed: the icons of the terrain, from WIN32LIB/DRAWBUFF/STAMP.ASM.
 
+import { Long, Word } from '../formats/bytes.ts'
 import type { GraphicViewPortClass } from './screen.ts'
 
 /**
  * Draws one icon of an icon set (a template file, or TRANS.ICN), cut to a window that is given by its corner and
- * its size. The remap table comes first: a color that it turns into 0 is not drawn. The header is 32 bytes long here.
- * Red Alert's has 40, with the size of the map and a table more.
+ * its size. The remap table comes first: a color that it turns into 0 is not drawn.
  */
 export function Buffer_Draw_Stamp_Clip(
   vp: GraphicViewPortClass, icondata: Uint8Array, icon: number, x: number, y: number, remap: Uint8Array | null,
   min_x: number, min_y: number, width: number, height: number,
 ): void {
-  const Word = (at: number) => icondata[at] | (icondata[at + 1] << 8)
-  const Long = (at: number) => Word(at) | (Word(at + 2) << 16)
-  const IconWidth = Word(0)
-  const IconHeight = Word(2)
-  const IconCount = Word(4)
-  const Icons = Long(12)
-  const TransFlag = Long(24)
-  const MapPtr = Long(28)
+  const IconWidth = Word(icondata, 0)
+  const IconHeight = Word(icondata, 2)
+  const IconCount = Word(icondata, 4)
+  const Icons = Long(icondata, 12)
+  const TransFlag = Long(icondata, 24)
+  const MapPtr = Long(icondata, 28)
 
   icon = (icon & ~0xff) | icondata[MapPtr + icon]
   if (icon < 0 || icon >= IconCount) return

@@ -8,7 +8,7 @@ import { Special_Dialog } from '../src/browser/draw/goptions.ts'
 import { Load_Title_Screen, Main_Menu, Mission_Dialog } from '../src/browser/draw/menus.ts'
 import { Message_Box } from '../src/browser/draw/msgbox.ts'
 import type { Screen } from '../src/browser/draw/score.ts'
-import { BlackPalette, Draw, Palette, Set_Palette, sprintf } from '../src/browser/draw/shared.ts'
+import { BlackPalette, Draw, Palette, Set_Palette } from '../src/browser/draw/shared.ts'
 import * as td from '../src/engine/all.ts'
 import { Calculate_CRC } from '../src/formats/crc.ts'
 
@@ -103,7 +103,7 @@ export class Dialogs {
         if (choice === td.TXT_BONUS_MISSIONS) yield* Message_Box(td.TXT_TO_REPLAY, [td.TXT_YES, td.TXT_NO])
         if (choice === td.TXT_INTERNET) yield* Message_Box(td.TXT_RESTARTING, [])
         if (choice === td.TXT_MULTIPLAYER_GAME) yield* Message_Box(td.TXT_UNABLE_READ_SCENARIO)
-        if (choice === td.TXT_INTRO) yield* Message_Box(sprintf(td.Text_String(td.TXT_CD_DIALOG_2), 1, 'GDI'), [td.TXT_OK, td.TXT_CANCEL])
+        if (choice === td.TXT_INTRO) yield* Message_Box(td.sprintf(td.Text_String(td.TXT_CD_DIALOG_2), 1, 'GDI'), [td.TXT_OK, td.TXT_CANCEL])
       }
     }
     for (const _ of Menu()) turn()

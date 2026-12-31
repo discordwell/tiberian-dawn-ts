@@ -18,6 +18,7 @@
 
 // Translated to TypeScript and changed: SHAPE.CPP, SHAPE.H and the uncompressing in MOUSE.CPP.
 
+import { Word } from './bytes.ts'
 import { LCW_Uncompress } from './lcw.ts'
 
 /*
@@ -64,8 +65,4 @@ export function Uncompress_Shape(shape: Uint8Array): ShapeType | null {
     else to += data[++from]!
   }
   return { Width, Height, Pixels }
-}
-
-function Word(data: Uint8Array, at: number): number {
-  return data[at]! | (data[at + 1]! << 8)
 }

@@ -24,7 +24,7 @@ import {
   ANIM_NAPALM3, ANIM_NONE, ANIM_SMOKE_M, AnimTypeClass, Anims, Build_Target, Cell_Coord, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Coord_Move, Coord_Scatter, Coord_Spillage_List, Coord_Sub,
   Explosion_Damage, G, GAME_NORMAL, HOUSE_NONE, KIND_ANIMATION, LAYER_AIR, LAYER_GROUND, Logic, MAP_CELL_H, MAP_CELL_W, MARK_CHANGE, MARK_OVERLAP_DOWN, MARK_OVERLAP_UP, Map, ObjectClass, Options,
   REFRESH_EOL, RESULT_DESTROYED, RTTI_ANIM, RTTI_BUILDING, Random_Pick, SMUDGE_CRATER1, SMUDGE_SCORCH1, SMUDGE_SCORCH6, STRUCT_EYE, STRUCT_TEMPLE, SmudgeClass, Smudges,
-  Sound_Effect_Voctype_Coordinate_Int, StageClass, UNIT_GUNBOAT, Untranslated, WARHEAD_FIRE, WARHEAD_PB, XYP_COORD, XYPixel_Coord, XY_Cell, type BuildingClass, type ObjectTypeClass,
+  Sound_Effect_Voctype_Coordinate_Int, StageClass, UNIT_GUNBOAT, Undrawn, WARHEAD_FIRE, WARHEAD_PB, XYP_COORD, XYPixel_Coord, XY_Cell, type BuildingClass, type ObjectTypeClass,
   type TechnoClass,
 } from './all.ts'
 import { Get_Build_Frame_Count } from '../formats/keyframe.ts'
@@ -324,7 +324,7 @@ export class AnimClass extends ObjectClass {
   }
 
   override Draw_It(x: number, y: number, window: number): void {
-    throw new Untranslated('AnimClass::Draw_It') // drawing
+    throw new Undrawn('AnimClass::Draw_It')
   }
 
   override AI(): void {

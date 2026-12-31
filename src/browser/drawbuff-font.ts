@@ -18,6 +18,7 @@
 
 // Translated to TypeScript and changed: text, from SDLLIB/font.cpp, WIN32LIB/FONT/SETFPAL.ASM and TXTPRNT.ASM.
 
+import { Word } from '../formats/bytes.ts'
 import type { GraphicViewPortClass } from './screen.ts'
 
 // Where a font file keeps the offsets of its blocks.
@@ -41,8 +42,6 @@ export const Font = {
 /** The colors of a font's 16 pixel values: 0 to 15 for the lower half of a byte, 0x00 to 0xF0 for the upper half. */
 const ColorXlat = new Uint8Array(256)
 for (let index = 0; index < 16; index++) ColorXlat[index] = ColorXlat[index * 16] = index
-
-const Word = (data: Uint8Array, at: number) => data[at] | (data[at + 1] << 8)
 
 /** Sets a font and returns the one before. With null it only returns it. */
 export function Set_Font(fontptr: Uint8Array | null): Uint8Array | null {

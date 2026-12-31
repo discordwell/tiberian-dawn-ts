@@ -34,10 +34,10 @@ import {
   STRUCT_NONE, STRUCT_OBELISK, STRUCT_SANDBAG_WALL, STRUCT_STORAGE, STRUCT_TEMPLE, STRUCT_WOOD_WALL, STRUCTF_ADVANCED_POWER, STRUCTF_AIRSTRIP, STRUCTF_ATOWER, STRUCTF_BARRACKS, STRUCTF_CONST,
   STRUCTF_EYE, STRUCTF_HAND, STRUCTF_HELIPAD, STRUCTF_MISSION, STRUCTF_OBELISK, STRUCTF_POWER, STRUCTF_RADAR, STRUCTF_REFINERY, STRUCTF_SAM, STRUCTF_TEMPLE, STRUCTF_WEAP, SuperClass, Target_Legal,
   TARGET_NONE, TCountDownTimerClass, Teams, TeamTypeClass, TeamTypes, type TechnoClass, type TechnoTypeClass, Text_String, TICKS_PER_MINUTE, TICKS_PER_SECOND, TOTAL_CRATE_TYPES, TPF_6PT_GRAD,
-  TPF_FULLSHADOW, TPF_USE_GRAD_PAL, Triggers, TXT_AT_WAR, TXT_HAS_ALLIED, TXT_PLAYER_DEFEATED, TXT_UNKNOWN, UNIT_APC, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MLRS, UNIT_STANK, UNIT_STEG,
-  UNIT_TRIC, UNIT_VICE, UnitClass, UNITF_GUNBOAT, UNITF_HARVESTER, UNITF_VICE, Units, UnitTrackerClass, UnitTypeClass, Unselect_All, Untranslated, VOC_NUKE_FIRE, VOC_SLAM, VOX_AIRSTRIKE_READY,
+  TPF_FULLSHADOW, TPF_USE_GRAD_PAL, Triggers, TXT_AT_WAR, TXT_HAS_ALLIED, TXT_PLAYER_DEFEATED, TXT_UNKNOWN, Tokens, UNIT_APC, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MLRS, UNIT_STANK, UNIT_STEG,
+  UNIT_TRIC, UNIT_VICE, UnitClass, UNITF_GUNBOAT, UNITF_HARVESTER, UNITF_VICE, Units, UnitTrackerClass, UnitTypeClass, Unselect_All, Undrawn, VOC_NUKE_FIRE, VOC_SLAM, VOX_AIRSTRIKE_READY,
   VOX_BASE_UNDER_ATTACK, VOX_DEPLOY, VOX_INCOMING_NUKE, VOX_ION_CHARGING, VOX_ION_READY, VOX_LOW_POWER, VOX_NEED_MO_CAPACITY, VOX_NO_POWER, VOX_NONE, VOX_NOT_READY, VOX_NUKE_AVAILABLE, WARHEAD_AP,
-  WARHEAD_FIRE, WARHEAD_HE, WARHEAD_SA, WWGetPrivateProfileInt, WWGetPrivateProfileString, XY_Cell,
+  WARHEAD_FIRE, WARHEAD_HE, WARHEAD_SA, WWGetPrivateProfileInt, WWGetPrivateProfileString, XY_Cell, sprintf, stricmp,
 } from './all.ts'
 
 const SPEAK_DELAY = HouseClass_SPEAK_DELAY
@@ -54,11 +54,6 @@ const ThreatRegion: readonly number[] = [
   MAP_REGION_WIDTH - 1, MAP_REGION_WIDTH, MAP_REGION_WIDTH + 1,
 ]
 const ThreatShift: readonly number[] = [2, 1, 2, 1, 0, 1, 2, 1, 2]
-
-/** The C++ asks these of sprintf and of the C library: only %s is used, and only A to Z have a small letter. */
-const sprintf = (format: string, ...texts: string[]): string => format.replace(/%s/g, () => texts.shift() ?? '')
-const Small_Letters = (text: string): string => text.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
-const stricmp = (a: string, b: string): number => (Small_Letters(a) === Small_Letters(b) ? 0 : 1)
 
 const MPlayerID_To_ColorIndex = (id: number): number => id >> 4
 
@@ -1719,7 +1714,7 @@ export class HouseClass {
   }
 
   Remap_Table(blushing: boolean = false, unit: boolean = false): Uint8Array | null {
-    throw new Untranslated('HouseClass::Remap_Table') // drawing
+    throw new Undrawn('HouseClass::Remap_Table')
   }
 
   Suggest_New_Object(objecttype: number): TechnoTypeClass | null {
@@ -2120,9 +2115,9 @@ export class HouseClass {
       if (G.GameToPlay === GAME_NORMAL) {
         const buf = WWGetPrivateProfileString(hname, 'Allies', '', 127, buffer)
         if (buf.length) {
-          // As strtok does, this passes over empty parts.
-          for (const tok of buf.split(/[, \t]/)) {
-            if (tok !== '') p.Make_Ally_Housestype(HouseTypeClass.From_Name(tok))
+          const strtok = Tokens(buf)
+          for (let tok = strtok(', \t'); tok !== null; tok = strtok(', \t')) {
+            p.Make_Ally_Housestype(HouseTypeClass.From_Name(tok))
           }
         } else {
           /*

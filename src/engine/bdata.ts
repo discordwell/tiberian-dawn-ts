@@ -35,8 +35,8 @@ import {
   TXT_CIV36, TXT_CIV37, TXT_CIV4, TXT_CIV5, TXT_CIV6, TXT_CIV7, TXT_CIV8, TXT_CIV9, TXT_CIVILIAN_BUILDING, TXT_CIVMISS, TXT_COMMAND, TXT_CONST_YARD, TXT_CYCLONE_WALL, TXT_EYE,
   TXT_FIX_IT, TXT_GUARD_TOWER, TXT_HAND, TXT_HELIPAD, TXT_HOSPITAL, TXT_OBELISK, TXT_POWER, TXT_PRISON, TXT_PUMP, TXT_REFINERY, TXT_SAM, TXT_SANDBAG_WALL, TXT_STORAGE,
   TXT_TANKER, TXT_TEMPLE, TXT_TURRET, TXT_WEAPON_FACTORY, TXT_WOOD_WALL, UNIT_HARVESTER, WEAPON_CHAIN_GUN, WEAPON_NIKE, WEAPON_NONE, WEAPON_OBELISK_LASER, WEAPON_TOW_TWO,
-  WEAPON_TURRET_GUN, XYP_COORD, AircraftTypeClass, AnimControlType, Bound, BuildingClass, Buildings, Fixed_To_Cardinal, G, Map, SmudgeTypeClass, Special,
-  TechnoTypeClass, Theaters, UnitTypeClass, type HouseClass, type ObjectClass, type Ref,
+  WEAPON_TURRET_GUN, XYP_COORD, AircraftTypeClass, Bound, BuildingClass, Buildings, Fixed_To_Cardinal, G, Map, SmudgeTypeClass, Special,
+  TechnoTypeClass, Theaters, UnitTypeClass, stricmp, type HouseClass, type ObjectClass, type Ref,
 } from './all.ts'
 import { Get_Build_Frame_Count } from '../formats/keyframe.ts'
 import { MixFileClass } from '../formats/mixfile.ts'
@@ -120,6 +120,13 @@ const _anims: readonly (readonly [type: number, stage: number, start: number, le
 ]
 
 const _templap: readonly number[] = [REFRESH_EOL]
+
+/** BuildingTypeClass::AnimControlType. */
+export class AnimControlType {
+  Start = 0
+  Count = 0
+  Rate = 0
+}
 
 export class BuildingTypeClass extends TechnoTypeClass {
   /** Attaches a patch of dirt, the bib, to its lower side. */
@@ -262,7 +269,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let classid: number = STRUCT_FIRST; classid < STRUCT_COUNT; classid++) {
-        if (BuildingTypeClass.As_Reference(classid).IniName.toLowerCase() === name.toLowerCase()) {
+        if (stricmp(BuildingTypeClass.As_Reference(classid).IniName, name) === 0) {
           return classid
         }
       }

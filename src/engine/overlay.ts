@@ -21,7 +21,7 @@
 import {
   FACING_E, FACING_N, FACING_S, FACING_W, GAME_NORMAL, HOUSE_NONE, LAND_TIBERIUM, MAP_CELL_TOTAL, MAP_CELL_W, MARK_DOWN, OVERLAY_CONCRETE, OVERLAY_FLAG_SPOT, OVERLAY_NONE, OVERLAY_ROAD, OVERLAY_SQUISH,
   RTTI_OVERLAY, SHAPE_BUFFER_SIZE, SMUDGE_NONE,
-  Adjacent_Cell, Cell_Coord, Cell_X, Coord_Cell, G, Ground, Map, ObjectClass, Overlays, OverlayTypeClass, Special, Untranslated, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
+  Adjacent_Cell, Cell_Coord, Cell_X, Coord_Cell, G, Ground, Map, ObjectClass, Overlays, OverlayTypeClass, Special, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
   type ObjectTypeClass,
 } from './all.ts'
 
@@ -228,6 +228,6 @@ export class OverlayClass extends ObjectClass {
   }
 
   override Draw_It(arg0: number, arg1: number, arg2: number): void {
-    throw new Untranslated('OverlayClass::Draw_It') // drawing
+    throw new Undrawn('OverlayClass::Draw_It')
   }
 }

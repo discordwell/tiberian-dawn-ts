@@ -28,7 +28,7 @@ import {
   OVERLAY_NONE, OVERLAY_SANDBAG_WALL, OVERLAY_STEEL_CRATE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12, ObjectClass, OverlayTypeClass, Pixel_To_Lepton, RTTI_AIRCRAFT, RTTI_BUILDING,
   RTTI_SPECIAL, RTTI_TERRAIN, RTTI_UNIT, Random_Pick, SMUDGE_NONE, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NUCLEAR_BOMB, STRUCTF_CONST, STRUCTF_REFINERY, STRUCT_POWER, STRUCT_REFINERY,
   SmudgeTypeClass, Special, StoppingCoordAbs, TBLACK, TEMPLATE_CLEAR1, TEMPLATE_NONE, TemplateTypeClass, UNITF_HARVESTER, UNITF_MCV, UNIT_COUNT, UNIT_FIRST, UNIT_HARVESTER, UNIT_MCV,
-  UNIT_VICE, UnitClass, UnitTypeClass, UnitTypeClass_TIBERIUM_STEP, Untranslated, WARHEAD_FIRE, WARHEAD_HE, XY_Coord, type BuildingClass, type FootClass,
+  UNIT_VICE, UnitClass, UnitTypeClass, UnitTypeClass_TIBERIUM_STEP, Undrawn, WARHEAD_FIRE, WARHEAD_HE, XY_Coord, type BuildingClass, type FootClass,
   type TechnoClass, type TerrainClass, type TriggerClass,
 } from './all.ts'
 
@@ -464,7 +464,7 @@ export class CellClass {
   }
 
   Draw_It(x: number, y: number, draw_type: number = 0): void {
-    throw new Untranslated('CellClass::Draw_It') // drawing
+    throw new Undrawn('CellClass::Draw_It')
   }
 
   /** Gives concrete the picture that fits its neighbours, and fills a corner between two pieces with another piece. */

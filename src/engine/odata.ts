@@ -19,14 +19,14 @@
 // Translated to TypeScript and changed: ODATA.CPP and its header.
 
 import {
-  G, ObjectTypeClass, Untranslated, Theaters, Get_Radar_Icon, OverlayClass,
+  G, ObjectTypeClass, Undrawn, Theaters, Get_Radar_Icon, OverlayClass,
   ARMOR_NONE, HOUSE_NONE, LAND_CLEAR, LAND_ROAD, LAND_ROCK, LAND_TIBERIUM, LAND_WALL, OVERLAY_BARBWIRE_WALL, OVERLAY_BRICK_WALL, OVERLAY_CONCRETE,
   OVERLAY_COUNT, OVERLAY_CYCLONE_WALL, OVERLAY_FIRST, OVERLAY_FLAG_SPOT, OVERLAY_NONE, OVERLAY_ROAD, OVERLAY_SANDBAG_WALL, OVERLAY_SQUISH,
   OVERLAY_STEEL_CRATE, OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM2, OVERLAY_TIBERIUM3, OVERLAY_TIBERIUM4, OVERLAY_TIBERIUM5, OVERLAY_TIBERIUM6,
   OVERLAY_TIBERIUM7, OVERLAY_TIBERIUM8, OVERLAY_TIBERIUM9, OVERLAY_TIBERIUM10, OVERLAY_TIBERIUM11, OVERLAY_TIBERIUM12, OVERLAY_V12, OVERLAY_V13,
   OVERLAY_V14, OVERLAY_V15, OVERLAY_V16, OVERLAY_V17, OVERLAY_V18, OVERLAY_WOOD_CRATE, OVERLAY_WOOD_WALL, REFRESH_EOL, RTTI_OVERLAYTYPE,
   TXT_BARBWIRE_WALL, TXT_BRICK_WALL, TXT_CIV12, TXT_CIV13, TXT_CIV14, TXT_CIV15, TXT_CIV16, TXT_CIV17, TXT_CIV18, TXT_CONCRETE, TXT_CYCLONE_WALL,
-  TXT_FLAG_SPOT, TXT_SANDBAG_WALL, TXT_SQUISH, TXT_STEEL_CRATE, TXT_TIBERIUM, TXT_WOOD_CRATE, TXT_WOOD_WALL,
+  TXT_FLAG_SPOT, TXT_SANDBAG_WALL, TXT_SQUISH, TXT_STEEL_CRATE, TXT_TIBERIUM, TXT_WOOD_CRATE, TXT_WOOD_WALL, stricmp,
   type HouseClass, type ObjectClass,
 } from './all.ts'
 import { MixFileClass } from '../formats/mixfile.ts'
@@ -74,7 +74,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let index = OVERLAY_FIRST; index < OVERLAY_COUNT; index++) {
-        if (OverlayTypeClass.As_Reference(index).IniName.toLowerCase() === name.toLowerCase()) {
+        if (stricmp(OverlayTypeClass.As_Reference(index).IniName, name) === 0) {
           return index
         }
       }
@@ -125,9 +125,8 @@ export class OverlayTypeClass extends ObjectTypeClass {
     return _simple
   }
 
-  // odata.cpp:883
   Draw_It(x: number, y: number, data: number): void {
-    throw new Untranslated('OverlayTypeClass::Draw_It') // drawing
+    throw new Undrawn('OverlayTypeClass::Draw_It')
   }
 
   /** The nine pixels of picture `data`, or null when there is no picture (the C++ then returned a bad address). */

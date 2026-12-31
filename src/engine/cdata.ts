@@ -49,7 +49,7 @@ import {
   TEMPLATE_SLOPE24, TEMPLATE_SLOPE25, TEMPLATE_SLOPE26, TEMPLATE_SLOPE27, TEMPLATE_SLOPE28, TEMPLATE_SLOPE29, TEMPLATE_SLOPE30, TEMPLATE_SLOPE31,
   TEMPLATE_SLOPE32, TEMPLATE_SLOPE33, TEMPLATE_SLOPE34, TEMPLATE_SLOPE35, TEMPLATE_SLOPE36, TEMPLATE_SLOPE37, TEMPLATE_SLOPE38, TEMPLATE_WATER,
   TEMPLATE_WATER2, THEATERF_DESERT, THEATERF_JUNGLE, THEATERF_TEMPERATE, THEATERF_WINTER, TXT_BRUSH, TXT_CLEAR, TXT_PATCH, TXT_RIVER, TXT_ROAD,
-  TXT_SLOPE, TXT_WATER,
+  TXT_SLOPE, TXT_WATER, stricmp,
   type HouseClass, type ObjectClass,
 } from './all.ts'
 import { Get_Icon_Set_Map } from '../formats/iconset.ts'
@@ -91,7 +91,7 @@ export class TemplateTypeClass extends ObjectTypeClass {
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let index = TEMPLATE_FIRST; index < TEMPLATE_COUNT; index++) {
-        if (TemplateTypeClass.As_Reference(index).IniName.toLowerCase() === name.toLowerCase()) {
+        if (stricmp(TemplateTypeClass.As_Reference(index).IniName, name) === 0) {
           return index
         }
       }

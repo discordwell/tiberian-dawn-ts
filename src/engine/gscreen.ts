@@ -20,7 +20,7 @@
 // Left out: the pages in memory (HidPage, ShadowPage and which of them is the logic page). They belong to the drawing.
 
 import {
-  Keyboard, THEATER_NONE, Untranslated, type GadgetClass, type Ref,
+  Keyboard, THEATER_NONE, Undrawn, type GadgetClass, type Ref,
 } from './all.ts'
 
 export class GScreenClass {
@@ -147,7 +147,7 @@ export class GScreenClass {
   Draw_It(_complete: boolean = false): void {}
 
   static Blit_Display(): void {
-    throw new Untranslated('GScreenClass::Blit_Display') // drawing
+    throw new Undrawn('GScreenClass::Blit_Display')
   }
 
   // These four have no body in the C++ either. MouseClass has them.

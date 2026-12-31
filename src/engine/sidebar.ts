@@ -26,7 +26,7 @@ import {
   StripClass_BUTTON_DOWN, StripClass_BUTTON_SELECT, StripClass_BUTTON_UP, StripClass_BUTTON_WIDTH, StripClass_MAX_BUILDABLES, StripClass_MAX_VISIBLE, StripClass_OBJECT_HEIGHT,
   StripClass_OBJECT_WIDTH, StripClass_SCROLL_RATE, StripClass_STRIP_WIDTH, THEATER_NONE, TXT_AIR_STRIKE, TXT_ION_CANNON, TXT_NONE, TXT_NUKE_STRIKE, VOX_BUILDING, VOX_CANCELED,
   VOX_CONSTRUCTION, VOX_NEW_CONSTRUCT, VOX_NO_FACTORY, VOX_SELECT_TARGET, VOX_SUSPENDED, VOX_UNIT_READY,
-  BuildType, ControlClass, Coord_Cell, EventClass_Rtti_Int, Factories, Fetch_Techno_Type, GadgetClass, Get_Resolution_Factor, Hires_Retrieve, Map,
+  ControlClass, Coord_Cell, EventClass_Rtti_Int, Factories, Fetch_Techno_Type, GadgetClass, Get_Resolution_Factor, Hires_Retrieve, Map,
   OutList, PowerClass, RadarClass, Retrieve, ShapeButtonClass, Speak, StageClass, Theaters, Unselect_All, type BuildingClass, type FactoryClass, type ObjectTypeClass, type Ref,
 } from './all.ts'
 
@@ -296,6 +296,13 @@ export class SelectClass extends ControlClass {
     super.Action(flags, key)
     return 1
   }
+}
+
+/** SidebarClass::StripClass::BuildType. */
+export class BuildType {
+  BuildableID = 0
+  BuildableType = 0
+  Factory = 0
 }
 
 /** SidebarClass::StripClass: one of the two columns, with what can be built and what is being built. */

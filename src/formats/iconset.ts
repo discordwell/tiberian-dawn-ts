@@ -16,7 +16,9 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Translated to TypeScript and changed: TILE.H, ICONCACH.CPP and Small_Icon of JSHELL.CPP.
+// Translated to TypeScript and changed: TILE.H and ICONCACH.CPP.
+
+import { Long, Word } from './bytes.ts'
 
 /*
 **	A set of icons, 24 by 24 pixels each: a terrain template (.TEM, .WIN, .DES).
@@ -27,40 +29,14 @@
 **	color 0 is transparent in it. Which size the template has, and which land types, the file does not say. That stands in the tables of CDATA.CPP.
 */
 
-function Short(data: Uint8Array, at: number): number {
-  return ((data[at]! | (data[at + 1]! << 8)) << 16) >> 16
-}
-
-function Long(data: Uint8Array, at: number): number {
-  return data[at]! | (data[at + 1]! << 8) | (data[at + 2]! << 16) | (data[at + 3]! << 24)
-}
-
 export function Get_Icon_Set_Map(iconset: Uint8Array): Uint8Array {
   return iconset.subarray(Long(iconset, 28))
 }
 
-export interface StampType {
-  Width: number
-  Height: number
-  /** Width * Height colors, a view into the file. */
-  Pixels: Uint8Array
-  /** Whether color 0 lets the page show through. */
-  IsTrans: boolean
-}
-
-/** What Buffer_Draw_Stamp draws for a cell of the template, or null if it draws nothing. */
-export function Get_Stamp(icondata: Uint8Array, icon: number): StampType | null {
+/** The 24 by 24 colors that Buffer_Draw_Stamp draws for a cell of the template, or null if it draws nothing. */
+export function Get_Stamp(icondata: Uint8Array, icon: number): Uint8Array | null {
   const stamp = Get_Icon_Set_Map(icondata)[icon]!
-  if (!(stamp < Short(icondata, 4))) return null
-
-  const Width = Short(icondata, 0)
-  const Height = Short(icondata, 2)
-  const at = Long(icondata, 12) + stamp * Width * Height
-  return {
-    Width,
-    Height,
-    Pixels: icondata.subarray(at, at + Width * Height),
-    IsTrans: icondata[Long(icondata, 24) + stamp] !== 0,
-  }
+  if (!(stamp < Word(icondata, 4))) return null
+  const at = Long(icondata, 12) + stamp * (24 * 24)
+  return icondata.subarray(at, at + 24 * 24)
 }
-

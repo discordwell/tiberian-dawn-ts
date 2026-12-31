@@ -36,8 +36,8 @@ import {
   Adjacent_Cell, Adjacent_Coord, AnimClass, Anims, As_Target_Cell, Build_Target, BuildingClass, BuildingTypeClass, BulletTypeClass, Cell_Coord, Cell_X,
   Cell_Y, Coord_Add, Coord_Cell, Coord_Move, Coord_Spillage_List, Dir_Diff, Dir_Facing, Direction8, DisplayClass, Explosion_Damage, Facing_Dir,
   Facing_To_32, Fixed_To_Cardinal, Frame, G, Ground, HouseClass, HouseTypeClass, InfantryClass, Map, MissionClass, Options, OverlayTypeClass,
-  Random_Pick, Sim_Random_Pick, Sound_Effect_Voctype_Coordinate_Int, Speak, Special, StoppingCoordAbs, TarComClass, Target_Legal, TriggerClass,
-  UnitTypeClass, Units, Untranslated, WWGetPrivateProfileEntries, WWGetPrivateProfileString, Warheads, Weapons, XYP_Coord, XY_Cell, atoi,
+  Random_Pick, Sim_Random_Pick, Sound_Effect_Voctype_Coordinate_Int, Speak, Special, StoppingCoordAbs, TarComClass, Target_Legal, Tokens, TriggerClass,
+  UnitTypeClass, Units, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, Warheads, Weapons, XYP_Coord, XY_Cell, atoi,
   type FootClass, type ObjectClass, type RadioClass, type Ref, type TechnoClass, type TerrainClass,
 } from './all.ts'
 import { Get_Build_Frame_Count } from '../formats/keyframe.ts'
@@ -1165,7 +1165,7 @@ export class UnitClass extends TarComClass {
   }
 
   override Draw_It(x: number, y: number, window: number): void {
-    throw new Untranslated('UnitClass::Draw_It') // drawing
+    throw new Undrawn('UnitClass::Draw_It')
   }
 
   /** Moves `center` by the offset. Returns whether there is Tiberium without anybody on it, on the map and known to the player. */
@@ -2205,7 +2205,7 @@ export class UnitClass extends TarComClass {
   }
 
   override Remap_Table(): Uint8Array | null {
-    throw new Untranslated('UnitClass::Remap_Table') // drawing
+    throw new Undrawn('UnitClass::Remap_Table')
   }
 
   /** The kind of infantry that gets out of the destroyed unit. */
@@ -2237,14 +2237,4 @@ function Behind_First(list: readonly number[]): readonly number[] {
     Tails.set(list, tail)
   }
   return tail
-}
-
-/** C++ `strtok` over one text, with other delimiters in each call. Null when no token is left. */
-function Tokens(text: string): (delimiters: string) => string | null {
-  return (delimiters) => {
-    const found = new RegExp(`^[${delimiters}]*([^${delimiters}]+)[${delimiters}]?`).exec(text)
-    if (found === null) return null
-    text = text.slice(found[0].length)
-    return found[1]!
-  }
 }

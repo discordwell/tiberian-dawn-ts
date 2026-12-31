@@ -25,7 +25,7 @@ import {
   TXT_THEME_FIST, TXT_THEME_RECON, TXT_THEME_VOICE, TXT_THEME_HEAVYG, TXT_THEME_J1, TXT_THEME_JDI_V2, TXT_THEME_RADIO, TXT_THEME_RAIN, TXT_THEME_AOI,
   TXT_THEME_CCTHANG, TXT_THEME_DIE, TXT_THEME_FWP, TXT_THEME_IND, TXT_THEME_IND2, TXT_THEME_JUSTDOIT, TXT_THEME_LINEFIRE, TXT_THEME_MARCH,
   TXT_THEME_TARGET, TXT_THEME_NOMERCY, TXT_THEME_OTP, TXT_THEME_PRP, TXT_THEME_ROUT, TXT_THEME_HEART, TXT_THEME_STOPTHEM, TXT_THEME_TROUBLE,
-  TXT_THEME_WARFARE, TXT_THEME_BEFEARED, TXT_THEME_IAM, TXT_THEME_WIN1, TXT_THEME_VALK,
+  TXT_THEME_WARFARE, TXT_THEME_BEFEARED, TXT_THEME_IAM, TXT_THEME_WIN1, TXT_THEME_VALK, stricmp,
 } from './all.ts'
 
 /** What the music needs of the sound library. A voice is a number, and -1 is none. */
@@ -308,7 +308,7 @@ export class ThemeClass {
       **	of the theme. This is guaranteed to be unique.
       */
       for (let theme = THEME_FIRST; theme < THEME_COUNT; theme++) {
-        if (ThemeClass._themes[theme].Name.toUpperCase() === name.toUpperCase()) {
+        if (stricmp(ThemeClass._themes[theme].Name, name) === 0) {
           return theme
         }
       }

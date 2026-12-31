@@ -34,7 +34,7 @@ import {
   Lepton_To_Cell, Lepton_To_Pixel, Pixel_To_Lepton, XYPixel_Coord, XY_Cell, XY_Coord,
   AircraftTypeClass, AnimClass, AnimTypeClass, As_Target_Cell, BuildingClass, BuildingTypeClass, Buildings, BulletTypeClass, CellTriggers, CurrentObject, EventClass_Int_Cell,
   EventClass_Rtti_Int, EventClass_Target, G, GadgetClass, Get_Mouse_X, Get_Mouse_Y, Infantry, InfantryTypeClass, Keyboard, LayerClass, Map, MapClass, Messages, New_MixFile, OutList, OverlayTypeClass,
-  Random_Pick, SmudgeTypeClass, Speak, TemplateTypeClass, TerrainTypeClass, Theater_From_Name, Theaters, TriggerClass, UnitTypeClass, Units, Unselect_All, Untranslated,
+  Random_Pick, SmudgeTypeClass, Speak, TemplateTypeClass, TerrainTypeClass, Theater_From_Name, Theaters, TriggerClass, UnitTypeClass, Units, Unselect_All, Undrawn,
   Views, WWGetPrivateProfileEntries, WWGetPrivateProfileInt, WWGetPrivateProfileString, Waypoint, atoi, type HouseClass, type ObjectClass, type ObjectTypeClass, type Ref, type TechnoClass,
   type TechnoTypeClass,
 } from './all.ts'
@@ -481,7 +481,7 @@ export class DisplayClass extends MapClass {
 
   /** Which cells a help text covers. It depends on the font, and only drawing asks. */
   Text_Overlap_List(_text: string | null, _x: number, _y: number, _lines: number = 1): readonly number[] {
-    throw new Untranslated('DisplayClass::Text_Overlap_List') // drawing
+    throw new Undrawn('DisplayClass::Text_Overlap_List')
   }
 
   /** All in pixels. Without a size the view reaches to the edge of the screen. */
@@ -1250,15 +1250,15 @@ export class DisplayClass extends MapClass {
   }
 
   Redraw_Icons(_draw_flags: number = 0): void {
-    throw new Untranslated('DisplayClass::Redraw_Icons') // drawing
+    throw new Undrawn('DisplayClass::Redraw_Icons')
   }
 
   Redraw_Shadow(): void {
-    throw new Untranslated('DisplayClass::Redraw_Shadow') // drawing
+    throw new Undrawn('DisplayClass::Redraw_Shadow')
   }
 
   Redraw_Shadow_Rects(): void {
-    throw new Untranslated('DisplayClass::Redraw_Shadow_Rects') // drawing
+    throw new Undrawn('DisplayClass::Redraw_Shadow_Rects')
   }
 
   /** The player's object after this one in the ground layer, or the first of them. */

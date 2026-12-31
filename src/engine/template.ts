@@ -20,7 +20,7 @@
 
 import {
   KIND_TEMPLATE, MAP_CELL_W, MARK_DOWN, MARK_UP, RTTI_TEMPLATE, SHAPE_BUFFER_SIZE, TEMPLATE_CLEAR1, TEMPLATE_NONE,
-  Build_Target, Cell_Coord, Coord_Cell, G, Map, ObjectClass, Templates, TemplateTypeClass, Untranslated, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
+  Build_Target, Cell_Coord, Coord_Cell, G, Map, ObjectClass, Templates, TemplateTypeClass, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
   type ObjectTypeClass,
 } from './all.ts'
 import { Get_Icon_Set_Map } from '../formats/iconset.ts'
@@ -83,7 +83,7 @@ export class TemplateClass extends ObjectClass {
   }
 
   override Draw_It(arg0: number, arg1: number, arg2: number): void {
-    throw new Untranslated('TemplateClass::Draw_It') // drawing
+    throw new Undrawn('TemplateClass::Draw_It')
   }
 
   override Mark(mark: number): boolean {

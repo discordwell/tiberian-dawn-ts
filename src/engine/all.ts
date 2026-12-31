@@ -2,7 +2,7 @@
 // since the classes refer to each other in circles. While a file is loaded it can only use what is listed before it.
 export * from './defines.ts'
 export * from './const.ts'
-export * from './untranslated.ts'
+export * from './translation.ts'
 export * from './random.ts'
 export * from './coord.ts'
 export * from './face.ts'

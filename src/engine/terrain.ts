@@ -22,7 +22,7 @@ import {
   ANIM_BURN_BIG, ANIM_BURN_MED, ANIM_SMOKE_M, DIR_N, FACING_NONE, KIND_TERRAIN, MAP_CELL_TOTAL, MARK_CHANGE, MARK_DOWN, MARK_UP, MOVE_NO, MOVE_OK, REFRESH_EOL, RESULT_DESTROYED, RESULT_NONE, RTTI_TERRAIN,
   SHAPE_BUFFER_SIZE, TERRAIN_NONE, WARHEAD_FIRE, WARHEAD_SA, WARHEAD_SPORE,
   AnimClass, Build_Target, Cell_Coord, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Explosion_Damage, G, Map, ObjectClass, Options, Random, Random_Pick, Shorten_Attached_Anims, StageClass, TerrainTypeClass,
-  Terrains, TriggerClass, Untranslated, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
+  Terrains, Tokens, TriggerClass, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
   type ObjectTypeClass, type Ref, type TechnoClass,
 } from './all.ts'
 import { Get_Build_Frame_Count } from '../formats/keyframe.ts'
@@ -158,7 +158,7 @@ export class TerrainClass extends ObjectClass {
   }
 
   override Draw_It(x: number, y: number, window: number): void {
-    throw new Untranslated('TerrainClass::Draw_It') // drawing
+    throw new Undrawn('TerrainClass::Draw_It')
   }
 
   override Mark(mark: number = MARK_CHANGE): boolean {
@@ -348,12 +348,13 @@ export class TerrainClass extends ObjectClass {
     for (const entry of WWGetPrivateProfileEntries(TerrainClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
       const cell = (atoi(entry) << 16) >> 16
       buf = WWGetPrivateProfileString(TerrainClass.INI_Name(), entry, null, 127, buffer) ?? buf
-      const tokens = buf.split(',').filter((token) => token !== '') // strtok skips empty ones
-      buf = tokens[0] ?? '' // and cuts the text off behind the first. An entry without a value then gets this once more.
-      const terrain = TerrainTypeClass.From_Name(tokens[0] ?? null)
+      const strtok = Tokens(buf)
+      const name = strtok(',')
+      buf = name ?? '' // strtok cuts the text off behind the first token. An entry without a value then gets this once more.
+      const terrain = TerrainTypeClass.From_Name(name)
       if (terrain !== TERRAIN_NONE) {
         const tptr = TerrainClass.New(terrain, cell)!
-        tptr.Trigger = TriggerClass.As_Pointer(tokens[1] ?? null)
+        tptr.Trigger = TriggerClass.As_Pointer(strtok(','))
         if (tptr.Trigger !== null) tptr.Trigger.AttachCount++
       }
     }

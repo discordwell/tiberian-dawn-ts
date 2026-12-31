@@ -20,25 +20,10 @@
 
 import {
   AIRCRAFT_NONE, AbstractTypeClass, AircraftTypeClass, G, HOUSE_NONE, HouseClass, HouseTypeClass, INFANTRY_NONE, InfantryTypeClass, RTTI_INFANTRYTYPE,
-  RTTI_UNITTYPE, SHAPE_BUFFER_SIZE, TMISSION_COUNT, TMISSION_FIRST, TMISSION_NONE, TeamClass, TeamMissionStruct, TeamTypes, Teams, UNIT_NONE, UnitTypeClass,
-  WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi,
+  RTTI_UNITTYPE, SHAPE_BUFFER_SIZE, TMISSION_COUNT, TMISSION_FIRST, TMISSION_NONE, TeamClass, TeamTypes, Teams, Tokens, UNIT_NONE, UnitTypeClass,
+  WWGetPrivateProfileEntries, WWGetPrivateProfileString, atoi, stricmp,
   type TechnoTypeClass,
 } from './all.ts'
-
-const Lower = (text: string): string => text.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
-const stricmp = (a: string, b: string): number => (Lower(a) === Lower(b) ? 0 : 1)
-
-/** C++ `strtok` over one text, with other delimiters in each call. Null when no token is left. */
-function Tokens(text: string): (delimiters: string) => string | null {
-  let at = 0
-  return (delimiters) => {
-    while (at < text.length && delimiters.includes(text[at]!)) at++
-    if (at >= text.length) return null
-    const start = at
-    while (at < text.length && !delimiters.includes(text[at]!)) at++
-    return text.slice(start, at++)
-  }
-}
 
 /** The number in a token. Where there is no token the C++ reads through a null pointer and dies. */
 function Number_In(token: string | null): number {
@@ -69,6 +54,12 @@ function Techno_Type_From_Name(name: string | null): TechnoTypeClass | null {
   }
 
   return otype
+}
+
+export class TeamMissionStruct {
+  /** TeamMissionType. */
+  Mission = 0
+  Argument = 0
 }
 
 export class TeamTypeClass extends AbstractTypeClass {

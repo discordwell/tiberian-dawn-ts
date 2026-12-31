@@ -39,8 +39,8 @@ import {
   TCountDownTimerClass, TechnoClass, TriggerClass, Adjacent_Cell, Adjacent_Coord, As_Building, As_Cell, As_Coord, As_Target_Cell, As_Techno, Build_Target,
   Cell_Coord, Coord_Add, Coord_Cell, Coord_Move, Coord_Spillage_List, Coord_X, Coord_Y, Desired_Facing8, Dir_Facing, Direction8, Explosion_Damage, Facing_Dir,
   Fixed_To_Cardinal, Ground, Infantry, Lepton_To_Cell, Map, Options, Random_Pick, Sim_Random_Pick, Sound_Effect_Voctype_Coordinate_Int, Special,
-  StoppingCoordAbs, Target_Legal, Untranslated, WWGetPrivateProfileEntries, WWGetPrivateProfileString, Weapons, atoi, type AircraftClass, type BuildingClass,
-  type BulletClass, type DoStruct, type ObjectClass, type RadioClass, type Ref, type TerrainClass, type UnitClass,
+  StoppingCoordAbs, Target_Legal, Tokens, Undrawn, WWGetPrivateProfileEntries, WWGetPrivateProfileString, Weapons, atoi, type AircraftClass, type BuildingClass,
+  type BulletClass, type ObjectClass, type RadioClass, type Ref, type TerrainClass, type UnitClass,
 } from './all.ts'
 
 /**
@@ -49,6 +49,14 @@ import {
  */
 const Infantry_Kick_Damage: readonly number[] = [10, 15, 4]
 const Infantry_Punch_Damage: readonly number[] = [4, 7, 1]
+
+/** DoStruct of DEFINES.H: how an infantry action is played. */
+export interface DoStruct {
+  readonly Interrupt: boolean
+  readonly IsMobile: boolean
+  readonly RandomStart: boolean
+  readonly Rate: number
+}
 
 export class InfantryClass extends FootClass {
   Class: InfantryTypeClass = null!
@@ -327,7 +335,7 @@ export class InfantryClass extends FootClass {
   }
 
   override Draw_It(x: number, y: number, window: number): void {
-    throw new Untranslated('InfantryClass::Draw_It') // drawing
+    throw new Undrawn('InfantryClass::Draw_It')
   }
 
   override Look(incremental: boolean = false): void {
@@ -1270,18 +1278,17 @@ export class InfantryClass extends FootClass {
       **	name of a house. That makes no infantry.
       */
       const buf = WWGetPrivateProfileString(InfantryClass.INI_Name(), entry, null, 127, buffer) ?? ''
-      const tokens = buf.split(/[,\n\r]/).filter((token) => token !== '') // strtok skips empty ones
-      const strtok = (): string | null => tokens.shift() ?? null
+      const strtok = Tokens(buf)
 
       /*
       **	1st token: house name.
       */
-      const inhouse = HouseTypeClass.From_Name(strtok())
+      const inhouse = HouseTypeClass.From_Name(strtok(',\n\r'))
       if (inhouse !== HOUSE_NONE) {
         /*
         **	2nd token: infantry type name.
         */
-        const classid = InfantryTypeClass.From_Name(strtok())
+        const classid = InfantryTypeClass.From_Name(strtok(',\n\r'))
 
         if (classid !== INFANTRY_NONE) {
           const infantry = InfantryClass.New(classid, inhouse)
@@ -1289,24 +1296,24 @@ export class InfantryClass extends FootClass {
             /*
             **	3rd token: strength.
             */
-            const strength = atoi(strtok()!)
+            const strength = atoi(strtok(',\n\r')!)
 
             /*
             **	4th token: cell #.
             */
-            let coord = Cell_Coord(atoi(strtok()!))
+            let coord = Cell_Coord(atoi(strtok(',\n\r')!))
 
             /*
             **	5th token: cell sub-location.
             */
-            coord = Coord_Add(coord & 0xFF00FF00, StoppingCoordAbs[atoi(strtok()!)]!)
+            coord = Coord_Add(coord & 0xFF00FF00, StoppingCoordAbs[atoi(strtok(',\n\r')!)]!)
 
             /*
             **	Fetch the mission and facing.
             */
-            const mission = MissionClass.Mission_From_Name(strtok())
-            const dir = atoi(strtok()!) & 0xFF
-            infantry.Trigger = TriggerClass.As_Pointer(strtok())
+            const mission = MissionClass.Mission_From_Name(strtok(',\n\r'))
+            const dir = atoi(strtok(',\n\r')!) & 0xFF
+            infantry.Trigger = TriggerClass.As_Pointer(strtok(',\n\r'))
             if (infantry.Trigger !== null) {
               infantry.Trigger.AttachCount++
             }

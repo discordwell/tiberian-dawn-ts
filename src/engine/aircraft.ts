@@ -28,7 +28,7 @@ import {
   MOVE_NO, MOVE_OK, Map, Queue_Mission, RADIO_ATTACH, RADIO_CAN_LOAD, RADIO_DOCKING, RADIO_HELLO, RADIO_IM_IN, RADIO_MOVE_HERE, RADIO_NEED_TO_MOVE, RADIO_NEGATIVE,
   RADIO_OVER_OUT, RADIO_PREPARED, RADIO_ROGER, RADIO_RUN_AWAY, RADIO_TETHER, RADIO_UNLOAD, RADIO_UNTETHER, RADIO_YEA_NOW_WHAT, REFRESH_EOL, RESULT_DESTROYED, RESULT_NONE,
   RTTI_AIRCRAFT, RTTI_BUILDING, RTTI_INFANTRY, Random_Pick, STRUCTF_AIRSTRIP, STRUCT_AIRSTRIP, STRUCT_HELIPAD, STRUCT_REPAIR, Sim_Random_Pick,
-  Sound_Effect_Voctype_Coordinate_Int, Speak, TARGET_NONE, TCountDownTimerClass, THREAT_NORMAL, TICKS_PER_SECOND, Target_Legal, Untranslated, VOC_ACKNOWL, VOC_AFFIRM,
+  Sound_Effect_Voctype_Coordinate_Int, Speak, TARGET_NONE, TCountDownTimerClass, THREAT_NORMAL, TICKS_PER_SECOND, Target_Legal, Undrawn, VOC_ACKNOWL, VOC_AFFIRM,
   VOC_AWAIT, VOC_MOVEOUT, VOC_UNIT, VOC_VEHIC, VOC_YESSIR, VOX_REINFORCEMENTS, WAYPT_REINF, WEAPON_NONE, Waypoint,
   Weapons, XYP_Coord, type BuildingClass, type BulletClass, type InfantryClass, type ObjectClass, type ObjectTypeClass, type RadioClass, type Ref, type TechnoClass,
 } from './all.ts'
@@ -2033,7 +2033,7 @@ export class AircraftClass extends FootClass {
   }
 
   override Draw_It(x: number, y: number, window: number): void {
-    throw new Untranslated('AircraftClass::Draw_It') // drawing
+    throw new Undrawn('AircraftClass::Draw_It')
   }
 
   override Response_Select(): void {

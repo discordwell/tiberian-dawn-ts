@@ -31,7 +31,7 @@ import {
   UNCLOAKED, UNCLOAKING, UNIT_GUNBOAT, UNIT_HOVER, UnitTypeClass_FULL_LOAD_CREDITS, VISUAL_DARKEN, VISUAL_HIDDEN, VISUAL_INDISTINCT, VISUAL_NORMAL, VISUAL_RIPPLE, VISUAL_SHADOWY, VOC_CLOAK, WEAPON_NIKE, WEAPON_NONE,
   Aircraft, AnimClass, As_Building, As_Coord, As_Object, As_Target_Cell, Bound, Buildings, BulletClass, BulletTypeClass, Cardinal_To_Fixed, CargoClass, Cell_X, Cell_Y, Coord_Cell, CrewClass, CurrentObject, Dir_Facing, Direction,
   DisplayClass, Distance, DoorClass, FacingClass, Fixed_To_Cardinal, FlasherClass, G, HouseClass, Infantry, Keyboard, Map, OverlayTypeClass, Queue_Mission, RadioClass, Random_Pick, Sound_Effect_Voctype_Coordinate_Int, Special,
-  StageClass, Target_Legal, TeamClass, Units, Untranslated, Warheads, Weapons, XY_Cell,
+  StageClass, Target_Legal, TeamClass, Units, Undrawn, Warheads, Weapons, XY_Cell,
   type AircraftClass, type BuildingClass, type BuildingTypeClass, type FootClass, type InfantryClass, type InfantryTypeClass, type ObjectClass, type Ref, type TechnoTypeClass, type UnitClass, type UnitTypeClass,
 } from './all.ts'
 
@@ -1822,7 +1822,7 @@ export class TechnoClass extends RadioClass {
   }
 
   Remap_Table(): Uint8Array | null {
-    throw new Untranslated('TechnoClass::Remap_Table') // drawing
+    throw new Undrawn('TechnoClass::Remap_Table')
   }
 
   /** How the object is to be drawn. A `raw` one can be invisible also to its owner. */
@@ -1858,15 +1858,15 @@ export class TechnoClass extends RadioClass {
   }
 
   Techno_Draw_Object(shapefile: Uint8Array | null, shapenum: number, x: number, y: number, window: number): void {
-    throw new Untranslated('TechnoClass::Techno_Draw_Object') // drawing
+    throw new Undrawn('TechnoClass::Techno_Draw_Object')
   }
 
   override Draw_It(x: number, y: number, window: number): void {
-    throw new Untranslated('TechnoClass::Draw_It') // drawing
+    throw new Undrawn('TechnoClass::Draw_It')
   }
 
   Draw_Pips(x: number, y: number, window: number): void {
-    throw new Untranslated('TechnoClass::Draw_Pips') // drawing
+    throw new Undrawn('TechnoClass::Draw_Pips')
   }
 
   /** The object goes back into the shroud, or into another object. */
