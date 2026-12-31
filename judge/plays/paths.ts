@@ -13,7 +13,8 @@ export function weaponsOf(who: Mine, against: Mine): { hurt: number; range: numb
   const { Primary, Secondary } = who.Techno_Type_Class()
   let [hurt, range] = [0, 0]
   for (const id of [Primary, Secondary]) {
-    if (id === td.WEAPON_NONE) continue
+    // A SAM site shoots only at what flies
+    if (id === td.WEAPON_NONE || (id === td.WEAPON_NIKE && !(isAircraft(against) && against.Altitude > 0))) continue
     const { Attack, ROF, Range, Fires } = td.Weapons[id]!
     const bullet = td.BulletTypeClass.As_Reference(Fires)
     if (isAircraft(against) && against.Altitude > 0 && !bullet.IsAntiAircraft) continue

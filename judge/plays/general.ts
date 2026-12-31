@@ -341,6 +341,7 @@ export class General extends Player {
     const cells = new Set(own.flatMap((b) => Array.from({ length: 121 }, (_, i) => cellOf(b) + td.MAP_CELL_W * (Math.floor(i / 11) - 5) + (i % 11) - 5)))
     const goals = Type === td.STRUCT_REFINERY ? this.ore : GUNS.includes(Type as never) ? this.foes.filter((foe) => this.plan.goal(foe)).map(cellOf) : []
     const [w, h] = [building.Class.Width(), building.Class.Height()]
+    const guns = danger(this.foes.filter(isBuilding), building)
     let [best, least] = [-1, Infinity]
     for (const cell of cells) {
       if (!map.In_Radar(cell) || !building.Passes_Proximity_Check(cell) || building.Can_Enter_Cell(cell) !== td.MOVE_OK) continue
@@ -348,6 +349,8 @@ export class General extends Player {
       let tight = 0
       for (let y = -1; y <= h + 1; y++) for (let x = -1; x <= w; x++) {
         const at = cell + td.MAP_CELL_W * y + x
+        // Not under the enemy's guns
+        if (guns[at]! > 0) tight += 5
         if (!map.In_Radar(at) || map.Cell(at).Cell_Building() !== null) tight += 2
         else if (td.Ground[map.Cell(at).Land_Type()]!.Cost[td.SPEED_TRACK] === 0) tight++
       }
