@@ -71,10 +71,13 @@ export class Hands {
     for (const object of those) this.give('SELECT', object.As_Target())
   }
 
-  /** Selects these, and clicks on an object if the pointer finds it, or on the ground of a cell when `on` is a number. Under the shroud a click goes to the ground. */
+  /**
+   * Selects these, and clicks on an object if the pointer finds it, or on the ground of a cell when `on` is a number. Under the shroud a click goes to the ground. For a building it is enough
+   * that one of its cells is seen.
+   */
   click(whom: readonly Mine[], on: td.ObjectClass | number, keys: Keys = {}): void {
     const at = typeof on === 'number' ? on : td.Coord_Cell(on.Center_Coord())
-    const where = typeof on !== 'number' && map.Cell(at).IsVisible ? clicksOn(on).next().value : ground(at)
+    const where = (typeof on === 'number' ? undefined : clicksOn(on).next().value) ?? (typeof on === 'number' || !map.Cell(at).IsVisible ? ground(at) : undefined)
     if (where === undefined) return
     this.select(whom)
     const from = OutList.Count
