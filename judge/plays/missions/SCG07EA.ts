@@ -41,7 +41,7 @@ function send(g: General, man: Foot, cell: number, slack: number): void {
 
 /** Four flamethrowers, two buggies and a tank hunt the first squad before its own tanks land. Whoever shoots farther than the enemy keeps away from him. */
 function* land(g: General): Script {
-  for (; td.Frame < 1500; yield) {
+  for (; g.now < 1500; yield) {
     g.take(FIGHTERS)
     if (td.Frame % 5 !== 0) continue
     const squad = ([...g.led] as Foot[]).filter(alive)

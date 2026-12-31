@@ -105,7 +105,7 @@ function* base(g: General): Script {
 function* recruit(g: General): Script {
   for (; ; yield) {
     const factory = factoryOf(td.RTTI_INFANTRYTYPE)
-    const rockets = td.Frame > 6000 && g.men.filter((man) => nameOf(man) === 'E3').length < 4
+    const rockets = g.now > 6000 && g.men.filter((man) => nameOf(man) === 'E3').length < 4
     if (factory === null && g.house.Available_Money() >= 100) g.hands.give('PRODUCE', td.RTTI_INFANTRYTYPE, rockets ? td.INFANTRY_E3 : td.INFANTRY_E1)
     else if (td.Frame % 60 === 0 && factory?.Has_Completed()) g.hands.give('PLACE', td.RTTI_INFANTRYTYPE, -1)
   }
@@ -118,7 +118,7 @@ function* storm(g: General): Script {
   const join = (names: RegExp) => {
     for (const man of g.take(names)) army.add(man)
   }
-  while (g.men.filter((man) => /^E[13]$/.test(nameOf(man)) && !g.led.has(man)).length < 40 && td.Frame < 3800) yield
+  while (g.men.filter((man) => /^E[13]$/.test(nameOf(man)) && !g.led.has(man)).length < 40 && g.now < 3800) yield
   join(/^E[13]$/)
   for (const [x, y] of [[36, 17], [30, 17], [27, 21]] as const) yield* gather(g, army, at(x, y))
   yield* shoot(g, army, foeAt(g, 'GUN', 22, 25))
