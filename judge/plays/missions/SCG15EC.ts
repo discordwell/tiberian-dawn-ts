@@ -81,7 +81,7 @@ interface War {
 }
 
 /**
- * Everything of Nod's has to go: three bases, eight obelisks, and more money than he can spend. The base in the north east lies behind a river and a wall of sandbags, and nobody gets in.
+ * Everything of Nod's has to go: three bases, six obelisks, and more money than he can spend. The base in the north east lies behind a river and a wall of sandbags, and nobody gets in.
  * A first army of tanks empties the north west base and dies there. Engineers rob its silos and take its refinery, whose field pays for the second army. That one first shoots two power
  * plants, for Nod has just enough power: without them all his obelisks are dead.
  *
