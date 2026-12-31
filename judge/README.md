@@ -101,7 +101,7 @@ export default function* (g: General): Script {
 | `plays/general.ts` | Wants to win. `missions/` has his scripts for single missions, `paths.ts` finds his ways |
 | `plays/loser.ts` | Wants to lose |
 | `plays/look.ts` | Shows the map as text, and the triggers and teams of a mission |
-| `orders/` | Whole plays, won and lost. The first line says which run it is. All of them hold only orders that a person could have given |
+| `orders/` | Whole plays, won and lost, and `SCB13EB-edge.txt`, in which a tank drives around the corner of the map. The first line says which run it is. All of them hold only orders that a person could have given |
 | `plays/clicker.ts` | Moves the mouse, clicks and presses keys by chance, mostly where something is: units, sidebar, radar, the edge of the screen. `-clicks` plays the file in both |
 | `clicks-port.ts` | What `port.ts` loads for `-clicks` |
 
