@@ -797,13 +797,13 @@ static int Hand_Event(SDL_Event *event)
 
 bool Judge_Between(void)
 {
-	return(!Hand.empty());
+	return(!Hand.empty() && GameActive);		// behind the last mission the menu comes
 }
 
 extern void Picture_Turn(void) __attribute__((weak));		// only the variant picture has it
 void Judge_Turn(void)
 {
-	if (Hand.empty()) return;
+	if (!Judge_Between()) return;
 	if (Picture_Turn) Picture_Turn();
 	Turns++;
 	Stub_Player().waits = -100000;	// a key hurries the graphs of the score, which ask for it again and again. No time goes by for that

@@ -244,9 +244,10 @@ async function judge(name: string): Promise<boolean> {
     if (save && (values.at ? at.has(ours.tick) : firsts.length > known)) savePages(mission, ours, theirs)
   }
   // To the end of both, so that neither waits for a reader and both say how they ended
-  for await (const _ of pages);
+  let more = 0
+  for await (const _ of pages) more++
   if (!failure && (original.error || compared < expected)) failure = `the original: ${original.error || 'it wrote too few pages'}`
-  if (!failure && port.error) failure = `the port: ${port.error}`
+  if (!failure && (port.error || more > 0)) failure = `the port: ${port.error || `it wrote ${more} pages more`}`
   const result = failure ? null : compareRecords(readFileSync(records[0]), readFileSync(records[1]))
   if (result?.failure) failure = result.failure
   const lines: string[] = []
