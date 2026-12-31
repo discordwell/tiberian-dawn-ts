@@ -1551,6 +1551,26 @@ index dee57d8..e54af60 100644
  		~RegionClass(void) {};
  		int operator != (RegionClass const & region) {return memcmp(this, &region, sizeof(RegionClass));};
  		int operator == (RegionClass const & region) {return !memcmp(this, &region, sizeof(RegionClass));};
+diff --git a/TD/reinf.cpp b/TD/reinf.cpp
+index 13268cc..ae4b4b8 100644
+--- a/TD/reinf.cpp
++++ b/TD/reinf.cpp
+@@ -343,6 +343,15 @@ bool Do_Reinforcements(TeamTypeClass *teamtype)
+ 			while (thisone) {
+ 				AircraftClass * next = (AircraftClass *)thisone->Next;
+ 
++				/*
++				**	With no room for the helicopter its passengers stand here. They do not come.
++				*/
++				if (thisone->What_Am_I() != RTTI_AIRCRAFT) {
++					delete (FootClass *)thisone;
++					thisone = next;
++					continue;
++				}
++
+ 				/*
+ 				**	Find a suitable map entry location. Cargo planes will try to find a cell that
+ 				**	exactly lines up with the airfield they will unload at.
 diff --git a/TD/scenario.cpp b/TD/scenario.cpp
 index 683ab80..8de1599 100644
 --- a/TD/scenario.cpp
