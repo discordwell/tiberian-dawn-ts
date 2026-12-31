@@ -1,0 +1,76 @@
+# SCJ04EA -seed 1 -difficulty 1 -ticks 3501 done
+# [UNITS]
+# [INFANTRY]
+# [STRUCTURES]
+# [TERRAIN]
+# [TRIGGERS]
+# [CellTriggers]
+# [TeamTypes]
+# [Base]
+# [SMUDGE]
+# [GoodGuy] Credits=100
+# [BadGuy] Credits=100
+# [Multi4] Credits=200
+# [MAP] TacticalPos=2013
+# [BASIC] Player=BadGuy
+# [BadGuy] Credits=300
+# [Waypoints] 26=2339
+# [Waypoints] 0=2020
+# [TRIGGERS] NUKE=Time,Nuclear Missile,4,BadGuy,None,2
+# [TRIGGERS] AIR=Time,Airstrike,3,BadGuy,None,2
+# [TeamTypes] men=GoodGuy,1,0,0,0,0,7,9,0,0,2,E1:3,JEEP:1,2,Move:0,Attack Units:20,0,0
+# [TRIGGERS] MEN=Time,Reinforce.,8,GoodGuy,men,2
+# [STRUCTURES] 000=BadGuy,FACT,200,2142,0,None
+# [STRUCTURES] 001=BadGuy,NUK2,256,2146,0,None
+# [STRUCTURES] 002=BadGuy,NUK2,256,2202,0,None
+# [STRUCTURES] 003=BadGuy,NUK2,256,2421,0,None
+# [STRUCTURES] 004=BadGuy,NUK2,256,2149,0,None
+# [STRUCTURES] 005=BadGuy,NUK2,256,2152,0,None
+# [STRUCTURES] 006=BadGuy,HQ,200,2155,0,None
+# [STRUCTURES] 007=BadGuy,TMPL,256,2398,0,None
+# [STRUCTURES] 008=BadGuy,EYE,256,2402,0,None
+# [STRUCTURES] 009=BadGuy,WEAP,256,2405,0,None
+# [STRUCTURES] 010=BadGuy,HAND,256,2409,0,None
+# [STRUCTURES] 011=BadGuy,PYLE,256,2412,0,None
+# [STRUCTURES] 012=BadGuy,HPAD,256,2223,0,None
+# [STRUCTURES] 013=BadGuy,FIX,256,2415,0,None
+# [STRUCTURES] 014=BadGuy,GUN,256,2025,0,None
+# [STRUCTURES] 015=BadGuy,SAM,256,1963,0,None
+# [STRUCTURES] 016=BadGuy,AFLD,256,2162,0,None
+# [STRUCTURES] 017=GoodGuy,SAM,256,1839,0,None
+# [STRUCTURES] 018=GoodGuy,NUKE,256,1778,0,None
+# [STRUCTURES] 019=GoodGuy,V01,256,1828,0,None
+# [STRUCTURES] 020=GoodGuy,SILO,256,1708,0,None
+# [INFANTRY] 000=BadGuy,E1,256,2335,0,Guard,0,None
+# [INFANTRY] 001=BadGuy,E2,256,2336,1,Guard,0,None
+# [INFANTRY] 002=BadGuy,E3,256,2337,2,Guard,0,None
+# [INFANTRY] 003=BadGuy,E4,256,2338,3,Guard,0,None
+# [INFANTRY] 004=BadGuy,E5,256,2339,4,Guard,0,None
+# [INFANTRY] 005=BadGuy,E6,256,2340,0,Guard,0,None
+# [INFANTRY] 006=BadGuy,RMBO,256,2341,1,Guard,0,None
+# [INFANTRY] 007=BadGuy,C1,256,2342,2,Guard,0,None
+# [INFANTRY] 008=BadGuy,MOEBIUS,256,2343,3,Guard,0,None
+# [INFANTRY] 009=BadGuy,C2,256,2344,4,Guard,0,None
+# [INFANTRY] 010=BadGuy,C5,256,2345,0,Guard,0,None
+# [INFANTRY] 011=BadGuy,DELPHI,256,2346,1,Guard,0,None
+# [INFANTRY] 012=BadGuy,CHAN,256,2347,2,Guard,0,None
+# [INFANTRY] 013=GoodGuy,E1,256,1831,0,Sleep,0,None
+# [INFANTRY] 014=GoodGuy,E1,256,1831,1,Sleep,0,None
+# [INFANTRY] 015=GoodGuy,E1,256,1831,2,Sleep,0,None
+# [INFANTRY] 016=GoodGuy,E1,256,1831,3,Sleep,0,None
+# [INFANTRY] 017=GoodGuy,E1,256,1831,4,Sleep,0,None
+# [INFANTRY] 018=Neutral,C1,256,1955,0,Guard,0,None
+# [UNITS] 000=BadGuy,APC,120,2080,0,Guard,None
+# [UNITS] 001=BadGuy,HTNK,120,2082,0,Guard,None
+# [UNITS] 002=BadGuy,MCV,120,2084,0,Guard,None
+# [UNITS] 003=BadGuy,STNK,120,2086,0,Guard,None
+# [UNITS] 004=BadGuy,HARV,120,2088,0,Guard,None
+# [UNITS] 005=BadGuy,ARTY,120,2090,0,Guard,None
+# [UNITS] 006=BadGuy,BIKE,120,2092,0,Guard,None
+# [UNITS] 007=GoodGuy,LTNK,256,1834,0,Sleep,None
+# [UNITS] 008=GoodGuy,HARV,256,1646,0,Harvest,None
+# [OVERLAY] 1889=SBAG
+# [OVERLAY] 1890=CYCL
+# [OVERLAY] 1891=BRIK
+# [OVERLAY] 1892=BARB
+# [OVERLAY] 1893=WOOD

@@ -1,0 +1,37 @@
+# SCJ04EA -seed 1 -difficulty 1 -ticks 3001 done
+# [UNITS]
+# [INFANTRY]
+# [STRUCTURES]
+# [TERRAIN]
+# [TRIGGERS]
+# [CellTriggers]
+# [TeamTypes]
+# [Base]
+# [SMUDGE]
+# [GoodGuy] Credits=100
+# [BadGuy] Credits=100
+# [Multi4] Credits=200
+# [MAP] TacticalPos=2013
+# [BASIC] Player=BadGuy
+# [TRIGGERS] NUKE=Time,Nuclear Missile,5,BadGuy,None,2
+# [TRIGGERS] AIR=Time,Airstrike,3,BadGuy,None,2
+# [STRUCTURES] 000=BadGuy,NUK2,100,2142,0,None
+# [STRUCTURES] 001=BadGuy,NUK2,256,2145,0,None
+# [STRUCTURES] 002=BadGuy,HQ,256,2148,0,None
+# [STRUCTURES] 003=BadGuy,TMPL,256,2398,0,None
+# [STRUCTURES] 004=BadGuy,EYE,256,2402,0,None
+# [STRUCTURES] 005=BadGuy,SILO,256,2215,0,None
+# [STRUCTURES] 006=BadGuy,OBLI,256,2153,0,None
+# [STRUCTURES] 007=BadGuy,NUK2,256,2156,0,None
+# [STRUCTURES] 008=GoodGuy,SAM,256,1839,0,None
+# [STRUCTURES] 009=GoodGuy,NUKE,256,1778,0,None
+# [STRUCTURES] 010=GoodGuy,V01,256,1828,0,None
+# [STRUCTURES] 011=GoodGuy,SILO,256,1708,0,None
+# [INFANTRY] 000=BadGuy,E1,256,2336,0,Guard,0,None
+# [INFANTRY] 001=BadGuy,E3,256,2341,0,Guard,0,None
+# [INFANTRY] 002=BadGuy,RMBO,256,2344,0,Guard,0,None
+# [INFANTRY] 003=GoodGuy,E1,256,1831,0,Sleep,0,None
+# [UNITS] 000=BadGuy,HTNK,256,2082,0,Guard,None
+# [UNITS] 001=BadGuy,MCV,256,2086,0,Guard,None
+# [UNITS] 002=BadGuy,HARV,256,2090,0,Guard,None
+# [UNITS] 003=GoodGuy,LTNK,256,1834,0,Sleep,None

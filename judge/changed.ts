@@ -20,8 +20,13 @@ export function dataOf(play: string, mission: string, data: string, folder: stri
   if (changes.length === 0) return data
   let text = missionFile(`${mission}.INI`, data).toString('latin1')
   for (const [, section, name] of changes) if (name === undefined) text = WWWritePrivateProfileString(section!, null, null, text)
-  // Each new line goes to the start of its section, so the last one is the first to go
-  for (const [, section, name, value] of changes.reverse()) if (name !== undefined) text = WWWritePrivateProfileString(section!, name, value!, text)
+  // Each new line goes to the start of its section, so the last one is the first to go. Of two with one name the last one counts
+  const done = new Set<string>()
+  for (const [, section, name, value] of changes.reverse()) {
+    const place = `${section} ${name}`.toUpperCase()
+    if (name !== undefined && !done.has(place)) text = WWWritePrivateProfileString(section!, name, value!, text)
+    done.add(place)
+  }
   const ini = Buffer.from(text, 'latin1')
   const mix = Buffer.alloc(FILE_HEADER_SIZE + SUB_BLOCK_SIZE + ini.length)
   mix.writeInt16LE(1, 0)

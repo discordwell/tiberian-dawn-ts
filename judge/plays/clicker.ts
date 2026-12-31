@@ -88,7 +88,8 @@ function buttons(): Place[] {
 }
 
 const KEYS = [
-  td.KN_S, td.KN_G, td.KN_X, td.KN_N, td.KN_H, td.KN_HOME, td.KN_R, td.KN_A, td.KN_ESC, td.KN_SPACE, td.KN_1, td.KN_2, td.KN_3, td.KN_F7, td.KN_F8, td.KN_F9, td.KN_F10,
+  td.KN_S, td.KN_G, td.KN_X, td.KN_N, td.KN_H, td.KN_HOME, td.KN_R, td.KN_A, td.KN_ESC, td.KN_SPACE, td.KN_1, td.KN_2, td.KN_3, td.KN_F7, td.KN_F8, td.KN_F9, td.KN_F10, td.KN_TAB, td.KN_UP,
+  td.KN_DOWN,
 ]
 /** Shift, control or alt, but mostly none. */
 const held = (percent: number): number => (dice.chance(percent) ? dice.pick([td.KN_LCTRL, td.KN_LALT, td.KN_LSHIFT]) : 0)

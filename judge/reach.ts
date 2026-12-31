@@ -5,7 +5,7 @@
 //   node judge/reach.ts "SCG01EA -seed 3 -ticks 900 -clicks clicks.txt"                    any run, with the options of judge/port.ts
 //     --missions               every mission without orders
 //     --ticks 5000             for missions without orders
-//     --out ../reached.json    keeps what was reached. Such a file counts as a run too, as long as the engine is the same: node judge/reach.ts a.json b.json
+//     --out ../reached.json    keeps what was reached. Such a file counts as a run too, but where the engine has changed since: node judge/reach.ts a.json b.json
 //     --only building          lists only what is unreached in these files
 //     --jobs 8
 //
@@ -59,8 +59,17 @@ function keep(): Kept {
 }
 function addKept(path: string): void {
   for (const [name, { text, turns }] of Object.entries(JSON.parse(readFileSync(path, 'utf8')) as Kept)) {
-    if (sources.get(name) !== text) console.log(`${name} has changed since ${path}: it does not count`)
-    else for (let i = 0; i < turns.length; i += 2) reached.get(name)!.fill(1, turns[i], turns[i + 1] ?? text.length)
+    const [now, hits] = [sources.get(name) ?? '', reached.get(name) ?? new Uint8Array()]
+    // Where the file has changed since, between its first and its last change, nothing counts
+    let [head, tail] = [0, 0]
+    while (head < text.length && text[head] === now[head]) head++
+    while (tail < Math.min(text.length, now.length) - head && text.at(-1 - tail) === now.at(-1 - tail)) tail++
+    const moved = now.length - text.length
+    for (let i = 0; i < turns.length; i += 2) {
+      const [from, to] = [turns[i]!, turns[i + 1] ?? text.length]
+      hits.fill(1, from, Math.min(to, head))
+      hits.fill(1, Math.max(from, text.length - tail) + moved, Math.max(to, text.length - tail) + moved)
+    }
   }
 }
 
