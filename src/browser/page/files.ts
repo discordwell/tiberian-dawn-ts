@@ -5,7 +5,7 @@ import { Load_Alloc_Data, type FolderType } from '../../engine/all.ts'
 import { Explode, Read_Archive } from '../../formats/installer.ts'
 import type { FilmSource } from '../../formats/vqa.ts'
 import { FilmsClass, Has_Films, Is_Film, Look_Inside, Name_Of, type ChosenFile } from './films.ts'
-import { Get, Is_Same, Merge_Mix, Of_Address, Of_Address_In_Parts, Of_Blob, Of_Bytes, Read_Whole, type Source } from './sources.ts'
+import { Get, Is_Same, Merge_Mix, Of_Address, Of_Address_In_Parts, Of_Blob, Of_Bytes, Read_Whole, Size_Of_Mix, type Source } from './sources.ts'
 import { Finished, Store, Written } from './storage.ts'
 
 /** These lie open on each disc. */
@@ -28,6 +28,8 @@ type FoundFile = readonly [path: string, source: Source]
 export class PlayerFolder implements FolderType {
   private readonly Files = new Map<string, Uint8Array>()
   readonly Films = new FilmsClass()
+  /** The files of the game of which a part is missing, as while they are still being copied. They are left out. */
+  readonly Cut = new Set<string>()
   /** Whether the browser keeps the files that the player has given, but for the films. Null while there are none. */
   IsKept: boolean | null = null
 
@@ -103,6 +105,11 @@ export class PlayerFolder implements FolderType {
 
   /** Returns whether anything is new in it. */
   private Put(name: string, data: Uint8Array): boolean {
+    if (name.endsWith('.MIX') && data.length < Size_Of_Mix(name, data)) {
+      this.Cut.add(name)
+      return false
+    }
+    this.Cut.delete(name)
     const before = this.Files.get(name)
     if (before !== undefined && name === SETTINGS) return false // The player's own.
     const now = before === undefined ? data : Is_Same(data, before) ? before : name.endsWith('.MIX') ? Merge_Mix(name, data, before) : data
@@ -130,6 +137,7 @@ export class PlayerFolder implements FolderType {
   }
 
   async Forget(): Promise<void> {
+    this.Cut.clear()
     this.Files.clear()
     this.IsKept = null
     await this.Films.Forget()

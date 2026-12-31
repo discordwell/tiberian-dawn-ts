@@ -60,6 +60,8 @@ export class FilmsClass {
   private readonly Copied = new Set<string>()
   /** Files and folders with films to which the browser knows the way. */
   private Ways: FileSystemHandle[] = []
+  /** The files of which a part is missing. Their films are left out. */
+  readonly Cut = new Set<string>()
   /** Whether the browser wants a click from the player before it goes there again. */
   IsWaiting = false
 
@@ -79,7 +81,10 @@ export class FilmsClass {
       this.Reels = [...this.Reels.filter(({ Mark }) => Mark !== name), { Name: name, Mark: name, Source: source, Find }]
       return
     }
-    const { Mark, Find } = await Open_Mix(name, source)
+    const mix = await Open_Mix(name, source)
+    if (mix === null) return void this.Cut.add(name)
+    this.Cut.delete(name)
+    const { Mark, Find } = mix
     this.Reels = [...this.Reels.filter((reel) => reel.Mark !== Mark), { Name: name, Mark, Source: source, Find }]
   }
 
@@ -166,6 +171,7 @@ export class FilmsClass {
   }
 
   async Forget(): Promise<void> {
+    this.Cut.clear()
     this.Reels = []
     this.Copied.clear()
     this.Ways = []

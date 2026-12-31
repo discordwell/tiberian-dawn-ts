@@ -28,6 +28,7 @@ function Send_File(file: string, request: IncomingMessage, response: ServerRespo
   const size = statSync(file).size
   const range = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? '')
   const start = range === null ? 0 : Number(range[1])
+  if (start > 0 && start >= size) return void response.writeHead(416).end()
   const end = range === null ? size : Math.min(Number(range[2]) + 1, size)
   const headers = { 'content-type': 'application/octet-stream', 'content-length': end - start }
   response.writeHead(range === null ? 200 : 206, range === null ? headers : { ...headers, 'content-range': `bytes ${start}-${end - 1}/${size}` })

@@ -115,6 +115,17 @@ export async function Open_Disc(disc: Source): Promise<[path: string, source: So
   return Files(new DataView(head.buffer, head.byteOffset + 156, 34), '')
 }
 
+/** How long a MIX file is, by its own header. One that is still being copied is shorter. */
+export function Size_Of_Mix(name: string, header: Uint8Array): number {
+  try {
+    const mix = new MixFileClass(name, header)
+    mix.Unlink()
+    return mix.DataStart + mix.DataSize
+  } catch {
+    return Infinity // Not even its header is there.
+  }
+}
+
 /** What a MIX file holds. Only its header has been read. */
 export interface MixSource {
   /** Tells it from others of the same name. */
@@ -122,8 +133,13 @@ export interface MixSource {
   Find(name: string): Source | null
 }
 
-export async function Open_Mix(name: string, source: Source): Promise<MixSource> {
-  const mix = new MixFileClass(name, await source.Read(0, Math.min(HEADER, source.Size)))
+/** Null when a part of the file is missing. */
+export async function Open_Mix(name: string, source: Source): Promise<MixSource | null> {
+  const header = await source.Read(0, Math.min(HEADER, source.Size))
+  const size = Size_Of_Mix(name, header)
+  const last = size === Infinity ? null : await source.Read(size - 1, size).catch(() => null) // A server may refuse what is behind the end.
+  if (!last?.length) return null
+  const mix = new MixFileClass(name, header)
   mix.Unlink()
   return {
     Mark: `${name} ${Calculate_CRC(JSON.stringify(mix.Buffer))}`,

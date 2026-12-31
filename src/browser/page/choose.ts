@@ -2,7 +2,7 @@
 
 import type { PlayerFolder } from './files.ts'
 import { Files_Of, Leads_To_Films, type ChosenFile } from './films.ts'
-import { Ask, Labelled, Make, type AnswerType } from './panel.ts'
+import { Ask, Labelled, Make, Tell, type AnswerType } from './panel.ts'
 
 // Only Chromium has these, and only what the player has chosen with them the browser finds again.
 declare global {
@@ -17,6 +17,13 @@ function Game_Line(folder: PlayerFolder): string {
   if (missing.length === 0) return 'The game: complete.'
   if (folder.Names.length > 0) return `The game: still missing ${missing.join(', ')}.`
   return 'The game: nothing yet. It needs a disc of the game, its image (GDI95.ISO, NOD95.ISO), or the folder of an installed game together with the MIX files of a disc.'
+}
+
+function Cut_Lines({ Cut, Films }: PlayerFolder): string[] {
+  return [
+    ...[...Cut].map((name) => `${name} is not whole, and is left out. Copy it again.`),
+    ...[...Films.Cut].map((name) => `${name} is not whole: the game runs without its films. Copy it again to have them.`),
+  ]
 }
 
 function Film_Line(folder: PlayerFolder): string {
@@ -43,6 +50,7 @@ function Kept_Line({ IsKept, Films }: PlayerFolder): string {
 /** Asks for files until the game is complete. */
 export async function Choose_Files(folder: PlayerFolder): Promise<void> {
   const text = 'This page plays with your own copy of the game. Choose the images of its discs, a disc, or its folder. Each disc has the missions and films of its side. The files stay on this machine: nothing is sent.'
+  if (folder.Missing().length === 0 && Cut_Lines(folder).length > 0) await Tell('A part is missing', [Cut_Lines(folder).join('\n')], 'Go on')
   while (folder.Missing().length > 0) await Files_Dialog(folder, text, [{ Value: 'ok', Label: 'Use these' }])
 }
 
@@ -67,7 +75,7 @@ async function Files_Dialog<T extends string>(folder: PlayerFolder, text: string
   let IsNew = false
   const state = Make('p', { ariaLive: 'polite' })
   const Show = (note: string): void => {
-    state.textContent = [Game_Line(folder), Film_Line(folder), Kept_Line(folder), note].filter((line) => line !== '').join('\n')
+    state.textContent = [Game_Line(folder), Film_Line(folder), ...Cut_Lines(folder), Kept_Line(folder), note].filter((line) => line !== '').join('\n')
     ask.hidden = !Films.IsWaiting
     copy.hidden = Films.Size === 0
     copy.textContent = `Keep a copy of the films in this browser (${Math.ceil(Films.Size / 1e6)} MB)`

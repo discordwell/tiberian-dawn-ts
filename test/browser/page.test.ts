@@ -2,9 +2,10 @@
 // Needs Playwright's browsers too. What is missing is skipped.
 
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
-import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { after, before } from 'node:test'
 import type { Browser, Page } from 'playwright'
 import { Serve } from '../../tools/page.ts'
@@ -373,5 +374,28 @@ Test('a campaign asks for the other disc before the first mission that is not on
   } finally {
     await page.close()
     own.close()
+  }
+})
+
+// The page stood at "Loading" for half a minute.
+Test('a file of which a part is missing, as while it is copied, is named and left out', skip, async (browser) => {
+  const folder = mkdtempSync(join(tmpdir(), 'cut-'))
+  const own = await Serve(0, folder)
+  const page = await browser.newPage()
+  try {
+    for (const name of readdirSync(data!)) if (name !== 'MOVIES.MIX') symlinkSync(resolve(data!, name), join(folder, name))
+    writeFileSync(join(folder, 'MOVIES.MIX'), Uint8Array.of(1, 0, 0, 0, 16, 0, ...new Uint8Array(1000))) // One film, and a megabyte of it.
+    await page.goto(Address(own))
+    await page.waitForSelector('dialog >> text=/MOVIES.MIX is not whole/', { timeout: 10_000 })
+    await page.click('dialog >> text=Go on')
+
+    unlinkSync(join(folder, 'CONQUER.MIX'))
+    writeFileSync(join(folder, 'CONQUER.MIX'), readFileSync(join(data!, 'CONQUER.MIX')).subarray(0, 1 << 20))
+    await page.goto(Address(own))
+    await page.waitForSelector('dialog >> text=/still missing CONQUER.MIX[^]*CONQUER.MIX is not whole/', { timeout: 10_000 })
+  } finally {
+    await page.close()
+    own.close()
+    rmSync(folder, { recursive: true })
   }
 })
