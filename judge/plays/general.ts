@@ -55,6 +55,8 @@ export class General extends Player {
     place: (_cell: number): boolean => true,
     /** Whether he also builds one of each kind that he does not need. */
     everything: false,
+    /** By the type of a building, the cell near which it goes. The construction vehicle too unfolds near its place. */
+    near: {} as Record<number, number>,
     train: true,
     /** Whether damaged buildings are repaired. */
     repair: true,
@@ -67,6 +69,8 @@ export class General extends Player {
     /** Whether damaged vehicles go back to the workshop. */
     heal: true,
     attack: true,
+    /** The cell where those wait who are not on their way against the enemy, or null when each one waits where he is. */
+    rally: null as number | null,
     /** Which enemies are worth going for. Civilians are not. */
     goal: (foe: Mine): boolean => !HARMLESS.test(nameOf(foe)) && !/^(C\d+|CHAN|DELPHI|MOEBIUS)$/.test(nameOf(foe)),
     /** Whom nobody shoots at, whatever weapon he has. */
@@ -230,7 +234,15 @@ export class General extends Player {
   private deploy(): void {
     if (this.count(td.STRUCT_CONST) > 0) return
     for (const mcv of this.men.filter((o) => nameOf(o) === 'MCV' && !this.led.has(o)) as Foot[]) {
-      if (mcv.Mission === td.MISSION_UNLOAD || !idle(mcv) || mcv.IsDriving) continue
+      if (mcv.Mission === td.MISSION_UNLOAD) {
+        // When somebody comes into the way while it turns, it stands still for ever, until it is sent somewhere
+        if (mcv.Status === 2 && !mcv.IsDeploying && !mcv.IsRotating) {
+          const away = [1, -1, td.MAP_CELL_W, -td.MAP_CELL_W].map((step) => cellOf(mcv) + step).find((cell) => passable(mcv, cell) && map.Cell(cell).Cell_Occupier() === null)
+          if (away !== undefined) this.hands.click([mcv], away)
+        }
+        continue
+      }
+      if (!idle(mcv) || mcv.IsDriving) continue
       if (this.home === cellOf(mcv) && this.tries++ < 5) {
         this.hands.click([mcv], mcv)
         // Somebody may stand where the yard is to be
@@ -242,13 +254,16 @@ export class General extends Player {
       const yard = td.BuildingTypeClass.As_Reference(td.STRUCT_CONST)
       const { cost } = ways(mcv, danger(this.foes, mcv), 1)
       const ore = this.ore.filter((_, i) => i % 5 === 0)
+      const near = this.plan.near[td.STRUCT_CONST]
+      // A place that a script names counts more than the way there
+      const way = near === undefined ? 1 : 0.01
       let least = Infinity
       for (let cell = td.MAP_CELL_W + 1; cell < td.MAP_CELL_TOTAL; cell++) {
-        if (cost[cell]! >= least || !yard.Legal_Placement(cell - td.MAP_CELL_W - 1)) continue
+        if (cost[cell]! * way >= least || !yard.Legal_Placement(cell - td.MAP_CELL_W - 1)) continue
         // Room for the rest of the base
         let tight = 0
         for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) if (!passable(mcv, cell + td.MAP_CELL_W * y + x)) tight++
-        const price = cost[cell]! + tight + ore.reduce((min, other) => Math.min(min, apart(cell, other)), 20) / 2
+        const price = cost[cell]! * way + (near === undefined ? tight + ore.reduce((min, other) => Math.min(min, apart(cell, other)), 20) / 2 : apart(cell, near))
         if (price < least) [least, this.home] = [price, cell]
       }
       if (this.home >= 0 && this.home !== cellOf(mcv)) this.hands.click([mcv], this.home)
@@ -342,7 +357,8 @@ export class General extends Player {
     const { Type } = building.Class
     const middle = cellOf(own.find((b) => b.Class.Type === td.STRUCT_CONST) ?? own[0]!)
     const cells = new Set(own.flatMap((b) => Array.from({ length: 121 }, (_, i) => cellOf(b) + td.MAP_CELL_W * (Math.floor(i / 11) - 5) + (i % 11) - 5)))
-    const goals = Type === td.STRUCT_REFINERY ? this.ore : GUNS.includes(Type as never) ? this.foes.filter((foe) => this.plan.goal(foe)).map(cellOf) : []
+    const near = this.plan.near[Type]
+    const goals = near !== undefined ? [near] : Type === td.STRUCT_REFINERY ? this.ore : GUNS.includes(Type as never) ? this.foes.filter((foe) => this.plan.goal(foe)).map(cellOf) : []
     const [w, h] = [building.Class.Width(), building.Class.Height()]
     const guns = danger(this.foes.filter(isBuilding), building)
     let [best, least] = [-1, Infinity]
@@ -414,7 +430,10 @@ export class General extends Player {
     // Without anybody who makes new soldiers, or will, there is nothing to wait for
     const hope = this.count(...BARRACKS, ...FACTORIES) > 0 || (this.house.Available_Money() > 300 && (this.count(td.STRUCT_CONST) > 0 || this.men.some((o) => nameOf(o) === 'MCV')))
     if (plan.attack && (reserve.length >= plan.wave || !hope)) for (const man of reserve) wave.add(man)
-    this.fight(fighters.filter((o) => !wave.has(o)), threats, 40)
+    const { rally } = plan
+    for (const man of this.fight(fighters.filter((o) => !wave.has(o)), threats, 40)) {
+      if (rally !== null && idle(man) && apart(cellOf(man), rally) > 5 && this.hands.room > 10) this.hands.click([man], onMap(td.Cell_X(rally) + this.dice.below(7) - 3, td.Cell_Y(rally) + this.dice.below(5) - 2))
+    }
     this.march(fighters.filter((o) => wave.has(o)), foes, goals)
   }
 
