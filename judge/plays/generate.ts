@@ -5,6 +5,7 @@
 //   -plan chance|wild|tinker|win|lose|quit    what he is after (chance)
 //   -player n                his seed. -seed is the one of the game
 //   -watch n                 says every n ticks how it goes
+//   -words "MCV Bibs"        with these secret words in CONQUER.INI, or "all" of them: see WORDS in possible.ts
 //   -play FILE -after n      gives the orders of this play again for the first n ticks, but none that no person could give. Then the player takes over
 //   -clicks FILE             somebody else's mouse and keys, at the same time: see clicks-port.ts
 //   -script FILE             what the general does beside beating everybody: `export default function* (g: General): Script`, in place of the one in missions/.
@@ -29,7 +30,7 @@ import { Clicks } from '../clicks-port.ts'
 import { parseOrders } from '../format.ts'
 import { fame, next as go_on } from '../next.ts'
 import { parseRun } from '../options.ts'
-import { impossible } from '../possible.ts'
+import { impossible, rulesBy, WORDS } from '../possible.ts'
 import { General } from './general.ts'
 import { Hands, type Mine } from './hands.ts'
 import { look, rules } from './look.ts'
@@ -41,7 +42,7 @@ import { Tinkerer, WildPlayer } from './wild.ts'
 
 const PLANS: Record<string, new (hands: Hands, seed: number, mission: string) => Player> = { chance: RandomPlayer, wild: WildPlayer, tinker: Tinkerer, win: General, lose: Loser, quit: Quitter, nothing: Player }
 
-const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'clicks', 'script', 'look', 'next', 'save', 'load', 'pause')
+const { run, data, rest } = parseRun(process.argv.slice(2), 'player', 'plan', 'watch', 'out', 'play', 'after', 'clicks', 'script', 'look', 'next', 'save', 'load', 'words', 'pause')
 const { player: seed = '1', plan = 'chance', watch, out, script, look: box } = rest
 const Plan = PLANS[plan]
 if (out === undefined || Plan === undefined) throw new Error('where shall the orders go (-out), and which plan is it?')
@@ -121,6 +122,7 @@ try {
           hands.lines.push(line)
           Give_Order(given[0].type, given[0].values)
         }
+        if (tick === 0 && rest.words !== undefined) hands.give('SPECIAL', rulesBy(rest.words === 'all' ? Object.keys(WORDS) : rest.words.split(' ')))
         if (!pauses.has(tick)) player.think()
       },
       () => {

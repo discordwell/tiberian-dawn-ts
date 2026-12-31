@@ -11,7 +11,7 @@
 //
 // Only the port runs here, and nothing is compared. The part of a line that was never reached stands between « and ». Left out are throws, which stand for what cannot
 // happen or what only the page draws, functions that only src/browser calls or nobody, as many in the original, and what stands behind a comment with "// Never:" and the
-// reason: the statement or function below it, or the line that it ends.
+// reason: the statement or function below it and the functions that follow without an empty line, or the line that it ends.
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
@@ -140,10 +140,14 @@ let excused = 0
 for (const [name, file] of files) {
   const [text, hits] = [file.text, reached.get(name)!]
   const says = (from: number, to: number) => text.slice(from, to).includes('// Never:')
+  /** Whether the member of the class before this one had such a comment. */
+  const above = { never: false }
   const visit = (node: ts.Node, within: string, never: boolean): void => {
     if (silent(node)) return
     within = nameOf(node, within)
+    if (ts.isClassElement(node) && !/\n\s*\n/.test(text.slice(node.pos, node.getStart()))) never ||= above.never
     never ||= (ts.isStatement(node) || ts.isClassElement(node) || ts.isCaseOrDefaultClause(node)) && says(ts.getLeadingCommentRanges(text, node.pos)?.[0]?.pos ?? node.getStart(), node.getStart())
+    if (ts.isClassElement(node)) above.never = never
     const children = node.getChildren(file)
     if (children.length > 0) return children.forEach((child) => visit(child, within, never))
     const start = node.getStart()

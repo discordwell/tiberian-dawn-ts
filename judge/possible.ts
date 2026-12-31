@@ -27,6 +27,17 @@ export function holding(keys: readonly number[], click: () => void): void {
   for (const key of before) Held.add(key)
 }
 
+/** What the secret words in the section [Options] of CONQUER.INI change: see OptionsClass.Load_Settings. */
+export const WORDS: Readonly<Record<string, Partial<td.SpecialClass>>> = {
+  Rotation: { IsThreePoint: true }, Helipad: { IsSeparate: true }, MCV: { IsMCVDeploy: true }, Bibs: { IsRoad: true }, TreeTarget: { IsTreeTarget: true }, Combat: { IsDefenderAdvantage: false },
+  CombatIQ: { IsSmartDefense: true, IsScatter: true }, Overrun: { IsGross: true }, Sounds: { IsJuvenile: true }, Scrolling: { IsScrollMod: true }, TrueNames: { IsNamed: true }, Scores: { IsVariation: true },
+}
+/** The value of the order SPECIAL with these words: the rules as they are and what the words change. */
+export function rulesBy(words: readonly string[]): number {
+  const rules = Object.assign({}, td.Special, ...words.map((word) => WORDS[word]))
+  return Object.values(rules).reduce<number>((bits, flag, i) => bits | (Number(flag) << i), 0)
+}
+
 /** What clicks on an object or a cell order those who are selected, each as `Type Whom Mission Target Destination`. Nothing changes within a tick but the selection. */
 const known = { for: '', orders: new Map<number, Set<string>>() }
 const wordOf = (type: number, ...values: readonly number[]): string => [type, ...values.map((value) => value >>> 0)].join(' ')
@@ -128,6 +139,8 @@ function check(type: string, values: readonly number[]): string | null {
     case 'CLICK': return map.In_Radar(td.Coord_Cell(first)) ? null : 'the place is beside the map'
     case 'UNSELECT': case 'DESTRUCT': return null // the right button, and the key R
     case 'ALLY': return G.GameToPlay !== td.GAME_NORMAL ? null : 'a mission has no key for it'
+    // It stands for the secret words in CONQUER.INI, which are read before a mission begins
+    case 'SPECIAL': return td.Frame === 0 && ((first ^ rulesBy([])) & ~(rulesBy(Object.keys(WORDS)) ^ rulesBy([]))) === 0 ? null : 'only secret words in CONQUER.INI change the rules, before the mission'
     case 'WIN': return 'no player can order to win'
     default: return `${type} is not looked at`
   }
