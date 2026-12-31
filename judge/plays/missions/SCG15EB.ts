@@ -2,11 +2,9 @@ import * as td from '../../../src/engine/all.ts'
 import { factoryOf } from '../../possible.ts'
 import type { Foot, General } from '../general.ts'
 import type { Script } from '../missions.ts'
-import { alive, apart, cellOf, isBuilding, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, cellOf, isBuilding, isInfantry, nameOf, xOf, yOf } from '../player.ts'
 
 const at = td.XY_Cell
-const X = (o: td.ObjectClass) => td.Cell_X(cellOf(o))
-const Y = (o: td.ObjectClass) => td.Cell_Y(cellOf(o))
 
 /** Somebody drives from corner to corner of the landing place, away from who comes near him. */
 function flee(g: General, who: Foot, from: td.ObjectClass): void {
@@ -74,7 +72,7 @@ export default function* (g: General): Script {
   }
   const tanks = () => g.men.filter((o) => /^[HM]TNK$/.test(nameOf(o))) as Foot[]
   type Part = readonly [x0: number, y0: number, x1: number, y1: number]
-  const within = (foe: td.ObjectClass, [x0, y0, x1, y1]: Part) => X(foe) >= x0 && X(foe) <= x1 && Y(foe) >= y0 && Y(foe) <= y1
+  const within = (foe: td.ObjectClass, [x0, y0, x1, y1]: Part) => xOf(foe) >= x0 && xOf(foe) <= x1 && yOf(foe) >= y0 && yOf(foe) <= y1
   /** The buildings of the enemy in a part of the map, and his harvesters. */
   const there = (part: Part) => g.foes.filter((foe) => (isBuilding(foe) || nameOf(foe) === 'HARV') && within(foe, part))
   /** A few tanks come together, and then all shoot at one building. */
@@ -110,11 +108,11 @@ export default function* (g: General): Script {
     if (man === undefined) return
     army.delete(man)
     g.led.add(man)
-    const come = (foe: td.ObjectClass) => nameOf(foe) === 'E6' && X(foe) < 20 && Y(foe) > 33
-    const helicopter = () => g.foes.find((foe) => nameOf(foe) === 'TRAN' && X(foe) < 14)
+    const come = (foe: td.ObjectClass) => nameOf(foe) === 'E6' && xOf(foe) < 20 && yOf(foe) > 33
+    const helicopter = () => g.foes.find((foe) => nameOf(foe) === 'TRAN' && xOf(foe) < 14)
     yield* g.walk([man], at(7, 53), { shoot: false })
     yield* until(() => helicopter() !== undefined || g.foes.some(come) || g.now > 29500)
-    for (let it = helicopter(); it !== undefined && alive(it) && X(it) < 14; yield) if (man.TarCom !== it.As_Target() && td.Frame % 5 === 0) g.hands.click([man], it)
+    for (let it = helicopter(); it !== undefined && alive(it) && xOf(it) < 14; yield) if (man.TarCom !== it.As_Target() && td.Frame % 5 === 0) g.hands.click([man], it)
     yield* crush(g, man, come)
     g.led.delete(man)
   }
@@ -180,7 +178,7 @@ export default function* (g: General): Script {
       if (factory === null) g.hands.give('PRODUCE', td.RTTI_BUILDINGTYPE, type)
       else if (factory.Has_Completed()) {
         const guns = g.foes.filter((foe) => nameOf(foe) === 'GUN')
-        const safe = (one: number) => wall || guns.every((gun) => Math.hypot(X(gun) - td.Cell_X(one) - 1, Y(gun) - td.Cell_Y(one) - 1) > 7.6)
+        const safe = (one: number) => wall || guns.every((gun) => Math.hypot(xOf(gun) - td.Cell_X(one) - 1, yOf(gun) - td.Cell_Y(one) - 1) > 7.6)
         const cell = (waited < 600 ? [place] : around).find((one) => building!.Passes_Proximity_Check(one) && building!.Can_Enter_Cell(one) === td.MOVE_OK && safe(one))
         if (cell !== undefined) g.hands.give('PLACE', td.RTTI_BUILDING, cell)
         waited += 5
@@ -213,7 +211,7 @@ export default function* (g: General): Script {
   }
   /** The way to the field in the south is long. Everybody may build beside his own sandbags, so a row of them leads through the pass to a place for a refinery. */
   const forward = function* (): Script {
-    yield* until(() => g.now > 11000 && !g.foes.some((foe) => nameOf(foe) === 'LTNK' && X(foe) < 24))
+    yield* until(() => g.now > 11000 && !g.foes.some((foe) => nameOf(foe) === 'LTNK' && xOf(foe) < 24))
     plan.train = false
     yield* raise(td.STRUCT_POWER, at(16, 45))
     south = (yield* row(at(26, 48))) && (yield* raise(td.STRUCT_REFINERY, at(26, 49)))
@@ -237,7 +235,7 @@ export default function* (g: General): Script {
     yield* raise(td.STRUCT_REPAIR, at(32, 47))
   }
   const conquer = function* (): Script {
-    yield* until(() => g.now > 11000 && tanks().length >= 4 && !g.foes.some((foe) => nameOf(foe) === 'LTNK' && X(foe) < 24))
+    yield* until(() => g.now > 11000 && tanks().length >= 4 && !g.foes.some((foe) => nameOf(foe) === 'LTNK' && xOf(foe) < 24))
     yield* strike(tanks(), at(4, 36), 'GUN', at(7, 28))
     // There is another field behind this gun
     north = true
@@ -258,7 +256,7 @@ export default function* (g: General): Script {
       // From the refinery in the west the harvesters would drive through the enemy's gate to this field
       south_east = true
       plan.order = plan.order!.filter((type) => type !== td.STRUCT_REFINERY)
-      for (const b of g.buildings) if (b.Class.Type === td.STRUCT_REFINERY && X(b) < 14) g.hands.give('SELL', b.As_Target())
+      for (const b of g.buildings) if (b.Class.Type === td.STRUCT_REFINERY && xOf(b) < 14) g.hands.give('SELL', b.As_Target())
       const front = at(35, 41)
       yield* rest(at(32, 41), 5)
       yield* storm(at(32, 41), 'GUN', at(41, 39))
@@ -302,7 +300,7 @@ export default function* (g: General): Script {
    */
   const block = function* (): Script {
     const price = (man: Foot) => man.Class_Of().MaxStrength / 40 + apart(cellOf(man), at(36, 51))
-    const on = (man: Foot) => X(man) >= 25 && X(man) <= 26 && Y(man) >= 56 && Y(man) <= 58
+    const on = (man: Foot) => xOf(man) >= 25 && xOf(man) <= 26 && yOf(man) >= 56 && yOf(man) <= 58
     yield* until(() => !g.foes.some((foe) => nameOf(foe) === 'GUN' && apart(cellOf(foe), at(32, 44)) < 2))
     for (;;) {
       yield* until(() => tanks().length > 3)

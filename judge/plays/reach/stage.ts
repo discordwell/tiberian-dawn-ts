@@ -3,8 +3,9 @@
 import * as td from '../../../src/engine/all.ts'
 import { factoryOf } from '../../possible.ts'
 import type { General, Script } from '../general.ts'
+import { at } from '../player.ts'
 
-export const at = (x: number, y: number): number => td.XY_Cell(x, y)
+export { at }
 
 /** The player's house in a mission with dinosaurs. It can build whatever the game has. */
 export const ME = 'Multi4'

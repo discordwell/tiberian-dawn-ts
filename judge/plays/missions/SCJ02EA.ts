@@ -2,14 +2,13 @@ import * as td from '../../../src/engine/all.ts'
 import { factoryOf } from '../../possible.ts'
 import type { Foot, General } from '../general.ts'
 import type { Script } from '../missions.ts'
-import { alive, cellOf, nameOf } from '../player.ts'
+import { alive, cellOf, nameOf, seen } from '../player.ts'
 
 type Bird = td.AircraftClass & Foot
 
 /** How far a commando sees, and how near a dinosaur lets him come before it notices him. */
 const SIGHT = 5.3
 const NEAR = 3.9
-const seen = (o: td.ObjectClass): boolean => td.Map.Cell(cellOf(o)).IsVisible
 const straight = (a: number, b: number): number => Math.hypot(td.Cell_X(a) - td.Cell_X(b), td.Cell_Y(a) - td.Cell_Y(b))
 const around = (cell: number): number[] =>
   Array.from({ length: 121 }, (_, i) => cell + td.MAP_CELL_W * (Math.floor(i / 11) - 5) + (i % 11) - 5).filter((other) => straight(cell, other) <= SIGHT && td.Map.In_Radar(other))

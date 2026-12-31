@@ -4,7 +4,7 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { danger, passable, ways, weaponsOf } from '../paths.ts'
-import { alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, cellOf, distance, isAircraft, isBuilding, isInfantry, nameOf } from '../player.ts'
 
 const { STRUCT_CONST: YARD, STRUCT_BARRACKS: BARRACKS, STRUCT_POWER: PLANT, STRUCT_REFINERY: REFINERY, STRUCT_WEAP: FACTORY } = td
 const FIGHTERS = /^(E\d|JEEP|MTNK)$/
@@ -24,13 +24,12 @@ const WEAK = 100
 /** So many soldiers guard the base. */
 const GUARDS = 15
 
-const far = (a: Mine, b: Mine): number => a.Distance_Abstract(b) / 256
-const nearest = <T extends Mine>(to: Mine, list: readonly T[]): T | undefined => (list.length === 0 ? undefined : list.reduce((a, b) => (far(to, b) < far(to, a) ? b : a)))
+const nearest = <T extends Mine>(to: Mine, list: readonly T[]): T | undefined => (list.length === 0 ? undefined : list.reduce((a, b) => (distance(to, b) < distance(to, a) ? b : a)))
 const onGround = (foe: Mine): boolean => !isBuilding(foe) && !isAircraft(foe)
 const isTank = (man: Mine): boolean => nameOf(man) === 'MTNK'
 /** The one with the most others around him. */
 const middleOf = (group: readonly Foot[]): Foot => {
-  const around = (man: Foot) => group.filter((other) => far(man, other) < 5).length
+  const around = (man: Foot) => group.filter((other) => distance(man, other) < 5).length
   return group.reduce((a, b) => (around(b) > around(a) ? b : a))
 }
 
@@ -48,12 +47,12 @@ function* land(g: General): Script {
     for (const man of squad) {
       const near = g.foes.filter((foe) => onGround(foe) && apart(cellOf(man), cellOf(foe)) < 9)
       const foe = nearest(man, near)
-      if (foe === undefined || (squad.every(isInfantry) && far(man, foe) > weaponsOf(man, foe).range + 0.3)) {
+      if (foe === undefined || (squad.every(isInfantry) && distance(man, foe) > weaponsOf(man, foe).range + 0.3)) {
         if (apart(cellOf(man), BEACH) > 2) send(g, man, BEACH, 0)
         continue
       }
       const his = weaponsOf(foe, man).range
-      if (his + 0.4 < weaponsOf(man, foe).range && far(man, foe) < his + 0.9) flee(g, man, near)
+      if (his + 0.4 < weaponsOf(man, foe).range && distance(man, foe) < his + 0.9) flee(g, man, near)
       else if (man.TarCom !== foe.As_Target()) g.hands.click([man], foe)
     }
   }
@@ -105,7 +104,7 @@ function* assault(g: General, crew: readonly Foot[], order: string[]): Script {
       const middle = middleOf(tanks)
       const free = g.fight(tanks, g.foes.filter((foe) => onGround(foe) && apart(cellOf(foe), cellOf(middle)) < 10), 6)
       const way = ways(middle, danger(g.foes.filter(isBuilding), middle), 0.1).to(place)
-      const together = tanks.filter((tank) => far(tank, middle) < 5).length >= tanks.length * 0.7
+      const together = tanks.filter((tank) => distance(tank, middle) < 5).length >= tanks.length * 0.7
       const step = way[Math.min(way.length - 1, together ? 8 : 1)] ?? place
       for (const tank of free) if (apart(cellOf(tank), step) > 2) send(g, tank, step, 2)
     }
@@ -120,20 +119,20 @@ function raze(g: General, tanks: readonly Foot[], order: string[]): void {
   // When the barracks are down, the yard comes before those that it builds anew
   if (order[0] === 'HAND' && !foes.some((foe) => nameOf(foe) === 'HAND')) order.push(order.shift()!)
   const middle = middleOf(tanks)
-  const rank = (foe: Mine) => (order.includes(nameOf(foe)) ? 40 * (order.length - order.indexOf(nameOf(foe))) : 0) - far(middle, foe) - (isBuilding(foe) ? 0 : 1000)
+  const rank = (foe: Mine) => (order.includes(nameOf(foe)) ? 40 * (order.length - order.indexOf(nameOf(foe))) : 0) - distance(middle, foe) - (isBuilding(foe) ? 0 : 1000)
   const goal = foes.reduce((a, b) => (rank(b) > rank(a) ? b : a))
   const guns = foes.filter((foe) => foe.Is_Weapon_Equipped() && !isInfantry(foe) && nameOf(foe) !== 'SAM')
   const taken = new Set<number>()
   let wreckers = Math.floor(tanks.length * 0.6)
-  for (const tank of [...tanks].sort((a, b) => far(a, goal) - far(b, goal))) {
+  for (const tank of [...tanks].sort((a, b) => distance(a, goal) - distance(b, goal))) {
     if (g.hands.room < 10) return
-    const soldier = nearest(tank, foes.filter((foe) => isInfantry(foe) && far(tank, foe) < 3 && !taken.has(cellOf(foe)) && passable(tank, cellOf(foe))))
+    const soldier = nearest(tank, foes.filter((foe) => isInfantry(foe) && distance(tank, foe) < 3 && !taken.has(cellOf(foe)) && passable(tank, cellOf(foe))))
     if (soldier !== undefined) {
       taken.add(cellOf(soldier))
       send(g, tank, cellOf(soldier), 0)
       continue
     }
-    const target = far(tank, goal) < 9 && wreckers-- > 0 ? goal : (nearest(tank, guns.filter((foe) => far(tank, foe) < 6)) ?? goal)
+    const target = distance(tank, goal) < 9 && wreckers-- > 0 ? goal : (nearest(tank, guns.filter((foe) => distance(tank, foe) < 6)) ?? goal)
     if (tank.TarCom !== target.As_Target()) g.hands.click([tank], target)
   }
 }

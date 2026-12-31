@@ -8,7 +8,7 @@ import { factoryOf, weapon } from '../possible.ts'
 import type { Hands, Mine } from './hands.ts'
 import { SCRIPTS, type Script } from './missions.ts'
 import { beside, cellsTo, danger, passable, ways, weaponsOf, type Ways } from './paths.ts'
-import { alive, apart, cellOf, HARMLESS, isAircraft, isBuilding, isInfantry, nameOf, onMap, Player } from './player.ts'
+import { alive, apart, cellOf, HARMLESS, idle, isAircraft, isBuilding, isInfantry, nameOf, onMap, Player } from './player.ts'
 
 export type { Script }
 const { Map: map } = td
@@ -29,7 +29,6 @@ const PLANTS = [td.STRUCT_ADVANCED_POWER, td.STRUCT_POWER]
 const BARRACKS = [td.STRUCT_BARRACKS, td.STRUCT_HAND]
 const FACTORIES = [td.STRUCT_WEAP, td.STRUCT_AIRSTRIP]
 const GUNS = [td.STRUCT_OBELISK, td.STRUCT_ATOWER, td.STRUCT_TURRET, td.STRUCT_GTOWER]
-const idle = (man: Foot): boolean => !td.Target_Legal(man.NavCom) && !td.Target_Legal(man.TarCom)
 
 export class General extends Player {
   /** Whom a script leads. The general leaves them alone. */

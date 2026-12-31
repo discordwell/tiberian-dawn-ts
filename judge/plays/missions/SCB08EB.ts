@@ -5,19 +5,16 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General, Script } from '../general.ts'
 import type { Mine } from '../hands.ts'
-import { alive, apart, cellOf, isBuilding, nameOf } from '../player.ts'
+import { alive, apart, cellOf, isBuilding, nameOf, seen, xOf, yOf } from '../player.ts'
 
 const at = td.XY_Cell
-const X = (o: td.ObjectClass) => td.Cell_X(cellOf(o))
-const Y = (o: td.ObjectClass) => td.Cell_Y(cellOf(o))
-const seen = (o: Mine) => td.Map.Cell(cellOf(o)).IsVisible
 const nearest = (man: Mine, list: readonly Mine[]) => list.reduce((best, o) => (o.Distance_Abstract(man) + o.Strength < best.Distance_Abstract(man) + best.Strength ? o : best))
 
 /** The ten soldiers of the beginning beat everybody between them and the yard. */
 function* breakthrough(g: General): Script {
   const squad = g.take(/^E[13]$/)
   const ours = (name: string) => squad.filter((o) => alive(o) && o.House === g.house && nameOf(o) === name)
-  const foes = (names: RegExp, to = 99) => g.foes.filter((o) => names.test(nameOf(o)) && X(o) > 34 && X(o) < to && Y(o) < 10)
+  const foes = (names: RegExp, to = 99) => g.foes.filter((o) => names.test(nameOf(o)) && xOf(o) > 34 && xOf(o) < to && yOf(o) < 10)
   const when = new Map<Foot, number>()
   // Under the shroud a click only sends him there
   const attack = (man: Foot, on: Mine) => {
@@ -44,11 +41,11 @@ function* breakthrough(g: General): Script {
   }
   // Then all riflemen at once, side by side, so that a grenade hits only one
   for (let rest; (rest = foes(/^E.$/)).length > 0; yield) {
-    const on = rest.reduce((best, o) => (X(o) < X(best) ? o : best))
+    const on = rest.reduce((best, o) => (xOf(o) < xOf(best) ? o : best))
     for (const man of ours('E3')) if (on.Distance_Abstract(man) > 4.2 * 256 || seen(on)) attack(man, on)
     ours('E1').forEach((man, i) => {
       if (seen(on)) attack(man, on)
-      else if (td.Frame % 30 === 0) g.hands.click([man], at(Math.max(47, X(on) - 2), 2 + (i % 5)))
+      else if (td.Frame % 30 === 0) g.hands.click([man], at(Math.max(47, xOf(on) - 2), 2 + (i % 5)))
     })
   }
   ;[...ours('E1'), ...ours('E3')].forEach((man, i) => g.hands.click([man], at(55 + (i % 4), 5 + (i % 3) * 2)))
@@ -97,10 +94,10 @@ export default function* (g: General): Script {
   while (own(td.STRUCT_CONST) !== undefined) yield
 
   const landing = at(54, 24)
-  const down = (o: Mine) => Y(o) > 17
+  const down = (o: Mine) => yOf(o) > 17
   const [ship] = g.take(/^TRAN$/, 1) as [Foot]
   let busy = true
-  const [yard, mill] = ['FACT', 'PROC'].map((name) => g.foes.find((o) => nameOf(o) === name && X(o) > 40)!) as [td.BuildingClass, td.BuildingClass]
+  const [yard, mill] = ['FACT', 'PROC'].map((name) => g.foes.find((o) => nameOf(o) === name && xOf(o) > 40)!) as [td.BuildingClass, td.BuildingClass]
   const recruit = function* (...types: number[]): Script {
     for (; types.length > 0; yield) if (td.Frame % 10 === 3 && hands.give('PRODUCE', td.RTTI_INFANTRYTYPE, types[0])) types.shift()
   }
@@ -184,12 +181,12 @@ export default function* (g: General): Script {
   const all = plan.goal
   // The outposts around the Tiberium in the east. The boats do not count for victory, and the army keeps out of their way
   yield* muster(5)
-  yield* advance((o) => X(o) > 28 && Y(o) < 46)
+  yield* advance((o) => xOf(o) > 28 && yOf(o) < 46)
   for (;;) {
     yield* muster(12)
     // The gate in the east, which no advanced tower guards
-    yield* advance((o) => X(o) > 28)
-    yield* advance((o) => X(o) > 17 && Y(o) > 46)
+    yield* advance((o) => xOf(o) > 28)
+    yield* advance((o) => xOf(o) > 17 && yOf(o) > 46)
     yield* advance(() => true)
     yield
   }

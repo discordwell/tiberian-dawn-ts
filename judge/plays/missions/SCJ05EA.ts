@@ -3,7 +3,7 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { danger, ways, weaponsOf } from '../paths.ts'
-import { alive, apart, cellOf, isBuilding, nameOf } from '../player.ts'
+import { alive, apart, cellOf, isBuilding, nameOf, seen } from '../player.ts'
 
 const at = td.XY_Cell
 /** Where the dinosaurs gather, out of the reach of every gun. */
@@ -20,7 +20,6 @@ const isObelisk = (o: Mine): boolean => nameOf(o) === 'OBLI'
 /** Who makes new enemies. */
 const isFactory = (o: Mine): boolean => /^(HAND|AFLD)$/.test(nameOf(o))
 const inYard = (o: Mine): boolean => td.Cell_X(cellOf(o)) > 45 && td.Cell_Y(cellOf(o)) > 42
-const seen = (o: Mine): boolean => td.Map.Cell(cellOf(o)).IsVisible
 
 /** The cells on the straight line from one cell to another. */
 function line(from: number, to: number): number[] {

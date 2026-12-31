@@ -3,7 +3,7 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { passable, ways } from '../paths.ts'
-import { alive, apart, cellOf, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, cellOf, isInfantry, nameOf, seen } from '../player.ts'
 
 const SIDE = td.MAP_CELL_W
 /** Whoever enters one of these calls another dinosaur. The first two lie on the only ways to the enemy, and beside them is where the others wait for what comes. */
@@ -14,7 +14,6 @@ const REACH = 0x3A0
 
 const isSlow = (foe: Mine) => /^(TREX|TRIC|STEG)$/.test(nameOf(foe))
 const asleep = (foe: Mine) => foe.Mission === td.MISSION_GUARD_AREA && !td.Target_Legal((foe as Foot).NavCom) && !td.Target_Legal(foe.TarCom)
-const seen = (foe: Mine) => td.Map.Cell(cellOf(foe)).IsVisible
 const goal = (man: Foot) => (td.Target_Legal(man.NavCom) ? td.As_Cell(man.NavCom) : -1)
 const from = (foe: Mine, cell: number) => td.Distance(td.Cell_Coord(cell), foe.Center_Coord())
 const inReach = (man: Foot, foe: Mine) => man.Distance_Abstract(foe) <= man.Weapon_Range(0)

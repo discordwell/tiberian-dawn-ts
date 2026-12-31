@@ -1,11 +1,10 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General } from '../general.ts'
 import type { Script } from '../missions.ts'
-import { alive, apart, cellOf, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, cellOf, idle, isInfantry, nameOf } from '../player.ts'
 
 /** Smoke marks this place on the other bank when the soldier beside the western SAM site is dead. A helicopter flies only to where the player has seen the ground. */
 const SMOKE = td.XY_Cell(30, 41)
-const idle = (man: Foot): boolean => !td.Target_Legal(man.NavCom) && !td.Target_Legal(man.TarCom)
 
 /**
  * A commando alone. He blows up the two SAM sites south of the river, so that a helicopter can come for him, flies over the river to the smoke, walks to the west gate

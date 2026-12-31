@@ -3,7 +3,7 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { danger, ways } from '../paths.ts'
-import { alive, apart, cellOf, isInfantry } from '../player.ts'
+import { alive, apart, cellOf, idle, isInfantry } from '../player.ts'
 
 /** Who comes here gets smoke on the island, which shows the ground around it. Three cells before, a helicopter was called, and it lands here. */
 const FLARE = td.XY_Cell(41, 40)
@@ -15,7 +15,6 @@ const inside = (o: Mine, x0: number, y0: number, x1: number, y1: number): boolea
   const [x, y] = [td.Cell_X(cellOf(o)), td.Cell_Y(cellOf(o))]
   return x >= x0 && x <= x1 && y >= y0 && y <= y1
 }
-const idle = (man: Foot): boolean => !td.Target_Legal(man.NavCom) && !td.Target_Legal(man.TarCom)
 const landed = (bird: Foot): boolean => bird.In_Which_Layer() === td.LAYER_GROUND
 
 /**

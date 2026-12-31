@@ -4,12 +4,8 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { beside, danger, passable, ways, weaponsOf } from '../paths.ts'
-import { alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, at, cellOf, isAircraft, isBuilding, isInfantry, nameOf, seen, xOf, yOf } from '../player.ts'
 
-const at = (x: number, y: number): number => td.XY_Cell(x, y)
-const X = (o: td.ObjectClass): number => td.Cell_X(cellOf(o))
-const Y = (o: td.ObjectClass): number => td.Cell_Y(cellOf(o))
-const seen = (o: td.ObjectClass): boolean => td.Map.Cell(cellOf(o)).IsVisible
 const nearest = (o: Mine, others: readonly Mine[]): number => others.reduce((min, other) => Math.min(min, apart(cellOf(o), cellOf(other))), 99)
 
 /** People whom a plan leads. The heap gives the place of who died to somebody new, who is no longer one of them, so this has to look in every tick. */
@@ -69,7 +65,7 @@ function aside(g: General, man: Foot): number {
   let [best, far] = [-1, 0]
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
-      const cell = at(X(man) + dx, Y(man) + dy)
+      const cell = at(xOf(man) + dx, yOf(man) + dy)
       if (!passable(man, cell)) continue
       const middle = td.Cell_Coord(cell)
       const [x, y] = [td.Coord_X(middle) - td.Coord_X(car.Coord), td.Coord_Y(middle) - td.Coord_Y(car.Coord)]
@@ -85,7 +81,7 @@ function aside(g: General, man: Foot): number {
 function away(man: Foot, from: readonly Mine[]): number {
   let [best, far] = [cellOf(man), 0]
   for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [2, -2], [-2, 2], [-2, -2]] as const) {
-    const cell = at(X(man) + dx, Y(man) + dy)
+    const cell = at(xOf(man) + dx, yOf(man) + dy)
     if (!passable(man, cell) || td.Map.Cell(cell).Land_Type() === td.LAND_TIBERIUM) continue
     const score = Math.min(...from.map((foe) => td.Distance(td.Cell_Coord(cell), foe.Center_Coord())))
     if (score > far) [best, far] = [cell, score]
@@ -144,14 +140,14 @@ function* sneak(g: General, group: Group, names: RegExp, goal: number): Script {
 /** Those in the north go around to the lost base, take the towers at its gate, and then the refinery. True when they have it. */
 function* base(g: General, group: Group): Generator<void, boolean, void> {
   const guide = new Guide(g)
-  const lorry = g.foes.find((o) => nameOf(o) === 'HARV' && X(o) < 20)!
+  const lorry = g.foes.find((o) => nameOf(o) === 'HARV' && xOf(o) < 20)!
   for (const [x, y] of [[18, 12], [18, 17], [13, 20], [10, 24], [18, 26], [29, 29], [30, 34], [25, 38], [22, 43]] as const) {
     // Those with rockets are the slowest. When the tank at the ford is gone they are not needed until the gate
     yield* sneak(g, group, y > 20 ? /^(RMBO|E1)$/ : /^(RMBO|E1|E3)$/, at(x, y))
     g.hands.click(group.of(/^E6$/), at(x, y))
     if (y === 20) g.hands.click(group.of(/^E3$/), at(14, 21))
     // The harvester goes home over 26,30, 26,36 and 21,41. They let it pass and come after it
-    for (const until = td.Frame + 1500; y === 34 && td.Frame < until && alive(lorry) && (Y(lorry) < 38 || X(lorry) > 26); yield) {
+    for (const until = td.Frame + 1500; y === 34 && td.Frame < until && alive(lorry) && (yOf(lorry) < 38 || xOf(lorry) > 26); yield) {
       if (td.Frame % 5 !== 0) continue
       // So far away that nobody shoots at it
       for (const man of group.of(/^(RMBO|E1|E6)$/)) {
@@ -163,7 +159,7 @@ function* base(g: General, group: Group): Generator<void, boolean, void> {
 
   // Who takes the refinery while the harvester stands in it gets the harvester too. The soldiers draw the fire of a tower, and the commando lays his charge
   const tower = (x: number) => g.foes.find((o) => nameOf(o) === 'GTWR' && cellOf(o) === at(x, 44))
-  const refinery = g.foes.find((o) => nameOf(o) === 'PROC' && X(o) < 20)!
+  const refinery = g.foes.find((o) => nameOf(o) === 'PROC' && xOf(o) < 20)!
   for (const goal of [tower(16), tower(12)]) {
     for (; goal !== undefined && alive(goal); yield) {
       if (td.Frame % 5 !== 0) continue
@@ -175,13 +171,13 @@ function* base(g: General, group: Group): Generator<void, boolean, void> {
       const busy = whom !== null && nameOf(whom) !== 'RMBO' && nearest(goal, [whom as Mine]) <= 5
       for (const man of group.of(/^RMBO$/)) {
         if (busy || man.Distance_Abstract(goal) < 0x200) guide.hit(man, goal)
-        else guide.go(man, at(X(goal) + 5, 44), 2)
+        else guide.go(man, at(xOf(goal) + 5, 44), 2)
       }
       // The engineers go in while the last tower is busy
       if (rifles.length === 0) continue
-      const near = busy && X(goal) === 12 && group.of(/^RMBO$/).some((man) => nearest(man, [goal]) <= 3)
+      const near = busy && xOf(goal) === 12 && group.of(/^RMBO$/).some((man) => nearest(man, [goal]) <= 3)
       for (const man of group.of(/^E6$/)) {
-        const there = at(X(goal) + 5, 44)
+        const there = at(xOf(goal) + 5, 44)
         if (near) guide.hit(man, refinery)
         else if (apart(cellOf(man), there) > 1) guide.go(man, there)
       }
@@ -194,7 +190,7 @@ function* base(g: General, group: Group): Generator<void, boolean, void> {
   if (!g.mine(refinery)) return false
   // The other engineers go on to the power plant and the laboratory, and the commando to the gate
   for (const [i, man] of group.of(/^E6$/).entries()) {
-    const prey = ['NUKE', 'MISS'].flatMap((name) => g.foes.filter((o) => nameOf(o) === name && X(o) < 20))
+    const prey = ['NUKE', 'MISS'].flatMap((name) => g.foes.filter((o) => nameOf(o) === name && xOf(o) < 20))
     if (prey.length > 0) guide.hit(man, prey[i % prey.length])
   }
   for (const man of group.of(/^RMBO$/)) guide.go(man, at(12, 41))
@@ -210,10 +206,10 @@ function* settle(g: General, group: Group): Script {
   for (; ; yield) {
     if (td.Frame % 10 !== 0) continue
     for (const man of group.of(/^E[13]$/)) {
-      if (X(man) < 13 && Y(man) > 32) g.led.delete(man)
-      else if (X(man) < 27 && Y(man) > 32) guide.go(man, at(10, 41))
+      if (xOf(man) < 13 && yOf(man) > 32) g.led.delete(man)
+      else if (xOf(man) < 27 && yOf(man) > 32) guide.go(man, at(10, 41))
     }
-    const prey = g.foes.filter((o) => /^(NUKE|MISS)$/.test(nameOf(o)) && X(o) < 20)
+    const prey = g.foes.filter((o) => /^(NUKE|MISS)$/.test(nameOf(o)) && xOf(o) < 20)
     for (const [i, man] of group.of(/^E6$/).entries()) if (prey.length > 0) guide.hit(man, prey[i % prey.length])
     for (const man of group.of(/^RMBO$/)) {
       const soldiers = g.foes.filter((foe) => isInfantry(foe) && g.plan.goal(foe) && seen(foe) && nearest(man, [foe]) <= 8 && apart(cellOf(foe), at(14, 41)) <= 8)
@@ -318,7 +314,7 @@ function* flak(g: General): Script {
   for (; ; yield) {
     const time = td.Frame % 12600
     if (g.now < 12000 || td.Frame % 10 !== 0 || (time > 700 && time < 12100)) continue
-    const men = (g.men as Foot[]).filter((o) => nameOf(o) === 'E3' && X(o) < 18 && Y(o) > 32 && Y(o) < 46).slice(0, posts.length)
+    const men = (g.men as Foot[]).filter((o) => nameOf(o) === 'E3' && xOf(o) < 18 && yOf(o) > 32 && yOf(o) < 46).slice(0, posts.length)
     for (const [i, man] of men.entries()) {
       if (time > 650 && time < 12100) g.led.delete(man)
       else {
@@ -376,7 +372,7 @@ function* column(g: General, army: Group): Script {
     const guns = army.of(/^ARTY$/)
     const enemies = g.foes.filter((foe) => nameOf(foe) !== 'BOAT' && nameOf(foe) !== 'ORCA')
     const silent = gdi.Power < gdi.Drain
-    const next = list.flatMap(([names, x, y, u, v]) => enemies.filter((o) => names.test(nameOf(o)) && X(o) < 41 && X(o) > 34 && Y(o) < 16 && (nameOf(o) !== 'ATWR' || silent)).map((o) => ({ o, post: at(x, y), camp: at(u, v) })))[0]
+    const next = list.flatMap(([names, x, y, u, v]) => enemies.filter((o) => names.test(nameOf(o)) && xOf(o) < 41 && xOf(o) > 34 && yOf(o) < 16 && (nameOf(o) !== 'ATWR' || silent)).map((o) => ({ o, post: at(x, y), camp: at(u, v) })))[0]
     if (next === undefined || guns.length === 0) {
       if (td.Frame % 15 === 0) g.march(men, enemies, enemies.filter((o) => silent || nameOf(o) !== 'ATWR'))
       continue
@@ -395,7 +391,7 @@ function* column(g: General, army: Group): Script {
 
 /** The whole army goes at once, and whoever is made later follows in smaller columns. */
 function* assault(g: General): Script {
-  const reserve = () => (g.men as Foot[]).filter((o) => o.Is_Weapon_Equipped() && !g.led.has(o) && Y(o) < 48 && nameOf(o) !== 'RMBO')
+  const reserve = () => (g.men as Foot[]).filter((o) => o.Is_Weapon_Equipped() && !g.led.has(o) && yOf(o) < 48 && nameOf(o) !== 'RMBO')
   const columns: Script[] = []
   for (; ; yield) {
     const fighters = reserve()
@@ -411,8 +407,8 @@ function* assault(g: General): Script {
 function* rear(g: General, group: Group): Script {
   const guide = new Guide(g)
   while (g.now < 3050) yield
-  for (; group.of(/^E3$/).some((man) => X(man) >= 25 || Y(man) < 38); yield) {
-    if (td.Frame % 5 === 0) for (const man of group.of(/^E3$/)) if (X(man) >= 25 || Y(man) < 38) guide.go(man, at(22, 41), 2)
+  for (; group.of(/^E3$/).some((man) => xOf(man) >= 25 || yOf(man) < 38); yield) {
+    if (td.Frame % 5 === 0) for (const man of group.of(/^E3$/)) if (xOf(man) >= 25 || yOf(man) < 38) guide.go(man, at(22, 41), 2)
   }
 }
 
@@ -459,7 +455,7 @@ function* village(g: General, group: Group): Script {
 
 /** The tank at the ford is the last one before the village. */
 function* onward(g: General, group: Group): Script {
-  const far = g.foes.find((o) => nameOf(o) === 'HTNK' && Y(o) > 48)
+  const far = g.foes.find((o) => nameOf(o) === 'HTNK' && yOf(o) > 48)
   if (far !== undefined) yield* siege(g, group, far, [at(36, 58), at(37, 57)], at(39, 59))
   yield* crate(g, group)
 }
@@ -479,7 +475,7 @@ function* crate(g: General, group: Group): Script {
   // Whoever is left south of the river, when everything else is done
   for (; ; yield) {
     if (td.Frame % 15 !== 0 || g.foes.some((o) => isBuilding(o) && o.Owner() === td.HOUSE_GOOD)) continue
-    const foes = g.foes.filter((o) => Y(o) > 48 && g.plan.goal(o))
+    const foes = g.foes.filter((o) => yOf(o) > 48 && g.plan.goal(o))
     if (foes.length > 0) g.march(group.of(), foes, foes)
   }
 }
@@ -488,7 +484,7 @@ function* crate(g: General, group: Group): Script {
 function sides(g: General, river: number): [Group, Group] {
   const all = g.take(/./)
   for (const man of all) if (nameOf(man) === 'HARV') g.led.delete(man)
-  return [new Group(g, all.filter((o) => Y(o) < river && nameOf(o) !== 'HARV')), new Group(g, all.filter((o) => Y(o) >= river && cellOf(o) !== at(58, 56)))]
+  return [new Group(g, all.filter((o) => yOf(o) < river && nameOf(o) !== 'HARV')), new Group(g, all.filter((o) => yOf(o) >= river && cellOf(o) !== at(58, 56)))]
 }
 
 /**

@@ -5,11 +5,9 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { danger, ways, weaponsOf, type Ways } from '../paths.ts'
-import { alive, apart, cellOf, HARMLESS, isAircraft, isBuilding, isInfantry, nameOf, onMap } from '../player.ts'
+import { alive, apart, cellOf, HARMLESS, isAircraft, isBuilding, isInfantry, nameOf, onMap, xOf, yOf } from '../player.ts'
 
 const { Map: map } = td
-const X = (o: td.ObjectClass): number => td.Cell_X(cellOf(o))
-const Y = (o: td.ObjectClass): number => td.Cell_Y(cellOf(o))
 
 type Site = readonly [type: number, x: number, y: number]
 type Unit = readonly [name: 'HARV' | 'MTNK' | 'E6' | 'APC', count: number]
@@ -158,8 +156,8 @@ function* make(g: General, war: War): Script {
  * carrier goes there. Then two engineers take the outpost's radar and its power plant.
  */
 function* outpost(g: General): Script {
-  const north = (o: Mine) => Y(o) < 8
-  const soldiers = () => g.foes.filter((foe) => isInfantry(foe) && X(foe) >= 44 && Y(foe) <= 20)
+  const north = (o: Mine) => yOf(o) < 8
+  const soldiers = () => g.foes.filter((foe) => isInfantry(foe) && xOf(foe) >= 44 && yOf(foe) <= 20)
   const tank = yield* g.meet(/^MTNK$/)
   yield* g.walk([tank], LANDING - 2 * td.MAP_CELL_W, { near: 0, shoot: false })
   const apc = yield* g.meet(/^APC$/)
@@ -183,7 +181,7 @@ function* outpost(g: General): Script {
   for (const man of troop) if (alive(man)) g.hands.click([man], RALLY)
   yield* g.together(...[/^HQ$/, /^NUKE$/].map(function* (name): Script {
     const engineer = yield* g.meet(/^E6$/)
-    const prize = g.everybody.find((o) => name.test(nameOf(o)) && !g.mine(o) && Y(o) < 4)
+    const prize = g.everybody.find((o) => name.test(nameOf(o)) && !g.mine(o) && yOf(o) < 4)
     if (prize !== undefined) yield* g.press([engineer], prize, () => g.mine(prize))
   }))
 }
@@ -210,14 +208,14 @@ function* fight(g: General, war: War): Script {
   const go = (tank: Foot, cell: number, far: number) => {
     if (apart(cellOf(tank), cell) > far && (stuck(tank) || !(td.Target_Legal(tank.NavCom) && apart(td.As_Cell(tank.NavCom), cell) <= far))) g.hands.click([tank], onMap(td.Cell_X(cell) + g.dice.below(3) - 1, td.Cell_Y(cell) + g.dice.below(3) - 1))
   }
-  const outside = (tank: Foot) => (X(tank) < 48 && Y(tank) < 14) || X(tank) < 43
+  const outside = (tank: Foot) => (xOf(tank) < 48 && yOf(tank) < 14) || xOf(tank) < 43
   const enemies = () => g.foes.filter((foe) => !isAircraft(foe))
   /** Who stands before the wall, or has come in. */
-  const besiegers = () => enemies().filter((foe) => !isBuilding(foe) && ((X(foe) >= 36 && Y(foe) <= 14) || (X(foe) >= 44 && Y(foe) <= 36)))
+  const besiegers = () => enemies().filter((foe) => !isBuilding(foe) && ((xOf(foe) >= 36 && yOf(foe) <= 14) || (xOf(foe) >= 44 && yOf(foe) <= 36)))
   const homeward = (some: readonly Foot[]) => move(g, some.filter((tank) => outside(tank) && !tank.In_Radio_Contact()), war.open ? DOOR : PORCH)
 
   const shops = () => g.buildings.filter((b) => b.Class.Type === td.STRUCT_REPAIR)
-  const atWestShop = (tank: Foot) => shops().some((b) => X(b) < 20 && apart(cellOf(b), cellOf(tank)) < 16)
+  const atWestShop = (tank: Foot) => shops().some((b) => xOf(b) < 20 && apart(cellOf(b), cellOf(tank)) < 16)
   /** Who is there and well. The others go to the workshop: at home all with a scratch, in the west while the army waits there, and on the way nobody, for he would stand in the way of the others. */
   const muster = (): Foot[] => {
     for (const tank of g.take(td.Frame > 3500 ? /^(MTNK|E1)$/ : /^MTNK$/)) tanks.add(tank)
@@ -248,11 +246,11 @@ function* fight(g: General, war: War): Script {
     // While they are few they do not wake those who only stand there
     const ready = struck || home.length >= 24
     const out = ready && all.length > 0 && home.length >= Math.max(8, all.length)
-    const passes = g.men.some((o) => o.What_Am_I() === td.RTTI_UNIT && Math.abs(X(o) - td.Cell_X(PORCH)) <= 3 && Math.abs(Y(o) - td.Cell_Y(PORCH)) <= 5)
+    const passes = g.men.some((o) => o.What_Am_I() === td.RTTI_UNIT && Math.abs(xOf(o) - td.Cell_X(PORCH)) <= 3 && Math.abs(yOf(o) - td.Cell_Y(PORCH)) <= 5)
     war.open = out || war.safe || passes || [...front].some((tank) => !outside(tank))
     if (war.open) for (const cell of GATE) if (isWall(cell)) g.hands.give('SELL', td.As_Target_Cell(cell))
-    const near = out ? all : all.filter((foe) => X(foe) >= (ready ? 44 : 46))
-    const free = home.length >= 6 || near.some((foe) => X(foe) >= 48) ? g.fight(home, near, 20) : home
+    const near = out ? all : all.filter((foe) => xOf(foe) >= (ready ? 44 : 46))
+    const free = home.length >= 6 || near.some((foe) => xOf(foe) >= 48) ? g.fight(home, near, 20) : home
     homeward(free)
     for (const tank of free) if (!outside(tank)) go(tank, RALLY, 4)
   }
@@ -279,7 +277,7 @@ function* fight(g: General, war: War): Script {
     }
     for (const tank of some) {
       // Whoever has not passed the corridor at 36,11 yet only thinks of that: when it is full, the game finds him a way through Nod's base
-      const before = X(tank) > 27 && (Y(tank) < 11 || X(tank) > 41) && cost[cellOf(tank)] > 14
+      const before = xOf(tank) > 27 && (yOf(tank) < 11 || xOf(tank) > 41) && cost[cellOf(tank)] > 14
       const at = !before ? slots.get(tank)! : td.Cell_X(cell) > 41 ? cell : td.XY_Cell(36 + (tank.As_Target() % 5), 16 + (tank.As_Target() % 4))
       if (cellOf(tank) === at || (!stuck(tank) && tank.NavCom === td.As_Target_Cell(at))) continue
       // The game lets him stop beside a place that somebody else has not left yet
@@ -310,11 +308,11 @@ function* fight(g: General, war: War): Script {
   const spared = (foe: Mine): boolean => {
     const name = nameOf(foe)
     // Each obelisk that falls saves Nod power for the others. While they are all dark, or a power plant can still be shot, nobody touches them
-    if (name === 'OBLI' && war.taken && Y(foe) > 30) {
+    if (name === 'OBLI' && war.taken && yOf(foe) > 30) {
       const { Power, Drain } = foe.House
-      return (Power < Drain && Power >= Drain - 160) || Y(middleOf([...front])) < 45
+      return (Power < Drain && Power >= Drain - 160) || yOf(middleOf([...front])) < 45
     }
-    if (X(foe) >= 16 || Y(foe) >= 16) return false
+    if (xOf(foe) >= 16 || yOf(foe) >= 16) return false
     // The silos are for the engineers. And when the refinery and all three power plants with it are lost, the temple fires its missile
     return (name === 'SILO' && !war.taken) || ((name === 'PROC' || cellOf(foe) === td.XY_Cell(3, 11)) && g.find(/^TMPL$/) !== undefined && !war.storm)
   }
@@ -332,7 +330,7 @@ function* fight(g: General, war: War): Script {
     const price = new Map(near.map((foe) => [foe, lasers[spots.get(foe)!] > 0 ? Infinity : (found.cost[spots.get(foe)!] ?? Infinity)]))
     const cheaper = (a: Mine, b: Mine) => price.get(a)! - price.get(b)!
     // Without these Nod's obelisks are dead
-    const plant = (foe: Mine) => /^(NUK2|NUKE)$/.test(nameOf(foe)) && (war.taken || (X(foe) < 9 && Y(foe) < 18))
+    const plant = (foe: Mine) => /^(NUK2|NUKE)$/.test(nameOf(foe)) && (war.taken || (xOf(foe) < 9 && yOf(foe) < 18))
     const hurt = (foe: Mine) => weaponsOf(foe, middle).hurt
     const matters = near.filter((foe) => hurt(foe) > 0 || plant(foe))
     // A tower that reaches somebody: all of them go for it, for it does not stop before it falls
@@ -361,7 +359,7 @@ function* fight(g: General, war: War): Script {
     const { cost } = ways(middleOf([...front]))
     const price = (foe: Mine) => cost[spot({ cost }, foe)] ?? Infinity
     const [foe] = enemies().sort((a, b) => price(a) - price(b))
-    return foe === undefined ? [0, 0] : [X(foe), Y(foe)]
+    return foe === undefined ? [0, 0] : [xOf(foe), yOf(foe)]
   }
 
   for (;;) {
@@ -391,7 +389,7 @@ function* fight(g: General, war: War): Script {
       const out = all.filter((tank) => front.has(tank))
       if (out.length === 0) break
       // Before the corridor the best ones silence the guns behind it, and the others wait
-      const best = [...out].sort((a, b) => Number(Y(b) > 11) - Number(Y(a) > 11) || b.Strength - a.Strength).slice(0, 7)
+      const best = [...out].sort((a, b) => Number(yOf(b) > 11) - Number(yOf(a) > 11) || b.Strength - a.Strength).slice(0, 7)
       const army = how === 'some' ? best : out
       for (const tank of out) if (!army.includes(tank)) go(tank, td.XY_Cell(43, 9), 3)
       const { free, next, far } = how === 'run' ? { free: army, next: undefined, far: 0 } : battle(army, cell)
@@ -401,7 +399,7 @@ function* fight(g: General, war: War): Script {
       camp = together ? -1 : war.taken && camp >= 0 && apart(camp, middle) <= 12 ? camp : middle
       const bricks = x === BREACH_X && y === BREACH_Y ? BRICKS.filter(isWall) : []
       if (bricks.length > 0 && next === undefined) for (const tank of free) if (apart(cellOf(tank), bricks[0]) <= 4 && tank.TarCom !== td.As_Target_Cell(bricks[0])) g.hands.click([tank], bricks[0], { ctrl: true })
-      if (next !== undefined && together) form(free, far, (at) => Math.hypot(td.Cell_X(at) - X(next), td.Cell_Y(at) - Y(next)) <= 4.2)
+      if (next !== undefined && together) form(free, far, (at) => Math.hypot(td.Cell_X(at) - xOf(next), td.Cell_Y(at) - yOf(next)) <= 4.2)
       else form(free, together || how === 'run' ? cell : camp)
       const there = how !== 'run' || army.filter((tank) => apart(cellOf(tank), cell) <= 5).length > army.length * 0.8
       calm = together && next === undefined && apart(middle, cell) <= 4 && there && !bricks.includes(BRICKS[0]) ? calm + 1 : 0
@@ -438,7 +436,7 @@ function* heist(g: General, war: War): Generator<void, boolean, void> {
   war.raid = true
   // When the army has been there, and hardly anybody is left who shoots
   const inside = WEST.findIndex(([x, y]) => x === 7 && y === 14)
-  const armed = () => g.foes.filter((foe) => !isBuilding(foe) && weaponsOf(foe, apc).hurt > 0 && X(foe) < 27 && Y(foe) < 25).length
+  const armed = () => g.foes.filter((foe) => !isBuilding(foe) && weaponsOf(foe, apc).hurt > 0 && xOf(foe) < 27 && yOf(foe) < 25).length
   while (alive(apc) && (war.place < inside - 2 || armed() > 4)) yield
   for (const [x, y] of WEST.slice(0, inside + 1)) for (; apart(cellOf(apc), td.XY_Cell(x, y)) > 3; yield) {
     if (!alive(apc)) return false
@@ -452,7 +450,7 @@ function* heist(g: General, war: War): Generator<void, boolean, void> {
     const prize = g.everybody.find((o) => isBuilding(o) && !g.mine(o) && apart(cellOf(o), td.XY_Cell(x, y)) <= 1)
     if (men[i] !== undefined && prize !== undefined) yield* g.press([men[i]], prize, () => g.mine(prize))
   }))
-  return g.buildings.some((b) => nameOf(b) === 'PROC' && X(b) < 16)
+  return g.buildings.some((b) => nameOf(b) === 'PROC' && xOf(b) < 16)
 }
 
 /** More engineers take what makes soldiers and tanks there, again whenever Nod has built it anew, and the silos in the south. The harvesters come to the field. */
@@ -464,14 +462,14 @@ function* occupy(g: General, war: War): Script {
   let trained = 0
   for (;; yield) {
     if (td.Frame % 15 !== 0) continue
-    for (const b of g.buildings) if (/^(SILO|AFLD|HAND|HQ)$/.test(nameOf(b)) && X(b) < 28 && b.Can_Demolish()) g.hands.give('SELL', b.As_Target())
-    const barracks = g.buildings.find((b) => nameOf(b) === 'PYLE' && X(b) < 16)
+    for (const b of g.buildings) if (/^(SILO|AFLD|HAND|HQ)$/.test(nameOf(b)) && xOf(b) < 28 && b.Can_Demolish()) g.hands.give('SELL', b.As_Target())
+    const barracks = g.buildings.find((b) => nameOf(b) === 'PYLE' && xOf(b) < 16)
     if (barracks !== undefined && !barracks.IsLeader) g.hands.click([barracks], barracks)
     for (const [man, prize] of sent) {
       if (alive(prize) && g.mine(prize) && /^(SILO|HQ)$/.test(nameOf(prize))) emptied.add(cellOf(prize))
       if (!alive(man) || !alive(prize) || g.mine(prize)) sent.delete(man)
     }
-    war.safe = !g.foes.some((foe) => nameOf(foe) !== 'SAM' && weaponsOf(foe, foe).hurt > 0 && X(foe) < 27 && Y(foe) < 18)
+    war.safe = !g.foes.some((foe) => nameOf(foe) !== 'SAM' && weaponsOf(foe, foe).hurt > 0 && xOf(foe) < 27 && yOf(foe) < 18)
     if (war.safe) for (const harvester of g.men.filter((o) => nameOf(o) === 'HARV') as Foot[]) {
       const waits = harvester.Mission === td.MISSION_GUARD && !td.Target_Legal(harvester.NavCom) && td.Frame % 60 === 0
       if (g.led.has(harvester) && !waits) continue

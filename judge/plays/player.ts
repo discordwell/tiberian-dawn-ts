@@ -11,9 +11,17 @@ export { nameOf }
 export const alive = (o: td.ObjectClass): boolean => o.IsActive && !o.IsInLimbo && o.Strength > 0
 export const all = <T extends td.ObjectClass>(heap: td.TFixedIHeapClass<T>): T[] => heap.ActivePointers.filter(alive)
 export const cellOf = (o: td.ObjectClass): number => td.Coord_Cell(o.Center_Coord())
+export const xOf = (o: td.ObjectClass): number => td.Cell_X(cellOf(o))
+export const yOf = (o: td.ObjectClass): number => td.Cell_Y(cellOf(o))
+export const at = (x: number, y: number): number => td.XY_Cell(x, y)
+export const seen = (o: td.ObjectClass): boolean => map.Cell(cellOf(o)).IsVisible
+/** Goes nowhere and aims at nobody. */
+export const idle = (man: td.TechnoClass & { readonly NavCom: number }): boolean => !td.Target_Legal(man.NavCom) && !td.Target_Legal(man.TarCom)
 export const isBuilding = (o: td.ObjectClass): o is td.BuildingClass => o.What_Am_I() === td.RTTI_BUILDING
 export const isInfantry = (o: td.ObjectClass): o is td.InfantryClass => o.What_Am_I() === td.RTTI_INFANTRY
 export const isAircraft = (o: td.ObjectClass): o is td.AircraftClass => o.What_Am_I() === td.RTTI_AIRCRAFT
+/** In cells: the longer side and half of the shorter. */
+export const distance = (a: td.ObjectClass, b: td.ObjectClass): number => a.Distance_Abstract(b) / 256
 /** How many cells apart, by the longer side. */
 export const apart = (a: number, b: number): number => Math.max(Math.abs(td.Cell_X(a) - td.Cell_X(b)), Math.abs(td.Cell_Y(a) - td.Cell_Y(b)))
 /** The cell on the map that is nearest to this place. */

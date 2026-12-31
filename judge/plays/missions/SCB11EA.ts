@@ -4,13 +4,10 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { danger, ways, weaponsOf } from '../paths.ts'
-import { alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf, seen, xOf, yOf } from '../player.ts'
 
 const at = td.XY_Cell
-const xOf = (o: td.ObjectClass): number => td.Cell_X(cellOf(o))
-const yOf = (o: td.ObjectClass): number => td.Cell_Y(cellOf(o))
 const within = (o: td.ObjectClass, left: number, top: number, right: number, bottom: number): boolean => xOf(o) >= left && xOf(o) <= right && yOf(o) >= top && yOf(o) <= bottom
-const seen = (o: td.ObjectClass): boolean => td.Map.Cell(cellOf(o)).IsVisible
 const armed = (foe: Mine): boolean => foe.Is_Weapon_Equipped() && nameOf(foe) !== 'BOAT'
 const cells = (...list: [number, number][]): number[] => list.map(([x, y]) => at(x, y))
 const AROUND = [1, -1, td.MAP_CELL_W, -td.MAP_CELL_W, td.MAP_CELL_W + 1, -td.MAP_CELL_W - 1, td.MAP_CELL_W - 1, 1 - td.MAP_CELL_W]

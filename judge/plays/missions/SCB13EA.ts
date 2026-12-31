@@ -2,13 +2,11 @@ import * as td from '../../../src/engine/all.ts'
 import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
-import { alive, apart, cellOf, isBuilding, nameOf } from '../player.ts'
+import { alive, apart, cellOf, isBuilding, nameOf, xOf, yOf } from '../player.ts'
 
 const { STRUCT_AIRSTRIP, STRUCT_CONST, STRUCT_HAND, STRUCT_POWER, STRUCT_REFINERY, STRUCT_SAM, STRUCT_STORAGE } = td
 const at = td.XY_Cell
-const column = (o: td.ObjectClass): number => td.Cell_X(cellOf(o))
-const row = (o: td.ObjectClass): number => td.Cell_Y(cellOf(o))
-const north = (o: td.ObjectClass): boolean => row(o) < 37
+const north = (o: td.ObjectClass): boolean => yOf(o) < 37
 
 /** GDI has a base on the player's island, and two on the other side of a river that only helicopters cross. */
 export default function* (g: General): Script {
@@ -19,7 +17,7 @@ export default function* (g: General): Script {
   // Two gunboats go up and down in the rivers, and reach the rest of the island
   plan.place = (cell) => td.Cell_Y(cell) >= 44 && td.Cell_Y(cell) <= 48
   // Whoever goes through the gate between the towers in the east starts GDI's factories
-  const gate = (foe: Mine): boolean => isBuilding(foe) && !north(foe) && column(foe) > 45
+  const gate = (foe: Mine): boolean => isBuilding(foe) && !north(foe) && xOf(foe) > 45
   plan.goal = (foe) => goal(foe) && !north(foe) && !gate(foe) && !/^(BOAT|TRAN)$/.test(nameOf(foe))
   plan.spare = gate
   plan.crush = false
@@ -139,7 +137,7 @@ function* sink(g: General, who: readonly Foot[]): Script {
       for (const [i, man] of who.entries()) {
         if (!alive(man)) continue
         const post = at(22 + i, 38)
-        if (alive(boat) && Math.abs(column(boat) - column(man)) < 6 && row(man) < 41) {
+        if (alive(boat) && Math.abs(xOf(boat) - xOf(man)) < 6 && yOf(man) < 41) {
           if (man.TarCom !== boat.As_Target()) g.hands.click([man], boat)
         } else if (apart(cellOf(man), post) > 1 && (!td.Target_Legal(man.NavCom) || td.Frame % 150 === 0)) g.hands.click([man], post)
       }
@@ -154,9 +152,9 @@ function* sink(g: General, who: readonly Foot[]): Script {
  */
 function* steal(g: General, cannons: readonly Foot[], engineers: readonly Foot[], ferries: td.AircraftClass[]): Script {
   const near = g.together(...engineers.map((man) => g.walk([man], at(46, 53), { shoot: false })))
-  for (const foe of g.foes.filter((foe) => isBuilding(foe) && !north(foe)).sort((a, b) => column(a) - column(b))) {
+  for (const foe of g.foes.filter((foe) => isBuilding(foe) && !north(foe)).sort((a, b) => xOf(a) - xOf(b))) {
     // They stand south of it, so that nobody drives through the gate to get at it
-    yield* g.together(...cannons.filter(alive).map((man) => g.walk([man], at(column(foe), row(foe) + 5), { near: 2 })), near)
+    yield* g.together(...cannons.filter(alive).map((man) => g.walk([man], at(xOf(foe), yOf(foe) + 5), { near: 2 })), near)
     yield* g.press(cannons, foe)
   }
   yield* bombard(g, cannons, at(56, 48), () => td.Map.Cell(at(56, 48)).Overlay === td.OVERLAY_NONE)
@@ -164,7 +162,7 @@ function* steal(g: General, cannons: readonly Foot[], engineers: readonly Foot[]
   const waiting = g.foes.filter((foe) => nameOf(foe) === 'TRAN' && !north(foe)) as td.AircraftClass[]
   yield* g.together(...engineers.map((man) => g.walk([man], at(56, 51), { shoot: false })))
   // The gunboat shoots into the forts
-  while (g.foes.some((foe) => nameOf(foe) === 'BOAT' && north(foe) && column(foe) > 28)) yield
+  while (g.foes.some((foe) => nameOf(foe) === 'BOAT' && north(foe) && xOf(foe) > 28)) yield
   yield* g.together(...engineers.map((man, i) => (function* (): Script {
     for (const cell of [at(56, 48), at(56, 47), at(55, 47), at(54, 46)]) yield* step(g, man, cell)
     // Here he springs the smoke at the landing place, but only when he gets as far as the middle of the cell

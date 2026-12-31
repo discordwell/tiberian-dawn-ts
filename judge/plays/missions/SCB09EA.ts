@@ -2,18 +2,16 @@ import * as td from '../../../src/engine/all.ts'
 import type { Foot, General } from '../general.ts'
 import type { Script } from '../missions.ts'
 import { ways } from '../paths.ts'
-import { alive, apart, cellOf, isBuilding, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, at, cellOf, distance, isBuilding, isInfantry, nameOf } from '../player.ts'
 
 const { Map: map } = td
 type Techno = td.TechnoClass
 
-const at = (x: number, y: number): number => td.XY_Cell(x, y)
 const civil = (o: Techno): boolean => /^C\d+$/.test(nameOf(o))
 const soldier = (o: Techno): boolean => isInfantry(o) && !civil(o) && o.Is_Weapon_Equipped()
 const car = (o: Techno): boolean => /^(JEEP|MTNK|MSAM)$/.test(nameOf(o))
 const plane = (o: Techno): boolean => /^(A10|ORCA)$/.test(nameOf(o))
 const tower = (o: Techno): boolean => /^[AG]TWR$/.test(nameOf(o))
-const cells = (a: td.ObjectClass, b: td.ObjectClass): number => a.Distance_Abstract(b) / 256
 const range = (o: Techno): number => td.Weapons[o.Techno_Type_Class().Primary].Range / 256
 const near = (x: number, y: number, far: number, kind = /./) => (o: Techno): boolean => !isBuilding(o) && !civil(o) && kind.test(nameOf(o)) && apart(cellOf(o), at(x, y)) <= far
 const goesTo = (man: Foot, cell: number, far: number): boolean => td.Target_Legal(man.NavCom) && apart(td.As_Cell(man.NavCom), cell) <= far
@@ -46,7 +44,7 @@ function* opening(g: General, commando: Foot): Script {
   function* clear(who: () => readonly Foot[], which: (foe: Techno) => boolean, fear = 0.3): Script {
     for (;;) {
       const men = who().filter(alive)
-      const [foe] = g.foes.filter(which).sort((a, b) => (men[0] === undefined ? 0 : cells(men[0], a) - cells(men[0], b)))
+      const [foe] = g.foes.filter(which).sort((a, b) => (men[0] === undefined ? 0 : distance(men[0], a) - distance(men[0], b)))
       if (men.length === 0 || foe === undefined) return
       const till = td.Frame + 100
       yield* g.walk(men, cellOf(foe), { near: 1, fear, until: () => !alive(foe) || td.Frame > till })
@@ -105,7 +103,7 @@ function* opening(g: General, commando: Foot): Script {
           if (td.Frame % 10 !== 0) continue
           const [first] = men()
           const jeep = g.foes.some(near(11, 18, 6, /JEEP/))
-          const [foe] = g.foes.filter((o) => soldier(o) && (commando.In_Range_Object_Int(o, 0) || (!jeep && apart(cellOf(commando), cellOf(o)) < 12))).sort((a, b) => cells(commando, a) - cells(commando, b))
+          const [foe] = g.foes.filter((o) => soldier(o) && (commando.In_Range_Object_Int(o, 0) || (!jeep && apart(cellOf(commando), cellOf(o)) < 12))).sort((a, b) => distance(commando, a) - distance(commando, b))
           if (foe !== undefined) {
             if (commando.TarCom !== foe.As_Target()) hands.click([commando], foe)
           } else if (first !== undefined && apart(cellOf(first), cellOf(commando)) > 2) hands.click([commando], cellOf(first))
@@ -199,7 +197,7 @@ function* war(g: General, commando: Foot): Script {
       const post = middle === undefined ? at(17, 42) : cellOf(middle)
       const refuge = middle === undefined ? at(20, 51) : post
       const { cost } = ways(commando)
-      const foes = g.foes.filter((o) => (soldier(o) || car(o) || tower(o)) && cells(commando, o) < 16)
+      const foes = g.foes.filter((o) => (soldier(o) || car(o) || tower(o)) && distance(commando, o) < 16)
       if (middle === undefined && g.now > BOMBERS && g.now % BOMBERS < 600 && !foes.some((o) => soldier(o) && cost[cellOf(o)] < 12)) {
         if (apart(cellOf(commando), at(20, 53)) > 2) go(at(20, 53), 1)
         continue
@@ -209,7 +207,7 @@ function* war(g: General, commando: Foot): Script {
         go(room(refuge, commando), 2)
         continue
       }
-      if (commando.Arm > 4 && foes.some((o) => cells(commando, o) < range(o) + 1.2)) {
+      if (commando.Arm > 4 && foes.some((o) => distance(commando, o) < range(o) + 1.2)) {
         let [best, most] = [-1, -Infinity]
         for (let y = -3; y <= 3; y++) {
           for (let x = -3; x <= 3; x++) {
@@ -223,12 +221,12 @@ function* war(g: General, commando: Foot): Script {
         if (best >= 0) go(best)
         continue
       }
-      const [foe] = foes.filter((o) => soldier(o) && (commando.In_Range_Object_Int(o, 0) || (cost[cellOf(o)] < 30 && apart(cellOf(o), post) < 22))).sort((a, b) => cells(commando, a) - cells(commando, b))
+      const [foe] = foes.filter((o) => soldier(o) && (commando.In_Range_Object_Int(o, 0) || (cost[cellOf(o)] < 30 && apart(cellOf(o), post) < 22))).sort((a, b) => distance(commando, a) - distance(commando, b))
       if (foe !== undefined) {
         if (commando.TarCom !== foe.As_Target()) hands.click([commando], foe)
         continue
       }
-      const [building] = middle === undefined ? [] : g.foes.filter((o) => isBuilding(o) && plan.goal(o) && !tower(o) && apart(cellOf(o), post) < 14 && !foes.some((t) => tower(t) && cells(t, o) < 5)).sort((a, b) => cells(commando, a) - cells(commando, b))
+      const [building] = middle === undefined ? [] : g.foes.filter((o) => isBuilding(o) && plan.goal(o) && !tower(o) && apart(cellOf(o), post) < 14 && !foes.some((t) => tower(t) && distance(t, o) < 5)).sort((a, b) => distance(commando, a) - distance(commando, b))
       if (building !== undefined) {
         if (commando.NavCom !== building.As_Target() && td.Frame % 20 === 0) hands.click([commando], building)
       } else if (apart(cellOf(commando), post) > (middle === undefined ? 1 : 3) && !td.Target_Legal(commando.NavCom)) go(room(post, commando))
@@ -250,7 +248,7 @@ function* war(g: General, commando: Foot): Script {
         if (!places.has(man)) places.set(man, PLACES.findIndex((_, i) => ![...places].some(([one, place]) => alive(one) && place === i)))
         const [x, y] = PLACES[places.get(man)!] ?? [18, 47]
         const spot = at(x, y)
-        const foe = g.foes.filter((o) => map.Cell(cellOf(o)).IsVisible && cells(man, o) < (car(o) ? 5 : plane(o) ? 11 : 0)).sort((a, b) => cells(man, a) - cells(man, b))[0] ?? common
+        const foe = g.foes.filter((o) => map.Cell(cellOf(o)).IsVisible && distance(man, o) < (car(o) ? 5 : plane(o) ? 11 : 0)).sort((a, b) => distance(man, a) - distance(man, b))[0] ?? common
         if (foe !== undefined) {
           if (man.TarCom !== foe.As_Target()) hands.click([man], foe)
         } else if (apart(cellOf(man), spot) > 1 && !td.Target_Legal(man.NavCom)) hands.click([man], room(spot, man))

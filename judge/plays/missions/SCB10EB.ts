@@ -3,7 +3,7 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { ways } from '../paths.ts'
-import { alive, apart, cellOf, isBuilding, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, cellOf, distance, isBuilding, isInfantry, nameOf, seen } from '../player.ts'
 
 /** The only way from the hill to the enemy's base leads all around the map. */
 const TURN = td.XY_Cell(57, 20)
@@ -11,13 +11,11 @@ const WAY = [td.XY_Cell(44, 28), td.XY_Cell(55, 30), td.XY_Cell(58, 24), TURN, t
 /** Through the hole in the western wall, where no tower stands. */
 const GATE = [td.XY_Cell(8, 42), td.XY_Cell(12, 46), td.XY_Cell(16, 48), td.XY_Cell(21, 48)]
 
-const far = (a: Mine, b: Mine): number => a.Distance_Abstract(b) / 256
 /** The nearest one, but he stays with the one he aims at. */
 const nearest = (man: Foot, foes: readonly Mine[]): Mine => {
-  const cost = (foe: Mine) => far(man, foe) - (man.TarCom === foe.As_Target() ? 1.5 : 0)
+  const cost = (foe: Mine) => distance(man, foe) - (man.TarCom === foe.As_Target() ? 1.5 : 0)
   return foes.reduce((best, foe) => (cost(foe) < cost(best) ? foe : best))
 }
-const seen = (foe: Mine): boolean => td.Map.Cell(cellOf(foe)).IsVisible
 const asleep = (foe: Mine): boolean => (foe as Foot).Mission === td.MISSION_SLEEP
 
 /**
@@ -50,8 +48,8 @@ export default function* (g: General): Script {
   /** The commando shoots soldiers from as far as he can. */
   const snipe = (man: Foot, foes: readonly Mine[], rear: number): void => {
     const soldiers = foes.filter(isInfantry)
-    const close = soldiers.length > 0 && man.Arm > 6 && far(man, nearest(man, soldiers)) < 4.8
-    if (close || foes.some((foe) => !isInfantry(foe) && far(man, foe) < 4.5)) {
+    const close = soldiers.length > 0 && man.Arm > 6 && distance(man, nearest(man, soldiers)) < 4.8
+    if (close || foes.some((foe) => !isInfantry(foe) && distance(man, foe) < 4.5)) {
       const way = ways(man).to(rear)
       if (way.length > 0 && td.Frame % 10 === 0) g.hands.click([man], way[Math.min(way.length - 1, 2)])
     } else if (soldiers.length > 0) aim(man, nearest(man, soldiers))

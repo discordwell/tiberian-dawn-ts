@@ -4,7 +4,7 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { beside, ways, weaponsOf, type Ways } from '../paths.ts'
-import { apart, cellOf, isAircraft, isInfantry, nameOf, onMap } from '../player.ts'
+import { apart, cellOf, idle, isAircraft, isInfantry, nameOf, onMap } from '../player.ts'
 
 const { INFANTRY_E1: RIFLE, INFANTRY_E3: ROCKET, INFANTRY_E7: ENGINEER } = td
 /** What to train, in this order, and then riflemen. */
@@ -16,7 +16,6 @@ const CAMP = td.XY_Cell(26, 38)
 /** Behind the gate. */
 const YARD = td.XY_Cell(26, 19)
 const isTank = (o: Mine): boolean => /^(MTNK|LTNK|APC)$/.test(nameOf(o))
-const idle = (o: Foot): boolean => !td.Target_Legal(o.NavCom) && !td.Target_Legal(o.TarCom)
 const whole = (o: Mine): boolean => o.Strength > o.Class_Of().MaxStrength * 0.95
 
 /**

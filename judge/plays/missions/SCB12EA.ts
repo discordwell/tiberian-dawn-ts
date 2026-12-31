@@ -4,11 +4,9 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { danger, passable, ways } from '../paths.ts'
-import { alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf, xOf, yOf } from '../player.ts'
 
 const at = td.XY_Cell
-const xOf = (o: td.ObjectClass): number => td.Cell_X(cellOf(o))
-const yOf = (o: td.ObjectClass): number => td.Cell_Y(cellOf(o))
 
 /** The base beside the first ford, in this order. */
 const BASE: readonly (readonly [number, number])[] = [

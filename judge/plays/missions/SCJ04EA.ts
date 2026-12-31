@@ -3,14 +3,13 @@ import { factoryOf } from '../../possible.ts'
 import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
-import { alive, apart, cellOf, nameOf } from '../player.ts'
+import { alive, apart, cellOf, nameOf, seen } from '../player.ts'
 
 type Orca = Foot & td.AircraftClass
 
 const { STRUCT_BARRACKS, STRUCT_HELIPAD, STRUCT_POWER, STRUCT_REFINERY, STRUCT_WEAP } = td
 /** Whoever drives over it lights the smoke that shows the island in the north west. */
 const SMOKE = td.XY_Cell(36, 57)
-const seen = (o: Mine) => td.Map.Cell(cellOf(o)).IsVisible
 /** One that is loaded and stands, or one in the air with rockets and nobody to shoot at. The one that has landed keeps its last target. */
 const ready = (o: Orca) => (o.Altitude > 0 ? o.Ammo > 1 && (!td.Target_Legal(o.TarCom) || o.Mission === td.MISSION_ENTER) : o.Ammo === 6 && o.Mission === td.MISSION_GUARD)
 

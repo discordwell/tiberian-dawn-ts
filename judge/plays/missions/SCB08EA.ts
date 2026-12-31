@@ -5,14 +5,12 @@ import type { Foot, General } from '../general.ts'
 import type { Mine } from '../hands.ts'
 import type { Script } from '../missions.ts'
 import { weaponsOf } from '../paths.ts'
-import { alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf } from '../player.ts'
+import { alive, apart, cellOf, isAircraft, isBuilding, isInfantry, nameOf, xOf, yOf } from '../player.ts'
 
 type Ship = Foot & td.AircraftClass
 
 const { Map: map } = td
 const at = td.XY_Cell
-const x = (o: Mine): number => td.Cell_X(cellOf(o))
-const y = (o: Mine): number => td.Cell_Y(cellOf(o))
 const far = (cell: number, man: Mine): number => td.Distance(td.Cell_Coord(cell), man.Center_Coord())
 
 /** Where the helicopter lands: at Nod's ruins in the south-east, and at GDI's old base in the south-west. */
@@ -22,10 +20,10 @@ const CAMP = [[17, 56], [18, 56], [19, 56], [19, 53], [16, 60], [15, 60], [14, 6
 /** GDI's buildings that could make up for a loss, or shoot. */
 const FIRST = /^(FACT|WEAP|PYLE|PROC|GTWR|ATWR)$/
 
-const inEast = (o: Mine): boolean => x(o) > 35 && y(o) > 51
+const inEast = (o: Mine): boolean => xOf(o) > 35 && yOf(o) > 51
 /** GDI makes nothing until somebody steps on x 23 or 24 between the old base and the river, or on the cells north of its power plant. */
 const awake = (): boolean => td.HouseClass.As_Pointer(td.HOUSE_GOOD)!.IsStarted
-const quiet = (o: Mine): boolean => x(o) < 22 && (x(o) < 19 || y(o) > 52)
+const quiet = (o: Mine): boolean => xOf(o) < 22 && (xOf(o) < 19 || yOf(o) > 52)
 
 /** Whom each man was sent against last is in `told`, with the time. He takes who is near, weak and dangerous. */
 function aim(g: General, man: Foot, foes: readonly Mine[], told: Map<Foot, number>): void {
@@ -120,9 +118,9 @@ export default function* (g: General): Script {
 
   const troops = g.take(/^E\d$/)
   yield* gather(g, troops, 38, 250)
-  yield* storm(g, troops, (foe) => isInfantry(foe) && inEast(foe) && x(foe) <= 44, 400)
+  yield* storm(g, troops, (foe) => isInfantry(foe) && inEast(foe) && xOf(foe) <= 44, 400)
   yield* gather(g, troops, 42, 200)
-  yield* storm(g, troops, (foe) => isInfantry(foe) && inEast(foe) && x(foe) <= 48, 600)
+  yield* storm(g, troops, (foe) => isInfantry(foe) && inEast(foe) && xOf(foe) <= 48, 600)
   yield* gather(g, troops, 46, 200)
   yield* storm(g, troops, inEast, 1000)
   const left = troops.filter(alive)
@@ -150,11 +148,11 @@ export default function* (g: General): Script {
     for (; !awake(); yield) {
       for (const man of g.take(/^E[1-5]$/)) squad.push(man)
       if (td.Frame % 5 !== 0) continue
-      const foes = g.foes.filter((foe) => !isBuilding(foe) && nameOf(foe) !== 'HARV' && x(foe) < 27 && y(foe) > 44 && inReach(foe))
+      const foes = g.foes.filter((foe) => !isBuilding(foe) && nameOf(foe) !== 'HARV' && xOf(foe) < 27 && yOf(foe) > 44 && inReach(foe))
       squad.filter((man) => alive(man) && !inEast(man)).forEach((man, i) => {
         const post = CAMP[i % CAMP.length]
         const target = td.As_Object(man.TarCom) as Mine | null
-        const near = foes.filter((foe) => weaponsOf(man, foe).hurt > 1 && (man.In_Range_Object_Int(foe, 0) || quiet(foe) || (x(foe) === 22 && y(foe) > 52)))
+        const near = foes.filter((foe) => weaponsOf(man, foe).hurt > 1 && (man.In_Range_Object_Int(foe, 0) || quiet(foe) || (xOf(foe) === 22 && yOf(foe) > 52)))
         if (!quiet(man) || (target !== null && !man.In_Range_Object_Int(target, 0) && !quiet(target))) {
           if (target !== null || !td.Target_Legal(man.NavCom)) hands.click([man], post)
         } else if (near.length > 0) aim(g, man, near, told)
@@ -164,7 +162,7 @@ export default function* (g: General): Script {
     for (const man of squad) g.led.delete(man)
   }
   const capture = function* (engineer: Foot, name: string, when: (building: Mine) => boolean = () => true): Script {
-    const building = g.everybody.find((o) => nameOf(o) === name && x(o) < 25)!
+    const building = g.everybody.find((o) => nameOf(o) === name && xOf(o) < 25)!
     for (let i = 0; i < 2500 && !when(building); i++) yield
     yield* g.press([engineer], building, () => g.mine(building))
   }
@@ -197,7 +195,7 @@ export default function* (g: General): Script {
   // First soldiers, against the two who would shoot at everything there from behind the rocks
   yield* g.together(recruit(), (function* (): Script {
     yield* ferry(g, ship, squad)
-    yield* g.together(fly(g, ship, HOME), storm(g, squad, (foe) => isInfantry(foe) && x(foe) < 18 && y(foe) > 50, 1500))
+    yield* g.together(fly(g, ship, HOME), storm(g, squad, (foe) => isInfantry(foe) && xOf(foe) < 18 && yOf(foe) > 50, 1500))
     yield* g.together(hold(), settle(), (function* (): Script {
       while (engineers.length < 3) yield
       yield* ferry(g, ship, [...engineers, ...left.slice(0, 2)])

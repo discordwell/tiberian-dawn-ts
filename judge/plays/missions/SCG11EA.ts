@@ -1,9 +1,7 @@
 import * as td from '../../../src/engine/all.ts'
 import type { Foot, General } from '../general.ts'
 import type { Script } from '../missions.ts'
-import { alive, apart, cellOf, isBuilding, isInfantry, nameOf } from '../player.ts'
-
-const at = (x: number, y: number): number => td.XY_Cell(x, y)
+import { alive, apart, at, cellOf, isBuilding, isInfantry, nameOf } from '../player.ts'
 
 /**
  * Delphi stands on a ledge that only a helicopter reaches, and it comes when somebody sets foot on the land between him and the wall in the east of the enemy's base. The only way there leads
