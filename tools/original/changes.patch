@@ -252,17 +252,27 @@ index 78cd053..a052f40 100644
  	set_target_properties(tdsdl PROPERTIES
  		SUFFIX ".html"
 diff --git a/TD/aircraft.cpp b/TD/aircraft.cpp
-index 5a78c69..4741ff0 100644
+index 5a78c69..cced8b2 100644
 --- a/TD/aircraft.cpp
 +++ b/TD/aircraft.cpp
 @@ -197,6 +197,7 @@ void * AircraftClass::operator new(size_t) throw()
  void AircraftClass::operator delete(void *ptr)
  {
  	if (ptr) {
-+		new(ptr) DeadFootClass(NoInitClass());	// see DeadFootClass
++		new(ptr) DeadFootClass<AircraftClass>(NoInitClass());	// see DeadFootClass
  		((AircraftClass *)ptr)->IsActive = false;
  	}
  	Aircraft.Free((AircraftClass *)ptr);
+@@ -1444,7 +1445,8 @@ int AircraftClass::Mission_Retreat(void)
+ int AircraftClass::Exit_Object(TechnoClass * unit)
+ {
+ 	Validate();
+-	static FacingType _toface[FACING_COUNT] = {FACING_S, FACING_SW, FACING_SE, FACING_NW, FACING_NE, FACING_N, FACING_W, FACING_E};
++	// With no cell free around it, it reads one further. There the original has 14h, which makes DIR_S.
++	static FacingType _toface[(int)FACING_COUNT+1] = {FACING_S, FACING_SW, FACING_SE, FACING_NW, FACING_NE, FACING_N, FACING_W, FACING_E, (FacingType)0x14};
+ 	CELL	cell;
+ 
+ 	/*
 diff --git a/TD/anim.cpp b/TD/anim.cpp
 index e2ba533..39b3aec 100644
 --- a/TD/anim.cpp
@@ -309,7 +319,7 @@ index e2ba533..39b3aec 100644
  			break;
  
 diff --git a/TD/building.cpp b/TD/building.cpp
-index 4ae1df2..5234c83 100644
+index 4ae1df2..fe3fcad 100644
 --- a/TD/building.cpp
 +++ b/TD/building.cpp
 @@ -98,6 +98,7 @@
@@ -391,6 +401,15 @@ index 4ae1df2..5234c83 100644
  		((BuildingClass *)ptr)->IsActive = false;
  	}
  	Buildings.Free((BuildingClass *)ptr);
+@@ -1794,7 +1793,7 @@ void BuildingClass::Drop_Debris(TARGET source)
+ 		InfantryClass * i = new InfantryClass(INFANTRY_CHAN, House->Class->House);
+ 
+ 		ScenarioInit++;
+-		if (i->Unlimbo(Center_Coord(), DIR_N)) {
++		if (i && i->Unlimbo(Center_Coord(), DIR_N)) {		// no i when 300 soldiers are there already: the original crashes
+ 			i->Trigger = TriggerClass::As_Pointer("CHAN");
+ 			i->Strength = Random_Pick(5, (int)i->Class->MaxStrength);
+ 			ScenarioInit--;
 @@ -1860,7 +1859,7 @@ void BuildingClass::Drop_Debris(TARGET source)
  			case 0:
  			case 1:
@@ -422,7 +441,7 @@ index 948aa31..2a3b326 100644
  	}
  	Bullets.Free((BulletClass *)ptr);
 diff --git a/TD/cell.cpp b/TD/cell.cpp
-index 0156d1c..7cdc3e0 100644
+index 0156d1c..2674ec3 100644
 --- a/TD/cell.cpp
 +++ b/TD/cell.cpp
 @@ -247,7 +247,7 @@ ObjectClass * CellClass::Cell_Find_Object(RTTIType rtti) const
@@ -460,6 +479,31 @@ index 0156d1c..7cdc3e0 100644
  			}
  		}
  	}
+@@ -1724,7 +1717,7 @@ void CellClass::Incoming(COORDINATE threat, bool forced)
+ CellClass const & CellClass::Adjacent_Cell(FacingType face) const
+ {
+ 	Validate();
+-	if ((unsigned)face >= FACING_COUNT) {
++	if ((unsigned)face >= FACING_COUNT || this == &MapClass::Nowhere) {
+ 		return(*this);
+ 	}
+ 
+@@ -2050,6 +2043,15 @@ bool CellClass::Goodie_Check(FootClass * object)
+ 						utp = &UnitTypeClass::As_Reference(UNIT_HARVESTER);
+ 					}
+ 
++					/*
++					**	Civilians may own no vehicle that lies in a crate, and the original looks for one for ever. They get money.
++					*/
++					if (!utp && object->Owner() == HOUSE_NEUTRAL) {
++						new AnimClass(ANIM_CRATE_DOLLAR, Cell_Coord());
++						object->House->Refund_Money(100 + (Random_Pick(0,19)*100));
++						break;
++					}
++
+ 					while (!utp) {
+ 						UnitType utype = Random_Pick(UNIT_FIRST, (UnitType)(UNIT_COUNT-1));
+ 						if (utype != UNIT_MCV || MPlayerBases) {
 diff --git a/TD/conquer.cpp b/TD/conquer.cpp
 index 3a4c1d1..c53a68d 100644
 --- a/TD/conquer.cpp
@@ -527,6 +571,20 @@ index 3a4c1d1..c53a68d 100644
  	/*
  	** Don't play movies in editor mode
  	*/
+diff --git a/TD/const.cpp b/TD/const.cpp
+index 654e761..adb76e7 100644
+--- a/TD/const.cpp
++++ b/TD/const.cpp
+@@ -73,7 +73,8 @@ COORDINATE const StoppingCoordAbs[5] = {
+ **
+ **	bullet type				dmg,	rof,	range,	sound
+ */
+-WeaponTypeClass const Weapons[WEAPON_COUNT] = {
++WeaponTypeClass const WeaponsFromNone[1+WEAPON_COUNT] = {
++	{BULLET_SNIPER,		0x40,	0,		0x00C000C0,	VOC_NONE,	ANIM_FBALL1},	// WEAPON_NONE: the 9 bytes in front of the table in the original (and a sound -40h)
+ 	{BULLET_SNIPER,		125,	40,	0x0580,	VOC_SNIPER, ANIM_NONE},				//	WEAPON_RIFLE
+ 	{BULLET_SPREADFIRE,	25,	50,	0x0400,	VOC_MINI,	ANIM_GUN_N},			//	WEAPON_CHAIN_GUN
+ 	{BULLET_BULLET,		1,		7,		0x01C0,	VOC_RIFLE,	ANIM_NONE},				//	WEAPON_PISTOL
 diff --git a/TD/coord.cpp b/TD/coord.cpp
 index 6a1699c..d22b6c3 100644
 --- a/TD/coord.cpp
@@ -634,6 +692,20 @@ index a08bb4e..b5fca70 100644
  					if (Cell_X(cells[index-1])+1 == Cell_X(cells[index]) && Cell_X(cells[index+1])-1 == Cell_X(cells[index])) {
  						alternate[counter2++] = cells[index];
  					}
+diff --git a/TD/drive.cpp b/TD/drive.cpp
+index 008a88d..12365c2 100644
+--- a/TD/drive.cpp
++++ b/TD/drive.cpp
+@@ -419,7 +419,8 @@ COORDINATE DriveClass::Smooth_Turn(COORDINATE adj, DirType *dir)
+ 	DirType	workdir = *dir;
+ 	int	x,y;
+ 	int   temp;
+-	TrackControlType flags = TrackControl[TrackNumber].Flag;
++	// Without a track the original reads what lies before the table: the last byte of RawTracks, -1.
++	TrackControlType flags = TrackNumber == -1 ? (TrackControlType)0xFF : TrackControl[TrackNumber].Flag;
+ 
+ 	x = Coord_X(adj);
+ 	y = Coord_Y(adj);
 diff --git a/TD/ending.cpp b/TD/ending.cpp
 index fbe4a8f..9460d6c 100644
 --- a/TD/ending.cpp
@@ -679,7 +751,7 @@ index fbe4a8f..9460d6c 100644
  	Fade_Palette_To(BlackPalette, FADE_PALETTE_MEDIUM, Call_Back);
  
 diff --git a/TD/externs.h b/TD/externs.h
-index 194a2bd..aae2b21 100644
+index 194a2bd..46b2ad9 100644
 --- a/TD/externs.h
 +++ b/TD/externs.h
 @@ -158,7 +158,14 @@ extern DynamicVectorClass<ObjectClass *>					CurrentObject;
@@ -698,6 +770,16 @@ index 194a2bd..aae2b21 100644
  
  extern BaseClass													Base;
  
+@@ -338,7 +345,8 @@ extern unsigned char const					RemapNone[256];
+ extern unsigned char const					RemapYellow[256];
+ extern unsigned char const					RemapRed[256];
+ extern unsigned char const					RemapBlueGreen[256];
+-extern WeaponTypeClass const				Weapons[WEAPON_COUNT];
++extern WeaponTypeClass const				WeaponsFromNone[1+WEAPON_COUNT];		// an unarmed plane that hunts reads Weapons[-1]
++#define Weapons (&WeaponsFromNone[1])
+ extern WarheadTypeClass const				Warheads[WARHEAD_COUNT];
+ extern char const *							SourceName[SOURCE_COUNT];
+ extern GroundType const 					Ground[LAND_COUNT];
 diff --git a/TD/face.cpp b/TD/face.cpp
 index 30441f0..b96bcbb 100644
 --- a/TD/face.cpp
@@ -798,10 +880,107 @@ index 30441f0..b96bcbb 100644
 +	return(DirType((composite + frac) & 0x00FF));
  }
 diff --git a/TD/findpath.cpp b/TD/findpath.cpp
-index ec7a10c..ab44756 100644
+index ec7a10c..f3a1309 100644
 --- a/TD/findpath.cpp
 +++ b/TD/findpath.cpp
-@@ -541,8 +541,10 @@ PathType * FootClass::Find_Path(CELL dest, FacingType *final_moves, int maxlen,
+@@ -167,6 +167,15 @@ static unsigned long MainOverlap[MAP_CELL_TOTAL/32];		// overlap list for the ma
+ static unsigned long LeftOverlap[MAP_CELL_TOTAL/32];		// overlap list for the left path
+ static unsigned long RightOverlap[MAP_CELL_TOTAL/32];	// overlap list for the right path
+ 
++// A cell outside of the map has no bit in these lists. The original then marks whatever lies beside them.
++static unsigned long & Overlap_Of(PathType * path, int pos)
++{
++	static unsigned long _none;
++	if ((unsigned)pos < MAP_CELL_TOTAL/32) return(path->Overlap[pos]);
++	_none = 0;
++	return(_none);
++}
++
+ 
+ //static CELL MoveMask = 0;
+ static CELL DestLocation;
+@@ -286,7 +295,7 @@ bool FootClass::Unravel_Loop(PathType *path, CELL &cell, FacingType &dir, int sx
+ 		/*
+ 		** Remove this cells flag from the overlap list for the path
+ 		*/
+-		path->Overlap[curr_pos >> 5] &= ~(1 << ((curr_pos & 31) - 1));
++		Overlap_Of(path, curr_pos >> 5) &= ~(1 << ((curr_pos & 31) - 1));
+ 
+ 		/*
+ 		** Mark cell on the map
+@@ -337,7 +346,7 @@ bool FootClass::Register_Cell(PathType *path, CELL cell, FacingType dir, int cos
+ 	** we need to truncate the list back to this point and register the
+ 	** new direction.
+ 	*/
+-	if (path->Overlap[pos] & (1 << bit)) {
++	if (Overlap_Of(path, pos) & (1 << bit)) {
+ 		/*
+ 		** If this is not a case of immediate back tracking then handle
+ 		** by searching the list to see what we find.  However is this is
+@@ -349,7 +358,7 @@ bool FootClass::Register_Cell(PathType *path, CELL cell, FacingType dir, int cos
+ 
+ 		if (path->Command[path->Length - 1] == Opposite(dir)) {
+ 			CELL pos = Adjacent_Cell(cell, Opposite(dir));
+-			path->Overlap[pos >> 5] &= ~(1 << ((pos & 31) - 1));
++			Overlap_Of(path, pos >> 5) &= ~(1 << ((pos & 31) - 1));
+ 			path->Length--;
+ 			Draw_Cell_Point(pos, true, -1, BLUE);
+ 		} else {
+@@ -401,7 +410,7 @@ bool FootClass::Register_Cell(PathType *path, CELL cell, FacingType dir, int cos
+ 			while (idx < path->Length) {
+ 				pos			= Adjacent_Cell(pos, *list);
+ 				path->Cost -= Passable_Cell(pos, *list, -1, threshhold);
+-				path->Overlap[pos >> 5] &= ~(1 << ((pos & 31) - 1));
++				Overlap_Of(path, pos >> 5) &= ~(1 << ((pos & 31) - 1));
+ 				Draw_Cell_Point(pos, true, -1, LTBLUE);
+ 				idx++;
+ 				list++;
+@@ -416,7 +425,7 @@ bool FootClass::Register_Cell(PathType *path, CELL cell, FacingType dir, int cos
+ 		int cpos 				= path->Length++;
+ 		path->Command[cpos]	= dir;			// save of the direction we moved
+ 		path->Cost 			  += cost;			// figure new cost for cell
+-		path->Overlap[pos]  |= (1 << bit);	// mark the we have entered point
++		Overlap_Of(path, pos)  |= (1 << bit);	// mark the we have entered point
+ 	}
+ 	return(true);
+ }
+@@ -433,7 +442,7 @@ bool FootClass::Register_Cell(PathType *path, CELL cell, FacingType dir, int cos
+ 	** we need to truncate the list back to this point and register the
+ 	** new direction.
+ 	*/
+-	if (path->Overlap[pos] & (1 << bit)) {
++	if (Overlap_Of(path, pos) & (1 << bit)) {
+ 		/*
+ 		** If this is not a case of immediate back tracking then handle
+ 		** by searching the list to see what we find.  However is this is
+@@ -445,7 +454,7 @@ bool FootClass::Register_Cell(PathType *path, CELL cell, FacingType dir, int cos
+ 
+ 		if (path->Command[path->Length - 1] == Opposite(dir)) {
+ 			CELL pos = Adjacent_Cell(cell, Opposite(dir));
+-			path->Overlap[pos >> 5] &= ~(1 << ((pos & 31) - 1));
++			Overlap_Of(path, pos >> 5) &= ~(1 << ((pos & 31) - 1));
+ 			path->Length--;
+ 			Draw_Cell_Point(pos, true, -1, BLUE);
+ 		} else {
+@@ -486,7 +495,7 @@ bool FootClass::Register_Cell(PathType *path, CELL cell, FacingType dir, int cos
+ 			while (idx < path->Length) {
+ 				pos			= Adjacent_Cell(pos, *list);
+ 				path->Cost -= Passable_Cell(pos, *list, -1, threshhold);
+-				path->Overlap[pos >> 5] &= ~(1 << ((pos & 31) - 1));
++				Overlap_Of(path, pos >> 5) &= ~(1 << ((pos & 31) - 1));
+ 				Draw_Cell_Point(pos, true, -1, LTBLUE);
+ 				idx++;
+ 				list++;
+@@ -501,7 +510,7 @@ bool FootClass::Register_Cell(PathType *path, CELL cell, FacingType dir, int cos
+ 		int cpos 				= path->Length++;
+ 		path->Command[cpos]	= dir;			// save of the direction we moved
+ 		path->Cost 			  += cost;			// figure new cost for cell
+-		path->Overlap[pos]  |= (1 << bit);	// mark the we have entered point
++		Overlap_Of(path, pos)  |= (1 << bit);	// mark the we have entered point
+ 	}
+ 	return(true);
+ }
+@@ -541,8 +550,10 @@ PathType * FootClass::Find_Path(CELL dest, FacingType *final_moves, int maxlen,
  	int					len;										// Length of detour command list.
  	int					unit_threat;							// Calculated unit threat rating
  	int					cost;										// Cost to enter the square
@@ -814,6 +993,15 @@ index ec7a10c..ab44756 100644
  	PathType				pleft,pright;							// Path control structures.
  	PathType				*which;									// Which path to actually use.
  	int					threat;
+@@ -598,7 +609,7 @@ PathType * FootClass::Find_Path(CELL dest, FacingType *final_moves, int maxlen,
+ 	** on the overlap list.  (Otherwise the harvesters will drive in circles... )
+ 	*/
+ //	memset(path.Overlap, 0, 512);
+-	path.Overlap[source >> 5] |= (1 << ((source & 31) - 1));
++	Overlap_Of(&path, source >> 5) |= (1 << ((source & 31) - 1));
+ 
+ 	startcell 			= source;
+ 
 diff --git a/TD/foot.cpp b/TD/foot.cpp
 index afdb152..d1b0845 100644
 --- a/TD/foot.cpp
@@ -840,10 +1028,10 @@ index afdb152..d1b0845 100644
  				Techno_Type_Class()->Primary != WEAPON_NONE &&
  				(source->What_Am_I() != RTTI_AIRCRAFT || BulletTypeClass::As_Reference(Weapons[Techno_Type_Class()->Primary].Fires).IsAntiAircraft) &&
 diff --git a/TD/foot.h b/TD/foot.h
-index 86c0c41..4aecc58 100644
+index 86c0c41..4a5ebc6 100644
 --- a/TD/foot.h
 +++ b/TD/foot.h
-@@ -309,4 +309,21 @@ class FootClass :	public TechnoClass
+@@ -309,4 +309,22 @@ class FootClass :	public TechnoClass
  		COORDINATE HeadToCoord;
  };
  
@@ -853,18 +1041,31 @@ index 86c0c41..4aecc58 100644
 +**	a soldier, vehicle or aircraft those of FootClass, which has a destructor. (Today the last one is that of AbstractClass, and
 +**	what it lacks is a call into nowhere.) The deletes put these tables of functions back.
 +*/
-+class DeadFootClass : public FootClass
++template<class LIVING> class DeadFootClass : public FootClass
 +{
 +	public:
 +		DeadFootClass(NoInitClass const & x) : FootClass(x) {};
 +		static void * operator new(size_t, void * ptr) throw() {return(ptr);};
 +		static void operator delete(void *) {};		// deleted a second time: only ~FootClass, as there
 +
-+		// The one function that FootClass lacks. The original ends here with "pure virtual function called".
-+		virtual ObjectTypeClass const & Class_Of(void) const {fputs("a deleted object was asked for its class\n", stderr); abort();};
++		// The one function that FootClass lacks. The original ends here with "pure virtual function called". Its class still stands in the
++		// object, so that is the answer: an explosion that killed an attacker goes on to the next one, who asks for the attacker's risk.
++		virtual ObjectTypeClass const & Class_Of(void) const {return(*((LIVING const *)(void const *)this)->Class);};
 +};
 +
  #endif
+diff --git a/TD/function.h b/TD/function.h
+index a9806c3..e4515b6 100644
+--- a/TD/function.h
++++ b/TD/function.h
+@@ -962,6 +962,7 @@ inline int Distance(CELL coord1, CELL coord2)
+  *=============================================================================================*/
+ inline CELL CellClass::Cell_Number(void) const
+ {
++	if (this == &MapClass::Nowhere) return(-1);
+ 	return(Map.ID(this));
+ }
+ #if(0)
 diff --git a/TD/globals.cpp b/TD/globals.cpp
 index 296bf67..a54417d 100644
 --- a/TD/globals.cpp
@@ -878,6 +1079,36 @@ index 296bf67..a54417d 100644
  
  
  /***************************************************************************
+diff --git a/TD/gscreen.cpp b/TD/gscreen.cpp
+index 1b605f2..b81fdc6 100644
+--- a/TD/gscreen.cpp
++++ b/TD/gscreen.cpp
+@@ -55,6 +55,8 @@ GadgetClass * GScreenClass::Buttons = 0;
+ 
+ GraphicBufferClass * GScreenClass::ShadowPage = 0;
+ 
++CellClass GScreenClass::Nowhere;
++
+ 
+ /***********************************************************************************************
+  * GScreenClass::GScreenClass -- Default constructor for GScreenClass.                         *
+diff --git a/TD/gscreen.h b/TD/gscreen.h
+index c3754ab..bb4f8be 100644
+--- a/TD/gscreen.h
++++ b/TD/gscreen.h
+@@ -48,6 +48,12 @@ class GScreenClass : public VectorClass<CellClass>
+ 		GScreenClass(void);
+ 		GScreenClass(NoInitClass const &x) : VectorClass<CellClass>(x){};
+ 
++		// The game now and then asks for a cell outside of the map, when a vehicle that comes in over the northern edge turns, for example. The
++		// original then reads and writes what lies beside its cells. Here that is an empty cell, and what is written to it is lost.
++		static CellClass Nowhere;
++		CellClass & operator[](unsigned index) {if (index < VectorMax) return(Vector[index]); return(Nowhere = CellClass());};
++		CellClass const & operator[](unsigned index) const {return((*const_cast<GScreenClass *>(this))[index]);};
++
+ 		/*
+ 		** Initialization
+ 		*/
 diff --git a/TD/house.cpp b/TD/house.cpp
 index 2ed6443..c5260d4 100644
 --- a/TD/house.cpp
@@ -922,14 +1153,14 @@ index 531e46c..62e190a 100644
  		operator HousesType(void) const;
  
 diff --git a/TD/infantry.cpp b/TD/infantry.cpp
-index a8cb230..c1ccc7a 100644
+index a8cb230..532acec 100644
 --- a/TD/infantry.cpp
 +++ b/TD/infantry.cpp
 @@ -344,6 +344,7 @@ void * InfantryClass::operator new(size_t) throw()
  void InfantryClass::operator delete(void *ptr)
  {
  	if (ptr) {
-+		new(ptr) DeadFootClass(NoInitClass());	// see DeadFootClass
++		new(ptr) DeadFootClass<InfantryClass>(NoInitClass());	// see DeadFootClass
  		((InfantryClass *)ptr)->IsActive = false;
  	}
  	Infantry.Free((InfantryClass *)ptr);
@@ -1180,7 +1411,7 @@ index b863a7d..5395a7f 100644
 +void Fade_Palette_To(void *palette, unsigned int delay, void (*callback)());
 \ No newline at end of file
 diff --git a/TD/radar.cpp b/TD/radar.cpp
-index ed5c78b..db8bcb1 100644
+index ed5c78b..242dc4c 100644
 --- a/TD/radar.cpp
 +++ b/TD/radar.cpp
 @@ -513,7 +513,7 @@ void RadarClass::Render_Terrain(CELL cell, int x, int y, int size)
@@ -1192,6 +1423,15 @@ index ed5c78b..db8bcb1 100644
  			list[listidx++] = (TerrainClass *)obj;
  	}
  
+@@ -1407,7 +1407,7 @@ int RadarClass::TacticalClass::Action(unsigned flags, KeyNumType & key)
+ 
+ 	if (result == 1) {
+ 		cell = Map.RadarClass::Click_Cell_Calc(x, y);
+-		if (cell != -1 && Map.In_Radar(cell)) {
++		if ((unsigned)cell < MAP_CELL_TOTAL) {		// also beside the map, as the original does (C&C95.EXE at 497380h), but it reads past the cells too
+ 			shadow	= (!Map[cell].IsVisible && !Debug_Unshroud);
+ 			cellx	   = 12;
+ 			celly	   = 12;
 diff --git a/TD/rand.cpp b/TD/rand.cpp
 index ffb0e87..caec0d2 100644
 --- a/TD/rand.cpp
@@ -1388,6 +1628,28 @@ index 87354cc..a8896a1 100644
  			if ((stricmp(tempbuff, "No") == 0) || SpawnedFromWChat) {
  				Special.IsFromInstall = false;
  			}else{
+diff --git a/TD/support.cpp b/TD/support.cpp
+index 4adf376..47acf50 100644
+--- a/TD/support.cpp
++++ b/TD/support.cpp
+@@ -114,7 +114,7 @@ void strtrim(char * buffer)
+ 		**	Strip leading white space from the string.
+ 		*/
+ 		char * source = buffer;
+-		while (isspace(*source)) {
++		while (*source == ' ' || *source == '\t') {		// SUPPORT.ASM: only blanks and tabs, not the ends of lines
+ 			source++;
+ 		}
+ 		if (source != buffer) {
+@@ -126,7 +126,7 @@ void strtrim(char * buffer)
+ 		**	Clip trailing white space from the string.
+ 		*/
+ 		for (int index = strlen(buffer)-1; index >= 0; index--) {
+-			if (isspace(buffer[index])) {
++			if (buffer[index] == ' ' || buffer[index] == '\t') {
+ 				buffer[index] = '\0';
+ 			} else {
+ 				break;
 diff --git a/TD/target.cpp b/TD/target.cpp
 index 46f202f..87525d6 100644
 --- a/TD/target.cpp
@@ -1555,7 +1817,7 @@ index 2eb1488..0d75449 100644
  	TriggerClass * trig = NULL;
  	switch (Action) {
 diff --git a/TD/unit.cpp b/TD/unit.cpp
-index 1adf1bf..1269aee 100644
+index 1adf1bf..c341fc5 100644
 --- a/TD/unit.cpp
 +++ b/TD/unit.cpp
 @@ -389,9 +389,6 @@ void UnitClass::AI(void)
@@ -1568,11 +1830,20 @@ index 1adf1bf..1269aee 100644
  	/*
  	**	Delete this unit if it finds itself off the edge of the map and it is in
  	**	guard or other static mission mode.
+@@ -876,7 +873,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadType warhea
+ 				InfantryClass * i = 0;
+ 				if (Class->Primary == WEAPON_NONE) {
+ 					i = new InfantryClass(INFANTRY_C1, House->Class->House);
+-					i->IsTechnician = true;
++					if (i) i->IsTechnician = true;		// 300 soldiers are there already: the original crashes
+ 				} else {
+ 					i = new InfantryClass(INFANTRY_E1, House->Class->House);
+ 				}
 @@ -1056,6 +1053,7 @@ void * UnitClass::operator new(size_t) throw()
  void UnitClass::operator delete(void *ptr)
  {
  	if (ptr) {
-+		new(ptr) DeadFootClass(NoInitClass());	// see DeadFootClass
++		new(ptr) DeadFootClass<UnitClass>(NoInitClass());	// see DeadFootClass
  		((UnitClass *)ptr)->IsActive = false;
  	}
  	Units.Free((UnitClass *)ptr);

@@ -1232,10 +1232,10 @@ export class BuildingClass extends TechnoClass {
     **	building.
     */
     if (G.GameToPlay === GAME_NORMAL && this.Class.Type === STRUCT_MISSION && G.PlayerPtr!.ActLike === HOUSE_BAD && G.Scenario === 10) {
-      const i = InfantryClass.New(INFANTRY_CHAN, this.House.Class.House)!
+      const i = InfantryClass.New(INFANTRY_CHAN, this.House.Class.House)
 
       G.ScenarioInit++
-      if (i.Unlimbo(this.Center_Coord(), DIR_N)) {
+      if (i !== null && i.Unlimbo(this.Center_Coord(), DIR_N)) { // null when 300 soldiers are there already: the original crashes
         i.Trigger = TriggerClass.As_Pointer('CHAN')
         i.Strength = Random_Pick(5, i.Class.MaxStrength)
         G.ScenarioInit--
@@ -1243,7 +1243,7 @@ export class BuildingClass extends TechnoClass {
         G.ScenarioInit++
         i.Assign_Mission(MISSION_GUARD_AREA)
       } else {
-        i.Delete()
+        i?.Delete()
       }
       G.ScenarioInit--
     }

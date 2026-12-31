@@ -179,15 +179,16 @@ export class InfantryClass extends FootClass {
     this.Destruct_Foot()
   }
 
-  /** C++ delete. */
+  /** C++ delete. A second time only the destructor of FootClass runs, as with a vehicle. */
   override Delete(): void {
+    if (!this.IsActive) return this.Destruct_Foot()
     this.Destruct_Infantry()
     this.IsActive = false
     Infantry.Free(this)
   }
 
   override What_Am_I(): number {
-    return RTTI_INFANTRY
+    return this.IsActive ? RTTI_INFANTRY : super.What_Am_I()
   }
 
   /** The C++ also makes and deletes one object here, only to learn where its table of virtual functions is. */
@@ -251,7 +252,7 @@ export class InfantryClass extends FootClass {
   }
 
   override Is_Infantry(): boolean {
-    return true
+    return this.IsActive
   }
 
   override Class_Of(): InfantryTypeClass {
@@ -664,7 +665,7 @@ export class InfantryClass extends FootClass {
   }
 
   override As_Target(): number {
-    return Build_Target(KIND_INFANTRY, Infantry.ID(this))
+    return this.IsActive ? Build_Target(KIND_INFANTRY, Infantry.ID(this)) : super.As_Target()
   }
 
   override Can_Fire(target: number, which: number = 0): number {
@@ -717,6 +718,8 @@ export class InfantryClass extends FootClass {
   }
 
   override Receive_Message(from: RadioClass | null, message: number, param: Ref<number>): number {
+    if (!this.IsActive) return super.Receive_Message(from, message, param)
+
     switch (message) {
       case RADIO_OVER_OUT:
         break
@@ -1774,6 +1777,8 @@ export class InfantryClass extends FootClass {
   }
 
   override Scatter(threat: number = 0, forced: boolean = false): void {
+    if (!this.IsActive) return super.Scatter(threat, forced)
+
     /*
     **	A unit that is in the process of going somewhere will never scatter.
     */

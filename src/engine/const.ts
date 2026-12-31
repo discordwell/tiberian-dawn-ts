@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: CONST.CPP. The tables that work on coordinates are in coord.ts, those of facings in facing.ts.
 
 import {
-  ANIM_CHEM_N, ANIM_FLAME_N, ANIM_GUN_N, ANIM_MUZZLE_FLASH, ANIM_NONE, BLUE, BULLET_APDS, BULLET_BULLET, BULLET_CHEMSPRAY, BULLET_FLAME, BULLET_GRENADE, BULLET_HE, BULLET_HEADBUTT, BULLET_HONEST_JOHN, BULLET_LASER, BULLET_NAPALM, BULLET_SAM, BULLET_SNIPER, BULLET_SPREADFIRE, BULLET_SSM, BULLET_SSM2, BULLET_TOW, BULLET_TREXBITE, DKGREY, VOC_BAZOOKA, VOC_DINOATK1, VOC_FLAMER1, VOC_LASER, VOC_MGUN11, VOC_MGUN2, VOC_MINI, VOC_NONE, VOC_RIFLE, VOC_ROCKET1, VOC_ROCKET2, VOC_SNIPER, VOC_TANK1, VOC_TANK2, VOC_TANK3, VOC_TANK4, VOC_TOSS,
+  ANIM_CHEM_N, ANIM_FBALL1, ANIM_FLAME_N, ANIM_GUN_N, ANIM_MUZZLE_FLASH, ANIM_NONE, BLUE, BULLET_APDS, BULLET_BULLET, BULLET_CHEMSPRAY, BULLET_FLAME, BULLET_GRENADE, BULLET_HE, BULLET_HEADBUTT, BULLET_HONEST_JOHN, BULLET_LASER, BULLET_NAPALM, BULLET_SAM, BULLET_SNIPER, BULLET_SPREADFIRE, BULLET_SSM, BULLET_SSM2, BULLET_TOW, BULLET_TREXBITE, DKGREY, VOC_BAZOOKA, VOC_DINOATK1, VOC_FLAMER1, VOC_LASER, VOC_MGUN11, VOC_MGUN2, VOC_MINI, VOC_NONE, VOC_RIFLE, VOC_ROCKET1, VOC_ROCKET2, VOC_SNIPER, VOC_TANK1, VOC_TANK2, VOC_TANK3, VOC_TANK4, VOC_TOSS, WEAPON_NONE,
 } from './defines.ts'
 
 /** By SourceType. */
@@ -38,8 +38,11 @@ export interface WeaponTypeClass {
   readonly Anim: number
 }
 
-/** By WeaponType. */
-export const Weapons: readonly WeaponTypeClass[] = [
+/**
+ * By WeaponType. WEAPON_NONE has an entry too, since a cargo plane that hunts fires without asking whether it can. The original then reads the 9 bytes in front
+ * of its table, and this is what they say (but for the sound, which has the number -40h there).
+ */
+export const Weapons: readonly WeaponTypeClass[] = Object.assign([
   { Fires: BULLET_SNIPER, Attack: 125, ROF: 40, Range: 0x0580, Sound: VOC_SNIPER, Anim: ANIM_NONE }, // WEAPON_RIFLE
   { Fires: BULLET_SPREADFIRE, Attack: 25, ROF: 50, Range: 0x0400, Sound: VOC_MINI, Anim: ANIM_GUN_N }, // WEAPON_CHAIN_GUN
   { Fires: BULLET_BULLET, Attack: 1, ROF: 7, Range: 0x01C0, Sound: VOC_RIFLE, Anim: ANIM_NONE }, // WEAPON_PISTOL
@@ -65,7 +68,7 @@ export const Weapons: readonly WeaponTypeClass[] = [
   { Fires: BULLET_HONEST_JOHN, Attack: 100, ROF: 200, Range: 0x0A00, Sound: VOC_ROCKET1, Anim: ANIM_NONE }, // WEAPON_HONEST_JOHN
   { Fires: BULLET_HEADBUTT, Attack: 100, ROF: 30, Range: 0x0180, Sound: VOC_DINOATK1, Anim: ANIM_NONE }, // WEAPON_STEG
   { Fires: BULLET_TREXBITE, Attack: 155, ROF: 30, Range: 0x0180, Sound: VOC_DINOATK1, Anim: ANIM_NONE }, // WEAPON_TREX
-]
+], { [WEAPON_NONE]: { Fires: BULLET_SNIPER, Attack: 0x40, ROF: 0, Range: 0x00C000C0, Sound: VOC_NONE, Anim: ANIM_FBALL1 } })
 
 /** WarheadTypeClass of TYPE.H. Modifier has 256ths of the damage by ArmorType. */
 export interface WarheadTypeClass {

@@ -30,10 +30,10 @@ import {
   REFRESH_EOL, REFRESH_SIDEBAR, RTTI_AIRCRAFT, RTTI_ANIM, RTTI_BUILDING, RTTI_BUILDINGTYPE, RTTI_INFANTRY, RTTI_TERRAIN, RTTI_UNIT, SHAPE_BUFFER_SIZE, SOURCE_AIR, SOURCE_BEACH,
   SOURCE_EAST, SOURCE_NORTH, SOURCE_OCEAN, SOURCE_SHIPPING, SOURCE_SOUTH, SOURCE_VISIBLE, SOURCE_WEST, SPC_AIR_STRIKE, SPC_ION_CANNON, SPC_NONE, SPC_NUCLEAR_BOMB, STRUCT_MISSION,
   THEATER_DESERT, TXT_ENEMY_SOLDIER, TXT_ENEMY_STRUCTURE, TXT_ENEMY_VEHICLE, TXT_NONE, TXT_SHADOW, VOX_DEPLOY, WAYPT_COUNT, WAYPT_HOME, WAYPT_REINF, YELLOW,
-  Adjacent_Cell, Bound, Cell_Coord, Cell_To_Lepton, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Coord_Move, Coord_Scatter, Coord_X, Coord_XCell, Coord_Y, Coord_YCell, Dir_Facing, Distance,
+  Adjacent_Cell, Bound, Cell_Coord, Cell_To_Lepton, Cell_X, Cell_Y, Coord_Add, Coord_Cell, Coord_Move, Coord_Scatter, Coord_X, Coord_XCell, Coord_XLepton, Coord_Y, Coord_YCell, Coord_YLepton, Dir_Facing, Distance,
   Lepton_To_Cell, Lepton_To_Pixel, Pixel_To_Lepton, XYPixel_Coord, XY_Cell, XY_Coord,
   AircraftTypeClass, AnimClass, AnimTypeClass, As_Target_Cell, BuildingClass, BuildingTypeClass, Buildings, BulletTypeClass, CellClass, CellTriggers, CurrentObject, EventClass_Int_Cell,
-  EventClass_Rtti_Int, EventClass_Target, G, GadgetClass, Get_Mouse_X, Get_Mouse_Y, Infantry, InfantryTypeClass, Keyboard, LayerClass, Map, MapClass, New_MixFile, OutList, OverlayTypeClass,
+  EventClass_Rtti_Int, EventClass_Target, G, GadgetClass, Get_Mouse_X, Get_Mouse_Y, Infantry, InfantryTypeClass, Keyboard, LayerClass, Map, MapClass, Messages, New_MixFile, OutList, OverlayTypeClass,
   Random_Pick, SmudgeTypeClass, Speak, TemplateTypeClass, TerrainTypeClass, Theater_From_Name, Theaters, TriggerClass, UnitTypeClass, Units, Unselect_All, Untranslated,
   Views, WWGetPrivateProfileEntries, WWGetPrivateProfileInt, WWGetPrivateProfileString, Waypoint, atoi, type HouseClass, type ObjectClass, type ObjectTypeClass, type Ref, type TechnoClass,
   type TechnoTypeClass,
@@ -1066,57 +1066,169 @@ export class DisplayClass extends MapClass {
   }
 
   /**
+   * The first half of drawing: the view moves to where it was sent, and those cells are marked that the rubber band or a message covers and that scroll into view.
+   * `Copy` moves the part of the old picture that can stay, from x and y to other ones. Returns whether everything has to be drawn anew.
+   */
+  Move_View(forced: boolean, Copy: (x: number, y: number, tox: number, toy: number, w: number, h: number) => void = () => {}): boolean {
+    /*
+    **	In rubber band mode, mark all cells under the "rubber band" to be
+    **	redrawn.
+    */
+    this.Refresh_Band()
+
+    const width = Lepton_To_Pixel(this.TacLeptonWidth)
+    const height = Lepton_To_Pixel(this.TacLeptonHeight)
+
+    /*
+    ** If the multiplayer message system is displaying one or more messages,
+    ** flag all cells covered by the messages to redraw.  This will prevent
+    ** messages from smearing the map if it scrolls.
+    */
+    const num = Messages.Num_Messages()
+    if (num > 0) {
+      const rows = num > 4 ? 5 : num > 3 ? 4 : num > 1 ? 3 : 2
+      for (let row = 0; row < rows; row++) {
+        const first = Coord_Cell(this.TacticalCoord) + MAP_CELL_W * row
+        for (let cell = first; cell < first + Lepton_To_Cell(this.TacLeptonWidth) + 1; cell++) {
+          this.Cell(cell).Redraw_Objects()
+        }
+      }
+    }
+
+    /*
+    **	Check for a movement of the tactical map. If there has been some
+    **	movement, then part (or all) of the icons must be redrawn.
+    */
+    let oldx = Lepton_To_Pixel(Coord_X(this.TacticalCoord)) - Lepton_To_Pixel(Coord_X(this.DesiredTacticalCoord)) // Old relative offset.
+    let oldy = Lepton_To_Pixel(Coord_Y(this.TacticalCoord)) - Lepton_To_Pixel(Coord_Y(this.DesiredTacticalCoord))
+    if (oldx !== 0 || oldy !== 0) {
+      let oldw = width - Math.abs(oldx) // Replicable width.
+      let oldh = height - Math.abs(oldy) // Replicable height.
+
+      if (oldw < 1) forced = true
+      if (oldh < 1) forced = true
+
+      /*
+      ** Work out which map edges need to be redrawn
+      */
+      const redraw_right = oldx < 0
+      const redraw_left = oldx > 0
+      const redraw_bottom = oldy < 0
+      const redraw_top = oldy > 0
+
+      /*
+      **	Blit any replicable block to avoid having to drawstamp.
+      */
+      if (!forced) {
+        this.Set_Cursor_Pos(-1)
+        Copy(
+          (oldx < 0 ? -oldx : 0) + this.TacPixelX, (oldy < 0 ? -oldy : 0) + this.TacPixelY,
+          (oldx < 0 ? 0 : oldx) + this.TacPixelX, (oldy < 0 ? 0 : oldy) + this.TacPixelY,
+          oldw, oldh,
+        )
+      }
+
+      if (oldx < 0) oldx = 0
+      if (oldy < 0) oldy = 0
+
+      /*
+      ** Record new map position for future reference.
+      */
+      G.ScenarioInit++
+      this.Set_Tactical_Position(this.DesiredTacticalCoord)
+      G.ScenarioInit--
+
+      if (!forced) {
+        /*
+        **	Set the 'redraw stamp' bit for any cells that could not be copied.
+        */
+        const startx = -Lepton_To_Pixel(Coord_XLepton(this.TacticalCoord))
+        const starty = -Lepton_To_Pixel(Coord_YLepton(this.TacticalCoord))
+        const endx = width + CELL_PIXEL_W * 2
+        const endy = height + CELL_PIXEL_H * 2
+        const Redraw = (x: number, y: number) => {
+          const c = this.Click_Cell_Calc(Bound(x, 0, width - 1) + this.TacPixelX, Bound(y, 0, height - 1) + this.TacPixelY)
+          if (c > 0) this.Cell(c).Redraw_Objects(true)
+        }
+
+        if (oldx < 0x25 && oldy < 0x25) {
+          /*
+          ** The width of the area we redraw depends on the scroll speed
+          */
+          const extra_x = oldx >= 16 ? 2 : 1
+          const extra_y = oldy >= 16 ? 2 : 1
+
+          /*
+          ** Flag the cells across the top of the visible area if required
+          */
+          if (redraw_top) {
+            for (let y = starty; y <= starty + CELL_PIXEL_H * extra_y; y += CELL_PIXEL_H) {
+              for (let x = startx; x <= endx; x += CELL_PIXEL_W) Redraw(x, y)
+            }
+          }
+
+          /*
+          ** Flag the cells across the bottom of the visible area if required
+          */
+          if (redraw_bottom) {
+            for (let y = height - CELL_PIXEL_H * (1 + extra_y); y <= height + CELL_PIXEL_H * 3; y += CELL_PIXEL_H) {
+              for (let x = startx; x <= endx; x += CELL_PIXEL_W) Redraw(x, y)
+            }
+          }
+
+          /*
+          ** Flag the cells down the left of the visible area if required
+          */
+          if (redraw_left) {
+            for (let x = startx; x <= startx + CELL_PIXEL_W * extra_x; x += CELL_PIXEL_W) {
+              for (let y = starty; y <= endy; y += CELL_PIXEL_H) Redraw(x, y)
+            }
+          }
+
+          /*
+          ** Flag the cells down the right of the visible area if required
+          */
+          if (redraw_right) {
+            for (let x = width - CELL_PIXEL_W * (extra_x + 1); x <= width + CELL_PIXEL_W * 3; x += CELL_PIXEL_W) {
+              for (let y = starty; y <= endy; y += CELL_PIXEL_H) Redraw(x, y)
+            }
+          }
+        } else {
+          oldw -= 48
+          oldh -= 48
+          for (let y = starty; y <= endy; y += CELL_PIXEL_H) {
+            for (let x = startx; x <= endx; x += CELL_PIXEL_W) {
+              if (x <= oldx || x >= oldx + oldw || y <= oldy || y >= oldy + oldh) Redraw(x, y)
+            }
+          }
+        }
+      }
+    } else {
+      /*
+      **	Set the tactical coordinate just in case the desired tactical has changed but
+      **	not enough to result in any visible map change. This is likely to occur with very
+      **	slow scroll rates.
+      */
+      G.ScenarioInit++
+      if (this.DesiredTacticalCoord !== this.TacticalCoord) {
+        this.Set_Tactical_Position(this.DesiredTacticalCoord)
+      }
+      G.ScenarioInit--
+    }
+    return forced
+  }
+
+  /**
    * What drawing the view changes in the game's state: the view moves to where it was sent, and the marks for drawing are cleared. The picture itself is the
-   * browser's. A click counts from the view, so orders depend on this.
-   *
-   * The C++ also marks the cells that a message covers and those that scroll into view. The marks are gone again at the end of this function.
+   * browser's. A click counts from the view, so orders depend on this. What Move_View() marks is drawn here, and once more in the next tick, since the marks set
+   * IsToRedraw_Display again.
    */
   override Draw_It(forced: boolean = false): void {
     super.Draw_It(forced)
 
     if (this.IsToRedraw_Display || forced) {
       this.IsToRedraw_Display = false
-
-      /*
-      **	In rubber band mode, mark all cells under the "rubber band" to be
-      **	redrawn.
-      */
-      this.Refresh_Band()
-
-      /*
-      **	Check for a movement of the tactical map.
-      */
-      const oldx = Lepton_To_Pixel(Coord_X(this.TacticalCoord)) - Lepton_To_Pixel(Coord_X(this.DesiredTacticalCoord))
-      const oldy = Lepton_To_Pixel(Coord_Y(this.TacticalCoord)) - Lepton_To_Pixel(Coord_Y(this.DesiredTacticalCoord))
-      if (oldx !== 0 || oldy !== 0) {
-        if (Lepton_To_Pixel(this.TacLeptonWidth) - Math.abs(oldx) < 1) forced = true
-        if (Lepton_To_Pixel(this.TacLeptonHeight) - Math.abs(oldy) < 1) forced = true
-
-        /*
-        **	Part of the old picture can stay. The placement cursor must not be in it.
-        */
-        if (!forced) {
-          this.Set_Cursor_Pos(-1)
-        }
-
-        /*
-        ** Record new map position for future reference.
-        */
-        G.ScenarioInit++
-        this.Set_Tactical_Position(this.DesiredTacticalCoord)
-        G.ScenarioInit--
-      } else {
-        /*
-        **	Set the tactical coordinate just in case the desired tactical has changed but
-        **	not enough to result in any visible map change. This is likely to occur with very
-        **	slow scroll rates.
-        */
-        G.ScenarioInit++
-        if (this.DesiredTacticalCoord !== this.TacticalCoord) {
-          this.Set_Tactical_Position(this.DesiredTacticalCoord)
-        }
-        G.ScenarioInit--
-      }
+      forced = this.Move_View(forced)
 
       /*
       **	The objects are drawn here, layer by layer. ObjectClass::Render takes the mark off each. AnimClass::Render sets it first, but not while the animation

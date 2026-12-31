@@ -425,6 +425,8 @@ export class AircraftClass extends FootClass {
   }
 
   override Mark(mark: number = MARK_CHANGE): boolean {
+    if (!this.IsActive) return super.Mark(mark)
+
     if (super.Mark(mark)) {
       Map.Refresh_Cells(Coord_Cell(this.Coord), this.Occupy_List_Bool())
       Map.Refresh_Cells(Coord_Cell(this.Coord), this.Overlap_List())
@@ -1407,6 +1409,8 @@ export class AircraftClass extends FootClass {
   }
 
   override Receive_Message(from: RadioClass | null, message: number, param: Ref<number>): number {
+    if (!this.IsActive) return super.Receive_Message(from, message, param)
+
     switch (message) {
       case RADIO_PREPARED:
         if (Target_Legal(this.TarCom)) return RADIO_NEGATIVE

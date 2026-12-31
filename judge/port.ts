@@ -235,8 +235,9 @@ function write(tick: number, events: string[]): void {
   text = ''
 }
 
-// The drawing is loaded only when somebody wants to see it
-const shown = Object.keys(show).length > 0 ? new (await import('./picture-port.ts')).Shown(show) : undefined
+// The drawing is loaded when somebody wants to see it, and when there is a mouse: a text of help marks the cells under it as it goes, and only the drawing knows how
+// wide it was
+const shown = Object.keys(show).length > 0 || clicks !== undefined ? new (await import('./picture-port.ts')).Shown(show) : undefined
 const { next: goOn } = run.orders.some(({ type }) => type === 'NEXT') ? await import('./next.ts') : {}
 td.Open_Folder(data)
 td.Start_Mission(run.mission, run.seed, run.difficulty, run.skirmish)

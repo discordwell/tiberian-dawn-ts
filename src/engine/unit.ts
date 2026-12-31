@@ -366,6 +366,8 @@ export class UnitClass extends TarComClass {
   }
 
   override Receive_Message(from: RadioClass | null, message: number, param: Ref<number>): number {
+    if (!this.IsActive) return super.Receive_Message(from, message, param)
+
     switch (message) {
       /*
       **	Asks if the passenger can load on this transport.
@@ -592,7 +594,7 @@ export class UnitClass extends TarComClass {
           let i: InfantryClass | null = null
           if (this.Class.Primary === WEAPON_NONE) {
             i = InfantryClass.New(INFANTRY_C1, this.House.Class.House)
-            i!.IsTechnician = true
+            if (i !== null) i.IsTechnician = true // 300 soldiers are there already: the original crashes
           } else {
             i = InfantryClass.New(INFANTRY_E1, this.House.Class.House)
           }
@@ -1811,6 +1813,8 @@ export class UnitClass extends TarComClass {
   }
 
   override Stop_Driver(): boolean {
+    if (!this.IsActive) return super.Stop_Driver()
+
     /*
     ** We only need to do something if the vehicle is actually going
     ** somewhere.

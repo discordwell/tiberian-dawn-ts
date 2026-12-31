@@ -99,21 +99,29 @@ export class MapClass extends GScreenClass {
   /** The number of each cell. No field that others see: it follows from Vector, and a saved game does not hold it. */
   #Places = new globalThis.Map<CellClass, number>()
 
-  /** The C++ `Map[cell]`. It reads whatever lies there for a cell outside of the map, and here that is an error. */
+  /**
+   * The C++ `Map[cell]`. The game now and then asks for a cell outside of the map, when a vehicle that comes in over the northern edge turns, for example. The
+   * original then reads and writes what lies beside its cells. Here that is an empty cell, and what is written to it is lost.
+   */
   Cell(cell: number): CellClass {
     const ptr = this.Vector[cell]
-    if (ptr === undefined) throw new Error(`cell ${cell} is outside the map`)
+    if (ptr === undefined) {
+      if (!Number.isInteger(cell)) throw new Error(`${cell} is no cell`)
+      const nowhere = new CellClass()
+      nowhere.Construct_Cell()
+      return nowhere
+    }
     return ptr
   }
 
-  /** The number of a cell of this map. */
+  /** The number of a cell of this map, or -1 for one outside of it. */
   ID(ptr: CellClass): number {
     let index = this.#Places.get(ptr)
     if (index === undefined) {
       // The cells are new: they have just been allocated, or came out of a saved game.
       this.#Places = new globalThis.Map(this.Vector.map((cell, place) => [cell, place]))
       index = this.#Places.get(ptr)
-      if (index === undefined) throw new Error('this cell is not of the map')
+      if (index === undefined) return -1
     }
     return index
   }

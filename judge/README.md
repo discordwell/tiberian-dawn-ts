@@ -174,6 +174,12 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - **Shifts.** `1L << type` with the types of 32 and more, the houses of villages, starts again at bit 0.
 - **Deleted objects.** The game goes on asking some of them for a moment. In the program they still answer, a building as a building, a soldier or vehicle as `FootClass`. The patch puts
   these functions back and takes out the nine checks that the port to SDL had put in their place, since those change the game.
+- **A deleted soldier or vehicle that is asked for its class.** `FootClass` cannot answer that, and the program ends there ("pure virtual function called!"). It happens in an explosion that hurts
+  several objects one after another: a grenadier in it blows up too and destroys the vehicle that fired, and the next one, a building or a harvester, wants to know how dangerous this attacker is. Or a dinosaur eats a soldier
+  with a flamethrower, dies of the explosion, and is to gain health by its meal. The patch lets the object name the class that it had. So does the port.
+- **No room for one more soldier.** When 300 are there and an unarmed vehicle explodes, or the building that holds Dr. Moebius, the original writes to the one who gets out without looking whether there is one, and crashes.
+  The patch looks. So does the port.
+- **A crate with a vehicle, found by a civilian** in a game with several players. He may own none of these vehicles, and the original looks for one that he may, for ever. The patch gives money, as other crates do. So does the port.
 - **`Base_Is_Attacked`** compares with the number behind the end of a list of 6. For vehicles that is the loop's own counter. For soldiers it is chance, and here the comparison fails.
 - **Waypoints that are none.** The teams of `SCG07EA` and `SCB04EA` go to the waypoints -14 to -16. In the program they are the ends of the lists of triggers in front, 10, 0 and 0. The plane that
   brings a vehicle takes the number of the airstrip for a waypoint, and finds the table of colours of the last film. Without films that is 0.
@@ -183,6 +189,13 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - Who typed the first letter of his name while the lines of the best scores were still being written waited for ever, and so did Nod's ending on a machine without a sound card. Both are put right.
 - **The control key.** The port to SDL asked for the shift key in its place, so nobody could force a shot.
 - `Cell_Shadow` lets the lowest row of the map through and takes what lies outside of it as not mapped. `SOURCE_BEACH` without a free cell of beach gives 0.
+- **What lies beside two tables.** A plane that brings a vehicle and is sent to hunt fires a weapon that it does not have, and a passenger who finds no free cell around his helicopter takes the ninth of eight directions.
+  Both get what the program has in that place: a shot of 64 points and south.
+- **A click on the radar map beside the edge of the map** gives an order, as in the program. The port to SDL took none there. The original even reads behind the last of its cells, and that is left out.
+- **A vehicle without a track** in the middle of a curve, because it was just told to go where no way leads, turns and mirrors its last step as the byte in front of the table says: FFh.
+- `strtrim` takes away blanks and tabs, but not the ends of lines (`SUPPORT.ASM`).
+- **A cell outside of the map** is an empty one, and what is written to it is lost. A vehicle that comes in over the northern edge and turns, for example, marks a cell above the first row. The original reads and writes
+  whatever lies beside its cells and beside the lists in which the search for a path marks them.
 - The byte in front of an empty path is 0, and so is what lies in `Path` behind its end. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 
 All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set. They do so too

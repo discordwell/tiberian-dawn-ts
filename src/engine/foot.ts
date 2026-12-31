@@ -599,7 +599,7 @@ export class FootClass extends TechnoClass {
           source &&
           !this.House.Is_Ally_Object(source) &&
           this.Techno_Type_Class()!.Primary !== WEAPON_NONE &&
-          (!source.IsActive || source.What_Am_I() !== RTTI_AIRCRAFT || BulletTypeClass.As_Reference(Weapons[this.Techno_Type_Class()!.Primary]!.Fires).IsAntiAircraft) &&
+          (source.What_Am_I() !== RTTI_AIRCRAFT || BulletTypeClass.As_Reference(Weapons[this.Techno_Type_Class()!.Primary]!.Fires).IsAntiAircraft) &&
           (!Target_Legal(this.TarCom) || ((!this.House.IsHuman || Special.IsSmartDefense) && (!tweap || !this.In_Range_Target_Int(this.TarCom)))) &&
           (this.Mission === MISSION_AMBUSH ||
             this.Mission === MISSION_GUARD ||
@@ -624,10 +624,10 @@ export class FootClass extends TechnoClass {
             } else {
               this.Assign_Mission(MISSION_HUNT)
             }
-            this.Assign_Target(source.IsActive ? source.As_Target() : TARGET_NONE)
+            this.Assign_Target(source.As_Target())
           } else {
             if (this.In_Range_Object_Int(source)) {
-              this.Assign_Target(source.IsActive ? source.As_Target() : TARGET_NONE)
+              this.Assign_Target(source.As_Target())
             } else {
               /*
               **	Simple retaliation cannot occur because the source of the damage
@@ -972,7 +972,7 @@ export class FootClass extends TechnoClass {
   override Death_Announcement(source: TechnoClass | null = null): void {
     if (this.IsDiscoveredByPlayer || this.IsOwnedByPlayer) {
       // A source that is already deleted is no infantry any more in the original.
-      if (!source || !source.IsActive || source.What_Am_I() !== RTTI_INFANTRY || (source as InfantryClass).Class.Type !== INFANTRY_RAMBO) {
+      if (!source || source.What_Am_I() !== RTTI_INFANTRY || (source as InfantryClass).Class.Type !== INFANTRY_RAMBO) {
         if (this.What_Am_I() === RTTI_INFANTRY && (this.Class_Of() as InfantryTypeClass).IsCivilian && !(this as unknown as InfantryClass).IsTechnician) {
           if (Options.IsDeathAnnounce) Speak(VOX_DEAD_CIV)
         } else {
