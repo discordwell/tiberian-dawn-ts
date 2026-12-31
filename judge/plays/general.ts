@@ -259,7 +259,8 @@ export class General extends Player {
   private dig(): void {
     const harvesters = this.men.filter((o) => nameOf(o) === 'HARV' && !this.led.has(o)) as Foot[]
     if (harvesters.length === 0) return
-    const guns = danger(this.foes, harvesters[0]!)
+    // Gunboats pass by, and do a harvester little harm
+    const guns = danger(this.foes.filter((foe) => nameOf(foe) !== 'BOAT'), harvesters[0]!)
     const fields = this.ore.filter((cell) => this.plan.ore(cell))
     for (const harvester of harvesters) {
       const [place, since] = this.stood.get(harvester) ?? [-1, 0]
@@ -346,7 +347,7 @@ export class General extends Player {
     const guns = danger(this.foes.filter(isBuilding), building)
     let [best, least] = [-1, Infinity]
     for (const cell of cells) {
-      if (!map.In_Radar(cell) || !building.Passes_Proximity_Check(cell) || building.Can_Enter_Cell(cell) !== td.MOVE_OK) continue
+      if (!map.In_Radar(cell) || !this.plan.place(cell) || !building.Passes_Proximity_Check(cell) || building.Can_Enter_Cell(cell) !== td.MOVE_OK) continue
       // A lane of one cell around each building, and of two below it, keeps the base open
       let tight = 0
       for (let y = -1; y <= h + 1; y++) for (let x = -1; x <= w; x++) {
