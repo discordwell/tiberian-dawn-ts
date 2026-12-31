@@ -67,6 +67,7 @@ export default function* (g: General): Script {
   const [engineer] = g.take(/^E6$/, 1)                    // from now on the script leads this one, and the general leaves him alone
   yield* g.walk([engineer], td.XY_Cell(40, 20), { fear: 1 })    // around the guns of the enemy
   yield* g.press([engineer], g.find(/^PROC$/)!)           // clicks on it until it is gone, or he is
+  // yield* g.together(g.walk(some, here), g.walk(others, there))    // side by side, until both are done
 }
 ```
 

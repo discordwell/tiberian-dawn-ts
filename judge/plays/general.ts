@@ -99,6 +99,15 @@ export class General extends Player {
     for (let i = 0; i < ticks; i++) yield
   }
 
+  /** Several things side by side, until all of them are done. */
+  *together(...scripts: Generator<void, unknown, void>[]): Script {
+    for (let going = scripts; ; ) {
+      going = going.filter((script) => script.next().done !== true)
+      if (going.length === 0) return
+      yield
+    }
+  }
+
   /** The people of these types, whom the script leads from now on. */
   take(names: RegExp, most = Infinity): Foot[] {
     const found = (this.men.filter((o) => names.test(nameOf(o)) && !this.led.has(o)) as Foot[]).slice(0, most)
