@@ -59,9 +59,8 @@ export interface Ways {
   to(cell: number): number[]
 }
 
-/** All ways of an object from where it stands. One point of danger counts as `fear` cells. */
-export function ways(who: Mine, dangers: Float32Array | null = null, fear = 0.2): Ways {
-  const start = cellOf(who)
+/** All ways of an object from where it stands, or from another cell. One point of danger counts as `fear` cells. */
+export function ways(who: Mine, dangers: Float32Array | null = null, fear = 0.2, start = cellOf(who)): Ways {
   const cost = new Float32Array(SIDE * SIDE).fill(Infinity)
   const from = new Int32Array(SIDE * SIDE).fill(-1)
   // The cells to look at next, by what it costs to get there
