@@ -3,6 +3,7 @@
 //   node judge/port.ts SCG01EA -seed 1 -difficulty 1 -ticks 5000 [-orders file] [-skirmish "nine numbers"] -data folder -record file
 //
 // With -impossible FILE it writes there which orders no person could have given: see possible.ts.
+// With -saved "300 1000" the game is saved before these ticks. Another mission is played for a while, and then the saved game goes on.
 // With -clicks it is played with mouse and keyboard: see clicks-port.ts. With -pages, -every or -pixel it also draws: see picture-port.ts.
 
 import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs'
@@ -43,6 +44,9 @@ export interface Engine {
   Next_Mission(): void
   /** OutList.Add(EventClass(...)), with the values in the order that parseOrders() lists, or SELECT, UNSELECT, TEAM and WIN at once. */
   Give_Order(type: string, values: readonly number[]): void
+  /** The whole game as text, and back. */
+  Save_Game(): string
+  Load_Game(text: string): void
   /** TriggerClass::Spring() adds `<ID> <Name>` before it runs the action. The judge empties it. */
   readonly Sprung: string[]
 
@@ -86,8 +90,8 @@ export interface Engine {
   readonly Templates: Heap
 }
 
-const { run, data, rest } = parseRun(process.argv.slice(2), 'record', 'impossible', 'clicks', 'given', 'pages', 'every', 'pixel')
-const { record = '/dev/null', impossible: report, clicks, given, ...show } = rest
+const { run, data, rest } = parseRun(process.argv.slice(2), 'record', 'impossible', 'saved', 'clicks', 'given', 'pages', 'every', 'pixel')
+const { record = '/dev/null', impossible: report, saved = '', clicks, given, ...show } = rest
 
 const index: string = '../src/engine/index.ts'
 const td = (await import(index)) as Engine
@@ -260,10 +264,20 @@ function go_on(spot: number): void {
   arrived = td.G.ScenarioName
 }
 
+const saves = new Set(saved.split(' ').filter(Boolean).map(Number))
+if (saves.size > 0 && ![...saves].some((tick) => tick >= 0 && tick < run.ticks)) throw new Error(`-saved ${saved}: the run has no such tick, so nothing would be saved`)
 let next = 0
 let spot = -1
 let arrived = ''
 for (let tick = 0; tick < run.ticks; tick++) {
+  if (saves.has(tick)) {
+    const [game, sprang] = [td.Save_Game(), [...td.Sprung]]
+    td.Start_Mission(run.mission === 'SCB05EA' ? 'SCG03EA' : 'SCB05EA', 1 + tick, 2)
+    for (let i = 0; i < 100; i++) td.Main_Loop(() => {}, () => {})
+    td.Load_Game(game)
+    td.Sprung.splice(0, Infinity, ...sprang)
+    shown?.start()
+  }
   td.Main_Loop(
     () => {
       player?.begin()

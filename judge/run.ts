@@ -14,6 +14,7 @@
 //                                              select and scroll the same
 //     --clicker 7                              clicks by chance: a player with this seed (judge/plays/clicker.ts)
 //     --keep folder                            where the orders of --player and the clicks of --clicker stay
+//     --saved "300 1000"                       the port saves before these ticks, plays something else, and goes on with the saved game
 //     --port port                              what is judged: port, native64, gcc, pattern, sanitize, native, or a command line that takes the options of
 //                                              judge.cpp and writes a record
 //     --fault "77 draw"                        a fault to plant in what is judged (the original takes it, so with --port native): one draw too many,
@@ -45,6 +46,7 @@ const { values, positionals } = parseArgs({
     clicks: { type: 'string' },
     clicker: { type: 'string' },
     keep: { type: 'string' },
+    saved: { type: 'string' },
     port: { type: 'string', default: 'port' },
     fault: { type: 'string' },
     out: { type: 'string' },
@@ -144,7 +146,7 @@ async function judgeRun(name: string, mission: string, options: string[], end?: 
   const longest = Math.max(600, Number(options[options.indexOf('-ticks') + 1]) / 100)
   const [outcome, outcomeToo] = await Promise.all([
     run(original, [mission, ...options, ...(given ? ['-given', given[0]] : []), '-record', ours], longest),
-    run(port, [mission, ...options, ...fault, ...(given ? ['-given', given[1]] : []), ...(looked ? ['-impossible', looked] : []), '-record', theirs], longest),
+    run(port, [mission, ...options, ...fault, ...(values.saved ? ['-saved', values.saved] : []), ...(given ? ['-given', given[1]] : []), ...(looked ? ['-impossible', looked] : []), '-record', theirs], longest),
   ])
   const record = bytes(ours)
   const result = compare(record, bytes(theirs))

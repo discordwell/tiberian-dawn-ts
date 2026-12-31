@@ -34,6 +34,7 @@ node judge/run.ts --player 7 --plan wild --keep ../plays  # he does what players
 node judge/run.ts --clicker 7 --ticks 2000                # a player with mouse and keyboard: what each click orders, selects and scrolls has to be the same too
 node judge/run.ts --skirmish random --seed 4 --player 7                    # a skirmish on each map for several players, with other settings for each map and seed
 node judge/run.ts SCM01EA --skirmish "0 1 3000 1 0 1 6 7 3"                 # GDI in red, 3000 credits, bases, no growth of Tiberium, crates, 6 units, level 7, against 3 computers
+node judge/run.ts --player 7 --saved "300 1000"          # the port saves before these ticks, plays another mission, and goes on with the saved game
 node judge/run.ts --plays                 # every whole play that is kept in judge/orders, and which orders no person could have given
 node judge/detail.ts SCB01EA 77           # what the original does in tick 77, function by function
 node judge/detail.ts SCB01EA 77 UNIT 1    # and only to this vehicle
