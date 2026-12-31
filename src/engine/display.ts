@@ -21,7 +21,7 @@
 
 import {
   ACTION_AIR_STRIKE, ACTION_ATTACK, ACTION_CAPTURE, ACTION_ENTER, ACTION_GUARD_AREA, ACTION_HARVEST, ACTION_ION, ACTION_MOVE, ACTION_NOMOVE, ACTION_NONE, ACTION_NO_REPAIR,
-  ACTION_NO_SELL, ACTION_NUKE_BOMB, BSTATE_CONSTRUCTION, ACTION_REPAIR, ACTION_SABOTAGE, ACTION_SELECT, ACTION_SELF, ACTION_SELL, ACTION_SELL_UNIT, ACTION_TOGGLE_SELECT, CC_GREEN, CELL_LEPTON_H,
+  ACTION_NO_SELL, ACTION_NUKE_BOMB, ACTION_REPAIR, ACTION_SABOTAGE, ACTION_SELECT, ACTION_SELF, ACTION_SELL, ACTION_SELL_UNIT, ACTION_TOGGLE_SELECT, CC_GREEN, CELL_LEPTON_H,
   CELL_LEPTON_W, CELL_PIXEL_H, CELL_PIXEL_W, DIR_E, DIR_N, DIR_S, DIR_W, EventClass_PLACE, EventClass_REPAIR, EventClass_SELL, EventClass_SPECIAL_PLACE, FACING_COUNT, FACING_E,
   FACING_FIRST, FACING_N, FACING_NE, FACING_NW, FACING_S, FACING_SE, FACING_SW, FACING_W, GadgetClass_LEFTHELD, GadgetClass_LEFTPRESS, GadgetClass_LEFTRELEASE, GadgetClass_LEFTUP,
   GadgetClass_RIGHTPRESS, GadgetClass_RIGHTRELEASE, HOUSE_NEUTRAL, HOUSE_NONE, LAND_BEACH, LAND_CLEAR, LAND_ROAD, LAND_WATER, LAYER_COUNT, LAYER_FIRST, LAYER_GROUND, LTGREY,
@@ -296,21 +296,6 @@ export class TacticalClass extends GadgetClass {
 
     return super.Action(0, key)
   }
-}
-
-/** What is left of ObjectClass::Render without a picture: the mark goes off the object, and in the view TechnoClass::Draw_It takes the one off its door. */
-function Take_Marks_Off(object: ObjectClass, forced: boolean): void {
-  if (!G.Debug_Unshroud && !((forced || object.IsToDisplay) && object.IsDown && !object.IsInLimbo)) return
-  object.IsToDisplay = false
-  if (!object.Is_Techno() || !Map.Coord_To_Pixel(object.Render_Coord(), { Value: 0 }, { Value: 0 })) return
-  const techno = object as TechnoClass
-
-  // BuildingClass::Draw_It also draws the vehicle that is on its way out.
-  if (techno.What_Am_I() === RTTI_BUILDING && (techno as BuildingClass).BState !== BSTATE_CONSTRUCTION && techno.IsTethered && techno.In_Radio_Contact()) {
-    const contact = techno.Contact_With_Whom()!
-    if (!contact.IsInLimbo) Take_Marks_Off(contact, true)
-  }
-  techno.Door.Clear_Redraw_Flag()
 }
 
 export class DisplayClass extends MapClass {
@@ -1246,15 +1231,20 @@ export class DisplayClass extends MapClass {
       forced = this.Move_View(forced)
 
       /*
-      **	The objects are drawn here, layer by layer. AnimClass::Render marks an animation first, but not while it waits for its start.
+      **	The objects are drawn here, layer by layer. ObjectClass::Render takes the mark off each. AnimClass::Render sets it first, but not while the animation
+      **	waits for its start. TechnoClass::Draw_It takes the mark off the door too.
       */
+      const [x, y] = [{ Value: 0 }, { Value: 0 }]
       for (let layer = LAYER_GROUND; layer < LAYER_COUNT; layer++) {
         for (const object of DisplayClass.Layer[layer]!.Objects) {
           if (object.What_Am_I() === RTTI_ANIM) {
             if ((object as AnimClass).Delay) continue
             object.IsToDisplay = true
           }
-          Take_Marks_Off(object, forced)
+          if (G.Debug_Unshroud || ((forced || object.IsToDisplay) && object.IsDown && !object.IsInLimbo)) {
+            object.IsToDisplay = false
+            if (object.Is_Techno() && this.Coord_To_Pixel(object.Render_Coord(), x, y)) (object as TechnoClass).Door.Clear_Redraw_Flag()
+          }
         }
       }
 
