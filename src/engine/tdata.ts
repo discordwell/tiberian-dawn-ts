@@ -73,7 +73,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
         }
       }
     }
-    return TERRAIN_NONE
+    return TERRAIN_NONE // Never: no mission of the discs has an unknown name
   }
 
   static As_Reference(type: number): TerrainTypeClass {

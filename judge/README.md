@@ -111,8 +111,10 @@ another end, a script included: play a few dozen of them a little further, keep 
 
 **A changed mission.** Some things happen in no mission, or only by luck: an engineer in every kind of building, a helicopter whose pad was sold. A play for that says in its comments how its
 mission differs from the one on the disc, as `# [UNITS] 900=GoodGuy,HTNK,256,1234,0,Guard,None`, and the judge changes the player's copy when it runs (`changed.ts`). Such plays end with `done`, and
-the scripts that made them are in `plays/reach/`. Each names its command. With `-words all` the player has the
-secret words in `CONQUER.INI`, which change rules of the game (the construction yard folds up again, cars turn in three points): in a play the order `SPECIAL` in its first tick stands for them. To find out what is still missing:
+the scripts that made them are in `plays/reach/`. Each names its command. Others were played by chance on their stage (`-play`, `-player`) and cut off behind the
+first thing that nobody had shown before, which is in their name. With `-words all` the player has the
+secret words in `CONQUER.INI`, which change rules of the game (the construction yard folds up again, cars turn in three points): in a play the order `SPECIAL` in its first tick stands for them. To find out what is still missing
+(without what the engine marks with `// Never: reason`, since it cannot happen, or with `// Page: test`, since only the page does it):
 
 ```sh
 node judge/reach.ts --plays --missions --out reached.json          # what was never reached, by function: the part of a line between « and »

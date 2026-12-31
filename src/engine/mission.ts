@@ -221,7 +221,7 @@ export class MissionClass extends ObjectClass {
         }
       }
     }
-    return MISSION_NONE
+    return MISSION_NONE // Never: no mission of the discs has an unknown name
   }
 
   static Mission_Name(mission: number): string {

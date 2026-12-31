@@ -264,7 +264,7 @@ export function Source_From_Name(name: string | null): number {
       }
     }
   }
-  return SOURCE_NONE
+  return SOURCE_NONE // Never: no mission of the discs has an unknown name
 }
 
 export function Name_From_Source(source: number): string {
@@ -283,7 +283,7 @@ export function Theater_From_Name(name: string | null): number {
       }
     }
   }
-  return THEATER_NONE
+  return THEATER_NONE // Never: no mission of the discs has an unknown name
 }
 
 /** C++ `stricmp(a, b) == 0`. */

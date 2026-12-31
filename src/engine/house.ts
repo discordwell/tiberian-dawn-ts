@@ -2447,6 +2447,7 @@ export class HouseClass {
         /*
         **	Search for this player's name in the MPlayerScore array
         */
+        // Page: test/browser/page.test.ts, several battles in a row
         for (let j = 0; j < G.MPlayerNumScores; j++) {
           if (stricmp(MPlayerNames[i]!, MPlayerScore[j]!.Name) === 0) {
             score_index[i] = j

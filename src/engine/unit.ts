@@ -1167,6 +1167,7 @@ export class UnitClass extends TarComClass {
       **	If the flag reaches the home cell for the player, then the flag's
       **	owner will be destroyed.
       */
+      // Never: only a person has a home for a flag, and a skirmish has one person
       if (cell === HouseClass.As_Pointer(this.Owner())!.FlagHome && center) {
         const house = this.Flagged // Flag_Remove will clear 'Flagged', so save it
         HouseClass.As_Pointer(house)!.Flag_Remove(this.As_Target(), true)
@@ -1424,7 +1425,7 @@ export class UnitClass extends TarComClass {
     **	A non-harvesting type unit will just sit still if it is given the harvest mission. This
     **	allows combat units to act "brain dead".
     */
-    if (!this.Class.IsToHarvest) return TICKS_PER_SECOND * 30
+    if (!this.Class.IsToHarvest) return TICKS_PER_SECOND * 30 // Never: only harvesters are sent to harvest
 
     switch (this.Status) {
       /*

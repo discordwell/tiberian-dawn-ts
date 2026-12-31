@@ -18,13 +18,10 @@ const show = (o: td.ObjectClass | null): string => {
 
 /** Runs it with these keys held down and no others. Somebody else can be at the keyboard at the same time. */
 export function holding(keys: readonly number[], click: () => void): void {
-  const { Held } = Keyboard
-  const before = [...Held]
-  Held.clear()
-  for (const key of keys) Held.add(key & 0xff)
+  const before = Keyboard.Held
+  Keyboard.Held = new Set(keys.map((key) => key & 0xff))
   click()
-  Held.clear()
-  for (const key of before) Held.add(key)
+  Keyboard.Held = before
 }
 
 /** What the secret words in the section [Options] of CONQUER.INI change: see OptionsClass.Load_Settings. */

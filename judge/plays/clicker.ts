@@ -61,11 +61,21 @@ const click = (x: number, y: number, held: readonly number[] = [], button: numbe
     plan.push(press(button, false))
   })
 
-/** About where an object stands on the screen. */
-function place(object: td.ObjectClass): [number, number] {
+/** About where something stands on the screen. */
+function pixel(coord: number): [number, number] {
   const [x, y] = [{ Value: 0 }, { Value: 0 }]
-  Map.Coord_To_Pixel(object.Center_Coord(), x, y)
+  Map.Coord_To_Pixel(coord, x, y)
   return [Map.TacPixelX + x.Value + dice.below(13) - 6, Map.TacPixelY + y.Value + dice.below(13) - 6]
+}
+const place = (object: td.ObjectClass): [number, number] => pixel(object.Center_Coord())
+/** The cells of his walls that he sees. */
+const walls = (): number[] => {
+  const cells: number[] = []
+  for (let cell = 0; cell < td.MAP_CELL_TOTAL; cell++) {
+    const { Overlay, Owner } = Map.Cell(cell)
+    if (Overlay !== td.OVERLAY_NONE && td.OverlayTypeClass.As_Reference(Overlay).IsWall && Owner === G.PlayerPtr!.Class.House && Map.In_View(cell)) cells.push(cell)
+  }
+  return cells
 }
 function onScreen(mine: boolean): td.ObjectClass[] {
   return td.DisplayClass.Layer[td.LAYER_GROUND]!.Objects.filter((object) => {
@@ -138,8 +148,12 @@ const LOOKS: readonly Act[] = [
 function think(): void {
   // He has something in his hand: the hammer, the dollar or a bomb
   if (rest.plan !== 'look' && (Map.IsRepairMode || Map.IsSellMode || Map.IsTargettingMode) && dice.chance(40)) {
-    const [object] = dice.some(onScreen(!Map.IsTargettingMode), 1)
-    if (object) click(...place(object))
+    const there = onScreen(!Map.IsTargettingMode)
+    const fit = Map.IsTargettingMode ? there : there.filter((object) => (Map.IsSellMode ? object.Can_Demolish() : object.Can_Repair()))
+    const [wall] = dice.some(Map.IsSellMode ? walls() : [], 1)
+    const [object] = dice.some(fit.length > 0 ? fit : there, 1)
+    if (wall !== undefined && dice.chance(30)) click(...pixel(td.Cell_Coord(wall)))
+    else if (object) click(...place(object))
   }
   let chance = dice.below(100)
   for (const [percent, act] of rest.plan === 'look' ? LOOKS : ACTS) if ((chance -= percent) < 0) { act(); break }

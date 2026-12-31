@@ -7,14 +7,14 @@
 import type { General, Script } from '../general.ts'
 import { alone, at, building, EMPTY, lines, man, team, trigger, unit } from './stage.ts'
 
-const [ME, FOE] = ['BadGuy', 'GoodGuy']
+const [ME, FOE] = ['GoodGuy', 'BadGuy']
 export const change = `${EMPTY}
 [MAP] TacticalPos=${at(29, 31)}
 [BASIC] Player=${ME}
 [${ME}] Credits=300
 [Waypoints] 26=${at(35, 36)}
 [Waypoints] 0=${at(36, 31)}
-${trigger('NUKE', 'Time', 'Nuclear Missile', 4, ME, 'None', 2)}
+${trigger('ION', 'Time', 'Ion Cannon', 2, ME, 'None', 2)}
 ${trigger('AIR', 'Time', 'Airstrike', 3, ME, 'None', 2)}
 ${team('men', FOE, ['E1:3', 'JEEP:1'], ['Move:0', 'Attack Units:20'], { most: 9 })}
 ${trigger('MEN', 'Time', 'Reinforce.', 8, FOE, 'men', 2)}

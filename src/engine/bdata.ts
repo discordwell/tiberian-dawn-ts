@@ -267,7 +267,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
         }
       }
     }
-    return STRUCT_NONE
+    return STRUCT_NONE // Never: no mission of the discs has an unknown name
   }
 
   // Never: only the editor asked for this

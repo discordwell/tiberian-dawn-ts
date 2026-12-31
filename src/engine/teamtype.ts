@@ -358,7 +358,7 @@ export class TeamTypeClass extends AbstractTypeClass {
       }
     }
 
-    return TMISSION_NONE
+    return TMISSION_NONE // Never: no mission of the discs has an unknown name
   }
 
   /**

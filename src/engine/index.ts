@@ -97,16 +97,17 @@ const EVENTS: Record<string, Make> = {
   },
 }
 
-/** TacticalClass::Action when the left button goes up over this place on the map, with the keys 1 ctrl, 2 alt and 4 shift held down. */
+/** TacticalClass::Action when the left button goes up over this place on the map, with the keys 1 ctrl, 2 alt and 4 shift held down and no others. */
 function Click(coord: number, keys: number): void {
   const first = CurrentObject[0]
   if (first === undefined) return
-  const held = [KN_LCTRL, KN_LALT, KN_LSHIFT].filter((_, bit) => (keys >> bit) & 1).map((key) => key & 0xff)
-  for (const key of held) Keyboard.Held.add(key)
+  // Somebody else can be at the keyboard at the same time
+  const before = Keyboard.Held
+  Keyboard.Held = new Set([KN_LCTRL, KN_LALT, KN_LSHIFT].filter((_, bit) => (keys >> bit) & 1).map((key) => key & 0xff))
   const cell = Coord_Cell(coord)
   const object = TheMap.Cell(cell).IsVisible ? TheMap.Close_Object(coord) : null
   TheMap.Mouse_Left_Release(cell, 0, 0, object, object ? first.What_Action_Object(object) : first.What_Action_Cell(cell))
-  for (const key of held) Keyboard.Held.delete(key)
+  Keyboard.Held = before
 }
 
 /** What the player does without an event: it takes effect at once. */

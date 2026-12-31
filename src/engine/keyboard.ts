@@ -34,7 +34,7 @@ export class WWKeyboardClass {
   MouseX = 0
   MouseY = 0
   /** The keys and buttons that are held down. */
-  readonly Held = new Set<number>()
+  Held = new Set<number>()
   /** What each key wrote last. Only the browser knows the player's layout. */
   readonly Written = new Map<number, string>()
 

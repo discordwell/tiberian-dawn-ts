@@ -80,7 +80,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
         }
       }
     }
-    return OVERLAY_NONE
+    return OVERLAY_NONE // Never: no mission of the discs has an unknown name
   }
 
   static As_Reference(type: number): OverlayTypeClass {

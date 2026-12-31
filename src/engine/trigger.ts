@@ -187,6 +187,7 @@ export class TriggerClass {
     /*
     **	If time-based, decrement the minute counter; return if it's not time yet
     */
+    // Never: the time springs only triggers of a house
     if (this.Event === EVENT_TIME) {
       this.Data = (this.Data - 1) | 0
       if (this.Data > 0) {
@@ -320,6 +321,7 @@ export class TriggerClass {
         break
     }
 
+    // Never: the time springs only triggers of a house
     if (!success && this.Event === EVENT_TIME) this.Data = 1
 
     /*
@@ -344,6 +346,7 @@ export class TriggerClass {
     /*
     **	If time-based, decrement the minute counter; return if it's not time yet
     */
+    // Never: the time springs only triggers of a house
     if (this.Event === EVENT_TIME) {
       this.Data = (this.Data - 1) | 0
       if (this.Data > 0) {
@@ -468,6 +471,7 @@ export class TriggerClass {
         break
     }
 
+    // Never: the time springs only triggers of a house
     if (!success && this.Event === EVENT_TIME) this.Data = 1
 
     /*
@@ -864,7 +868,7 @@ export class TriggerClass {
       }
     }
 
-    return EVENT_NONE
+    return EVENT_NONE // Never: no mission of the discs has an unknown name
   }
 
   static Name_From_Event(event: number): string {
@@ -882,7 +886,7 @@ export class TriggerClass {
       }
     }
 
-    return TriggerClass_ACTION_NONE
+    return TriggerClass_ACTION_NONE // Never: no mission of the discs has an unknown name
   }
 
   static Name_From_Action(action: number): string {
