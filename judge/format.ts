@@ -159,6 +159,7 @@ const ORDER_VALUES: Record<string, string> = {
   SELECT: 'whom',
   UNSELECT: '',
   TEAM: 'number action', // the keys 1 to 0, as numbers 0 to 9, for Handle_Team(): 2 makes a group of what is selected, 0 selects it
+  CLICK: 'coord keys', // the left button on the map, with 1 ctrl, 2 alt and 4 shift held down: gives those who are selected the orders that the game makes of it
   WIN: '',
   LEAVES: 'building ioned', // SabotagedType and TempleIoned
   NEXT: 'choice', // on the map, from 0. Where nothing is to be chosen it is 0

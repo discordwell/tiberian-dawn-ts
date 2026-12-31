@@ -679,6 +679,18 @@ static bool Select(std::vector<std::string> const &w)
 	return(true);
 }
 
+// The left button goes up over this place on the map, as in TacticalClass::Action, with the keys 1 ctrl, 2 alt and 4 shift held down. Who is selected gets his order.
+static void Click(COORDINATE coord, int keys)
+{
+	if (!CurrentObject.Count()) return;
+	Stub_Player().mods = (keys & 1 ? KMOD_CTRL : 0) | (keys & 2 ? KMOD_ALT : 0) | (keys & 4 ? KMOD_SHIFT : 0);
+	CELL cell = Coord_Cell(coord);
+	ObjectClass *object = Map[cell].IsVisible ? Map.Close_Object(coord) : NULL;
+	ActionType action = object ? CurrentObject[0]->What_Action(object) : CurrentObject[0]->What_Action(cell);
+	Map.Mouse_Left_Release(cell, 0, 0, object, action);
+	Stub_Player().mods = 0;
+}
+
 static void Read_Orders(char const *name)
 {
 	FILE *file = fopen(name, "r");
@@ -925,6 +937,7 @@ void Judge_Orders(void)
 		std::vector<std::string> const &word = Orders[_next].Word;
 		if (Orders[_next].Tick != Frame || Select(word)) continue;
 		if (word[0] == "WIN" && word.size() == 1) PlayerWins = true;
+		else if (word[0] == "CLICK" && word.size() == 3) Click(Number(word[1]), Number(word[2]));
 		else if (word[0] == "NEXT" && word.size() == 2) Next = Number(word[1]);
 		else if (word[0] == "LEAVES" && word.size() == 3) {
 			SabotagedType = (StructType)Number(word[1]);

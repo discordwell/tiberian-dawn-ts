@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import {
   EventClass_Anim, EventClass_Int, EventClass_Int_Cell, EventClass_Mission, EventClass_Rtti_Cell, EventClass_Rtti_Int, EventClass_Special, EventClass_Target,
   EventClass_Type, Choose_Skirmish, G, Handle_Team, Init_Game, As_Object, Keyboard, Main_Game, MPlayerFilenum, OutList, SAMPLE_NONE, STRUCT_WEAP, Special, SpecialClass, Unselect_All, type EventClass, type FolderType,
+  Coord_Cell, CurrentObject, KN_LALT, KN_LCTRL, KN_LSHIFT, Map as TheMap,
 } from './all.ts'
 import * as defines from './defines.ts'
 
@@ -96,6 +97,18 @@ const EVENTS: Record<string, Make> = {
   },
 }
 
+/** TacticalClass::Action when the left button goes up over this place on the map, with the keys 1 ctrl, 2 alt and 4 shift held down. */
+function Click(coord: number, keys: number): void {
+  const first = CurrentObject[0]
+  if (first === undefined) return
+  const held = [KN_LCTRL, KN_LALT, KN_LSHIFT].filter((_, bit) => (keys >> bit) & 1).map((key) => key & 0xff)
+  for (const key of held) Keyboard.Held.add(key)
+  const cell = Coord_Cell(coord)
+  const object = TheMap.Cell(cell).IsVisible ? TheMap.Close_Object(coord) : null
+  TheMap.Mouse_Left_Release(cell, 0, 0, object, object ? first.What_Action_Object(object) : first.What_Action_Cell(cell))
+  for (const key of held) Keyboard.Held.delete(key)
+}
+
 /** What the player does without an event: it takes effect at once. */
 const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
   SELECT: ([whom]) => {
@@ -104,6 +117,7 @@ const AT_ONCE: Record<string, (values: readonly number[]) => void> = {
   },
   UNSELECT: () => Unselect_All(),
   TEAM: ([team, action]) => Handle_Team(team!, action!),
+  CLICK: ([coord, keys]) => Click(coord!, keys!),
   // Not the player: the judge wants to see the next mission.
   WIN: () => void (G.PlayerWins = true),
   LEAVES: ([building, ioned]) => void ([G.SabotagedType, G.TempleIoned] = [building!, ioned !== 0]),

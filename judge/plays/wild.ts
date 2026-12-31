@@ -159,8 +159,8 @@ export class WildPlayer extends RandomPlayer {
 export class Tinkerer extends General {
   private readonly moods: WildPlayer
 
-  constructor(hands: Hands, seed: number, mission: string) {
-    super(hands, seed, mission)
+  constructor(hands: Hands, seed: number) {
+    super(hands, seed, '') // a mission's script counts on more order than he keeps
     hands.marks = true
     this.moods = new WildPlayer(hands, seed + 1000)
     Object.assign(this.moods, { keeps: 16, saves: 1500 })

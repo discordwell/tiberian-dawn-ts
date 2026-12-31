@@ -3,7 +3,7 @@
 
 import * as td from '../../src/engine/all.ts'
 import { factoryOf, weapon } from '../possible.ts'
-import type { Mine } from './hands.ts'
+import type { Hands, Mine } from './hands.ts'
 import { all, cellOf, isAircraft, isBuilding, isInfantry, nameOf, onMap, Player } from './player.ts'
 
 const { G, Map: map } = td
@@ -22,6 +22,11 @@ export class RandomPlayer extends Player {
     [26, () => this.produce()], [34, () => this.send()], [6, () => this.key()], [6, () => this.itself()], [5, () => this.team()], [6, () => this.repair()], [2, () => this.sell()],
     [6, () => this.special()], [2, () => this.primary()], [3, () => this.hold()], [1, () => this.settings()], [6, () => this.sneak()], [3, () => this.explore()], [5, () => this.fetch()],
   ]
+
+  constructor(hands: Hands, seed: number) {
+    super(hands, seed)
+    hands.raw = true
+  }
 
   override think(): void {
     if (this.hands.room < 30 || this.dice.below(6) > 0) return

@@ -59,7 +59,8 @@ the extra draw takes one that would have been thrown away. So use many seeds.
 ## Players
 
 `plays/generate.ts` lets a player play a mission in the port and writes his orders into a file, which then runs in both. The players only do what a person can do in the original: they click
-on what the pointer finds (`mouse.ts`), use keys and the sidebar, and ask `possible.ts` before each order. Under the shroud they find nobody, only ground. How fast a hand is does not count.
+on what the pointer finds (`mouse.ts`), use keys and the sidebar, and ask `possible.ts` before each order. The clicks of those who do
+things by chance stand in the file as they are (`CLICK`), so the original finds out for itself what lies there and what it orders; the general's stand there as the orders that come of them. Under the shroud they find nobody, only ground. How fast a hand is does not count.
 
 ```sh
 node judge/plays/generate.ts SCG01EA -plan wild -player 7 -ticks 9000 -watch 1000 -out play.txt    # says every 1000 ticks how it goes

@@ -125,6 +125,7 @@ function check(type: string, values: readonly number[]): string | null {
     }
     case 'ANIMATION': return first === td.ANIM_MOVE_FLASH && second === G.PlayerPtr!.Class.House && CurrentObject.length > 0 ? null : 'no click makes this mark'
     case 'GAMESPEED': return first >= 0 && first < 7 ? null : 'the slider does not go there'
+    case 'CLICK': return map.In_Radar(td.Coord_Cell(first)) ? null : 'the place is beside the map'
     case 'UNSELECT': case 'DESTRUCT': return null // the right button, and the key R
     case 'ALLY': return G.GameToPlay !== td.GAME_NORMAL ? null : 'a mission has no key for it'
     case 'WIN': return 'no player can order to win'

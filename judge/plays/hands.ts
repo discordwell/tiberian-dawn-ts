@@ -45,6 +45,8 @@ export class Hands {
   began = 0
   /** Whether a click to move also shows its mark on the ground. It is an animation of the game and takes a place in its heap. */
   marks = true
+  /** Whether a click goes into the file as it is, so that both sides make their orders of it, or as the orders that the port makes of it. */
+  raw = false
   /** Orders that still fit into this tick. */
   get room(): number {
     return OutList.Size - OutList.Count
@@ -82,6 +84,7 @@ export class Hands {
     const where = (typeof on === 'number' ? undefined : clicksOn(on).next().value) ?? (typeof on === 'number' || !map.Cell(at).IsVisible ? ground(at) : undefined)
     if (where === undefined) return
     this.select(whom)
+    if (this.raw && !where.radar) return void this.give('CLICK', where.coord, (keys.ctrl ? 1 : 0) | (keys.alt ? 2 : 0) | (keys.shift ? 4 : 0))
     const from = OutList.Count
     holding([keys.ctrl ? [td.KN_LCTRL] : [], keys.alt ? [td.KN_LALT] : [], keys.shift ? [td.KN_LSHIFT] : []].flat(), () => press(where))
     if (!this.marks) OutList.Array.push(...OutList.Array.splice(from).filter((event) => event.Type !== td.EventClass_ANIMATION))
