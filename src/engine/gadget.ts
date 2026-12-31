@@ -220,6 +220,20 @@ export class GadgetClass extends LinkClass {
     return super.Get_Next() as GadgetClass | null
   }
 
+  Action(flags: number, _key: Ref<number>): number {
+    /*
+    **	If any of the event flags are active, then this indicates that something probably
+    **	has changed the gadget. Flag the gadget to be redrawn. Also, make sure that
+    **	any sticky flags are cleared up.
+    */
+    if (flags) {
+      this.IsToRepaint = true
+      this.Sticky_Process(flags)
+      return 1
+    }
+    return 0
+  }
+
   /** Returns whether the heir has to draw. */
   Draw_Me(forced = false): boolean {
     if (forced || this.IsToRepaint) {
@@ -236,20 +250,6 @@ export class GadgetClass extends LinkClass {
       gadget.Draw_Me(forced)
       gadget = gadget.Get_Next()
     }
-  }
-
-  Action(flags: number, _key: Ref<number>): number {
-    /*
-    **	If any of the event flags are active, then this indicates that something probably
-    **	has changed the gadget. Flag the gadget to be redrawn. Also, make sure that
-    **	any sticky flags are cleared up.
-    */
-    if (flags) {
-      this.IsToRepaint = true
-      this.Sticky_Process(flags)
-      return 1
-    }
-    return 0
   }
 
   /**

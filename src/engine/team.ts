@@ -143,130 +143,53 @@ export class TeamClass extends AbstractClass {
     TeamClass.Success.fill(0)
   }
 
-  /** Takes the members from all teams of low priority, and lets these teams rest for two minutes. */
-  static Suspend_Teams(priority: number): void {
-    for (let index = 0; index < Teams.Count(); index++) {
-      const team = Teams.Ptr(index)
+  /** Gives the team another target, and stops the members that are after the old one. Where the old one is none, that is each member without a target or without a destination. */
+  Assign_Mission_Target(new_target: number): void {
+    /*
+    ** First go through and find anyone who is currently targetting
+    ** the old mission target and clear their Tarcom.
+    */
+    let unit = this.Member
+    while (unit !== null) {
+      const tar = unit.TarCom === this.MissionTarget
+      const nav = unit.NavCom === this.MissionTarget
+      if (tar || nav) {
+        /*
+        ** If the unit was doing something related to the team mission
+        ** then we kick him into guard mode so that he is easy to change
+        ** missions for.
+        */
+        unit.Assign_Mission(MISSION_GUARD)
 
-      /*
-      **	If a team is below the "survival priority level", then it gets
-      **	destroyed. The team members are then free to be reassigned.
-      */
-      if (team !== null && team.Class.RecruitPriority < priority) {
-        while (team.Member !== null) {
-          team.Remove(team.Member)
+        /*
+        ** If the unit's navcom is set to the old mission target, then
+        ** clear it, so that it will be reset by whatever happens next.
+        */
+        if (nav) {
+          unit.Assign_Destination(TARGET_NONE)
         }
-        team.IsAltered = true
-        team.SuspendTimer.Set(TICKS_PER_MINUTE * 2)
-        team.Suspended = true
-      }
-    }
-  }
 
-  Force_Active(): void {
-    this.IsForcedActive = true
-    this.IsUnderStrength = false
-  }
-
-  /** Takes an object out of the team. Without `typeindex` its type is looked up. True also if it was no member. */
-  Remove(obj: FootClass | null, typeindex: number = -1): boolean {
-    /*
-    **	Make sure that the object is in fact a member of this team. If not, then it can't
-    **	be removed. Return success because the end result is the same.
-    */
-    if (obj!.Team !== this) {
-      return true
-    }
-
-    /*
-    **	If the proper team index was not provided, then find it in the type type class. The
-    **	team type class will not be set if the appropriate type could not be found
-    **	for this object. This indicates that the object was illegally added. Continue to
-    **	process however, since removing this object from the team is a good idea.
-    */
-    if (typeindex === -1) {
-      for (typeindex = 0; typeindex < this.Class.ClassCount; typeindex++) {
-        if (this.Class.Class[typeindex] === obj!.Class_Of()) {
-          break
+        /*
+        ** If the unit's tarcom is set to the old mission target, then
+        ** clear it, so that it will be reset by whatever happens next.
+        */
+        if (tar) {
+          unit.Assign_Target(TARGET_NONE)
         }
       }
+      unit = unit.Member
     }
 
     /*
-    **	Decrement the counter for the team class. There is now one less of this object type.
+    **	If there is not currently an override on the current mission target
+    ** then assign both MissionTarget and Target to the new target.  If
+    ** there is an overide, allow the team to keep fighting the overide but
+    ** make sure they pick up on the new mission when they are ready.
     */
-    if (typeindex >>> 0 < this.Class.ClassCount) {
-      this.Quantity[typeindex]--
-    }
-
-    /*
-    **	Actually remove the object from the team. Scan through the team members
-    **	looking for the one that matches the one specified. If it is found, it
-    **	is unlinked from the member chain. During this scan, a check is made to
-    **	ensure that at least one remaining member is still initiated. If not, then
-    **	a new team captain must be chosen.
-    */
-    let initiated = false
-    let prev: FootClass | null = null
-    let curr = this.Member
-    let found = false
-    while (curr !== null && (!found || !initiated)) {
-      if (curr === obj) {
-        if (prev !== null) {
-          prev.Member = curr.Member
-        } else {
-          this.Member = curr.Member
-        }
-        const temp: FootClass | null = curr.Member
-        curr.Member = null
-        curr.Team = null
-        curr = temp
-        this.Total--
-        found = true
-        this.Risk = (this.Risk - obj.Risk()) | 0
-        continue
-      }
-
-      /*
-      **	If this (remaining) member is initiated, then keep a record of this.
-      */
-      initiated ||= curr.IsInitiated
-
-      prev = curr
-      curr = curr.Member
-    }
-
-    /*
-    **	If, after removing the team member, there are no initiated members left
-    **	in the team, then just make the first remaining member of the team the
-    **	team captain. Mark the center location of the team as invalid so that
-    **	it will be centered around the captain.
-    */
-    if (!initiated && this.Member !== null) {
-      this.Member.IsInitiated = true
-      this.Center = 0
-    }
-
-    /*
-    **	Must record that the team composition has changed. At the next opportunity,
-    **	the team members will be counted and appropriate AI adjustments made.
-    */
-    this.IsAltered = true
-    return true
-  }
-
-  /** The target is about to leave the game. */
-  Detach(target: number, all: boolean): void {
-    /*
-    **	If the target to detatch matches the target of this team, then remove
-    **	the target from this team's Tar/Nav com and let the chips fall
-    **	where they may.
-    */
-    if (this.Target === target) {
-      this.Target = TARGET_NONE
-    }
-    if (this.MissionTarget === target) {
-      this.MissionTarget = TARGET_NONE
+    if (this.Target === this.MissionTarget || !Target_Legal(this.Target)) {
+      this.MissionTarget = this.Target = new_target
+    } else {
+      this.MissionTarget = new_target
     }
   }
 
@@ -595,34 +518,6 @@ export class TeamClass extends AbstractClass {
     this.Coordinate_Attack()
   }
 
-  /** A member was damaged. The team may take the attacker as its target. */
-  Took_Damage(obj: FootClass | null, result: number, source: TechnoClass | null): void {
-    if (result !== RESULT_NONE && !this.Class.IsSuicide) {
-      if (!this.IsMoving) {
-        // Should run to a better hiding place or disband into a group of hunting units.
-      } else {
-        if (source !== null && !this.Is_A_Member(source) && this.Member !== null && this.Member.What_Am_I() !== RTTI_AIRCRAFT) {
-          if (this.Target !== source.As_Target()) {
-            /*
-            **	Don't change target if the team's target is one that can fire as well. There is
-            **	no point in endlessly shuffling between targets that have firepower.
-            */
-            if (Target_Legal(this.Target)) {
-              const techno = As_Techno(this.Target)
-
-              if (techno !== null && (techno.Class_Of() as TechnoTypeClass).Primary !== WEAPON_NONE) {
-                if (techno.In_Range_Coordinate_Int(Cell_Coord(this.Center), 0)) {
-                  return
-                }
-              }
-            }
-            this.Target = source.As_Target()
-          }
-        }
-      }
-    }
-  }
-
   /** Puts an object into the team if it is allowed to join, and returns whether it is a member now. Without `typeindex` its type is looked up. */
   Add(obj: FootClass | null, typeindex: number = -1): boolean {
     if (obj === null || !obj.Strength || (obj.IsInLimbo && !G.ScenarioInit) || obj.In_Radio_Contact() || obj.House !== this.House) {
@@ -709,272 +604,91 @@ export class TeamClass extends AbstractClass {
     return true
   }
 
-  /** Gives the team another target, and stops the members that are after the old one. Where the old one is none, that is each member without a target or without a destination. */
-  Assign_Mission_Target(new_target: number): void {
+  /** Takes an object out of the team. Without `typeindex` its type is looked up. True also if it was no member. */
+  Remove(obj: FootClass | null, typeindex: number = -1): boolean {
     /*
-    ** First go through and find anyone who is currently targetting
-    ** the old mission target and clear their Tarcom.
+    **	Make sure that the object is in fact a member of this team. If not, then it can't
+    **	be removed. Return success because the end result is the same.
     */
-    let unit = this.Member
-    while (unit !== null) {
-      const tar = unit.TarCom === this.MissionTarget
-      const nav = unit.NavCom === this.MissionTarget
-      if (tar || nav) {
-        /*
-        ** If the unit was doing something related to the team mission
-        ** then we kick him into guard mode so that he is easy to change
-        ** missions for.
-        */
-        unit.Assign_Mission(MISSION_GUARD)
+    if (obj!.Team !== this) {
+      return true
+    }
 
-        /*
-        ** If the unit's navcom is set to the old mission target, then
-        ** clear it, so that it will be reset by whatever happens next.
-        */
-        if (nav) {
-          unit.Assign_Destination(TARGET_NONE)
-        }
-
-        /*
-        ** If the unit's tarcom is set to the old mission target, then
-        ** clear it, so that it will be reset by whatever happens next.
-        */
-        if (tar) {
-          unit.Assign_Target(TARGET_NONE)
+    /*
+    **	If the proper team index was not provided, then find it in the type type class. The
+    **	team type class will not be set if the appropriate type could not be found
+    **	for this object. This indicates that the object was illegally added. Continue to
+    **	process however, since removing this object from the team is a good idea.
+    */
+    if (typeindex === -1) {
+      for (typeindex = 0; typeindex < this.Class.ClassCount; typeindex++) {
+        if (this.Class.Class[typeindex] === obj!.Class_Of()) {
+          break
         }
       }
-      unit = unit.Member
     }
 
     /*
-    **	If there is not currently an override on the current mission target
-    ** then assign both MissionTarget and Target to the new target.  If
-    ** there is an overide, allow the team to keep fighting the overide but
-    ** make sure they pick up on the new mission when they are ready.
+    **	Decrement the counter for the team class. There is now one less of this object type.
     */
-    if (this.Target === this.MissionTarget || !Target_Legal(this.Target)) {
-      this.MissionTarget = this.Target = new_target
-    } else {
-      this.MissionTarget = new_target
+    if (typeindex >>> 0 < this.Class.ClassCount) {
+      this.Quantity[typeindex]--
     }
-  }
-
-  /** Tells the members that carry others to unload. */
-  Coordinate_Unload(): void {
-    let unit = this.Member
-    let finished = true
-
-    while (unit !== null) {
-      this.Coordinate_Conscript(unit)
-
-      if (unit.IsInitiated && !unit.IsInLimbo) {
-        if (unit.Cargo.Is_Something_Attached()) {
-          /*
-          **	Loaner transports will break off of the team at this time. The normal
-          **	unload logic for the transport will proceed normally. The rest of the team
-          **	members will be in a dormant state until they are unloaded.
-          **	Remove clears the transport's Member, so the loop ends with it, and the members behind it get no order this time.
-          */
-          if (unit.IsALoaner) {
-            this.Remove(unit)
-            unit.Commence()
-            unit.Assign_Mission(MISSION_UNLOAD)
-            unit.Assign_Destination(this.Target)
-          } else {
-            if (unit.Mission !== MISSION_UNLOAD) {
-              unit.Assign_Mission(MISSION_UNLOAD)
-              unit.Assign_Destination(this.Target)
-            }
-          }
-          finished = false
-        }
-      }
-
-      unit = unit.Member
-    }
-
-    if (finished) {
-      this.IsNextMission = true
-    }
-  }
-
-  /** Calls the members to the center of the team, and returns whether all are there. */
-  Coordinate_Regroup(): boolean {
-    let unit = this.Member
-    let retval = true
 
     /*
-    **	Regroup default logic.
+    **	Actually remove the object from the team. Scan through the team members
+    **	looking for the one that matches the one specified. If it is found, it
+    **	is unlinked from the member chain. During this scan, a check is made to
+    **	ensure that at least one remaining member is still initiated. If not, then
+    **	a new team captain must be chosen.
     */
-    while (unit !== null) {
-      this.Coordinate_Conscript(unit)
-
-      if (unit.IsInitiated && !unit.IsInLimbo) {
-        if (unit.Distance_Cell(this.Center) > STRAY_DISTANCE && (unit.Mission !== MISSION_GUARD_AREA || !Target_Legal(unit.TarCom))) {
-          if (unit.Mission !== MISSION_MOVE || !Target_Legal(unit.NavCom) || Distance_Cell(As_Cell(unit.NavCom), this.Center) > STRAY_DISTANCE) {
-            unit.Assign_Mission(MISSION_MOVE)
-            unit.Assign_Destination(As_Target_Cell(this.Center))
-          }
-          retval = false
+    let initiated = false
+    let prev: FootClass | null = null
+    let curr = this.Member
+    let found = false
+    while (curr !== null && (!found || !initiated)) {
+      if (curr === obj) {
+        if (prev !== null) {
+          prev.Member = curr.Member
         } else {
-          /*
-          **	This unit has gotten close enough to the team center so that it is
-          **	now considered intiated. An initiated unit is considered when calculating
-          **	the center of the team.
-          */
-          unit.IsInitiated = true
-
-          /*
-          **	The team is regrouping, so just sit here and wait.
-          */
-          if (unit.Mission !== MISSION_GUARD_AREA) {
-            unit.Assign_Mission(MISSION_GUARD)
-            unit.Assign_Destination(TARGET_NONE)
-          }
+          this.Member = curr.Member
         }
+        const temp: FootClass | null = curr.Member
+        curr.Member = null
+        curr.Team = null
+        curr = temp
+        this.Total--
+        found = true
+        this.Risk = (this.Risk - obj.Risk()) | 0
+        continue
       }
 
-      unit = unit.Member
-    }
-    return retval
-  }
+      /*
+      **	If this (remaining) member is initiated, then keep a record of this.
+      */
+      initiated ||= curr.IsInitiated
 
-  /** Sends the members against the target. */
-  Coordinate_Attack(): void {
-    if (!Target_Legal(this.Target)) {
-      this.Target = this.MissionTarget
-    }
-
-    if (!Target_Legal(this.Target)) {
-      this.IsNextMission = true
-    } else {
-      let unit = this.Member
-      while (unit !== null) {
-        this.Coordinate_Conscript(unit)
-
-        if (unit.IsInitiated && !unit.IsInLimbo) {
-          if (unit.Mission !== MISSION_ATTACK && unit.Mission !== MISSION_ENTER && unit.Mission !== MISSION_CAPTURE) {
-            unit.Assign_Mission(MISSION_ATTACK)
-            unit.Assign_Target(TARGET_NONE)
-            unit.Assign_Destination(TARGET_NONE)
-          }
-
-          if (unit.TarCom !== this.Target) {
-            unit.Assign_Target(this.Target)
-          }
-        }
-
-        unit = unit.Member
-      }
-    }
-  }
-
-  /** Sends the members to the target, together. */
-  Coordinate_Move(): void {
-    let unit = this.Member
-    let finished = true
-
-    if (!Target_Legal(this.Target)) {
-      this.Target = this.MissionTarget
-    }
-
-    if (Target_Legal(this.Target)) {
-      if (!this.Lagging_Units()) {
-        while (unit !== null) {
-          this.Coordinate_Conscript(unit)
-
-          if (unit.IsInitiated && !unit.IsInLimbo) {
-            if (unit.What_Am_I() !== RTTI_AIRCRAFT && unit.Distance_Cell(this.Center) > STRAY_DISTANCE) {
-              this.IsLagging = true
-              finished = false
-            } else {
-              if (
-                Math.trunc(unit.Distance_Target(this.Target) / ICON_LEPTON_W) > STRAY_DISTANCE ||
-                (unit.What_Am_I() === RTTI_AIRCRAFT && (unit as AircraftClass).Altitude > 0 && Mission_At(this.Class, this.CurrentMission + 1) !== TMISSION_MOVE)
-              ) {
-                if (unit.Mission !== MISSION_MOVE) {
-                  unit.Assign_Mission(MISSION_MOVE)
-                }
-                if (unit.NavCom !== this.Target) {
-                  unit.Assign_Destination(this.Target)
-                }
-                finished = false
-              } else {
-                if (unit.Mission === MISSION_MOVE && !Target_Legal(unit.NavCom)) {
-                  unit.Enter_Idle_Mode()
-                }
-              }
-            }
-          }
-
-          unit = unit.Member
-        }
-      } else {
-        finished = false
-      }
+      prev = curr
+      curr = curr.Member
     }
 
     /*
-    **	If all the team members are close enough to the desired destination, then
-    **	move to the next mission.
+    **	If, after removing the team member, there are no initiated members left
+    **	in the team, then just make the first remaining member of the team the
+    **	team captain. Mark the center location of the team as invalid so that
+    **	it will be centered around the captain.
     */
-    if (finished && this.IsMoving) {
-      this.IsNextMission = true
+    if (!initiated && this.Member !== null) {
+      this.Member.IsInitiated = true
+      this.Center = 0
     }
-  }
 
-  /** Calls a new member to the team. It counts as one that has arrived when it is close to the center. */
-  Coordinate_Conscript(unit: FootClass | null): void {
-    if (unit !== null && !unit.IsInitiated && !unit.IsInLimbo) {
-      if (unit.Distance_Cell(this.Center) > STRAY_DISTANCE) {
-        if (!Target_Legal(unit.NavCom)) {
-          unit.Assign_Mission(MISSION_MOVE)
-          unit.Assign_Target(TARGET_NONE)
-          unit.Assign_Destination(As_Target_Cell(this.Center))
-        }
-      } else {
-        /*
-        **	This unit has gotten close enough to the team center so that it is
-        **	now considered intiated. An initiated unit is considered when calculating
-        **	the center of the team.
-        */
-        unit.IsInitiated = true
-      }
-    }
-  }
-
-  /**
-   * Sets Center to the average cell of the members that have arrived, and ObjectiveCenter to the cell of the one that is nearest to the target. Both are 0 when there is none.
-   * The C++ gets the two by reference, and each call passes these fields.
-   */
-  Calc_Center(): void {
-    let x = 0
-    let y = 0
-    let dist = 0x7FFFFFFF
-    let quantity = 0
-
-    this.ObjectiveCenter = 0
-    this.Center = 0
-
-    let unit = this.Member
-    while (unit !== null) {
-      if (unit.IsInitiated && !unit.IsInLimbo) {
-        const c = Coord_Cell(unit.Center_Coord())
-        if (unit.Distance_Target(this.Target) < dist) {
-          dist = unit.Distance_Target(this.Target)
-          this.ObjectiveCenter = c
-        }
-        x += Cell_X(c)
-        y += Cell_Y(c)
-        quantity++
-      }
-      unit = unit.Member
-    }
-    if (quantity) {
-      x = Math.trunc(x / quantity)
-      y = Math.trunc(y / quantity)
-      this.Center = XY_Cell(x, y)
-    }
+    /*
+    **	Must record that the team composition has changed. At the next opportunity,
+    **	the team members will be counted and appropriate AI adjustments made.
+    */
+    this.IsAltered = true
+    return true
   }
 
   /** Looks for objects of one type of the team's list until there are enough, and returns how many joined. */
@@ -1043,15 +757,206 @@ export class TeamClass extends AbstractClass {
     return added
   }
 
-  Is_A_Member(who: TechnoClass | null): boolean {
+  /** The target is about to leave the game. */
+  Detach(target: number, all: boolean): void {
+    /*
+    **	If the target to detatch matches the target of this team, then remove
+    **	the target from this team's Tar/Nav com and let the chips fall
+    **	where they may.
+    */
+    if (this.Target === target) {
+      this.Target = TARGET_NONE
+    }
+    if (this.MissionTarget === target) {
+      this.MissionTarget = TARGET_NONE
+    }
+  }
+
+  /**
+   * Sets Center to the average cell of the members that have arrived, and ObjectiveCenter to the cell of the one that is nearest to the target. Both are 0 when there is none.
+   * The C++ gets the two by reference, and each call passes these fields.
+   */
+  Calc_Center(): void {
+    let x = 0
+    let y = 0
+    let dist = 0x7FFFFFFF
+    let quantity = 0
+
+    this.ObjectiveCenter = 0
+    this.Center = 0
+
     let unit = this.Member
     while (unit !== null) {
-      if (unit === who) {
-        return true
+      if (unit.IsInitiated && !unit.IsInLimbo) {
+        const c = Coord_Cell(unit.Center_Coord())
+        if (unit.Distance_Target(this.Target) < dist) {
+          dist = unit.Distance_Target(this.Target)
+          this.ObjectiveCenter = c
+        }
+        x += Cell_X(c)
+        y += Cell_Y(c)
+        quantity++
       }
       unit = unit.Member
     }
-    return false
+    if (quantity) {
+      x = Math.trunc(x / quantity)
+      y = Math.trunc(y / quantity)
+      this.Center = XY_Cell(x, y)
+    }
+  }
+
+  /** A member was damaged. The team may take the attacker as its target. */
+  Took_Damage(obj: FootClass | null, result: number, source: TechnoClass | null): void {
+    if (result !== RESULT_NONE && !this.Class.IsSuicide) {
+      if (!this.IsMoving) {
+        // Should run to a better hiding place or disband into a group of hunting units.
+      } else {
+        if (source !== null && !this.Is_A_Member(source) && this.Member !== null && this.Member.What_Am_I() !== RTTI_AIRCRAFT) {
+          if (this.Target !== source.As_Target()) {
+            /*
+            **	Don't change target if the team's target is one that can fire as well. There is
+            **	no point in endlessly shuffling between targets that have firepower.
+            */
+            if (Target_Legal(this.Target)) {
+              const techno = As_Techno(this.Target)
+
+              if (techno !== null && (techno.Class_Of() as TechnoTypeClass).Primary !== WEAPON_NONE) {
+                if (techno.In_Range_Coordinate_Int(Cell_Coord(this.Center), 0)) {
+                  return
+                }
+              }
+            }
+            this.Target = source.As_Target()
+          }
+        }
+      }
+    }
+  }
+
+  /** Sends the members against the target. */
+  Coordinate_Attack(): void {
+    if (!Target_Legal(this.Target)) {
+      this.Target = this.MissionTarget
+    }
+
+    if (!Target_Legal(this.Target)) {
+      this.IsNextMission = true
+    } else {
+      let unit = this.Member
+      while (unit !== null) {
+        this.Coordinate_Conscript(unit)
+
+        if (unit.IsInitiated && !unit.IsInLimbo) {
+          if (unit.Mission !== MISSION_ATTACK && unit.Mission !== MISSION_ENTER && unit.Mission !== MISSION_CAPTURE) {
+            unit.Assign_Mission(MISSION_ATTACK)
+            unit.Assign_Target(TARGET_NONE)
+            unit.Assign_Destination(TARGET_NONE)
+          }
+
+          if (unit.TarCom !== this.Target) {
+            unit.Assign_Target(this.Target)
+          }
+        }
+
+        unit = unit.Member
+      }
+    }
+  }
+
+  /** Calls the members to the center of the team, and returns whether all are there. */
+  Coordinate_Regroup(): boolean {
+    let unit = this.Member
+    let retval = true
+
+    /*
+    **	Regroup default logic.
+    */
+    while (unit !== null) {
+      this.Coordinate_Conscript(unit)
+
+      if (unit.IsInitiated && !unit.IsInLimbo) {
+        if (unit.Distance_Cell(this.Center) > STRAY_DISTANCE && (unit.Mission !== MISSION_GUARD_AREA || !Target_Legal(unit.TarCom))) {
+          if (unit.Mission !== MISSION_MOVE || !Target_Legal(unit.NavCom) || Distance_Cell(As_Cell(unit.NavCom), this.Center) > STRAY_DISTANCE) {
+            unit.Assign_Mission(MISSION_MOVE)
+            unit.Assign_Destination(As_Target_Cell(this.Center))
+          }
+          retval = false
+        } else {
+          /*
+          **	This unit has gotten close enough to the team center so that it is
+          **	now considered intiated. An initiated unit is considered when calculating
+          **	the center of the team.
+          */
+          unit.IsInitiated = true
+
+          /*
+          **	The team is regrouping, so just sit here and wait.
+          */
+          if (unit.Mission !== MISSION_GUARD_AREA) {
+            unit.Assign_Mission(MISSION_GUARD)
+            unit.Assign_Destination(TARGET_NONE)
+          }
+        }
+      }
+
+      unit = unit.Member
+    }
+    return retval
+  }
+
+  /** Sends the members to the target, together. */
+  Coordinate_Move(): void {
+    let unit = this.Member
+    let finished = true
+
+    if (!Target_Legal(this.Target)) {
+      this.Target = this.MissionTarget
+    }
+
+    if (Target_Legal(this.Target)) {
+      if (!this.Lagging_Units()) {
+        while (unit !== null) {
+          this.Coordinate_Conscript(unit)
+
+          if (unit.IsInitiated && !unit.IsInLimbo) {
+            if (unit.What_Am_I() !== RTTI_AIRCRAFT && unit.Distance_Cell(this.Center) > STRAY_DISTANCE) {
+              this.IsLagging = true
+              finished = false
+            } else {
+              if (
+                Math.trunc(unit.Distance_Target(this.Target) / ICON_LEPTON_W) > STRAY_DISTANCE ||
+                (unit.What_Am_I() === RTTI_AIRCRAFT && (unit as AircraftClass).Altitude > 0 && Mission_At(this.Class, this.CurrentMission + 1) !== TMISSION_MOVE)
+              ) {
+                if (unit.Mission !== MISSION_MOVE) {
+                  unit.Assign_Mission(MISSION_MOVE)
+                }
+                if (unit.NavCom !== this.Target) {
+                  unit.Assign_Destination(this.Target)
+                }
+                finished = false
+              } else {
+                if (unit.Mission === MISSION_MOVE && !Target_Legal(unit.NavCom)) {
+                  unit.Enter_Idle_Mode()
+                }
+              }
+            }
+          }
+
+          unit = unit.Member
+        }
+      } else {
+        finished = false
+      }
+    }
+
+    /*
+    **	If all the team members are close enough to the desired destination, then
+    **	move to the next mission.
+    */
+    if (finished && this.IsMoving) {
+      this.IsNextMission = true
+    }
   }
 
   /** Calls the members that have fallen behind to the one that is nearest to the target, stops the others, and returns whether there are any. */
@@ -1100,5 +1005,100 @@ export class TeamClass extends AbstractClass {
     */
     this.IsLagging = lag
     return lag
+  }
+
+  /** Tells the members that carry others to unload. */
+  Coordinate_Unload(): void {
+    let unit = this.Member
+    let finished = true
+
+    while (unit !== null) {
+      this.Coordinate_Conscript(unit)
+
+      if (unit.IsInitiated && !unit.IsInLimbo) {
+        if (unit.Cargo.Is_Something_Attached()) {
+          /*
+          **	Loaner transports will break off of the team at this time. The normal
+          **	unload logic for the transport will proceed normally. The rest of the team
+          **	members will be in a dormant state until they are unloaded.
+          **	Remove clears the transport's Member, so the loop ends with it, and the members behind it get no order this time.
+          */
+          if (unit.IsALoaner) {
+            this.Remove(unit)
+            unit.Commence()
+            unit.Assign_Mission(MISSION_UNLOAD)
+            unit.Assign_Destination(this.Target)
+          } else {
+            if (unit.Mission !== MISSION_UNLOAD) {
+              unit.Assign_Mission(MISSION_UNLOAD)
+              unit.Assign_Destination(this.Target)
+            }
+          }
+          finished = false
+        }
+      }
+
+      unit = unit.Member
+    }
+
+    if (finished) {
+      this.IsNextMission = true
+    }
+  }
+
+  /** Calls a new member to the team. It counts as one that has arrived when it is close to the center. */
+  Coordinate_Conscript(unit: FootClass | null): void {
+    if (unit !== null && !unit.IsInitiated && !unit.IsInLimbo) {
+      if (unit.Distance_Cell(this.Center) > STRAY_DISTANCE) {
+        if (!Target_Legal(unit.NavCom)) {
+          unit.Assign_Mission(MISSION_MOVE)
+          unit.Assign_Target(TARGET_NONE)
+          unit.Assign_Destination(As_Target_Cell(this.Center))
+        }
+      } else {
+        /*
+        **	This unit has gotten close enough to the team center so that it is
+        **	now considered intiated. An initiated unit is considered when calculating
+        **	the center of the team.
+        */
+        unit.IsInitiated = true
+      }
+    }
+  }
+
+  Is_A_Member(who: TechnoClass | null): boolean {
+    let unit = this.Member
+    while (unit !== null) {
+      if (unit === who) {
+        return true
+      }
+      unit = unit.Member
+    }
+    return false
+  }
+
+  /** Takes the members from all teams of low priority, and lets these teams rest for two minutes. */
+  static Suspend_Teams(priority: number): void {
+    for (let index = 0; index < Teams.Count(); index++) {
+      const team = Teams.Ptr(index)
+
+      /*
+      **	If a team is below the "survival priority level", then it gets
+      **	destroyed. The team members are then free to be reassigned.
+      */
+      if (team !== null && team.Class.RecruitPriority < priority) {
+        while (team.Member !== null) {
+          team.Remove(team.Member)
+        }
+        team.IsAltered = true
+        team.SuspendTimer.Set(TICKS_PER_MINUTE * 2)
+        team.Suspended = true
+      }
+    }
+  }
+
+  Force_Active(): void {
+    this.IsForcedActive = true
+    this.IsUnderStrength = false
   }
 }

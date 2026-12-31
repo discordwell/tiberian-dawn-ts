@@ -98,19 +98,6 @@ export class DriveClass extends FootClass {
     this.Destruct_Foot()
   }
 
-  /** Takes one load of Tiberium out of the vehicle and returns what it is worth, 0 if there is none left. */
-  override Offload_Tiberium_Bail(): number {
-    if (this.Tiberium) {
-      this.Tiberium--
-      if (this.House.IsHuman) {
-        return Math.trunc(UnitTypeClass_FULL_LOAD_CREDITS / UnitTypeClass_STEP_COUNT)
-      }
-      // The brackets are the original's: each load of a computer player is worth more than the whole harvester.
-      return UnitTypeClass_FULL_LOAD_CREDITS + Math.trunc(Math.trunc(UnitTypeClass_FULL_LOAD_CREDITS / 3) / UnitTypeClass_STEP_COUNT)
-    }
-    return 0
-  }
-
   /** Turns the vehicle: a tracked one in place, a wheeled one in short drives if Special.IsThreePoint is on. */
   Do_Turn(dir: number): void {
     if (dir !== this.PrimaryFacing.Current()) {
@@ -134,6 +121,21 @@ export class DriveClass extends FootClass {
         if (Special.IsJurassic && G.AreThingiesEnabled && this.What_Am_I() === RTTI_UNIT && this.Class.IsPieceOfEight) this.PrimaryFacing.Set_Current(dir)
       }
     }
+  }
+
+  /** Starts on a track outside the normal movement system, such as a harvester that leaves the refinery. */
+  Force_Track(track: number, coord: number): void {
+    this.TrackNumber = track
+    this.TrackIndex = 0
+    this.Start_Driver({ Value: coord })
+  }
+
+  /** How full a harvester is: 0x0000 for empty and 0x0100 for full. */
+  override Tiberium_Load(): number {
+    if (this.Class.Type === UNIT_HARVESTER) {
+      return Cardinal_To_Fixed(UnitTypeClass_STEP_COUNT, this.Tiberium)
+    }
+    return 0x0000
   }
 
   /** Runs over infantry that is close, if a computer player's vehicle can, and else goes to within range of the target. */
@@ -163,10 +165,6 @@ export class DriveClass extends FootClass {
     **	algorithm.
     */
     super.Approach_Target()
-  }
-
-  override Class_Of(): ObjectTypeClass {
-    return this.Class
   }
 
   /** Crushes the infantry in the cell, or only frightens it with `threaten`. */
@@ -213,6 +211,66 @@ export class DriveClass extends FootClass {
         if (crushed) this.Do_Uncloak()
       }
     }
+  }
+
+  /** Sends a hovercraft off the map, if nothing is in its way. */
+  Exit_Map(): void {
+    if (this.Class.Type === UNIT_HOVER && !Target_Legal(this.NavCom)) {
+      /*
+      **	Scan a swath of cells from current position to the edge of the map and if
+      **	there is any blocking object, just wait so to try again later.
+      */
+      this.Mark(MARK_UP)
+      for (let x = Cell_X(Coord_Cell(this.Center_Coord())) - 1; x <= Cell_X(Coord_Cell(this.Center_Coord())) + 1; x++) {
+        for (let y = Cell_Y(Coord_Cell(this.Center_Coord())) + 1; y < Map.MapCellY + Map.MapCellHeight; y++) {
+          if (Map.Cell(XY_Cell(x, y)).Cell_Techno()) {
+            this.Mark(MARK_DOWN)
+            return
+          }
+        }
+      }
+      this.Mark(MARK_DOWN)
+
+      /*
+      **	A clear path to the map edge exists. Assign it as the navigation computer
+      **	destination and let the transport move.
+      */
+      const cell = XY_Cell(Cell_X(Coord_Cell(this.Coord)), Map.MapCellY + Map.MapCellHeight)
+      this.IsReturning = true
+      this.Assign_Destination(As_Target_Cell(cell))
+    }
+  }
+
+  /** The coordinate for an offset of the current track. Turns `dir` as the track is turned. */
+  Smooth_Turn(adj: number, dir: Ref<number>): number {
+    let workdir = dir.Value
+    // Per_Cell_Process can set a new destination to which there is no way, and then there is no track (-1).
+    // The original reads what lies before the table: the last number of RawTracks, -1.
+    const flags = TrackControl[this.TrackNumber]?.Flag ?? 0xFF
+
+    let x = Coord_X(adj)
+    let y = Coord_Y(adj)
+
+    if (flags & F_T) {
+      const temp = x
+      x = y
+      y = temp
+      workdir = (DIR_W - workdir) & 0xFF
+    }
+
+    if (flags & F_X) {
+      x = -x
+      workdir = -workdir & 0xFF
+    }
+
+    if (flags & F_Y) {
+      y = -y
+      workdir = (DIR_S - workdir) & 0xFF
+    }
+
+    dir.Value = workdir
+
+    return XY_Coord(Coord_X(this.Head_To_Coord()) + x, Coord_Y(this.Head_To_Coord()) + y)
   }
 
   /** Sets the target of the movement and starts for it. */
@@ -277,257 +335,6 @@ export class DriveClass extends FootClass {
     this.Path[0] = FACING_NONE // Force recalculation of path.
     if (!this.IsDriving) {
       this.Start_Of_Move()
-    }
-  }
-
-  /**
-   * Called when the vehicle has mostly or completely entered a cell, maybe in the middle of a track.
-   * `center`: it stands safely at the center, not only close to it.
-   */
-  override Per_Cell_Process(center: boolean): void {
-    const cell = Coord_Cell(this.Coord)
-
-    /*
-    **	Check to see if it has reached its destination. If so, then clear the NavCom
-    **	regardless of the remaining path list.
-    */
-    if (center && As_Cell(this.NavCom) === cell) {
-      this.IsTurretLockedDown = false
-      this.NavCom = TARGET_NONE
-      this.Path[0] = FACING_NONE
-    }
-
-    this.Lay_Track()
-
-    super.Per_Cell_Process(center)
-  }
-
-  /** Moves and turns the vehicle. */
-  override AI(): void {
-    super.AI()
-
-    /*
-    **	If the unit is following a track, then continue
-    **	to do so -- mindlessly.
-    */
-    if (this.TrackNumber !== -1) {
-      /*
-      **	Perform the movement accumulation.
-      */
-      this.While_Moving()
-      if (!this.IsActive) return
-      if (this.TrackNumber === -1 && (Target_Legal(this.NavCom) || this.Path[0] !== FACING_NONE)) {
-        this.Start_Of_Move()
-        this.While_Moving()
-        if (!this.IsActive) return
-      }
-    } else {
-      /*
-      **	For tracked units that are rotating in place, perform the rotation now.
-      */
-      const speed = this.Class.Speed
-      if (
-        (speed === SPEED_FLOAT || speed === SPEED_HOVER || speed === SPEED_TRACK || (speed === SPEED_WHEEL && !Special.IsThreePoint)) &&
-        this.PrimaryFacing.Is_Rotating()
-      ) {
-        if (this.PrimaryFacing.Rotation_Adjust(this.Class.ROT)) {
-          this.Mark(MARK_CHANGE)
-        }
-        if (!this.IsRotating) {
-          // It can have become a building in FootClass's part of this function, and then has only the functions of FootClass.
-          if (this.IsActive) this.Per_Cell_Process(true)
-          else super.Per_Cell_Process(true)
-          if (!this.IsActive) return
-        }
-      } else {
-        /*
-        **	The unit has no track to follow, but if there
-        **	is a navigation target or a remaining path,
-        **	then start on a new track.
-        */
-        if (this.Mission !== MISSION_GUARD || this.NavCom !== TARGET_NONE) {
-          if (Target_Legal(this.NavCom) || this.Path[0] !== FACING_NONE) {
-            this.Start_Of_Move()
-            this.While_Moving()
-            if (!this.IsActive) return
-          } else {
-            this.Stop_Driver()
-          }
-        }
-      }
-    }
-  }
-
-  /** Starts on a track outside the normal movement system, such as a harvester that leaves the refinery. */
-  Force_Track(track: number, coord: number): void {
-    this.TrackNumber = track
-    this.TrackIndex = 0
-    this.Start_Driver({ Value: coord })
-  }
-
-  /** How full a harvester is: 0x0000 for empty and 0x0100 for full. */
-  override Tiberium_Load(): number {
-    if (this.Class.Type === UNIT_HARVESTER) {
-      return Cardinal_To_Fixed(UnitTypeClass_STEP_COUNT, this.Tiberium)
-    }
-    return 0x0000
-  }
-
-  /** Sends a hovercraft off the map, if nothing is in its way. */
-  Exit_Map(): void {
-    if (this.Class.Type === UNIT_HOVER && !Target_Legal(this.NavCom)) {
-      /*
-      **	Scan a swath of cells from current position to the edge of the map and if
-      **	there is any blocking object, just wait so to try again later.
-      */
-      this.Mark(MARK_UP)
-      for (let x = Cell_X(Coord_Cell(this.Center_Coord())) - 1; x <= Cell_X(Coord_Cell(this.Center_Coord())) + 1; x++) {
-        for (let y = Cell_Y(Coord_Cell(this.Center_Coord())) + 1; y < Map.MapCellY + Map.MapCellHeight; y++) {
-          if (Map.Cell(XY_Cell(x, y)).Cell_Techno()) {
-            this.Mark(MARK_DOWN)
-            return
-          }
-        }
-      }
-      this.Mark(MARK_DOWN)
-
-      /*
-      **	A clear path to the map edge exists. Assign it as the navigation computer
-      **	destination and let the transport move.
-      */
-      const cell = XY_Cell(Cell_X(Coord_Cell(this.Coord)), Map.MapCellY + Map.MapCellHeight)
-      this.IsReturning = true
-      this.Assign_Destination(As_Target_Cell(cell))
-    }
-  }
-
-  /** Reserves the cells that the track leads through, or gives them free with MARK_UP. */
-  Mark_Track(headto: number, type: number): void {
-    const value = type !== MARK_UP
-
-    if (headto) {
-      if (!this.IsOnShortTrack && this.TrackNumber !== -1) {
-        /*
-        ** If we have not passed the per cell process point we need
-        ** to deal with it.
-        */
-        const tracknum = TrackControl[this.TrackNumber].Track
-        if (tracknum) {
-          const { Track, Cell } = RawTracks[tracknum - 1]
-          if (Cell > -1 && this.TrackIndex < Cell) {
-            const [offset, facing] = Track[Cell]
-            Occupy_Vehicle(this.Smooth_Turn(offset, { Value: facing }), value)
-          }
-        }
-      }
-      Occupy_Vehicle(headto, value)
-    }
-  }
-
-  /** Lets a wheeled vehicle drive a curve at the start of its path instead of a three point turn. Only with Special.IsThreePoint. */
-  override Fixup_Path(path: PathType | null): void {
-    const stage = [FACING_N, FACING_N, FACING_N, FACING_N, FACING_N, FACING_N] // Prefix path elements.
-    // The number of path adjusts, then the adjusts.
-    const _path = [
-      [2, 0, 2, 0, 0, 0],
-      [3, 0, 2, 2, 0, 0],
-      [4, 0, 2, 2, 0, 0],
-      [4, 0, 2, 2, 1, 0],
-    ]
-    const _dpath = [
-      [0, 0, 0, 0, 0, 0],
-      [3, 0, 2, 2, 0, 0],
-      [4, 0, 2, 2, 1, 0],
-      [5, 0, 2, 2, 1, 0],
-    ]
-
-    /*
-    **	Verify that the unit is valid and there is a path problem to resolve.
-    */
-    if (!path || path.Command![0] === FACING_NONE) {
-      return
-    }
-
-    /*
-    **	Only wheeled vehicles need a path fixup -- to avoid 3 point turns.
-    */
-    if (!Special.IsThreePoint || this.Class.Speed !== SPEED_WHEEL) {
-      return
-    }
-
-    /*
-    **	If the original path starts in the same direction as the unit, then
-    **	there is no problem to resolve -- abort.
-    */
-    const command = path.Command!
-    let facediff = this.PrimaryFacing.Difference(Facing_Dir(command[0])) >> 5 // The facing difference value (0..4 | 0..-4).
-
-    if (!facediff) return
-
-    const adjust = (Dir_Facing(this.PrimaryFacing.Current()) & FACING_NE ? _dpath : _path)[Math.abs(facediff) - FACING_NE]
-    let counter = adjust[0] // Path addition
-
-    /** Builds the prefix. False if the unit can't enter a cell of it. */
-    const veer = (beside: (cell: number, facing: number) => number): boolean => {
-      let cell = Coord_Cell(this.Coord) // Starting cell.
-      let nextpath = Dir_Facing(this.PrimaryFacing.Current()) // Starting path.
-      for (let index = 0; index < counter; index++) {
-        /*
-        **	Determine next path element and add it to the
-        **	working path list.
-        */
-        nextpath = (facediff > 0 ? nextpath + adjust[1 + index] : nextpath - adjust[1 + index]) & 0x07
-        stage[index] = nextpath
-        cell = beside(cell, nextpath)
-        if (this.Can_Enter_Cell(cell, nextpath) !== MOVE_OK) return false
-      }
-      return true
-    }
-
-    /*
-    **	If veering to the left was not successful, then try veering
-    **	to the right. This only makes sense if the vehicle is trying
-    **	to turn 180 degrees. The two ways to the next cell differ at the
-    **	edge of the 64 by 64 cells.
-    */
-    let ok = veer(Adjacent_Cell)
-    if (!ok && Math.abs(facediff) === 4) {
-      facediff = -facediff
-      ok = veer((cell, facing) => Coord_Cell(Adjacent_Coord(Cell_Coord(cell), facing)))
-    }
-
-    /*
-    **	If a legal path addition was created, then install it in place
-    **	of the first path value. The initial path entry is to be replaced
-    **	with a sequence of path entries that create smooth turning.
-    */
-    if (ok) {
-      if (path.Length <= 1) {
-        command.set(stage.slice(0, Math.max(counter, 1)))
-        path.Length = counter
-      } else {
-        /*
-        **	Optimize the transition path step from the smooth turn
-        **	first part as it joins with the rest of the normal
-        **	path. The normal prefix path steps are NOT to be optimized.
-        */
-        if (counter) {
-          counter--
-          command[0] = stage[counter]
-          Optimize_Moves(this, path, MOVE_OK)
-        }
-
-        /*
-        **	If there is more than one prefix path element, then
-        **	insert the rest now.
-        */
-        if (counter) {
-          command.copyWithin(counter, 0, 40 - counter)
-          command.set(stage.slice(0, counter))
-          path.Length += counter
-        }
-      }
-      command[path.Length] = FACING_NONE
     }
   }
 
@@ -662,6 +469,28 @@ export class DriveClass extends FootClass {
     */
     this.SpeedAccum = actual
     return true
+  }
+
+  /**
+   * Called when the vehicle has mostly or completely entered a cell, maybe in the middle of a track.
+   * `center`: it stands safely at the center, not only close to it.
+   */
+  override Per_Cell_Process(center: boolean): void {
+    const cell = Coord_Cell(this.Coord)
+
+    /*
+    **	Check to see if it has reached its destination. If so, then clear the NavCom
+    **	regardless of the remaining path list.
+    */
+    if (center && As_Cell(this.NavCom) === cell) {
+      this.IsTurretLockedDown = false
+      this.NavCom = TARGET_NONE
+      this.Path[0] = FACING_NONE
+    }
+
+    this.Lay_Track()
+
+    super.Per_Cell_Process(center)
   }
 
   /** Tries to start toward the next cell of the path. Returns whether it should be called again because the start is delayed. */
@@ -916,39 +745,210 @@ export class DriveClass extends FootClass {
     }
   }
 
+  /** Moves and turns the vehicle. */
+  override AI(): void {
+    super.AI()
+
+    /*
+    **	If the unit is following a track, then continue
+    **	to do so -- mindlessly.
+    */
+    if (this.TrackNumber !== -1) {
+      /*
+      **	Perform the movement accumulation.
+      */
+      this.While_Moving()
+      if (!this.IsActive) return
+      if (this.TrackNumber === -1 && (Target_Legal(this.NavCom) || this.Path[0] !== FACING_NONE)) {
+        this.Start_Of_Move()
+        this.While_Moving()
+        if (!this.IsActive) return
+      }
+    } else {
+      /*
+      **	For tracked units that are rotating in place, perform the rotation now.
+      */
+      const speed = this.Class.Speed
+      if (
+        (speed === SPEED_FLOAT || speed === SPEED_HOVER || speed === SPEED_TRACK || (speed === SPEED_WHEEL && !Special.IsThreePoint)) &&
+        this.PrimaryFacing.Is_Rotating()
+      ) {
+        if (this.PrimaryFacing.Rotation_Adjust(this.Class.ROT)) {
+          this.Mark(MARK_CHANGE)
+        }
+        if (!this.IsRotating) {
+          // It can have become a building in FootClass's part of this function, and then has only the functions of FootClass.
+          if (this.IsActive) this.Per_Cell_Process(true)
+          else super.Per_Cell_Process(true)
+          if (!this.IsActive) return
+        }
+      } else {
+        /*
+        **	The unit has no track to follow, but if there
+        **	is a navigation target or a remaining path,
+        **	then start on a new track.
+        */
+        if (this.Mission !== MISSION_GUARD || this.NavCom !== TARGET_NONE) {
+          if (Target_Legal(this.NavCom) || this.Path[0] !== FACING_NONE) {
+            this.Start_Of_Move()
+            this.While_Moving()
+            if (!this.IsActive) return
+          } else {
+            this.Stop_Driver()
+          }
+        }
+      }
+    }
+  }
+
+  /** Lets a wheeled vehicle drive a curve at the start of its path instead of a three point turn. Only with Special.IsThreePoint. */
+  override Fixup_Path(path: PathType | null): void {
+    const stage = [FACING_N, FACING_N, FACING_N, FACING_N, FACING_N, FACING_N] // Prefix path elements.
+    // The number of path adjusts, then the adjusts.
+    const _path = [
+      [2, 0, 2, 0, 0, 0],
+      [3, 0, 2, 2, 0, 0],
+      [4, 0, 2, 2, 0, 0],
+      [4, 0, 2, 2, 1, 0],
+    ]
+    const _dpath = [
+      [0, 0, 0, 0, 0, 0],
+      [3, 0, 2, 2, 0, 0],
+      [4, 0, 2, 2, 1, 0],
+      [5, 0, 2, 2, 1, 0],
+    ]
+
+    /*
+    **	Verify that the unit is valid and there is a path problem to resolve.
+    */
+    if (!path || path.Command![0] === FACING_NONE) {
+      return
+    }
+
+    /*
+    **	Only wheeled vehicles need a path fixup -- to avoid 3 point turns.
+    */
+    if (!Special.IsThreePoint || this.Class.Speed !== SPEED_WHEEL) {
+      return
+    }
+
+    /*
+    **	If the original path starts in the same direction as the unit, then
+    **	there is no problem to resolve -- abort.
+    */
+    const command = path.Command!
+    let facediff = this.PrimaryFacing.Difference(Facing_Dir(command[0])) >> 5 // The facing difference value (0..4 | 0..-4).
+
+    if (!facediff) return
+
+    const adjust = (Dir_Facing(this.PrimaryFacing.Current()) & FACING_NE ? _dpath : _path)[Math.abs(facediff) - FACING_NE]
+    let counter = adjust[0] // Path addition
+
+    /** Builds the prefix. False if the unit can't enter a cell of it. */
+    const veer = (beside: (cell: number, facing: number) => number): boolean => {
+      let cell = Coord_Cell(this.Coord) // Starting cell.
+      let nextpath = Dir_Facing(this.PrimaryFacing.Current()) // Starting path.
+      for (let index = 0; index < counter; index++) {
+        /*
+        **	Determine next path element and add it to the
+        **	working path list.
+        */
+        nextpath = (facediff > 0 ? nextpath + adjust[1 + index] : nextpath - adjust[1 + index]) & 0x07
+        stage[index] = nextpath
+        cell = beside(cell, nextpath)
+        if (this.Can_Enter_Cell(cell, nextpath) !== MOVE_OK) return false
+      }
+      return true
+    }
+
+    /*
+    **	If veering to the left was not successful, then try veering
+    **	to the right. This only makes sense if the vehicle is trying
+    **	to turn 180 degrees. The two ways to the next cell differ at the
+    **	edge of the 64 by 64 cells.
+    */
+    let ok = veer(Adjacent_Cell)
+    if (!ok && Math.abs(facediff) === 4) {
+      facediff = -facediff
+      ok = veer((cell, facing) => Coord_Cell(Adjacent_Coord(Cell_Coord(cell), facing)))
+    }
+
+    /*
+    **	If a legal path addition was created, then install it in place
+    **	of the first path value. The initial path entry is to be replaced
+    **	with a sequence of path entries that create smooth turning.
+    */
+    if (ok) {
+      if (path.Length <= 1) {
+        command.set(stage.slice(0, Math.max(counter, 1)))
+        path.Length = counter
+      } else {
+        /*
+        **	Optimize the transition path step from the smooth turn
+        **	first part as it joins with the rest of the normal
+        **	path. The normal prefix path steps are NOT to be optimized.
+        */
+        if (counter) {
+          counter--
+          command[0] = stage[counter]
+          Optimize_Moves(this, path, MOVE_OK)
+        }
+
+        /*
+        **	If there is more than one prefix path element, then
+        **	insert the rest now.
+        */
+        if (counter) {
+          command.copyWithin(counter, 0, 40 - counter)
+          command.set(stage.slice(0, counter))
+          path.Length += counter
+        }
+      }
+      command[path.Length] = FACING_NONE
+    }
+  }
+
   /** Was to leave tracks on the ground. Empty in the original too. */
   Lay_Track(): void {}
 
-  /** The coordinate for an offset of the current track. Turns `dir` as the track is turned. */
-  Smooth_Turn(adj: number, dir: Ref<number>): number {
-    let workdir = dir.Value
-    // Per_Cell_Process can set a new destination to which there is no way, and then there is no track (-1).
-    // The original reads what lies before the table: the last number of RawTracks, -1.
-    const flags = TrackControl[this.TrackNumber]?.Flag ?? 0xFF
+  /** Reserves the cells that the track leads through, or gives them free with MARK_UP. */
+  Mark_Track(headto: number, type: number): void {
+    const value = type !== MARK_UP
 
-    let x = Coord_X(adj)
-    let y = Coord_Y(adj)
-
-    if (flags & F_T) {
-      const temp = x
-      x = y
-      y = temp
-      workdir = (DIR_W - workdir) & 0xFF
+    if (headto) {
+      if (!this.IsOnShortTrack && this.TrackNumber !== -1) {
+        /*
+        ** If we have not passed the per cell process point we need
+        ** to deal with it.
+        */
+        const tracknum = TrackControl[this.TrackNumber].Track
+        if (tracknum) {
+          const { Track, Cell } = RawTracks[tracknum - 1]
+          if (Cell > -1 && this.TrackIndex < Cell) {
+            const [offset, facing] = Track[Cell]
+            Occupy_Vehicle(this.Smooth_Turn(offset, { Value: facing }), value)
+          }
+        }
+      }
+      Occupy_Vehicle(headto, value)
     }
+  }
 
-    if (flags & F_X) {
-      x = -x
-      workdir = -workdir & 0xFF
+  /** Takes one load of Tiberium out of the vehicle and returns what it is worth, 0 if there is none left. */
+  override Offload_Tiberium_Bail(): number {
+    if (this.Tiberium) {
+      this.Tiberium--
+      if (this.House.IsHuman) {
+        return Math.trunc(UnitTypeClass_FULL_LOAD_CREDITS / UnitTypeClass_STEP_COUNT)
+      }
+      // The brackets are the original's: each load of a computer player is worth more than the whole harvester.
+      return UnitTypeClass_FULL_LOAD_CREDITS + Math.trunc(Math.trunc(UnitTypeClass_FULL_LOAD_CREDITS / 3) / UnitTypeClass_STEP_COUNT)
     }
+    return 0
+  }
 
-    if (flags & F_Y) {
-      y = -y
-      workdir = (DIR_S - workdir) & 0xFF
-    }
-
-    dir.Value = workdir
-
-    return XY_Coord(Coord_X(this.Head_To_Coord()) + x, Coord_Y(this.Head_To_Coord()) + y)
+  override Class_Of(): ObjectTypeClass {
+    return this.Class
   }
 }
 

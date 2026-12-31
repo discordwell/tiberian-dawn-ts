@@ -156,9 +156,45 @@ export class AircraftClass extends FootClass {
     return this.IsActive ? RTTI_AIRCRAFT : super.What_Am_I()
   }
 
-  /** The C++ also makes one object and deletes it, to learn the address of its virtual functions. */
-  static override Init(): void {
-    Aircraft.Free_All()
+  override As_Target(): number {
+    return this.IsActive ? Build_Target(KIND_AIRCRAFT, Aircraft.ID(this)) : super.As_Target()
+  }
+
+  override Unlimbo(coord: number, dir: number = DIR_N): boolean {
+    if (super.Unlimbo(coord, dir)) {
+      /*
+      **	Ensure that the owning house knows about the
+      **	new object.
+      */
+      this.House.AScan |= 1 << this.Class.Type
+      this.House.ActiveAScan |= 1 << this.Class.Type
+
+      /*
+      **	Forces the body of the helicopter to face the correct direction.
+      */
+      this.SecondaryFacing.Set(dir)
+
+      /*
+      **	Start rotor animation.
+      */
+      this.Stage.Set_Rate(1)
+      this.Stage.Set_Stage(0)
+
+      /*
+      **	Presume it starts in flight?
+      */
+      if (this.Altitude === FLIGHT_LEVEL) {
+        this.Set_Speed(0xFF)
+      } else {
+        this.Set_Speed(0)
+      }
+      return true
+    }
+    return false
+  }
+
+  override Draw_It(x: number, y: number, window: number): void {
+    throw new Undrawn('AircraftClass::Draw_It')
   }
 
   /** Fixed wing aircraft look for a target, fly to it and drop bombs. Helicopters attack, or rest when they are out of ammo. */
@@ -433,6 +469,11 @@ export class AircraftClass extends FootClass {
       return _list
     }
     return this.Class.Overlap_List()
+  }
+
+  /** The C++ also makes one object and deletes it, to learn the address of its virtual functions. */
+  static override Init(): void {
+    Aircraft.Free_All()
   }
 
   /** Cargo planes fly to an airstrip, drop their load there and leave. Helicopters look for a landing zone and unload one passenger after the other. */
@@ -1990,45 +2031,8 @@ export class AircraftClass extends FootClass {
     return this.Class
   }
 
-  override Unlimbo(coord: number, dir: number = DIR_N): boolean {
-    if (super.Unlimbo(coord, dir)) {
-      /*
-      **	Ensure that the owning house knows about the
-      **	new object.
-      */
-      this.House.AScan |= 1 << this.Class.Type
-      this.House.ActiveAScan |= 1 << this.Class.Type
-
-      /*
-      **	Forces the body of the helicopter to face the correct direction.
-      */
-      this.SecondaryFacing.Set(dir)
-
-      /*
-      **	Start rotor animation.
-      */
-      this.Stage.Set_Rate(1)
-      this.Stage.Set_Stage(0)
-
-      /*
-      **	Presume it starts in flight?
-      */
-      if (this.Altitude === FLIGHT_LEVEL) {
-        this.Set_Speed(0xFF)
-      } else {
-        this.Set_Speed(0)
-      }
-      return true
-    }
-    return false
-  }
-
-  override Draw_It(x: number, y: number, window: number): void {
-    throw new Undrawn('AircraftClass::Draw_It')
-  }
-
-  override Response_Select(): void {
-    const response = _response_select[Sim_Random_Pick(0, _response_select.length - 1)]
+  override Response_Attack(): void {
+    const response = _response_attack[Sim_Random_Pick(0, _response_attack.length - 1)]
     if (G.AllowVoice) {
       Sound_Effect_Voctype_Coordinate_Int(response, 0, -(Aircraft.ID(this) + 1))
     }
@@ -2041,14 +2045,10 @@ export class AircraftClass extends FootClass {
     }
   }
 
-  override Response_Attack(): void {
-    const response = _response_attack[Sim_Random_Pick(0, _response_attack.length - 1)]
+  override Response_Select(): void {
+    const response = _response_select[Sim_Random_Pick(0, _response_select.length - 1)]
     if (G.AllowVoice) {
       Sound_Effect_Voctype_Coordinate_Int(response, 0, -(Aircraft.ID(this) + 1))
     }
-  }
-
-  override As_Target(): number {
-    return this.IsActive ? Build_Target(KIND_AIRCRAFT, Aircraft.ID(this)) : super.As_Target()
   }
 }

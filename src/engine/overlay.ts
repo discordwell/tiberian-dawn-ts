@@ -78,34 +78,6 @@ export class OverlayClass extends ObjectClass {
     OverlayClass.ToOwn = HOUSE_NONE // The C++ makes an overlay without a type here, and its constructor does this.
   }
 
-  static Read_INI(buffer: string): void {
-    const len = buffer.length + 2
-    let buf = ''
-
-    for (const entry of WWGetPrivateProfileEntries(OverlayClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
-      const cell = (atoi(entry) << 16) >> 16
-      buf = WWGetPrivateProfileString(OverlayClass.INI_Name(), entry, null, 127, buffer) ?? buf
-      const classid = OverlayTypeClass.From_Name(/[^,\n\r]+/.exec(buf)?.[0] ?? null)
-
-      /*
-      **	Don't allow placement of crates in the multiplayer scenarios.
-      */
-      if (classid !== OVERLAY_NONE && (G.GameToPlay === GAME_NORMAL || !OverlayTypeClass.As_Reference(classid).IsCrate)) {
-        /*
-        **	Don't allow placement of overlays on the top or bottom rows of
-        **	the map.
-        */
-        if (cell >= MAP_CELL_W && cell <= MAP_CELL_TOTAL - MAP_CELL_W) {
-          OverlayClass.New(classid, cell)
-        }
-      }
-    }
-  }
-
-  static INI_Name(): string {
-    return 'OVERLAY'
-  }
-
   override Mark(mark: number): boolean {
     if (super.Mark(mark)) {
       if (mark === MARK_DOWN) {
@@ -226,5 +198,33 @@ export class OverlayClass extends ObjectClass {
 
   override Draw_It(arg0: number, arg1: number, arg2: number): void {
     throw new Undrawn('OverlayClass::Draw_It')
+  }
+
+  static Read_INI(buffer: string): void {
+    const len = buffer.length + 2
+    let buf = ''
+
+    for (const entry of WWGetPrivateProfileEntries(OverlayClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
+      const cell = (atoi(entry) << 16) >> 16
+      buf = WWGetPrivateProfileString(OverlayClass.INI_Name(), entry, null, 127, buffer) ?? buf
+      const classid = OverlayTypeClass.From_Name(/[^,\n\r]+/.exec(buf)?.[0] ?? null)
+
+      /*
+      **	Don't allow placement of crates in the multiplayer scenarios.
+      */
+      if (classid !== OVERLAY_NONE && (G.GameToPlay === GAME_NORMAL || !OverlayTypeClass.As_Reference(classid).IsCrate)) {
+        /*
+        **	Don't allow placement of overlays on the top or bottom rows of
+        **	the map.
+        */
+        if (cell >= MAP_CELL_W && cell <= MAP_CELL_TOTAL - MAP_CELL_W) {
+          OverlayClass.New(classid, cell)
+        }
+      }
+    }
+  }
+
+  static INI_Name(): string {
+    return 'OVERLAY'
   }
 }

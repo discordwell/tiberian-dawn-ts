@@ -209,49 +209,6 @@ export class AnimClass extends ObjectClass {
     return RTTI_ANIM
   }
 
-  static override Init(): void {
-    Anims.Free_All()
-  }
-
-  Attach_To(obj: ObjectClass | null): void {
-    if (obj === null) return
-
-    obj.Mark(MARK_OVERLAP_UP)
-    obj.IsAnimAttached = true
-    obj.Mark(MARK_OVERLAP_DOWN)
-    Map.Remove(this, this.In_Which_Layer())
-    this.Object = obj
-    Map.Submit(this, this.In_Which_Layer())
-    this.Coord = Coord_Sub(this.Coord, obj.Center_Coord())
-  }
-
-  // Never: only the marks of other people are hidden, and there is one
-  Make_Invisible(): void {
-    this.IsInvisible = true
-  }
-
-  override Mark(mark: number = MARK_CHANGE): boolean {
-    if (super.Mark(mark)) {
-      Map.Refresh_Cells(Coord_Cell(this.Center_Coord()), this.Overlap_List())
-      super.Mark(mark)
-      return true
-    }
-    return false
-  }
-
-  override Render(forced: boolean): boolean {
-    if (this.Delay) return false
-    this.IsToDisplay = true
-    return super.Render(forced)
-  }
-
-  override Center_Coord(): number {
-    if (this.Object !== null) {
-      return Coord_Add(this.Coord, this.Object.Center_Coord())
-    }
-    return this.Coord
-  }
-
   override Sort_Y(): number {
     if (this.Object !== null) {
       return Coord_Add(this.Object.Sort_Y(), 0x00010000)
@@ -265,15 +222,30 @@ export class AnimClass extends ObjectClass {
     return this.Coord
   }
 
-  override In_Which_Layer(): number {
-    if (this.Object !== null || this.Class.IsGroundLayer) {
-      return LAYER_GROUND
+  override Center_Coord(): number {
+    if (this.Object !== null) {
+      return Coord_Add(this.Coord, this.Object.Center_Coord())
     }
-    return LAYER_AIR
+    return this.Coord
   }
 
-  override Class_Of(): ObjectTypeClass {
-    return this.Class
+  override Render(forced: boolean): boolean {
+    if (this.Delay) return false
+    this.IsToDisplay = true
+    return super.Render(forced)
+  }
+
+  override Draw_It(x: number, y: number, window: number): void {
+    throw new Undrawn('AnimClass::Draw_It')
+  }
+
+  override Mark(mark: number = MARK_CHANGE): boolean {
+    if (super.Mark(mark)) {
+      Map.Refresh_Cells(Coord_Cell(this.Center_Coord()), this.Overlap_List())
+      super.Mark(mark)
+      return true
+    }
+    return false
   }
 
   /** The cells that the animation spills over. */
@@ -323,8 +295,8 @@ export class AnimClass extends ObjectClass {
     return Coord_Spillage_List(this.Center_Coord(), this.Class.Size)
   }
 
-  override Draw_It(x: number, y: number, window: number): void {
-    throw new Undrawn('AnimClass::Draw_It')
+  static override Init(): void {
+    Anims.Free_All()
   }
 
   override AI(): void {
@@ -449,19 +421,65 @@ export class AnimClass extends ObjectClass {
     }
   }
 
-  override As_Target(): number {
-    return Build_Target(KIND_ANIMATION, Anims.ID(this))
+  Attach_To(obj: ObjectClass | null): void {
+    if (obj === null) return
+
+    obj.Mark(MARK_OVERLAP_UP)
+    obj.IsAnimAttached = true
+    obj.Mark(MARK_OVERLAP_DOWN)
+    Map.Remove(this, this.In_Which_Layer())
+    this.Object = obj
+    Map.Submit(this, this.In_Which_Layer())
+    this.Coord = Coord_Sub(this.Coord, obj.Center_Coord())
   }
 
-  /**
-   * The object that it is attached to goes away. If it does so right now, the animation goes at its next turn. If it will only do so
-   * soon, the animation stays, for the looks of it.
-   */
-  override Detach(target: number, all: boolean): void {
-    if (this.Object !== null && this.Object.As_Target() === target && all) {
-      Map.Remove(this, this.In_Which_Layer())
-      this.Object = null
-      this.IsToDelete = true
+  // Never: only the marks of other people are hidden, and there is one
+  Make_Invisible(): void {
+    this.IsInvisible = true
+  }
+
+  override In_Which_Layer(): number {
+    if (this.Object !== null || this.Class.IsGroundLayer) {
+      return LAYER_GROUND
+    }
+    return LAYER_AIR
+  }
+
+  override Class_Of(): ObjectTypeClass {
+    return this.Class
+  }
+
+  /** What an animation does when it starts: its sound, and its middle if that is the first frame. */
+  Start(): void {
+    const cell = Coord_Cell(this.Coord)
+
+    this.Mark()
+
+    /*
+    **	Play the sound effect for this animation.
+    */
+    Sound_Effect_Voctype_Coordinate_Int(this.Class.Sound, this.Coord)
+
+    /*
+    **	If the stage where collateral effects occur is the first stage of the animation, then
+    **	perform this action now. Subsequent checks against this stage value starts with the
+    **	second frame of the animation.
+    */
+    if (!this.Class.Biggest) {
+      this.Middle()
+    }
+
+    /*
+    **	If this is the kind of animation that sticks to whatever object is in the same
+    **	location, then attach the animation to the object. If the animation is already
+    **	attached, then do nothing.
+    */
+    if (this.Object === null && this.Class.IsSticky && Map.In_Radar(cell)) {
+      const unit = Map.Cell(cell).Cell_Unit()
+
+      if (unit !== null && unit.Class.Type === UNIT_GUNBOAT) {
+        this.Attach_To(unit)
+      }
     }
   }
 
@@ -629,38 +647,8 @@ export class AnimClass extends ObjectClass {
     }
   }
 
-  /** What an animation does when it starts: its sound, and its middle if that is the first frame. */
-  Start(): void {
-    const cell = Coord_Cell(this.Coord)
-
-    this.Mark()
-
-    /*
-    **	Play the sound effect for this animation.
-    */
-    Sound_Effect_Voctype_Coordinate_Int(this.Class.Sound, this.Coord)
-
-    /*
-    **	If the stage where collateral effects occur is the first stage of the animation, then
-    **	perform this action now. Subsequent checks against this stage value starts with the
-    **	second frame of the animation.
-    */
-    if (!this.Class.Biggest) {
-      this.Middle()
-    }
-
-    /*
-    **	If this is the kind of animation that sticks to whatever object is in the same
-    **	location, then attach the animation to the object. If the animation is already
-    **	attached, then do nothing.
-    */
-    if (this.Object === null && this.Class.IsSticky && Map.In_Radar(cell)) {
-      const unit = Map.Cell(cell).Cell_Unit()
-
-      if (unit !== null && unit.Class.Type === UNIT_GUNBOAT) {
-        this.Attach_To(unit)
-      }
-    }
+  override As_Target(): number {
+    return Build_Target(KIND_ANIMATION, Anims.ID(this))
   }
 
   /** Where special animations are going to be, if not at the given place. */
@@ -679,5 +667,17 @@ export class AnimClass extends ObjectClass {
     }
     const addval = XYPixel_Coord(x, y)
     return Coord_Add(coord, addval)
+  }
+
+  /**
+   * The object that it is attached to goes away. If it does so right now, the animation goes at its next turn. If it will only do so
+   * soon, the animation stays, for the looks of it.
+   */
+  override Detach(target: number, all: boolean): void {
+    if (this.Object !== null && this.Object.As_Target() === target && all) {
+      Map.Remove(this, this.In_Which_Layer())
+      this.Object = null
+      this.IsToDelete = true
+    }
   }
 }

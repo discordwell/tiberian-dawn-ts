@@ -195,350 +195,6 @@ export class InfantryClass extends FootClass {
     Infantry.Free(this)
   }
 
-  override What_Am_I(): number {
-    return this.IsActive ? RTTI_INFANTRY : super.What_Am_I()
-  }
-
-  /** The C++ also makes and deletes one object here, only to learn where its table of virtual functions is. */
-  static override Init(): void {
-    Infantry.Free_All()
-  }
-
-  override Assign_Destination(target: number): void {
-    /*
-    **	Special flag so that infantry will start heading in the right direction immediately.
-    */
-    if (Target_Legal(target)) {
-      this.Stop_Driver()
-    }
-
-    /*
-    **	When telling an infantry soldier to move to a location twice, then this
-    **	means that movement is more important than safety. Get up and run!
-    */
-    if (this.House.IsHuman && Target_Legal(target) && this.NavCom === target && this.IsProne && !this.Class.IsFraidyCat) {
-      this.Do_Action(DO_GET_UP)
-    }
-
-    /*
-    **	Handle entry logic here.
-    */
-    if (this.Mission === MISSION_ENTER || this.MissionQueue === MISSION_ENTER) {
-      /*
-      **	If not already in radio contact (presumed with the transport), then
-      **	either try to establish contact if allowed, or just move close and
-      **	wait until radio contact can be established.
-      */
-      if (!this.In_Radio_Contact()) {
-        const techno = As_Techno(target)
-
-        if (techno !== null) {
-          /*
-          **	Determine if the transport is already in radio contact. If so, then just move
-          **	toward the transport and try to establish contact at a later time.
-          */
-          if (techno.In_Radio_Contact()) {
-            this.ArchiveTarget = target
-          } else {
-            if (this.Transmit_Message_Radiomessagetype_Radio(RADIO_HELLO, techno) === RADIO_ROGER) {
-              if (this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_DOCKING) !== RADIO_ROGER) {
-                this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_OVER_OUT)
-                this.Assign_Mission(MISSION_MOVE)
-              }
-            } else {
-              this.Assign_Mission(MISSION_MOVE)
-            }
-          }
-        }
-      } else {
-        this.Path[0] = FACING_NONE
-      }
-    } else {
-      this.Path[0] = FACING_NONE
-    }
-    super.Assign_Destination(target)
-  }
-
-  override Is_Infantry(): boolean {
-    return this.IsActive
-  }
-
-  override Class_Of(): InfantryTypeClass {
-    return this.Class
-  }
-
-  /** As a number of a text. */
-  override Full_Name(): number {
-    if (this.IsTechnician) {
-      return TXT_TECHNICIAN
-    }
-    return this.Class.Full_Name()
-  }
-
-  override Fire_Coord(which: number): number {
-    if (this.Class.Type === INFANTRY_E4) {
-      return this.Coord // special case for flame thrower guy
-    } else {
-      return Coord_Add(this.Coord, XYP_COORD(0, -5))
-    }
-  }
-
-  override Unlimbo(coord: number, facing: number = DIR_N): boolean {
-    /*
-    **	Make sure that the infantry start in a legal position on the map.
-    */
-    coord = Map.Cell(Coord_Cell(coord)).Closest_Free_Spot(coord, G.ScenarioInit !== 0)
-    if (coord === 0) {
-      return false
-    }
-
-    if (super.Unlimbo(coord, facing)) {
-      /*
-      **	Ensure that the owning house knows about the
-      **	new object.
-      */
-      this.House.IScan |= 1 << this.Class.Type
-      this.House.ActiveIScan |= 1 << this.Class.Type
-
-      /*
-      **	If there is no sight range, then this object isn't discovered by the player unless
-      **	it actually appears in a cell mapped by the player.
-      */
-      if (this.Class.SightRange === 0) {
-        this.IsDiscoveredByPlayer = false
-      }
-
-      this.Set_Occupy_Bit_Coordinate(coord)
-      return true
-    }
-    return false
-  }
-
-  override Limbo(): boolean {
-    if (!this.IsInLimbo) {
-      this.Stop_Driver()
-
-      this.Clear_Occupy_Bit_Coordinate(this.Coord)
-    }
-    return super.Limbo()
-  }
-
-  override Detach(target: number, all: boolean): void {
-    if (this.TarCom === target) {
-      this.IsFiring = false
-    }
-    super.Detach(target, all)
-  }
-
-  override Overlap_List(): readonly number[] | null {
-    return Coord_Spillage_List(this.Coord, 24 + (this.Doing > DO_WALK || this.IsSelected ? 12 : 0))
-  }
-
-  override Draw_It(x: number, y: number, window: number): void {
-    throw new Undrawn('InfantryClass::Draw_It')
-  }
-
-  override Look(incremental: boolean = false): void {
-    if (!this.IsInLimbo) {
-      if (this.IsOwnedByPlayer) {
-        const sight = this.Class.SightRange // Number of cells to sight.
-
-        if (sight) {
-          Map.Sight_From(Coord_Cell(this.Coord), sight, incremental)
-        }
-      }
-    }
-  }
-
-  override Response_Select(): void {
-    let response: number
-    if (this.Class.Type === INFANTRY_RAMBO) {
-      const _response = [VOC_RAMBO_YEA, VOC_RAMBO_YES, VOC_RAMBO_YO]
-      response = _response[Sim_Random_Pick(0, _response.length - 1)]
-    } else {
-      if (this.Class.IsCivilian) {
-        if (this.Class.Type === INFANTRY_MOEBIUS) {
-          const _response = [VOC_YES, VOC_COMMANDER, VOC_HELLO, VOC_HMMM]
-          response = _response[Sim_Random_Pick(0, _response.length - 1)]
-        } else {
-          if (this.Class.IsFemale) {
-            response = VOC_GIRL_YEAH
-          } else {
-            response = VOC_GUY_YEAH
-          }
-        }
-      } else {
-        const _response = [VOC_ACKNOWL, VOC_REPORT, VOC_REPORT, VOC_YESSIR, VOC_YESSIR, VOC_READY, VOC_AWAIT]
-        response = _response[Sim_Random_Pick(0, _response.length - 1)]
-      }
-    }
-    if (G.AllowVoice) {
-      Sound_Effect_Voctype_Coordinate_Int(response, 0, Infantry.ID(this) + 1)
-    }
-  }
-
-  override Response_Move(): void {
-    let response: number
-    if (this.Class.Type === INFANTRY_RAMBO) {
-      const _response = [VOC_RAMBO_UGOTIT, VOC_RAMBO_ONIT, VOC_RAMBO_NOPROB]
-      response = _response[Sim_Random_Pick(0, _response.length - 1)]
-    } else {
-      if (this.Class.IsCivilian) {
-        if (this.Class.Type === INFANTRY_MOEBIUS) {
-          const _response = [VOC_OF_COURSE, VOC_YESYES]
-          response = _response[Sim_Random_Pick(0, _response.length - 1)]
-        } else {
-          if (this.Class.IsFemale) {
-            response = VOC_GIRL_OKAY
-          } else {
-            response = VOC_GUY_OKAY
-          }
-        }
-      } else {
-        const _response = [VOC_MOVEOUT, VOC_MOVEOUT, VOC_MOVEOUT, VOC_ROGER, VOC_RIGHT_AWAY, VOC_UGOTIT, VOC_AFFIRM, VOC_AFFIRM]
-        response = _response[Sim_Random_Pick(0, _response.length - 1)]
-      }
-    }
-    if (G.AllowVoice) {
-      Sound_Effect_Voctype_Coordinate_Int(response, 0, Infantry.ID(this) + 1)
-    }
-  }
-
-  override Response_Attack(): void {
-    let response: number
-    if (this.Class.Type === INFANTRY_RAMBO) {
-      const _response = [VOC_RAMBO_NOPROB, VOC_RAMBO_UGOTIT, VOC_RAMBO_NOPROB, VOC_RAMBO_ONIT]
-      response = _response[Sim_Random_Pick(0, _response.length - 1)]
-    } else {
-      if (this.Class.IsCivilian) {
-        if (this.Class.IsFemale) {
-          response = VOC_GIRL_OKAY
-        } else {
-          response = VOC_GUY_OKAY
-        }
-      } else {
-        const _response = [VOC_RIGHT_AWAY, VOC_AFFIRM, VOC_AFFIRM, VOC_UGOTIT, VOC_NO_PROB, VOC_YESSIR, VOC_YESSIR, VOC_YESSIR]
-        response = _response[Sim_Random_Pick(0, _response.length - 1)]
-      }
-    }
-
-    if (G.AllowVoice) {
-      Sound_Effect_Voctype_Coordinate_Int(response, 0, Infantry.ID(this) + 1)
-    }
-  }
-
-  override Active_Click_With_Actiontype_Object(action: number, object: ObjectClass | null): void {
-    if (this.What_Action_Object(object) !== action) {
-      // Never: each one is asked for his own answer first
-      switch (action) {
-        case ACTION_SABOTAGE:
-        case ACTION_CAPTURE:
-          action = ACTION_ATTACK
-          break
-
-        case ACTION_ENTER:
-          action = ACTION_MOVE
-          break
-
-        default:
-          action = ACTION_NONE
-          break
-      }
-    }
-
-    super.Active_Click_With_Actiontype_Object(action, object)
-  }
-
-  Made_A_Kill(): number {
-    if (this.Class.Type === INFANTRY_RAMBO || Random_Pick(0, 5) < this.Crew.Kills) {
-      this.IsStoked = true
-      this.Comment.Set(TICKS_PER_SECOND * 2)
-    }
-    return this.Crew.Made_A_Kill()
-  }
-
-  override What_Action_Object(object: ObjectClass | null): number {
-    let action = super.What_Action_Object(object)
-
-    /*
-    **	First see if it's a commando, and if he's attacking a building, have him return ACTION_SABOTAGE instead
-    */
-    if (this.Class.Type === INFANTRY_RAMBO && action === ACTION_ATTACK && object!.What_Am_I() === RTTI_BUILDING) {
-      return ACTION_SABOTAGE
-    }
-
-    /*
-    **	There is no self-select action available for infantry types.
-    */
-    if (action === ACTION_SELF) {
-      action = ACTION_NONE
-    }
-
-    /*
-    **	Check to see if it can enter a transporter.
-    */
-    if (
-      this.House.Is_Ally_Object(object) &&
-      this.IsOwnedByPlayer &&
-      object!.Is_Techno() &&
-      this.Transmit_Message_Radiomessagetype_Radio(RADIO_CAN_LOAD, object as TechnoClass) === RADIO_ROGER
-    ) {
-      action = ACTION_ENTER
-    }
-
-    if (this.Class.IsCapture && action === ACTION_ATTACK) {
-      if (
-        object!.Owner() !== this.Owner() &&
-        ((object!.What_Am_I() === RTTI_AIRCRAFT && (object as AircraftClass).Pip_Count() === 0 && (object as AircraftClass).Class.Type === AIRCRAFT_TRANSPORT) ||
-          (object!.What_Am_I() === RTTI_BUILDING &&
-            (object as BuildingClass).Class.IsCaptureable &&
-            (G.GameToPlay !== GAME_NORMAL || (object as BuildingClass).Class.Type !== STRUCT_EYE || G.Scenario < 13)))
-      ) {
-        action = ACTION_CAPTURE
-      } else {
-        if (this.Class.Primary === WEAPON_NONE) {
-          action = ACTION_NONE
-        }
-      }
-    }
-    return action
-  }
-
-  override What_Action_Cell(cell: number): number {
-    return super.What_Action_Cell(cell)
-  }
-
-  override Assign_Mission(order: number): void {
-    if (order === MISSION_SABOTAGE) {
-      Sound_Effect_Voctype_Coordinate_Int(VOC_RAMBO_PRESENT, this.Coord)
-    }
-
-    this.IsBoxing = false
-    super.Assign_Mission(order)
-  }
-
-  override Fire_At(target: number, which: number = 0): BulletClass | null {
-    this.IsFiring = false
-
-    const bullet = super.Fire_At(target, which)
-    if (bullet !== null) {
-      /*
-      **	For fraidycat infantry that run out of ammo, always go into
-      **	a maximum fear state at that time.
-      */
-      if (this.Class.IsFraidyCat && !this.Ammo) {
-        this.Fear = FEAR_MAXIMUM
-        if (this.Mission === MISSION_ATTACK || this.Mission === MISSION_HUNT) {
-          this.Assign_Mission(MISSION_GUARD)
-        }
-      }
-
-      const weapon = which === 0 ? Weapons[this.Class.Primary] : Weapons[this.Class.Secondary] // Never: no soldier has a second weapon
-      Sound_Effect_Voctype_Coordinate_Int(weapon.Sound, this.Coord)
-    }
-    return bullet
-  }
-
   override Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null = null): number {
     this.IsFiring = false
 
@@ -675,41 +331,197 @@ export class InfantryClass extends FootClass {
     return res
   }
 
+  override Draw_It(x: number, y: number, window: number): void {
+    throw new Undrawn('InfantryClass::Draw_It')
+  }
+
+  override Per_Cell_Process(center: boolean): void {
+    const cellptr = Map.Cell(Coord_Cell(this.Coord))
+
+    /*
+    **	If the infantry unit is entering a cell that contains the building it is trying to
+    **	capture, then capture it.
+    */
+    if (center && this.Mission === MISSION_CAPTURE) {
+      const tech = cellptr.Cell_Techno()
+      if (tech !== null && tech.As_Target() === this.NavCom) {
+        tech.Captured(this.House)
+        this.Delete()
+        return
+      } else {
+        if (!Target_Legal(this.NavCom)) {
+          this.Enter_Idle_Mode()
+          if (Map.Cell(Coord_Cell(this.Coord)).Cell_Building() !== null) {
+            this.Scatter(0, true)
+          }
+        }
+      }
+    }
+
+    /*
+    **	Infantry entering a transport vehicle will break radio contact
+    **	at attach itself to the transporter.
+    */
+    const techno = this.Contact_With_Whom()
+    if (center && this.Mission === MISSION_ENTER && techno !== null && Coord_Cell(this.Coord) === Coord_Cell(techno.Coord) && techno === As_Techno(this.NavCom)) {
+      if (this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_IM_IN) === RADIO_ATTACH) {
+        this.Limbo()
+        techno.Cargo.Attach(this)
+      }
+      return
+    }
+
+    /*
+    **	If the infantry unit is entering a cell that contains the building it is trying to
+    **	sabotage, then sabotage it.
+    */
+    if (center && this.Mission === MISSION_SABOTAGE) {
+      const building = cellptr.Cell_Building()
+      if (building !== null && building.As_Target() === this.NavCom) {
+        const temp = Special.IsScatter
+
+        building.IsGoingToBlow = true
+        building.Clicked_As_Target(20)
+        building.CountDown.Set(20)
+        building.WhomToRepay = this.As_Target()
+        Special.IsScatter = true
+        this.NavCom = TARGET_NONE
+        this.Do_Uncloak()
+        this.Arm = this.Rearm_Delay(true) & 0xFF
+        this.Scatter(building.Center_Coord(), true) // RUN AWAY!
+        Special.IsScatter = temp
+        return
+      }
+    }
+
+    /*
+    **	If this unit is on a teather, then cut it at this time so that
+    **	the "parent" unit is free to proceed. Note that the parent
+    **	unit might actually be a building.
+    */
+    if (center && this.IsTethered) {
+      this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_UNLOADED)
+      if (this.House.Class.House === HOUSE_GOOD) {
+        this.Do_Action(DO_GESTURE1)
+      } else {
+        this.Do_Action(DO_GESTURE2)
+      }
+
+      /*
+      **	Rambo types give a gung-ho comment when unloaded.
+      */
+      if (this.Class.Type === INFANTRY_RAMBO) {
+        Sound_Effect_Voctype_Coordinate_Int(VOC_RAMBO_ROCK, this.Coord)
+      }
+
+      /*
+      **	If the cell is now full of infantry, tell them all to scatter
+      **	in order to make room for more.
+      */
+      if ((cellptr.Flag & 0x1F) === 0x1F) {
+        cellptr.Incoming(0, true)
+      }
+    }
+
+    /*
+    **	When the infantry reaches the center of the cell, it may begin a new mission.
+    */
+    if (center) {
+      this.Commence()
+    }
+
+    this.Look(true)
+    super.Per_Cell_Process(center)
+
+    /*
+    **	If over Tiberium, then this infantry unit will take damage.
+    */
+    if (this.IsActive && !this.IsInLimbo && center && cellptr.Land_Type() === LAND_TIBERIUM && this.Class.Type !== INFANTRY_E5) {
+      this.Take_Damage({ Value: 2 }, 0, WARHEAD_FIRE)
+    }
+  }
+
+  override Detach(target: number, all: boolean): void {
+    if (this.TarCom === target) {
+      this.IsFiring = false
+    }
+    super.Detach(target, all)
+  }
+
   override As_Target(): number {
     return this.IsActive ? Build_Target(KIND_INFANTRY, Infantry.ID(this)) : super.As_Target()
   }
 
-  override Can_Fire(target: number, which: number = 0): number {
-    /*
-    **	Don't allow firing if the turret is not ready.
-    */
-    if (this.IsFiring) return FIRE_REARM
+  /** The C++ also makes and deletes one object here, only to learn where its table of virtual functions is. */
+  static override Init(): void {
+    Infantry.Free_All()
+  }
 
-    /*
-    **	The target must still be legal.
-    */
-    if (!Target_Legal(target)) {
-      return FIRE_ILLEGAL
-    }
+  override Look(incremental: boolean = false): void {
+    if (!this.IsInLimbo) {
+      if (this.IsOwnedByPlayer) {
+        const sight = this.Class.SightRange // Number of cells to sight.
 
-    /*
-    **	If this unit cannot fire while moving, then bail.
-    */
-    if ((this.IsDriving && Special.IsDefenderAdvantage) || (this.Doing !== DO_NOTHING && !InfantryClass.MasterDoControls[this.Doing].Interrupt)) {
-      return FIRE_MOVING
-    }
-
-    /*
-    ** If we're moving, but not facing the right direction, then exit.
-    */
-    if (!Special.IsDefenderAdvantage && this.IsDriving) {
-      const diff = this.PrimaryFacing.Difference(this.Direction_Target(this.TarCom))
-      if (Math.abs(diff) >= 32) {
-        return FIRE_MOVING
+        if (sight) {
+          Map.Sight_From(Coord_Cell(this.Coord), sight, incremental)
+        }
       }
     }
+  }
 
-    return super.Can_Fire(target, which)
+  override Assign_Destination(target: number): void {
+    /*
+    **	Special flag so that infantry will start heading in the right direction immediately.
+    */
+    if (Target_Legal(target)) {
+      this.Stop_Driver()
+    }
+
+    /*
+    **	When telling an infantry soldier to move to a location twice, then this
+    **	means that movement is more important than safety. Get up and run!
+    */
+    if (this.House.IsHuman && Target_Legal(target) && this.NavCom === target && this.IsProne && !this.Class.IsFraidyCat) {
+      this.Do_Action(DO_GET_UP)
+    }
+
+    /*
+    **	Handle entry logic here.
+    */
+    if (this.Mission === MISSION_ENTER || this.MissionQueue === MISSION_ENTER) {
+      /*
+      **	If not already in radio contact (presumed with the transport), then
+      **	either try to establish contact if allowed, or just move close and
+      **	wait until radio contact can be established.
+      */
+      if (!this.In_Radio_Contact()) {
+        const techno = As_Techno(target)
+
+        if (techno !== null) {
+          /*
+          **	Determine if the transport is already in radio contact. If so, then just move
+          **	toward the transport and try to establish contact at a later time.
+          */
+          if (techno.In_Radio_Contact()) {
+            this.ArchiveTarget = target
+          } else {
+            if (this.Transmit_Message_Radiomessagetype_Radio(RADIO_HELLO, techno) === RADIO_ROGER) {
+              if (this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_DOCKING) !== RADIO_ROGER) {
+                this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_OVER_OUT)
+                this.Assign_Mission(MISSION_MOVE)
+              }
+            } else {
+              this.Assign_Mission(MISSION_MOVE)
+            }
+          }
+        }
+      } else {
+        this.Path[0] = FACING_NONE
+      }
+    } else {
+      this.Path[0] = FACING_NONE
+    }
+    super.Assign_Destination(target)
   }
 
   override Assign_Target(target: number): void {
@@ -726,144 +538,6 @@ export class InfantryClass extends FootClass {
         this.Assign_Destination(target)
       }
     }
-  }
-
-  override Receive_Message(from: RadioClass | null, message: number, param: Ref<number>): number {
-    if (!this.IsActive) return super.Receive_Message(from, message, param)
-
-    switch (message) {
-      case RADIO_OVER_OUT:
-        break
-
-      /*
-      **	Request a fisticuff fight.
-      */
-      // Never: nobody boxes, in the original neither
-      case RADIO_PREPARE_TO_BOX:
-        if (this.Contact_With_Whom() === from) {
-          this.Do_Action(DO_ON_GUARD, true)
-          this.Assign_Target(this.Contact_With_Whom()!.As_Target())
-          return RADIO_ROGER
-        }
-        return RADIO_NEGATIVE
-
-      /*
-      **	Just received a kick! Take some damage.
-      */
-      // Never: nobody boxes, in the original neither
-      case RADIO_KICK: {
-        const damage = { Value: Infantry_Kick_Damage[Random_Pick(0, 2)] }
-        if (this.Take_Damage(damage, 0, WARHEAD_FOOT, this) === RESULT_DESTROYED) return RADIO_STATIC
-        return RADIO_ROGER
-      }
-
-      /*
-      **	Just received a punch! Take some damage.
-      */
-      // Never: nobody boxes, in the original neither
-      case RADIO_PUNCH: {
-        const damage = { Value: Infantry_Punch_Damage[Random_Pick(0, 2)] }
-        if (this.Take_Damage(damage, 0, WARHEAD_FIST, this) === RESULT_DESTROYED) return RADIO_STATIC
-        return RADIO_ROGER
-      }
-    }
-    return super.Receive_Message(from, message, param)
-  }
-
-  override Rearm_Delay(second: boolean = true): number {
-    return super.Rearm_Delay(second)
-  }
-
-  Set_Occupy_Bit_Coordinate(coord: number): void {
-    this.Set_Occupy_Bit_Cell_Int(Coord_Cell(coord), CellClass.Spot_Index(coord))
-  }
-
-  Set_Occupy_Bit_Cell_Int(cell: number, spot_index: number): void {
-    const cellptr = Map.Cell(cell)
-
-    /*
-    ** Set the occupy position for the spot that we passed in
-    */
-    cellptr.Flag |= 1 << spot_index
-
-    /*
-    ** Record the type of infantry that now owns the cell
-    */
-    cellptr.InfType = this.Owner()
-  }
-
-  Clear_Occupy_Bit_Coordinate(coord: number): void {
-    this.Clear_Occupy_Bit_Cell_Int(Coord_Cell(coord), CellClass.Spot_Index(coord))
-  }
-
-  Clear_Occupy_Bit_Cell_Int(cell: number, spot_index: number): void {
-    const cellptr = Map.Cell(cell)
-
-    /*
-    ** Clear the occupy bit for the infantry in that cell
-    */
-    cellptr.Flag &= ~(1 << spot_index)
-
-    /*
-    ** If he was the last infantry recorded in the cell then
-    ** remove the infantry ownership flag.
-    */
-    if (!(cellptr.Flag & 0x1F)) {
-      cellptr.InfType = HOUSE_NONE
-    }
-  }
-
-  override Stop_Driver(): boolean {
-    if (this.Head_To_Coord()) {
-      /*
-      **	Remove the "reservation" bit in the destination location.
-      */
-      this.Clear_Occupy_Bit_Coordinate(this.Head_To_Coord())
-    }
-
-    /*
-    **	Set the occupation bit at the current location.
-    */
-    this.Set_Occupy_Bit_Coordinate(this.Coord)
-
-    if (this.IsProne) {
-      this.Do_Action(DO_PRONE)
-    } else {
-      this.Do_Action(DO_STAND_READY)
-    }
-
-    return super.Stop_Driver()
-  }
-
-  override Start_Driver(headto: Ref<number>): boolean {
-    const old = headto.Value
-
-    /*
-    **	Convert the head to coordinate to a legal sub-position location.
-    */
-    headto.Value = Map.Cell(Coord_Cell(headto.Value)).Closest_Free_Spot(Coord_Move(headto.Value, (this.Direction_Coordinate(headto.Value) + DIR_S) & 0xFF, 0x007C))
-    if (!headto.Value && this.Can_Enter_Cell(Coord_Cell(old)) === MOVE_OK) {
-      // Here headto is 0, so the C++ takes the direction to the corner of the map.
-      headto.Value = Map.Cell(Coord_Cell(old)).Closest_Free_Spot(Coord_Move(old, (this.Direction_Coordinate(headto.Value) + DIR_S) & 0xFF, 0x0080), true)
-    }
-
-    /*
-    **	If the infantry started moving, then fixup the occupation bits.
-    */
-    if (headto.Value && super.Start_Driver(headto)) {
-      /*
-      **	Remove the occupation bit from the infantry's current location.
-      */
-      this.Clear_Occupy_Bit_Coordinate(this.Coord)
-
-      /*
-      **	Set the occupation bit for the new headto location.
-      */
-      this.Set_Occupy_Bit_Coordinate(headto.Value)
-      return true
-    }
-
-    return false
   }
 
   override AI(): void {
@@ -1215,275 +889,6 @@ export class InfantryClass extends FootClass {
     }
   }
 
-  override Greatest_Threat(threat: number): number {
-    /*
-    **	Engineers consider only buildings that can be captures as being a threat. All others
-    **	are ignored.
-    */
-    if (this.Class.IsCapture && this.Class.Primary === WEAPON_NONE) {
-      threat = threat | THREAT_CAPTURE
-    }
-
-    switch (this.Class.Primary) {
-      case WEAPON_NONE:
-        if (this.Class.Type !== INFANTRY_E7) {
-          return TARGET_NONE
-        }
-      // fall into next case.
-
-      /*
-      **	Dragon missile equipped soldiers are also assumed to carry a Stinger missile. As such,
-      **	they will consider aircraft a legal target.
-      */
-      default:
-        // The first release does not ask for WEAPON_NONE. For the engineer it reads the 0 in front of the table, a sniper's bullet: no THREAT_AIR either.
-        if (this.Class.Primary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[this.Class.Primary].Fires).IsAntiAircraft) {
-          threat = threat | THREAT_AIR
-        }
-        break
-
-      /*
-      **	The sniper rifle equipped soldier doesn't go hunting for targets
-      **	unless specifically in hunt mode.
-      */
-      case WEAPON_RIFLE:
-        if (this.House.IsHuman && (this.Mission === MISSION_GUARD || this.Mission === MISSION_GUARD_AREA)) {
-          return TARGET_NONE
-        }
-        // TechnoClass's, past the one of FootClass.
-        return TechnoClass.prototype.Greatest_Threat.call(this, threat | THREAT_INFANTRY | THREAT_BUILDINGS)
-    }
-    return super.Greatest_Threat(threat)
-  }
-
-  override Mission_Attack(): number {
-    if (this.Class.Type === INFANTRY_E7 && As_Building(this.TarCom) !== null) {
-      this.Assign_Destination(this.TarCom)
-      this.Assign_Mission(MISSION_CAPTURE)
-      return 1
-    }
-    return super.Mission_Attack()
-  }
-
-  /**
-   * INI entry format:
-   *   Housename, Typename, Strength, Cellnum, CellSublocation, Missionname, Facingnum, Triggername
-   */
-  static Read_INI(buffer: string): void {
-    const len = buffer.length + 2
-
-    for (const entry of WWGetPrivateProfileEntries(InfantryClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
-      /*
-      **	Get an infantry entry. For one without a value the C++ finds in its buffer what strtok left of the entry before, the
-      **	name of a house. That makes no infantry.
-      */
-      const buf = WWGetPrivateProfileString(InfantryClass.INI_Name(), entry, null, 127, buffer) ?? ''
-      const strtok = Tokens(buf)
-
-      /*
-      **	1st token: house name.
-      */
-      const inhouse = HouseTypeClass.From_Name(strtok(',\n\r'))
-      if (inhouse !== HOUSE_NONE) {
-        /*
-        **	2nd token: infantry type name.
-        */
-        const classid = InfantryTypeClass.From_Name(strtok(',\n\r'))
-
-        if (classid !== INFANTRY_NONE) {
-          const infantry = InfantryClass.New(classid, inhouse)
-          if (infantry !== null) {
-            /*
-            **	3rd token: strength.
-            */
-            const strength = atoi(strtok(',\n\r')!)
-
-            /*
-            **	4th token: cell #.
-            */
-            let coord = Cell_Coord(atoi(strtok(',\n\r')!))
-
-            /*
-            **	5th token: cell sub-location.
-            */
-            coord = Coord_Add(coord & 0xFF00FF00, StoppingCoordAbs[atoi(strtok(',\n\r')!)])
-
-            /*
-            **	Fetch the mission and facing.
-            */
-            const mission = MissionClass.Mission_From_Name(strtok(',\n\r'))
-            const dir = atoi(strtok(',\n\r')!) & 0xFF
-            infantry.Trigger = TriggerClass.As_Pointer(strtok(',\n\r'))
-            if (infantry.Trigger !== null) {
-              infantry.Trigger.AttachCount++
-            }
-
-            if (infantry.Unlimbo(coord, dir)) {
-              infantry.Strength = Fixed_To_Cardinal(infantry.Class_Of().MaxStrength, strength)
-              if (G.GameToPlay === GAME_NORMAL || infantry.House.IsHuman) {
-                infantry.Assign_Mission(mission)
-                infantry.Commence()
-              } else {
-                infantry.Enter_Idle_Mode()
-              }
-            } else {
-              /*
-              **	If the infantry could not be unlimboed, then this is a big error.
-              **	Delete the infantry.
-              */
-              infantry.Delete()
-            }
-          }
-        }
-      }
-    }
-  }
-
-  static INI_Name(): string {
-    return 'INFANTRY'
-  }
-
-  /**
-   * Launches the infantry into an animation sequence. `force` starts it even if the current one is flagged as uninterruptible, which death
-   * needs. Returns whether it was started.
-   */
-  Do_Action(todo: number, force: boolean = false): boolean {
-    if (todo !== this.Doing && (this.Doing === DO_NOTHING || force || InfantryClass.MasterDoControls[this.Doing].Interrupt)) {
-      this.Mark(MARK_CHANGE)
-      this.Doing = todo
-      if (todo === DO_IDLE1 || todo === DO_IDLE2) {
-        this.Stage.Set_Rate(Options.Normalize_Delay(InfantryClass.MasterDoControls[this.Doing].Rate))
-      } else {
-        this.Stage.Set_Rate(InfantryClass.MasterDoControls[this.Doing].Rate)
-      }
-      this.Stage.Set_Stage(0)
-
-      /*
-      **	Kludge to make sure that if infantry is in the dying animation, it isn't still
-      **	moving as well.
-      */
-      if (!this.Strength) {
-        this.Stop_Driver()
-      }
-
-      /*
-      **	Since the animation sequence might be interrupted. Set any flags
-      **	necessary so that if interrupted, the affect on the infantry is
-      **	still accomplished.
-      */
-      switch (todo) {
-        case DO_LIE_DOWN:
-          this.IsProne = true
-          break
-
-        case DO_GET_UP:
-          this.IsProne = false
-          break
-
-        // Never: nobody boxes, in the original neither
-        case DO_READY_WEAPON:
-          this.IsBoxing = false
-          break
-
-        // Never: nobody boxes, in the original neither
-        case DO_ON_GUARD:
-          this.IsBoxing = true
-          this.PrimaryFacing.Set(Direction8(this.Center_Coord(), As_Coord(this.TarCom)))
-          this.Path[0] = FACING_NONE
-          break
-
-        default:
-          break
-      }
-
-      return true
-    }
-
-    return false
-  }
-
-  override Random_Animate(): void {
-    if (!this.IsDriving && !this.IsProne && (this.Doing === DO_STAND_GUARD || this.Doing === DO_STAND_READY) && !this.IsFiring) {
-      /*
-      **	Scared infantry will always follow the golden rule of civilians;
-      **		"When in darkness or in doubt, run in circles, scream, and shout!"
-      */
-      if (this.Class.IsFraidyCat && !this.House.IsHuman && this.Fear > FEAR_ANXIOUS) {
-        this.Scatter(0, true)
-        return
-      }
-
-      /*
-      **	If Nikoomba is not scared, then he will be doing his thing with random animations.
-      */
-      if (this.Class.Type === INFANTRY_C10) {
-        switch (Random_Pick(0, 3)) {
-          case 0:
-            this.Do_Action(DO_IDLE2)
-            break
-
-          default:
-            break
-        }
-      }
-
-      switch (Random_Pick(0, 55)) {
-        case 10:
-          this.Do_Action(DO_SALUTE1)
-          break
-
-        case 11:
-          this.Do_Action(DO_SALUTE2)
-          break
-
-        case 12:
-          this.Do_Action(DO_GESTURE1)
-          break
-
-        case 13:
-          this.Do_Action(DO_GESTURE2)
-          break
-
-        case 4:
-        case 3:
-        case 0:
-          this.PrimaryFacing.Set(Facing_Dir(Random_Pick(FACING_N, FACING_NW)))
-          this.Mark(MARK_CHANGE)
-          break
-
-        case 1:
-          this.Do_Action(DO_IDLE1)
-          this.PrimaryFacing.Set(Facing_Dir(Random_Pick(FACING_N, FACING_NW)))
-          if (Sim_Random_Pick(1, 20) === 1 && !this.IsSelected && this.Class.Type === INFANTRY_MOEBIUS && this.IsDiscoveredByPlayer) {
-            const _response = [VOC_EXCELLENT3, VOC_QUIP1]
-            Sound_Effect_Voctype_Coordinate_Int(_response[Sim_Random_Pick(0, _response.length - 1)], this.Coord)
-          }
-          break
-
-        case 2:
-          this.Do_Action(DO_IDLE2)
-          this.PrimaryFacing.Set(Facing_Dir(Random_Pick(FACING_N, FACING_NW)))
-          if (!this.IsSelected && this.IsOwnedByPlayer && this.Class.Type === INFANTRY_RAMBO && Sim_Random_Pick(0, 2) === 0) {
-            Sound_Effect_Voctype_Coordinate_Int(VOC_RAMBO_CMON, this.Coord)
-          }
-          break
-
-        /*
-        **	On occasion, civilian types will wander about.
-        */
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-          if (!this.House.IsHuman && this.Class.IsFraidyCat) {
-            this.Scatter(0, true)
-          }
-          break
-      }
-    }
-  }
-
   override Can_Enter_Cell(cell: number, _facing: number = FACING_NONE): number {
     /*
     ** If we are moving into an illegal cell, then we can't do that.
@@ -1667,110 +1072,41 @@ export class InfantryClass extends FootClass {
     return retval
   }
 
-  override Per_Cell_Process(center: boolean): void {
-    const cellptr = Map.Cell(Coord_Cell(this.Coord))
+  override Overlap_List(): readonly number[] | null {
+    return Coord_Spillage_List(this.Coord, 24 + (this.Doing > DO_WALK || this.IsSelected ? 12 : 0))
+  }
+
+  override Can_Fire(target: number, which: number = 0): number {
+    /*
+    **	Don't allow firing if the turret is not ready.
+    */
+    if (this.IsFiring) return FIRE_REARM
 
     /*
-    **	If the infantry unit is entering a cell that contains the building it is trying to
-    **	capture, then capture it.
+    **	The target must still be legal.
     */
-    if (center && this.Mission === MISSION_CAPTURE) {
-      const tech = cellptr.Cell_Techno()
-      if (tech !== null && tech.As_Target() === this.NavCom) {
-        tech.Captured(this.House)
-        this.Delete()
-        return
-      } else {
-        if (!Target_Legal(this.NavCom)) {
-          this.Enter_Idle_Mode()
-          if (Map.Cell(Coord_Cell(this.Coord)).Cell_Building() !== null) {
-            this.Scatter(0, true)
-          }
-        }
-      }
+    if (!Target_Legal(target)) {
+      return FIRE_ILLEGAL
     }
 
     /*
-    **	Infantry entering a transport vehicle will break radio contact
-    **	at attach itself to the transporter.
+    **	If this unit cannot fire while moving, then bail.
     */
-    const techno = this.Contact_With_Whom()
-    if (center && this.Mission === MISSION_ENTER && techno !== null && Coord_Cell(this.Coord) === Coord_Cell(techno.Coord) && techno === As_Techno(this.NavCom)) {
-      if (this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_IM_IN) === RADIO_ATTACH) {
-        this.Limbo()
-        techno.Cargo.Attach(this)
-      }
-      return
+    if ((this.IsDriving && Special.IsDefenderAdvantage) || (this.Doing !== DO_NOTHING && !InfantryClass.MasterDoControls[this.Doing].Interrupt)) {
+      return FIRE_MOVING
     }
 
     /*
-    **	If the infantry unit is entering a cell that contains the building it is trying to
-    **	sabotage, then sabotage it.
+    ** If we're moving, but not facing the right direction, then exit.
     */
-    if (center && this.Mission === MISSION_SABOTAGE) {
-      const building = cellptr.Cell_Building()
-      if (building !== null && building.As_Target() === this.NavCom) {
-        const temp = Special.IsScatter
-
-        building.IsGoingToBlow = true
-        building.Clicked_As_Target(20)
-        building.CountDown.Set(20)
-        building.WhomToRepay = this.As_Target()
-        Special.IsScatter = true
-        this.NavCom = TARGET_NONE
-        this.Do_Uncloak()
-        this.Arm = this.Rearm_Delay(true) & 0xFF
-        this.Scatter(building.Center_Coord(), true) // RUN AWAY!
-        Special.IsScatter = temp
-        return
+    if (!Special.IsDefenderAdvantage && this.IsDriving) {
+      const diff = this.PrimaryFacing.Difference(this.Direction_Target(this.TarCom))
+      if (Math.abs(diff) >= 32) {
+        return FIRE_MOVING
       }
     }
 
-    /*
-    **	If this unit is on a teather, then cut it at this time so that
-    **	the "parent" unit is free to proceed. Note that the parent
-    **	unit might actually be a building.
-    */
-    if (center && this.IsTethered) {
-      this.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_UNLOADED)
-      if (this.House.Class.House === HOUSE_GOOD) {
-        this.Do_Action(DO_GESTURE1)
-      } else {
-        this.Do_Action(DO_GESTURE2)
-      }
-
-      /*
-      **	Rambo types give a gung-ho comment when unloaded.
-      */
-      if (this.Class.Type === INFANTRY_RAMBO) {
-        Sound_Effect_Voctype_Coordinate_Int(VOC_RAMBO_ROCK, this.Coord)
-      }
-
-      /*
-      **	If the cell is now full of infantry, tell them all to scatter
-      **	in order to make room for more.
-      */
-      if ((cellptr.Flag & 0x1F) === 0x1F) {
-        cellptr.Incoming(0, true)
-      }
-    }
-
-    /*
-    **	When the infantry reaches the center of the cell, it may begin a new mission.
-    */
-    if (center) {
-      this.Commence()
-    }
-
-    this.Look(true)
-    super.Per_Cell_Process(center)
-
-    /*
-    **	If over Tiberium, then this infantry unit will take damage.
-    */
-    if (this.IsActive && !this.IsInLimbo && center && cellptr.Land_Type() === LAND_TIBERIUM && this.Class.Type !== INFANTRY_E5) {
-      this.Take_Damage({ Value: 2 }, 0, WARHEAD_FIRE)
-    }
+    return super.Can_Fire(target, which)
   }
 
   override Enter_Idle_Mode(_initial: boolean = false): void {
@@ -1790,6 +1126,88 @@ export class InfantryClass extends FootClass {
       }
     }
     this.Assign_Mission(order)
+  }
+
+  override Random_Animate(): void {
+    if (!this.IsDriving && !this.IsProne && (this.Doing === DO_STAND_GUARD || this.Doing === DO_STAND_READY) && !this.IsFiring) {
+      /*
+      **	Scared infantry will always follow the golden rule of civilians;
+      **		"When in darkness or in doubt, run in circles, scream, and shout!"
+      */
+      if (this.Class.IsFraidyCat && !this.House.IsHuman && this.Fear > FEAR_ANXIOUS) {
+        this.Scatter(0, true)
+        return
+      }
+
+      /*
+      **	If Nikoomba is not scared, then he will be doing his thing with random animations.
+      */
+      if (this.Class.Type === INFANTRY_C10) {
+        switch (Random_Pick(0, 3)) {
+          case 0:
+            this.Do_Action(DO_IDLE2)
+            break
+
+          default:
+            break
+        }
+      }
+
+      switch (Random_Pick(0, 55)) {
+        case 10:
+          this.Do_Action(DO_SALUTE1)
+          break
+
+        case 11:
+          this.Do_Action(DO_SALUTE2)
+          break
+
+        case 12:
+          this.Do_Action(DO_GESTURE1)
+          break
+
+        case 13:
+          this.Do_Action(DO_GESTURE2)
+          break
+
+        case 4:
+        case 3:
+        case 0:
+          this.PrimaryFacing.Set(Facing_Dir(Random_Pick(FACING_N, FACING_NW)))
+          this.Mark(MARK_CHANGE)
+          break
+
+        case 1:
+          this.Do_Action(DO_IDLE1)
+          this.PrimaryFacing.Set(Facing_Dir(Random_Pick(FACING_N, FACING_NW)))
+          if (Sim_Random_Pick(1, 20) === 1 && !this.IsSelected && this.Class.Type === INFANTRY_MOEBIUS && this.IsDiscoveredByPlayer) {
+            const _response = [VOC_EXCELLENT3, VOC_QUIP1]
+            Sound_Effect_Voctype_Coordinate_Int(_response[Sim_Random_Pick(0, _response.length - 1)], this.Coord)
+          }
+          break
+
+        case 2:
+          this.Do_Action(DO_IDLE2)
+          this.PrimaryFacing.Set(Facing_Dir(Random_Pick(FACING_N, FACING_NW)))
+          if (!this.IsSelected && this.IsOwnedByPlayer && this.Class.Type === INFANTRY_RAMBO && Sim_Random_Pick(0, 2) === 0) {
+            Sound_Effect_Voctype_Coordinate_Int(VOC_RAMBO_CMON, this.Coord)
+          }
+          break
+
+        /*
+        **	On occasion, civilian types will wander about.
+        */
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+          if (!this.House.IsHuman && this.Class.IsFraidyCat) {
+            this.Scatter(0, true)
+          }
+          break
+      }
+    }
   }
 
   override Scatter(threat: number = 0, forced: boolean = false): void {
@@ -1847,5 +1265,587 @@ export class InfantryClass extends FootClass {
         }
       }
     }
+  }
+
+  /**
+   * Launches the infantry into an animation sequence. `force` starts it even if the current one is flagged as uninterruptible, which death
+   * needs. Returns whether it was started.
+   */
+  Do_Action(todo: number, force: boolean = false): boolean {
+    if (todo !== this.Doing && (this.Doing === DO_NOTHING || force || InfantryClass.MasterDoControls[this.Doing].Interrupt)) {
+      this.Mark(MARK_CHANGE)
+      this.Doing = todo
+      if (todo === DO_IDLE1 || todo === DO_IDLE2) {
+        this.Stage.Set_Rate(Options.Normalize_Delay(InfantryClass.MasterDoControls[this.Doing].Rate))
+      } else {
+        this.Stage.Set_Rate(InfantryClass.MasterDoControls[this.Doing].Rate)
+      }
+      this.Stage.Set_Stage(0)
+
+      /*
+      **	Kludge to make sure that if infantry is in the dying animation, it isn't still
+      **	moving as well.
+      */
+      if (!this.Strength) {
+        this.Stop_Driver()
+      }
+
+      /*
+      **	Since the animation sequence might be interrupted. Set any flags
+      **	necessary so that if interrupted, the affect on the infantry is
+      **	still accomplished.
+      */
+      switch (todo) {
+        case DO_LIE_DOWN:
+          this.IsProne = true
+          break
+
+        case DO_GET_UP:
+          this.IsProne = false
+          break
+
+        // Never: nobody boxes, in the original neither
+        case DO_READY_WEAPON:
+          this.IsBoxing = false
+          break
+
+        // Never: nobody boxes, in the original neither
+        case DO_ON_GUARD:
+          this.IsBoxing = true
+          this.PrimaryFacing.Set(Direction8(this.Center_Coord(), As_Coord(this.TarCom)))
+          this.Path[0] = FACING_NONE
+          break
+
+        default:
+          break
+      }
+
+      return true
+    }
+
+    return false
+  }
+
+  override Stop_Driver(): boolean {
+    if (this.Head_To_Coord()) {
+      /*
+      **	Remove the "reservation" bit in the destination location.
+      */
+      this.Clear_Occupy_Bit_Coordinate(this.Head_To_Coord())
+    }
+
+    /*
+    **	Set the occupation bit at the current location.
+    */
+    this.Set_Occupy_Bit_Coordinate(this.Coord)
+
+    if (this.IsProne) {
+      this.Do_Action(DO_PRONE)
+    } else {
+      this.Do_Action(DO_STAND_READY)
+    }
+
+    return super.Stop_Driver()
+  }
+
+  override Start_Driver(headto: Ref<number>): boolean {
+    const old = headto.Value
+
+    /*
+    **	Convert the head to coordinate to a legal sub-position location.
+    */
+    headto.Value = Map.Cell(Coord_Cell(headto.Value)).Closest_Free_Spot(Coord_Move(headto.Value, (this.Direction_Coordinate(headto.Value) + DIR_S) & 0xFF, 0x007C))
+    if (!headto.Value && this.Can_Enter_Cell(Coord_Cell(old)) === MOVE_OK) {
+      // Here headto is 0, so the C++ takes the direction to the corner of the map.
+      headto.Value = Map.Cell(Coord_Cell(old)).Closest_Free_Spot(Coord_Move(old, (this.Direction_Coordinate(headto.Value) + DIR_S) & 0xFF, 0x0080), true)
+    }
+
+    /*
+    **	If the infantry started moving, then fixup the occupation bits.
+    */
+    if (headto.Value && super.Start_Driver(headto)) {
+      /*
+      **	Remove the occupation bit from the infantry's current location.
+      */
+      this.Clear_Occupy_Bit_Coordinate(this.Coord)
+
+      /*
+      **	Set the occupation bit for the new headto location.
+      */
+      this.Set_Occupy_Bit_Coordinate(headto.Value)
+      return true
+    }
+
+    return false
+  }
+
+  override Limbo(): boolean {
+    if (!this.IsInLimbo) {
+      this.Stop_Driver()
+
+      this.Clear_Occupy_Bit_Coordinate(this.Coord)
+    }
+    return super.Limbo()
+  }
+
+  override Fire_At(target: number, which: number = 0): BulletClass | null {
+    this.IsFiring = false
+
+    const bullet = super.Fire_At(target, which)
+    if (bullet !== null) {
+      /*
+      **	For fraidycat infantry that run out of ammo, always go into
+      **	a maximum fear state at that time.
+      */
+      if (this.Class.IsFraidyCat && !this.Ammo) {
+        this.Fear = FEAR_MAXIMUM
+        if (this.Mission === MISSION_ATTACK || this.Mission === MISSION_HUNT) {
+          this.Assign_Mission(MISSION_GUARD)
+        }
+      }
+
+      const weapon = which === 0 ? Weapons[this.Class.Primary] : Weapons[this.Class.Secondary] // Never: no soldier has a second weapon
+      Sound_Effect_Voctype_Coordinate_Int(weapon.Sound, this.Coord)
+    }
+    return bullet
+  }
+
+  override Unlimbo(coord: number, facing: number = DIR_N): boolean {
+    /*
+    **	Make sure that the infantry start in a legal position on the map.
+    */
+    coord = Map.Cell(Coord_Cell(coord)).Closest_Free_Spot(coord, G.ScenarioInit !== 0)
+    if (coord === 0) {
+      return false
+    }
+
+    if (super.Unlimbo(coord, facing)) {
+      /*
+      **	Ensure that the owning house knows about the
+      **	new object.
+      */
+      this.House.IScan |= 1 << this.Class.Type
+      this.House.ActiveIScan |= 1 << this.Class.Type
+
+      /*
+      **	If there is no sight range, then this object isn't discovered by the player unless
+      **	it actually appears in a cell mapped by the player.
+      */
+      if (this.Class.SightRange === 0) {
+        this.IsDiscoveredByPlayer = false
+      }
+
+      this.Set_Occupy_Bit_Coordinate(coord)
+      return true
+    }
+    return false
+  }
+
+  override Greatest_Threat(threat: number): number {
+    /*
+    **	Engineers consider only buildings that can be captures as being a threat. All others
+    **	are ignored.
+    */
+    if (this.Class.IsCapture && this.Class.Primary === WEAPON_NONE) {
+      threat = threat | THREAT_CAPTURE
+    }
+
+    switch (this.Class.Primary) {
+      case WEAPON_NONE:
+        if (this.Class.Type !== INFANTRY_E7) {
+          return TARGET_NONE
+        }
+      // fall into next case.
+
+      /*
+      **	Dragon missile equipped soldiers are also assumed to carry a Stinger missile. As such,
+      **	they will consider aircraft a legal target.
+      */
+      default:
+        // The first release does not ask for WEAPON_NONE. For the engineer it reads the 0 in front of the table, a sniper's bullet: no THREAT_AIR either.
+        if (this.Class.Primary !== WEAPON_NONE && BulletTypeClass.As_Reference(Weapons[this.Class.Primary].Fires).IsAntiAircraft) {
+          threat = threat | THREAT_AIR
+        }
+        break
+
+      /*
+      **	The sniper rifle equipped soldier doesn't go hunting for targets
+      **	unless specifically in hunt mode.
+      */
+      case WEAPON_RIFLE:
+        if (this.House.IsHuman && (this.Mission === MISSION_GUARD || this.Mission === MISSION_GUARD_AREA)) {
+          return TARGET_NONE
+        }
+        // TechnoClass's, past the one of FootClass.
+        return TechnoClass.prototype.Greatest_Threat.call(this, threat | THREAT_INFANTRY | THREAT_BUILDINGS)
+    }
+    return super.Greatest_Threat(threat)
+  }
+
+  override Response_Select(): void {
+    let response: number
+    if (this.Class.Type === INFANTRY_RAMBO) {
+      const _response = [VOC_RAMBO_YEA, VOC_RAMBO_YES, VOC_RAMBO_YO]
+      response = _response[Sim_Random_Pick(0, _response.length - 1)]
+    } else {
+      if (this.Class.IsCivilian) {
+        if (this.Class.Type === INFANTRY_MOEBIUS) {
+          const _response = [VOC_YES, VOC_COMMANDER, VOC_HELLO, VOC_HMMM]
+          response = _response[Sim_Random_Pick(0, _response.length - 1)]
+        } else {
+          if (this.Class.IsFemale) {
+            response = VOC_GIRL_YEAH
+          } else {
+            response = VOC_GUY_YEAH
+          }
+        }
+      } else {
+        const _response = [VOC_ACKNOWL, VOC_REPORT, VOC_REPORT, VOC_YESSIR, VOC_YESSIR, VOC_READY, VOC_AWAIT]
+        response = _response[Sim_Random_Pick(0, _response.length - 1)]
+      }
+    }
+    if (G.AllowVoice) {
+      Sound_Effect_Voctype_Coordinate_Int(response, 0, Infantry.ID(this) + 1)
+    }
+  }
+
+  override Response_Move(): void {
+    let response: number
+    if (this.Class.Type === INFANTRY_RAMBO) {
+      const _response = [VOC_RAMBO_UGOTIT, VOC_RAMBO_ONIT, VOC_RAMBO_NOPROB]
+      response = _response[Sim_Random_Pick(0, _response.length - 1)]
+    } else {
+      if (this.Class.IsCivilian) {
+        if (this.Class.Type === INFANTRY_MOEBIUS) {
+          const _response = [VOC_OF_COURSE, VOC_YESYES]
+          response = _response[Sim_Random_Pick(0, _response.length - 1)]
+        } else {
+          if (this.Class.IsFemale) {
+            response = VOC_GIRL_OKAY
+          } else {
+            response = VOC_GUY_OKAY
+          }
+        }
+      } else {
+        const _response = [VOC_MOVEOUT, VOC_MOVEOUT, VOC_MOVEOUT, VOC_ROGER, VOC_RIGHT_AWAY, VOC_UGOTIT, VOC_AFFIRM, VOC_AFFIRM]
+        response = _response[Sim_Random_Pick(0, _response.length - 1)]
+      }
+    }
+    if (G.AllowVoice) {
+      Sound_Effect_Voctype_Coordinate_Int(response, 0, Infantry.ID(this) + 1)
+    }
+  }
+
+  override Response_Attack(): void {
+    let response: number
+    if (this.Class.Type === INFANTRY_RAMBO) {
+      const _response = [VOC_RAMBO_NOPROB, VOC_RAMBO_UGOTIT, VOC_RAMBO_NOPROB, VOC_RAMBO_ONIT]
+      response = _response[Sim_Random_Pick(0, _response.length - 1)]
+    } else {
+      if (this.Class.IsCivilian) {
+        if (this.Class.IsFemale) {
+          response = VOC_GIRL_OKAY
+        } else {
+          response = VOC_GUY_OKAY
+        }
+      } else {
+        const _response = [VOC_RIGHT_AWAY, VOC_AFFIRM, VOC_AFFIRM, VOC_UGOTIT, VOC_NO_PROB, VOC_YESSIR, VOC_YESSIR, VOC_YESSIR]
+        response = _response[Sim_Random_Pick(0, _response.length - 1)]
+      }
+    }
+
+    if (G.AllowVoice) {
+      Sound_Effect_Voctype_Coordinate_Int(response, 0, Infantry.ID(this) + 1)
+    }
+  }
+
+  override Fire_Coord(which: number): number {
+    if (this.Class.Type === INFANTRY_E4) {
+      return this.Coord // special case for flame thrower guy
+    } else {
+      return Coord_Add(this.Coord, XYP_COORD(0, -5))
+    }
+  }
+
+  override Receive_Message(from: RadioClass | null, message: number, param: Ref<number>): number {
+    if (!this.IsActive) return super.Receive_Message(from, message, param)
+
+    switch (message) {
+      case RADIO_OVER_OUT:
+        break
+
+      /*
+      **	Request a fisticuff fight.
+      */
+      // Never: nobody boxes, in the original neither
+      case RADIO_PREPARE_TO_BOX:
+        if (this.Contact_With_Whom() === from) {
+          this.Do_Action(DO_ON_GUARD, true)
+          this.Assign_Target(this.Contact_With_Whom()!.As_Target())
+          return RADIO_ROGER
+        }
+        return RADIO_NEGATIVE
+
+      /*
+      **	Just received a kick! Take some damage.
+      */
+      // Never: nobody boxes, in the original neither
+      case RADIO_KICK: {
+        const damage = { Value: Infantry_Kick_Damage[Random_Pick(0, 2)] }
+        if (this.Take_Damage(damage, 0, WARHEAD_FOOT, this) === RESULT_DESTROYED) return RADIO_STATIC
+        return RADIO_ROGER
+      }
+
+      /*
+      **	Just received a punch! Take some damage.
+      */
+      // Never: nobody boxes, in the original neither
+      case RADIO_PUNCH: {
+        const damage = { Value: Infantry_Punch_Damage[Random_Pick(0, 2)] }
+        if (this.Take_Damage(damage, 0, WARHEAD_FIST, this) === RESULT_DESTROYED) return RADIO_STATIC
+        return RADIO_ROGER
+      }
+    }
+    return super.Receive_Message(from, message, param)
+  }
+
+  override Rearm_Delay(second: boolean = true): number {
+    return super.Rearm_Delay(second)
+  }
+
+  override Assign_Mission(order: number): void {
+    if (order === MISSION_SABOTAGE) {
+      Sound_Effect_Voctype_Coordinate_Int(VOC_RAMBO_PRESENT, this.Coord)
+    }
+
+    this.IsBoxing = false
+    super.Assign_Mission(order)
+  }
+
+  override What_Action_Object(object: ObjectClass | null): number {
+    let action = super.What_Action_Object(object)
+
+    /*
+    **	First see if it's a commando, and if he's attacking a building, have him return ACTION_SABOTAGE instead
+    */
+    if (this.Class.Type === INFANTRY_RAMBO && action === ACTION_ATTACK && object!.What_Am_I() === RTTI_BUILDING) {
+      return ACTION_SABOTAGE
+    }
+
+    /*
+    **	There is no self-select action available for infantry types.
+    */
+    if (action === ACTION_SELF) {
+      action = ACTION_NONE
+    }
+
+    /*
+    **	Check to see if it can enter a transporter.
+    */
+    if (
+      this.House.Is_Ally_Object(object) &&
+      this.IsOwnedByPlayer &&
+      object!.Is_Techno() &&
+      this.Transmit_Message_Radiomessagetype_Radio(RADIO_CAN_LOAD, object as TechnoClass) === RADIO_ROGER
+    ) {
+      action = ACTION_ENTER
+    }
+
+    if (this.Class.IsCapture && action === ACTION_ATTACK) {
+      if (
+        object!.Owner() !== this.Owner() &&
+        ((object!.What_Am_I() === RTTI_AIRCRAFT && (object as AircraftClass).Pip_Count() === 0 && (object as AircraftClass).Class.Type === AIRCRAFT_TRANSPORT) ||
+          (object!.What_Am_I() === RTTI_BUILDING &&
+            (object as BuildingClass).Class.IsCaptureable &&
+            (G.GameToPlay !== GAME_NORMAL || (object as BuildingClass).Class.Type !== STRUCT_EYE || G.Scenario < 13)))
+      ) {
+        action = ACTION_CAPTURE
+      } else {
+        if (this.Class.Primary === WEAPON_NONE) {
+          action = ACTION_NONE
+        }
+      }
+    }
+    return action
+  }
+
+  override What_Action_Cell(cell: number): number {
+    return super.What_Action_Cell(cell)
+  }
+
+  /**
+   * INI entry format:
+   *   Housename, Typename, Strength, Cellnum, CellSublocation, Missionname, Facingnum, Triggername
+   */
+  static Read_INI(buffer: string): void {
+    const len = buffer.length + 2
+
+    for (const entry of WWGetPrivateProfileEntries(InfantryClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
+      /*
+      **	Get an infantry entry. For one without a value the C++ finds in its buffer what strtok left of the entry before, the
+      **	name of a house. That makes no infantry.
+      */
+      const buf = WWGetPrivateProfileString(InfantryClass.INI_Name(), entry, null, 127, buffer) ?? ''
+      const strtok = Tokens(buf)
+
+      /*
+      **	1st token: house name.
+      */
+      const inhouse = HouseTypeClass.From_Name(strtok(',\n\r'))
+      if (inhouse !== HOUSE_NONE) {
+        /*
+        **	2nd token: infantry type name.
+        */
+        const classid = InfantryTypeClass.From_Name(strtok(',\n\r'))
+
+        if (classid !== INFANTRY_NONE) {
+          const infantry = InfantryClass.New(classid, inhouse)
+          if (infantry !== null) {
+            /*
+            **	3rd token: strength.
+            */
+            const strength = atoi(strtok(',\n\r')!)
+
+            /*
+            **	4th token: cell #.
+            */
+            let coord = Cell_Coord(atoi(strtok(',\n\r')!))
+
+            /*
+            **	5th token: cell sub-location.
+            */
+            coord = Coord_Add(coord & 0xFF00FF00, StoppingCoordAbs[atoi(strtok(',\n\r')!)])
+
+            /*
+            **	Fetch the mission and facing.
+            */
+            const mission = MissionClass.Mission_From_Name(strtok(',\n\r'))
+            const dir = atoi(strtok(',\n\r')!) & 0xFF
+            infantry.Trigger = TriggerClass.As_Pointer(strtok(',\n\r'))
+            if (infantry.Trigger !== null) {
+              infantry.Trigger.AttachCount++
+            }
+
+            if (infantry.Unlimbo(coord, dir)) {
+              infantry.Strength = Fixed_To_Cardinal(infantry.Class_Of().MaxStrength, strength)
+              if (G.GameToPlay === GAME_NORMAL || infantry.House.IsHuman) {
+                infantry.Assign_Mission(mission)
+                infantry.Commence()
+              } else {
+                infantry.Enter_Idle_Mode()
+              }
+            } else {
+              /*
+              **	If the infantry could not be unlimboed, then this is a big error.
+              **	Delete the infantry.
+              */
+              infantry.Delete()
+            }
+          }
+        }
+      }
+    }
+  }
+
+  static INI_Name(): string {
+    return 'INFANTRY'
+  }
+
+  override Active_Click_With_Actiontype_Object(action: number, object: ObjectClass | null): void {
+    if (this.What_Action_Object(object) !== action) {
+      // Never: each one is asked for his own answer first
+      switch (action) {
+        case ACTION_SABOTAGE:
+        case ACTION_CAPTURE:
+          action = ACTION_ATTACK
+          break
+
+        case ACTION_ENTER:
+          action = ACTION_MOVE
+          break
+
+        default:
+          action = ACTION_NONE
+          break
+      }
+    }
+
+    super.Active_Click_With_Actiontype_Object(action, object)
+  }
+
+  Made_A_Kill(): number {
+    if (this.Class.Type === INFANTRY_RAMBO || Random_Pick(0, 5) < this.Crew.Kills) {
+      this.IsStoked = true
+      this.Comment.Set(TICKS_PER_SECOND * 2)
+    }
+    return this.Crew.Made_A_Kill()
+  }
+
+  Set_Occupy_Bit_Coordinate(coord: number): void {
+    this.Set_Occupy_Bit_Cell_Int(Coord_Cell(coord), CellClass.Spot_Index(coord))
+  }
+
+  Set_Occupy_Bit_Cell_Int(cell: number, spot_index: number): void {
+    const cellptr = Map.Cell(cell)
+
+    /*
+    ** Set the occupy position for the spot that we passed in
+    */
+    cellptr.Flag |= 1 << spot_index
+
+    /*
+    ** Record the type of infantry that now owns the cell
+    */
+    cellptr.InfType = this.Owner()
+  }
+
+  Clear_Occupy_Bit_Coordinate(coord: number): void {
+    this.Clear_Occupy_Bit_Cell_Int(Coord_Cell(coord), CellClass.Spot_Index(coord))
+  }
+
+  Clear_Occupy_Bit_Cell_Int(cell: number, spot_index: number): void {
+    const cellptr = Map.Cell(cell)
+
+    /*
+    ** Clear the occupy bit for the infantry in that cell
+    */
+    cellptr.Flag &= ~(1 << spot_index)
+
+    /*
+    ** If he was the last infantry recorded in the cell then
+    ** remove the infantry ownership flag.
+    */
+    if (!(cellptr.Flag & 0x1F)) {
+      cellptr.InfType = HOUSE_NONE
+    }
+  }
+
+  /** As a number of a text. */
+  override Full_Name(): number {
+    if (this.IsTechnician) {
+      return TXT_TECHNICIAN
+    }
+    return this.Class.Full_Name()
+  }
+
+  override Mission_Attack(): number {
+    if (this.Class.Type === INFANTRY_E7 && As_Building(this.TarCom) !== null) {
+      this.Assign_Destination(this.TarCom)
+      this.Assign_Mission(MISSION_CAPTURE)
+      return 1
+    }
+    return super.Mission_Attack()
+  }
+
+  override What_Am_I(): number {
+    return this.IsActive ? RTTI_INFANTRY : super.What_Am_I()
+  }
+
+  override Class_Of(): InfantryTypeClass {
+    return this.Class
+  }
+
+  override Is_Infantry(): boolean {
+    return this.IsActive
   }
 }

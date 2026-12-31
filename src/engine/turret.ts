@@ -40,13 +40,44 @@ export class TurretClass extends DriveClass {
     this.Destruct_Drive()
   }
 
-  /** The turret starts out facing as the body does. */
-  override Unlimbo(coord: number, dir: number = DIR_N): boolean {
-    if (super.Unlimbo(coord, dir)) {
-      this.SecondaryFacing.Set(dir)
-      return true
+  /** Turns the turret or the radar dish. */
+  override AI(): void {
+    super.AI()
+
+    /*
+    **	A unit with a constant rotating radar dish is handled here.
+    */
+    if (this.Class.IsRadarEquipped) {
+      this.SecondaryFacing.Set(this.SecondaryFacing.Current() + 8)
+      this.Mark(MARK_CHANGE)
+    } else {
+      this.IsRotating = false
+      if (this.Class.IsTurretEquipped) {
+        if (this.IsTurretLockedDown) {
+          this.SecondaryFacing.Set_Desired(this.PrimaryFacing.Current())
+        }
+
+        if (this.SecondaryFacing.Is_Rotating()) {
+          if (this.SecondaryFacing.Rotation_Adjust(this.Class.ROT + 1)) {
+            this.Mark(MARK_CHANGE)
+          }
+
+          /*
+          **	If no further rotation is necessary, flag that the rotation
+          **	has stopped.
+          */
+          this.IsRotating = this.SecondaryFacing.Is_Rotating()
+        } else {
+          if (!this.IsTurretLockedDown && !Target_Legal(this.TarCom)) {
+            if (!Target_Legal(this.NavCom)) {
+              this.SecondaryFacing.Set_Desired(this.PrimaryFacing.Current())
+            } else {
+              this.SecondaryFacing.Set_Desired(this.Direction_Target(this.NavCom))
+            }
+          }
+        }
+      }
     }
-    return false
   }
 
   /** Fires if that is legal. Returns the projectile. */
@@ -67,28 +98,6 @@ export class TurretClass extends DriveClass {
     }
 
     return bullet
-  }
-
-  /** The direction that a projectile would travel if it was fired now. */
-  override Fire_Direction(): number {
-    if (!this.IsActive) return super.Fire_Direction()
-
-    if (this.Class.IsTurretEquipped) {
-      if (this.Class.Type === UNIT_MSAM) {
-        const diff1 = Math.abs(this.SecondaryFacing.Difference(DIR_E))
-        const diff2 = Math.abs(this.SecondaryFacing.Difference(DIR_W))
-        const diff = Math.min(diff1, diff2)
-        const adj = Fixed_To_Cardinal(Math.abs(this.SecondaryFacing.Difference(DIR_N)), 64 - diff)
-        if (this.SecondaryFacing.Difference(DIR_N) < 0) {
-          return (this.SecondaryFacing.Current() - adj) & 0xFF
-        } else {
-          return (this.SecondaryFacing.Current() + adj) & 0xFF
-        }
-      }
-      return this.SecondaryFacing.Current()
-    }
-
-    return this.PrimaryFacing.Current()
   }
 
   /** Whether the turret can fire upon the target, and if not, why (FIRE_...). */
@@ -138,46 +147,6 @@ export class TurretClass extends DriveClass {
       return FIRE_FACING
     }
     return fire
-  }
-
-  /** Turns the turret or the radar dish. */
-  override AI(): void {
-    super.AI()
-
-    /*
-    **	A unit with a constant rotating radar dish is handled here.
-    */
-    if (this.Class.IsRadarEquipped) {
-      this.SecondaryFacing.Set(this.SecondaryFacing.Current() + 8)
-      this.Mark(MARK_CHANGE)
-    } else {
-      this.IsRotating = false
-      if (this.Class.IsTurretEquipped) {
-        if (this.IsTurretLockedDown) {
-          this.SecondaryFacing.Set_Desired(this.PrimaryFacing.Current())
-        }
-
-        if (this.SecondaryFacing.Is_Rotating()) {
-          if (this.SecondaryFacing.Rotation_Adjust(this.Class.ROT + 1)) {
-            this.Mark(MARK_CHANGE)
-          }
-
-          /*
-          **	If no further rotation is necessary, flag that the rotation
-          **	has stopped.
-          */
-          this.IsRotating = this.SecondaryFacing.Is_Rotating()
-        } else {
-          if (!this.IsTurretLockedDown && !Target_Legal(this.TarCom)) {
-            if (!Target_Legal(this.NavCom)) {
-              this.SecondaryFacing.Set_Desired(this.PrimaryFacing.Current())
-            } else {
-              this.SecondaryFacing.Set_Desired(this.Direction_Target(this.NavCom))
-            }
-          }
-        }
-      }
-    }
   }
 
   /** Where a projectile would appear if it was fired now: with a turret usually at the end of the barrel. */
@@ -252,5 +221,36 @@ export class TurretClass extends DriveClass {
     }
 
     return coord
+  }
+
+  /** The turret starts out facing as the body does. */
+  override Unlimbo(coord: number, dir: number = DIR_N): boolean {
+    if (super.Unlimbo(coord, dir)) {
+      this.SecondaryFacing.Set(dir)
+      return true
+    }
+    return false
+  }
+
+  /** The direction that a projectile would travel if it was fired now. */
+  override Fire_Direction(): number {
+    if (!this.IsActive) return super.Fire_Direction()
+
+    if (this.Class.IsTurretEquipped) {
+      if (this.Class.Type === UNIT_MSAM) {
+        const diff1 = Math.abs(this.SecondaryFacing.Difference(DIR_E))
+        const diff2 = Math.abs(this.SecondaryFacing.Difference(DIR_W))
+        const diff = Math.min(diff1, diff2)
+        const adj = Fixed_To_Cardinal(Math.abs(this.SecondaryFacing.Difference(DIR_N)), 64 - diff)
+        if (this.SecondaryFacing.Difference(DIR_N) < 0) {
+          return (this.SecondaryFacing.Current() - adj) & 0xFF
+        } else {
+          return (this.SecondaryFacing.Current() + adj) & 0xFF
+        }
+      }
+      return this.SecondaryFacing.Current()
+    }
+
+    return this.PrimaryFacing.Current()
   }
 }

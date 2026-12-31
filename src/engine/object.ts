@@ -63,12 +63,12 @@ export class ObjectClass extends AbstractClass {
     this.Destruct_Abstract()
   }
 
-  What_Am_I(): number {
-    return RTTI_OBJECT
+  Is_Infantry(): boolean {
+    return false
   }
 
-  static Init(): void {
-    CurrentObject.length = 0
+  What_Am_I(): number {
+    return RTTI_OBJECT
   }
 
   // Never: each kind that can be asked has its own
@@ -85,20 +85,12 @@ export class ObjectClass extends AbstractClass {
     return LAYER_GROUND
   }
 
-  Is_Infantry(): boolean {
-    return false
-  }
-
   Is_Techno(): boolean {
     return false
   }
 
   Class_Of(): ObjectTypeClass {
     throw new Error('ObjectClass::Class_Of is pure virtual')
-  }
-
-  Full_Name(): number {
-    return this.Class_Of().Full_Name()
   }
 
   // Never: each kind that can be asked has its own
@@ -120,10 +112,6 @@ export class ObjectClass extends AbstractClass {
     return false
   }
 
-  Docking_Coord(): number {
-    return this.Center_Coord()
-  }
-
   override Target_Coord(): number {
     return this.Center_Coord()
   }
@@ -136,6 +124,10 @@ export class ObjectClass extends AbstractClass {
     return this.Center_Coord()
   }
 
+  Docking_Coord(): number {
+    return this.Center_Coord()
+  }
+
   // Never: each kind that can be asked has its own
   Sort_Y(): number {
     return this.Coord
@@ -144,6 +136,135 @@ export class ObjectClass extends AbstractClass {
   // Never: each kind that can be asked has its own
   Fire_Coord(_which: number): number {
     return this.Coord
+  }
+
+  Record_The_Kill(_source: TechnoClass | null): void {}
+
+  // Never: each kind that can be asked has its own
+  Do_Shimmer(): void {}
+
+  Hidden(): void {}
+
+  Look(_incremental: boolean = false): void {}
+
+  // Never: each kind that can be asked has its own
+  Active_Click_With_Actiontype_Object(_action: number, _object: ObjectClass | null): void {}
+
+  // Never: each kind that can be asked has its own
+  Active_Click_With_Actiontype_Cell(_action: number, _cell: number): void {}
+
+  // Never: each kind that can be asked has its own
+  Clicked_As_Target(_count: number = 7): void {}
+
+  As_Target(): number {
+    return TARGET_NONE
+  }
+
+  // Never: each kind that can be asked has its own
+  Scatter(_threat: number, _forced: boolean = false): void {}
+
+  Fire_Out(): void {}
+
+  // Never: each kind that can be asked has its own
+  Value(): number {
+    return 0
+  }
+
+  // Never: each kind that can be asked has its own
+  Repair(_control: number): void {}
+
+  // Never: each kind that can be asked has its own
+  Sell_Back(_control: number): void {}
+
+  Unselect(): void {
+    if (this.IsSelected) {
+      const index = CurrentObject.indexOf(this)
+      if (index !== -1) CurrentObject.splice(index, 1)
+
+      if (this.In_Which_Layer() === LAYER_GROUND) {
+        this.Mark(MARK_OVERLAP_UP)
+      }
+
+      this.IsSelected = false
+
+      if (this.In_Which_Layer() === LAYER_GROUND) {
+        this.Mark(MARK_OVERLAP_DOWN)
+      }
+    }
+  }
+
+  Select(): boolean {
+    if (this.IsSelected || !this.Class_Of().IsSelectable) return false
+
+    if (this.Can_Player_Move() && this.Is_Techno() && (this as unknown as TechnoClass).IsALoaner) return false
+
+    /*
+    **	Don't allow selection of object when in building placement mode.
+    */
+    if (Map.PendingObject) return false
+
+    /*
+    **	If selecting an object of a different house than the player's, make sure that
+    **	the entire selection list is cleared.
+    */
+    if (CurrentObject.length > 0) {
+      if (this.Owner() !== CurrentObject[0].Owner() || CurrentObject[0].Owner() !== G.PlayerPtr!.Class.House) {
+        Unselect_All()
+      }
+    }
+    if ((this.Class_Of() as TechnoTypeClass).IsLeader) {
+      CurrentObject.unshift(this)
+    } else {
+      CurrentObject.push(this)
+    }
+
+    if (this.In_Which_Layer() === LAYER_GROUND) {
+      this.Mark(MARK_OVERLAP_UP)
+    }
+
+    this.IsSelected = true
+
+    if (this.In_Which_Layer() === LAYER_GROUND) {
+      this.Mark(MARK_OVERLAP_DOWN)
+    }
+    return true
+  }
+
+  /**
+   * Draws the object if it has to be drawn and is in view. Debug_Unshroud is also set for a player who has lost against others. The path of a
+   * selected object, which only a switch for debugging shows, is left out.
+   */
+  Render(forced: boolean): boolean {
+    const x = { Value: 0 }
+    const y = { Value: 0 }
+    const coord = this.Render_Coord()
+
+    if (G.Debug_Unshroud || ((forced || this.IsToDisplay) && this.IsDown && !this.IsInLimbo)) {
+      this.IsToDisplay = false
+
+      if (Map.Coord_To_Pixel(coord, x, y)) {
+        /*
+        **	Draw the object itself
+        */
+        this.Draw_It(x.Value, y.Value, WINDOW_TACTICAL)
+
+        return true
+      }
+    }
+    return false
+  }
+
+  Mark_For_Redraw(): void {
+    if (!this.IsToDisplay) {
+      this.IsToDisplay = true
+
+      /*
+      **	This tells the map rendering logic to "go through the motions" and call the
+      **	rendering function. In the rendering function, it will sort out what gets
+      **	rendered and what doesn't.
+      */
+      Map.Flag_To_Redraw(false)
+    }
   }
 
   /** Takes the object off the map and out of the game's lists, but keeps it. */
@@ -250,210 +371,22 @@ export class ObjectClass extends AbstractClass {
     }
   }
 
-  Record_The_Kill(_source: TechnoClass | null): void {}
-
-  // Never: each kind that can be asked has its own
-  Do_Shimmer(): void {}
-
-  /**
-   * Draws the object if it has to be drawn and is in view. Debug_Unshroud is also set for a player who has lost against others. The path of a
-   * selected object, which only a switch for debugging shows, is left out.
-   */
-  Render(forced: boolean): boolean {
-    const x = { Value: 0 }
-    const y = { Value: 0 }
-    const coord = this.Render_Coord()
-
-    if (G.Debug_Unshroud || ((forced || this.IsToDisplay) && this.IsDown && !this.IsInLimbo)) {
-      this.IsToDisplay = false
-
-      if (Map.Coord_To_Pixel(coord, x, y)) {
-        /*
-        **	Draw the object itself
-        */
-        this.Draw_It(x.Value, y.Value, WINDOW_TACTICAL)
-
-        return true
-      }
-    }
-    return false
-  }
-
-  Occupy_List_Bool(placement: boolean = false): readonly number[] | null {
-    return this.Class_Of().Occupy_List(placement)
-  }
-
-  Overlap_List(): readonly number[] | null {
-    return this.Class_Of().Overlap_List()
-  }
-
-  /** In 256ths of the full strength. */
-  Health_Ratio(): number {
-    return Cardinal_To_Fixed(this.Class_Of().MaxStrength, this.Strength)
-  }
-
-  Draw_It(_x: number, _y: number, _window: number): void {
-    throw new Error('ObjectClass::Draw_It is pure virtual')
-  }
-
-  Hidden(): void {}
-
-  Look(_incremental: boolean = false): void {}
-
-  /** Puts the object down on the map, lifts it up, or has it drawn again. Returns whether that changed anything. */
-  Mark(mark: number): boolean {
-    if (!this.IsInLimbo && this.IsActive) {
+  Receive_Message(_from: RadioClass | null, message: number, _param: Ref<number>): number {
+    switch (message) {
       /*
-      **	A mark for change is always successful UNLESS the object
-      **	is not placed down or has already been flagged as changed
-      **	this game frame.
+      **	This message serves as a rendering convenience. It lets the system
+      **	know that there might be a visual conflict and the unit in radio
+      **	contact should be redrawn. This typically occurs when a vehicle
+      **	is being unloaded from a hover lander.
       */
-      if (mark === MARK_CHANGE) {
-        if (this.IsToDisplay) return false
-        if (this.IsDown) {
-          this.Mark_For_Redraw()
-          return true
-        }
-        return false
-      }
+      case RADIO_REDRAW:
+        this.Mark(MARK_CHANGE)
+        return RADIO_ROGER
 
-      /*
-      ** Handle adding or removing the object in the cells' overlap lists
-      */
-      if (mark === MARK_OVERLAP_UP) {
-        if (this.IsDown) {
-          Map.Overlap_Up(Coord_Cell(this.Coord), this)
-          this.Mark_For_Redraw()
-          return true
-        }
-      }
-      if (mark === MARK_OVERLAP_DOWN) {
-        if (this.IsDown) {
-          Map.Overlap_Down(Coord_Cell(this.Coord), this)
-          this.Mark_For_Redraw()
-          return true
-        }
-      }
-
-      /*
-      ** It is important to know whether the object is a techno class
-      ** or not to see if we have to adjust the regional threat ratings
-      */
-      let tech: TechnoClass | null
-      let threat = 0
-      let house: number = HOUSE_NONE
-      let cell = 0
-      if (this.Is_Techno()) {
-        tech = this as unknown as TechnoClass
-        threat = tech.Risk()
-        house = tech.Owner()
-        cell = Coord_Cell(this.Coord)
-      } else {
-        tech = null
-      }
-
-      /*
-      **	Marking down is only successful if the object isn't already
-      **	placed down.
-      */
-      if (mark === MARK_DOWN && !this.IsDown) {
-        if (tech && G.GameToPlay === GAME_NORMAL) {
-          Map.Cell(cell).Adjust_Threat(house, threat)
-        }
-        this.IsDown = true
-        this.Mark_For_Redraw()
-        return true
-      }
-
-      /*
-      **	Lifting up is only successful if the object isn't already
-      **	lifted up from the map.
-      */
-      if (mark === MARK_UP && this.IsDown) {
-        if (tech && G.GameToPlay === GAME_NORMAL) {
-          Map.Cell(cell).Adjust_Threat(house, -threat)
-        }
-        this.IsDown = false
-        return true
-      }
+      default:
+        break
     }
-    return false
-  }
-
-  Mark_For_Redraw(): void {
-    if (!this.IsToDisplay) {
-      this.IsToDisplay = true
-
-      /*
-      **	This tells the map rendering logic to "go through the motions" and call the
-      **	rendering function. In the rendering function, it will sort out what gets
-      **	rendered and what doesn't.
-      */
-      Map.Flag_To_Redraw(false)
-    }
-  }
-
-  // Never: each kind that can be asked has its own
-  Active_Click_With_Actiontype_Object(_action: number, _object: ObjectClass | null): void {}
-
-  // Never: each kind that can be asked has its own
-  Active_Click_With_Actiontype_Cell(_action: number, _cell: number): void {}
-
-  // Never: each kind that can be asked has its own
-  Clicked_As_Target(_count: number = 7): void {}
-
-  Select(): boolean {
-    if (this.IsSelected || !this.Class_Of().IsSelectable) return false
-
-    if (this.Can_Player_Move() && this.Is_Techno() && (this as unknown as TechnoClass).IsALoaner) return false
-
-    /*
-    **	Don't allow selection of object when in building placement mode.
-    */
-    if (Map.PendingObject) return false
-
-    /*
-    **	If selecting an object of a different house than the player's, make sure that
-    **	the entire selection list is cleared.
-    */
-    if (CurrentObject.length > 0) {
-      if (this.Owner() !== CurrentObject[0].Owner() || CurrentObject[0].Owner() !== G.PlayerPtr!.Class.House) {
-        Unselect_All()
-      }
-    }
-    if ((this.Class_Of() as TechnoTypeClass).IsLeader) {
-      CurrentObject.unshift(this)
-    } else {
-      CurrentObject.push(this)
-    }
-
-    if (this.In_Which_Layer() === LAYER_GROUND) {
-      this.Mark(MARK_OVERLAP_UP)
-    }
-
-    this.IsSelected = true
-
-    if (this.In_Which_Layer() === LAYER_GROUND) {
-      this.Mark(MARK_OVERLAP_DOWN)
-    }
-    return true
-  }
-
-  Unselect(): void {
-    if (this.IsSelected) {
-      const index = CurrentObject.indexOf(this)
-      if (index !== -1) CurrentObject.splice(index, 1)
-
-      if (this.In_Which_Layer() === LAYER_GROUND) {
-        this.Mark(MARK_OVERLAP_UP)
-      }
-
-      this.IsSelected = false
-
-      if (this.In_Which_Layer() === LAYER_GROUND) {
-        this.Mark(MARK_OVERLAP_DOWN)
-      }
-    }
+    return RADIO_STATIC
   }
 
   /** Takes damage off the strength. `damage` becomes what was really taken. Returns a ResultType. */
@@ -538,49 +471,116 @@ export class ObjectClass extends AbstractClass {
     return result
   }
 
-  As_Target(): number {
-    return TARGET_NONE
-  }
-
-  // Never: each kind that can be asked has its own
-  Scatter(_threat: number, _forced: boolean = false): void {}
-
-  Fire_Out(): void {}
-
-  // Never: each kind that can be asked has its own
-  Value(): number {
-    return 0
-  }
-
-  Who_Can_Build_Me(intheory: boolean, legal: boolean): BuildingClass | null {
-    return this.Class_Of().Who_Can_Build_Me(intheory, legal, this.Owner())
-  }
-
-  Receive_Message(_from: RadioClass | null, message: number, _param: Ref<number>): number {
-    switch (message) {
+  /** Puts the object down on the map, lifts it up, or has it drawn again. Returns whether that changed anything. */
+  Mark(mark: number): boolean {
+    if (!this.IsInLimbo && this.IsActive) {
       /*
-      **	This message serves as a rendering convenience. It lets the system
-      **	know that there might be a visual conflict and the unit in radio
-      **	contact should be redrawn. This typically occurs when a vehicle
-      **	is being unloaded from a hover lander.
+      **	A mark for change is always successful UNLESS the object
+      **	is not placed down or has already been flagged as changed
+      **	this game frame.
       */
-      case RADIO_REDRAW:
-        this.Mark(MARK_CHANGE)
-        return RADIO_ROGER
+      if (mark === MARK_CHANGE) {
+        if (this.IsToDisplay) return false
+        if (this.IsDown) {
+          this.Mark_For_Redraw()
+          return true
+        }
+        return false
+      }
 
-      default:
-        break
+      /*
+      ** Handle adding or removing the object in the cells' overlap lists
+      */
+      if (mark === MARK_OVERLAP_UP) {
+        if (this.IsDown) {
+          Map.Overlap_Up(Coord_Cell(this.Coord), this)
+          this.Mark_For_Redraw()
+          return true
+        }
+      }
+      if (mark === MARK_OVERLAP_DOWN) {
+        if (this.IsDown) {
+          Map.Overlap_Down(Coord_Cell(this.Coord), this)
+          this.Mark_For_Redraw()
+          return true
+        }
+      }
+
+      /*
+      ** It is important to know whether the object is a techno class
+      ** or not to see if we have to adjust the regional threat ratings
+      */
+      let tech: TechnoClass | null
+      let threat = 0
+      let house: number = HOUSE_NONE
+      let cell = 0
+      if (this.Is_Techno()) {
+        tech = this as unknown as TechnoClass
+        threat = tech.Risk()
+        house = tech.Owner()
+        cell = Coord_Cell(this.Coord)
+      } else {
+        tech = null
+      }
+
+      /*
+      **	Marking down is only successful if the object isn't already
+      **	placed down.
+      */
+      if (mark === MARK_DOWN && !this.IsDown) {
+        if (tech && G.GameToPlay === GAME_NORMAL) {
+          Map.Cell(cell).Adjust_Threat(house, threat)
+        }
+        this.IsDown = true
+        this.Mark_For_Redraw()
+        return true
+      }
+
+      /*
+      **	Lifting up is only successful if the object isn't already
+      **	lifted up from the map.
+      */
+      if (mark === MARK_UP && this.IsDown) {
+        if (tech && G.GameToPlay === GAME_NORMAL) {
+          Map.Cell(cell).Adjust_Threat(house, -threat)
+        }
+        this.IsDown = false
+        return true
+      }
     }
-    return RADIO_STATIC
+    return false
+  }
+
+  static Init(): void {
+    CurrentObject.length = 0
   }
 
   Revealed(house: HouseClass | null): boolean {
     return house !== null
   }
 
-  // Never: each kind that can be asked has its own
-  Repair(_control: number): void {}
+  Occupy_List_Bool(placement: boolean = false): readonly number[] | null {
+    return this.Class_Of().Occupy_List(placement)
+  }
 
-  // Never: each kind that can be asked has its own
-  Sell_Back(_control: number): void {}
+  Overlap_List(): readonly number[] | null {
+    return this.Class_Of().Overlap_List()
+  }
+
+  Who_Can_Build_Me(intheory: boolean, legal: boolean): BuildingClass | null {
+    return this.Class_Of().Who_Can_Build_Me(intheory, legal, this.Owner())
+  }
+
+  /** In 256ths of the full strength. */
+  Health_Ratio(): number {
+    return Cardinal_To_Fixed(this.Class_Of().MaxStrength, this.Strength)
+  }
+
+  Draw_It(_x: number, _y: number, _window: number): void {
+    throw new Error('ObjectClass::Draw_It is pure virtual')
+  }
+
+  Full_Name(): number {
+    return this.Class_Of().Full_Name()
+  }
 }

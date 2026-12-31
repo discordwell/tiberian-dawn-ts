@@ -76,40 +76,6 @@ export class SmudgeClass extends ObjectClass {
     Smudges.Free_All()
   }
 
-  static Read_INI(buffer: string): void {
-    const len = buffer.length + 2
-    let buf = ''
-
-    for (const entry of WWGetPrivateProfileEntries(SmudgeClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
-      buf = WWGetPrivateProfileString(SmudgeClass.INI_Name(), entry, null, 127, buffer) ?? buf
-      const strtok = Tokens(buf)
-      const name = strtok(',')
-      buf = name ?? '' // strtok cuts the text off behind the first token
-      const smudge = SmudgeTypeClass.From_Name(name)
-      if (smudge !== SMUDGE_NONE) {
-        let ptr = strtok(',')
-        if (ptr !== null) {
-          let data = 0
-          const cell = (atoi(ptr) << 16) >> 16
-          ptr = strtok(',')
-          if (ptr !== null) data = atoi(ptr)
-          SmudgeClass.New(smudge, Cell_Coord(cell))
-          if (Map.Cell(cell).Smudge === smudge && data !== 0) {
-            Map.Cell(cell).SmudgeData = data & 0xFF
-          }
-        }
-      }
-    }
-  }
-
-  static INI_Name(): string {
-    return 'SMUDGE'
-  }
-
-  override Class_Of(): ObjectTypeClass {
-    return this.Class
-  }
-
   override Mark(mark: number): boolean {
     if (super.Mark(mark)) {
       if (mark === MARK_DOWN) {
@@ -168,6 +134,40 @@ export class SmudgeClass extends ObjectClass {
 
   override Draw_It(arg0: number, arg1: number, arg2: number): void {
     throw new Undrawn('SmudgeClass::Draw_It')
+  }
+
+  static Read_INI(buffer: string): void {
+    const len = buffer.length + 2
+    let buf = ''
+
+    for (const entry of WWGetPrivateProfileEntries(SmudgeClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
+      buf = WWGetPrivateProfileString(SmudgeClass.INI_Name(), entry, null, 127, buffer) ?? buf
+      const strtok = Tokens(buf)
+      const name = strtok(',')
+      buf = name ?? '' // strtok cuts the text off behind the first token
+      const smudge = SmudgeTypeClass.From_Name(name)
+      if (smudge !== SMUDGE_NONE) {
+        let ptr = strtok(',')
+        if (ptr !== null) {
+          let data = 0
+          const cell = (atoi(ptr) << 16) >> 16
+          ptr = strtok(',')
+          if (ptr !== null) data = atoi(ptr)
+          SmudgeClass.New(smudge, Cell_Coord(cell))
+          if (Map.Cell(cell).Smudge === smudge && data !== 0) {
+            Map.Cell(cell).SmudgeData = data & 0xFF
+          }
+        }
+      }
+    }
+  }
+
+  static INI_Name(): string {
+    return 'SMUDGE'
+  }
+
+  override Class_Of(): ObjectTypeClass {
+    return this.Class
   }
 
   /**

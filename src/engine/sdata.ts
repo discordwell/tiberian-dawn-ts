@@ -70,23 +70,6 @@ export class SmudgeTypeClass extends ObjectTypeClass {
     return SmudgeTypeClass.Pointers[type]
   }
 
-  static Init(theater: number): void {
-    if (theater !== G.LastTheater) {
-      for (let index = SMUDGE_FIRST; index < SMUDGE_COUNT; index++) {
-        const smudge = SmudgeTypeClass.As_Reference(index)
-
-        smudge.ImageData = MixFileClass.Retrieve(`${smudge.IniName}.${Theaters[theater].Suffix}`)
-      }
-    }
-  }
-
-  static override One_Time(): void {}
-
-  // Never: only the editor asked for this
-  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
-    return SmudgeClass.New(this.Type, -1)
-  }
-
   override Occupy_List(placement: boolean = false): readonly number[] | null {
     let ptr = 0
 
@@ -104,9 +87,26 @@ export class SmudgeTypeClass extends ObjectTypeClass {
     return this.Occupy_List()
   }
 
+  static Init(theater: number): void {
+    if (theater !== G.LastTheater) {
+      for (let index = SMUDGE_FIRST; index < SMUDGE_COUNT; index++) {
+        const smudge = SmudgeTypeClass.As_Reference(index)
+
+        smudge.ImageData = MixFileClass.Retrieve(`${smudge.IniName}.${Theaters[theater].Suffix}`)
+      }
+    }
+  }
+
+  // Never: only the editor asked for this
+  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
+    return SmudgeClass.New(this.Type, -1)
+  }
+
   Draw_It(x: number, y: number, data: number): void {
     throw new Undrawn('SmudgeTypeClass::Draw_It')
   }
+
+  static override One_Time(): void {}
 }
 
 // smudge, ininame, fullname, width, height, isbib, iscrater

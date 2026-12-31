@@ -92,22 +92,6 @@ export class BulletClass extends ObjectClass {
     return RTTI_BULLET
   }
 
-  static override Init(): void {
-    Bullets.Free_All()
-  }
-
-  Assign_Target(target: number): void {
-    this.TarCom = target
-  }
-
-  override In_Which_Layer(): number {
-    return LAYER_TOP
-  }
-
-  override Class_Of(): ObjectTypeClass {
-    return this.Class
-  }
-
   /** The cells that it is over, and for one in the air also those below its shadow. As in C++, the next call can overwrite the list. */
   Occupy_List_Void(): readonly number[] | null {
     switch (this.Class.Type) {
@@ -314,6 +298,22 @@ export class BulletClass extends ObjectClass {
 
   override Draw_It(x: number, y: number, window: number): void {
     throw new Undrawn('BulletClass::Draw_It')
+  }
+
+  static override Init(): void {
+    Bullets.Free_All()
+  }
+
+  Assign_Target(target: number): void {
+    this.TarCom = target
+  }
+
+  override In_Which_Layer(): number {
+    return LAYER_TOP
+  }
+
+  override Class_Of(): ObjectTypeClass {
+    return this.Class
   }
 
   override Detach(target: number, all: boolean): void {

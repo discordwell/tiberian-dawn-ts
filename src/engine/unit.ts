@@ -173,10 +173,6 @@ export class UnitClass extends TarComClass {
     Units.Free(this)
   }
 
-  override What_Am_I(): number {
-    return this.IsActive ? RTTI_UNIT : super.What_Am_I()
-  }
-
   override As_Target(): number {
     return this.IsActive ? Build_Target(KIND_UNIT, Units.ID(this)) : super.As_Target()
   }
@@ -2212,6 +2208,10 @@ export class UnitClass extends TarComClass {
       }
     }
     return super.Crew_Type()
+  }
+
+  override What_Am_I(): number {
+    return this.IsActive ? RTTI_UNIT : super.What_Am_I()
   }
 }
 

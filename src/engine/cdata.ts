@@ -103,27 +103,6 @@ export class TemplateTypeClass extends ObjectTypeClass {
     return TemplateTypeClass.Pointers[type]
   }
 
-  static Init(theater: number): void {
-    for (let index = TEMPLATE_FIRST; index < TEMPLATE_COUNT; index++) {
-      const tplate = TemplateTypeClass.As_Reference(index)
-
-      tplate.ImageData = null
-      if (tplate.Theater & (1 << theater)) {
-        tplate.ImageData = MixFileClass.Retrieve(`${tplate.IniName}.${Theaters[theater].Suffix}`)
-      }
-    }
-  }
-
-  static override One_Time(): void {}
-
-  override Coord_Fixup(coord: number): number {
-    return coord & 0xFF00FF00
-  }
-
-  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
-    return TemplateClass.New(this.Type, -1)
-  }
-
   /** The cells that the template covers, as offsets from its first one. The template must be one of the theater. */
   override Occupy_List(placement: boolean = false): readonly number[] | null {
     const map = Get_Icon_Set_Map(this.Get_Image_Data()!)
@@ -137,6 +116,27 @@ export class TemplateTypeClass extends ObjectTypeClass {
     _occupy[ptr] = REFRESH_EOL
 
     return _occupy
+  }
+
+  static Init(theater: number): void {
+    for (let index = TEMPLATE_FIRST; index < TEMPLATE_COUNT; index++) {
+      const tplate = TemplateTypeClass.As_Reference(index)
+
+      tplate.ImageData = null
+      if (tplate.Theater & (1 << theater)) {
+        tplate.ImageData = MixFileClass.Retrieve(`${tplate.IniName}.${Theaters[theater].Suffix}`)
+      }
+    }
+  }
+
+  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
+    return TemplateClass.New(this.Type, -1)
+  }
+
+  static override One_Time(): void {}
+
+  override Coord_Fixup(coord: number): number {
+    return coord & 0xFF00FF00
   }
 }
 

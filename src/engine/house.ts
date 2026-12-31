@@ -293,673 +293,161 @@ export class HouseClass {
     Houses.Free(this)
   }
 
-  Begin_Production_Rttitype_Int(type: number, id: number): number {
-    let result = true
-    let fptr: FactoryClass | null
-    const tech = Fetch_Techno_Type(type, id)
-    const factory = Factory_Field(type)
-
-    /*
-    **	Check for legality of the production object type suggested.
-    */
-    if (factory === null) return PROD_ILLEGAL
-
-    /*
-    **	If the house is already busy producing the requested object, then
-    **	return with this failure code, unless we are restarting production.
-    */
-    if (this[factory] !== -1) {
-      fptr = Factories.Raw_Ptr(this[factory])
-      if (fptr.Is_Building()) return PROD_CANT
-    } else {
-      fptr = FactoryClass.New()
-      if (fptr === null) return PROD_CANT
-      this[factory] = Factories.ID(fptr)
-      result = tech !== null ? fptr.Set_Technotype_House(tech, this) : fptr.Set_Int_House(id, this)
-    }
-
-    if (result) {
-      fptr.Start()
-
-      /*
-      **	Link this factory to the sidebar so that proper graphic feedback
-      **	can take place.
-      */
-      if (G.PlayerPtr === this) {
-        Map.Factory_Link(this[factory], type, id)
-      }
-
-      return PROD_OK
-    }
-    return PROD_CANT // An error of the original: the factory that got no object stays with the house.
-  }
-
-  Suspend_Production(type: number): number {
-    const factory = Factory_Field(type)
-
-    /*
-    **	Check for legality of the production object type suggested.
-    */
-    if (factory === null) return PROD_ILLEGAL
-
-    /*
-    **	If there is no factory of this kind at work, then return with
-    **	this failure code.
-    */
-    if (this[factory] === -1) return PROD_CANT
-
-    /*
-    **	Actually suspend the production.
-    */
-    Factories.Raw_Ptr(this[factory]).Suspend()
-
-    /*
-    **	Tell the sidebar that it needs to be redrawn because of this.
-    */
-    if (G.PlayerPtr === this) {
-      Map.IsToRedraw_Sidebar = true
-      Map.Column[0].IsToRedraw = true
-      Map.Column[1].IsToRedraw = true
-      Map.Flag_To_Redraw(false)
-    }
-
-    return PROD_OK
-  }
-
-  Abandon_Production(type: number): number {
-    const factory = Factory_Field(type)
-
-    /*
-    **	Check for legality of the production object type suggested.
-    */
-    if (factory === null) return PROD_ILLEGAL
-
-    /*
-    **	If there is no factory to abandon, then return with a failure code.
-    */
-    if (this[factory] === -1) return PROD_CANT
-
-    /*
-    **	Fetch the factory pointer object.
-    */
-    const fptr = Factories.Raw_Ptr(this[factory])
-
-    /*
-    **	Tell the sidebar that it needs to be redrawn because of this.
-    */
-    if (G.PlayerPtr === this) {
-      Map.Abandon_Production(type, this[factory])
-
-      if (type === RTTI_BUILDINGTYPE || type === RTTI_BUILDING) {
-        Map.PendingObjectPtr = null
-        Map.PendingObject = null
-        Map.PendingHouse = HOUSE_NONE
-        Map.Set_Cursor_Shape(null)
+  static As_Pointer(house: number): HouseClass | null {
+    for (let index = 0; index < Houses.Count(); index++) {
+      if (Houses.Ptr(index).Class.House === house) {
+        return Houses.Ptr(index)
       }
     }
+    return null
+  }
+
+  static One_Time(): void {
+    // Nothing: the C++ has its loop in a comment.
+  }
+
+  Can_Build_Structtype_Housestype(s: number, house: number): boolean {
+    return this.Can_Build_Technotype_Housestype(BuildingTypeClass.As_Reference(s), house)
+  }
+
+  Can_Build_Infantrytype_Housestype(infantry: number, house: number): boolean {
+    return this.Can_Build_Technotype_Housestype(InfantryTypeClass.As_Reference(infantry), house)
+  }
+
+  Can_Build_Unittype_Housestype(unit: number, house: number): boolean {
+    return this.Can_Build_Technotype_Housestype(UnitTypeClass.As_Reference(unit), house)
+  }
+
+  Can_Build_Aircrafttype_Housestype(aircraft: number, house: number): boolean {
+    return this.Can_Build_Technotype_Housestype(AircraftTypeClass.As_Reference(aircraft), house)
+  }
+
+  Can_Build_Technotype_Housestype(type: TechnoTypeClass | null, house: number): boolean {
+    if (type === null || !type.IsBuildable || !((1 << house) & type.Ownable)) return false
 
     /*
-    **	Abandon production of the object.
+    **	The computer can always build everthing.
     */
-    fptr.Abandon()
-    fptr.Delete()
-    this[factory] = -1
+    if (!this.IsHuman) return true
 
-    return PROD_OK
-  }
+    /*
+    **	Perform some equivalency fixups for the building existance flags.
+    */
+    let flags = this.ActiveBScan | 0
+    let pre = type.Pre | 0
+    if (flags & STRUCTF_ADVANCED_POWER) flags |= STRUCTF_POWER
+    if (flags & STRUCTF_HAND) flags |= STRUCTF_BARRACKS
+    if (flags & STRUCTF_OBELISK) flags |= STRUCTF_ATOWER
+    if (flags & STRUCTF_TEMPLE) flags |= STRUCTF_EYE
+    if (flags & STRUCTF_AIRSTRIP) flags |= STRUCTF_WEAP
+    if (flags & STRUCTF_SAM) flags |= STRUCTF_HELIPAD
 
-  Place_Object(type: number, cell: number): boolean {
-    let factory: FactoryClass | null = null
+    /*
+    **	Multiplayer game uses a different legality check for building.
+    */
+    if (G.GameToPlay !== GAME_NORMAL || (Special.IsJurassic && G.AreThingiesEnabled)) {
+      return (pre & flags) === pre && type.Level <= G.BuildLevel >>> 0
+    }
 
-    // The special weapons are no case of the C++ here.
-    const field = type === RTTI_SPECIAL ? null : Factory_Field(type)
-    if (field !== null && this[field] !== -1) {
-      factory = Factories.Raw_Ptr(this[field])
+    let level = G.BuildLevel | 0
+
+    /*
+    **	Special check to make the mission objective buildings the prerequisite
+    **	for the stealth tank in mission #11 only.
+    */
+    if (house === HOUSE_BAD && type.What_Am_I() === RTTI_UNITTYPE && (type as UnitTypeClass).Type === UNIT_STANK && level === 11) {
+      pre = STRUCTF_MISSION
+      level = type.Scenario
     }
 
     /*
-    **	Only if there is a factory active for this type, can it be "placed".
-    **	In the case of a missing factory, then this request is completely bogus --
-    **	ignore it. This might occur if, between two events to exit the same
-    **	object, the mouse was clicked on the sidebar to start building again.
-    **	The second placement event should NOT try to place the object that is
-    **	just starting construction.
+    **	Special case check to ensure that GDI doesn't get the bazooka guy
+    **	until mission #8.
     */
-    if (factory !== null && factory.Has_Completed()) {
-      const tech = factory.Get_Object()
-
-      if (cell === -1) {
-        const pending = factory.Get_Object()
-        if (pending !== null) {
-          const builder = pending.Who_Can_Build_Me(false, false)
-
-          if (builder !== null && builder.Exit_Object(pending)) {
-            /*
-            **	Since the object has left the factory under its own power, delete
-            **	the production manager tied to this slot in the sidebar. Its job
-            **	has been completed.
-            */
-            factory.Completed()
-            this.Abandon_Production(type)
-          } else {
-            /*
-            **	The object could not leave under it's own power. Just wait
-            **	until the player tries to place the object again.
-            */
-            return false
-          }
-        }
-      } else {
-        if (tech !== null) {
-          const builder = tech.Who_Can_Build_Me(false, false)
-          if (builder !== null) {
-            /*
-            **	Ensures that the proximity check is performed even when the building is
-            **	placed by way of a remote event.
-            */
-            if (tech.What_Am_I() !== RTTI_BUILDING || (tech as BuildingClass).Passes_Proximity_Check(cell)) {
-              builder.Transmit_Message_Radiomessagetype_Radio(RADIO_HELLO, tech)
-              if (tech.Unlimbo(Cell_Coord(cell))) {
-                factory.Completed()
-                this.Abandon_Production(type)
-
-                if (G.PlayerPtr === this) {
-                  Sound_Effect_Voctype_Coordinate_Int(VOC_SLAM)
-                  Map.Set_Cursor_Shape(null)
-                  Map.PendingObjectPtr = null
-                  Map.PendingObject = null
-                  Map.PendingHouse = HOUSE_NONE
-                }
-                return true
-              } else {
-                if (this === G.PlayerPtr) {
-                  Speak(VOX_DEPLOY)
-                }
-              }
-              builder.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_OVER_OUT)
-            }
-          }
-          return false
-        } else {
-          // Play a bad sound here?
-          return false
-        }
-      }
+    if (house === HOUSE_GOOD && type.What_Am_I() === RTTI_INFANTRYTYPE && (type as InfantryTypeClass).Type === INFANTRY_E3 && level < 7) {
+      return false
     }
-
-    return true
-  }
-
-  Manual_Place(builder: BuildingClass | null, object: BuildingClass | null): boolean {
-    if (this === G.PlayerPtr && Map.PendingObject === null && builder !== null && object !== null) {
-      /*
-      **	Ensures that object selection doesn't remain when
-      **	building placement takes place.
-      */
-      Unselect_All()
-
-      Map.Repair_Mode_Control(0)
-      Map.Sell_Mode_Control(0)
-
-      Map.PendingObject = object.Class
-      Map.PendingObjectPtr = object
-      Map.PendingHouse = this.Class.House
-
-      Map.Set_Cursor_Shape(object.Occupy_List_Bool(true))
-      Map.Set_Cursor_Pos(Coord_Cell(builder.Coord))
-      builder.Mark(MARK_CHANGE)
-      return true
-    }
-    return false
-  }
-
-  Special_Weapon_AI(id: number): void {
-    /*
-    **	Loop through all of the building objects on the map
-    **	and see which ones are available.
-    */
-    let bestptr: BuildingClass | null = null
-    let best = -1
-
-    for (let index = 0; index < Buildings.Count(); index++) {
-      const b = Buildings.Ptr(index)
-
-      /*
-      **	If the building is valid, not in limbo, not in the process of
-      **	being destroyed and not our ally, then we can consider it.
-      */
-      if (!b.IsInLimbo && b.Strength && !this.Is_Ally_Object(b)) {
-        if (b.Value() > best || best === -1) {
-          best = b.Value()
-          bestptr = b
-        }
-      }
-    }
-
-    if (bestptr !== null) {
-      const cell = Coord_Cell(bestptr.Center_Coord())
-      this.Place_Special_Blast(id, cell)
-    }
-  }
-
-  Place_Special_Blast(id: number, cell: number): boolean {
-    let launchsite: BuildingClass | null = null
-    switch (id) {
-      case SPC_ION_CANNON:
-        if (this.IonCannon.Is_Ready()) {
-          const anim = AnimClass.New(ANIM_ION_CANNON, Cell_Coord(cell))
-          if (anim !== null) anim.OwnerHouse = this.Class.House
-          if (this === G.PlayerPtr) {
-            Map.IsTargettingMode = 0
-          }
-          this.IonCannon.Discharged(G.PlayerPtr === this)
-          this.IsRecalcNeeded = true
-        }
-        break
-
-      case SPC_NUCLEAR_BOMB:
-        if (this.NukeStrike.Is_Ready()) {
-          /*
-          **	Search for a suitable launch site for this missile.
-          */
-          for (let index = 0; index < Buildings.Count(); index++) {
-            const b = Buildings.Ptr(index)
-            if (!b.IsInLimbo && b.House === this && b.Class.Type === STRUCT_TEMPLE) {
-              launchsite = b
-              break
-            }
-          }
-
-          /*
-          **	If a launch site was found, then proceed with the normal launch
-          **	sequence.
-          */
-          if (launchsite !== null) {
-            launchsite.Assign_Mission(MISSION_MISSILE)
-            launchsite.Commence()
-            this.NukeDest = cell
-            this.NukePieces = 0
-          } else {
-            /*
-            **	Only in the multiplayer version can the nuclear bomb be
-            **	sent from some off screen source.
-            */
-            if (G.GameToPlay === GAME_NORMAL) return false
-
-            /*
-            **	Since no launch site was found, just bring the missile in
-            **	directly from the North map edge.
-            */
-            const bullet = BulletClass.New(BULLET_NUKE_DOWN)
-            if (bullet !== null) {
-              const start = Cell_Coord(XY_Cell(Cell_X(cell), 0))
-              bullet.Assign_Target(As_Target_Cell(cell))
-              bullet.Payback = null
-              bullet.Strength = 1
-              if (!bullet.Unlimbo(start, DIR_S)) {
-                bullet.Delete()
-              } else {
-                bullet.PrimaryFacing.Set_Current(DIR_S)
-              }
-              Speak(VOX_INCOMING_NUKE)
-              Sound_Effect_Voctype_Coordinate_Int(VOC_NUKE_FIRE, start)
-            }
-          }
-          if (this === G.PlayerPtr) {
-            Map.IsTargettingMode = 0
-          }
-          this.NukeStrike.Discharged(this === G.PlayerPtr)
-          this.IsRecalcNeeded = true
-        }
-        break
-
-      case SPC_AIR_STRIKE:
-        if (this.AirStrike.Is_Ready()) {
-          let strike = 1
-          if (G.GameToPlay === GAME_NORMAL) {
-            strike = Bound(((G.BuildLevel >>> 0) / 3) | 0, 1, 3)
-          } else {
-            strike = Bound((G.MPlayerUnitCount / 5) | 0, 1, 3)
-          }
-          Create_Air_Reinforcement(this, AIRCRAFT_A10, strike, MISSION_HUNT, As_Target_Cell(cell), TARGET_NONE)
-          if (this === G.PlayerPtr) {
-            Map.IsTargettingMode = 0
-          }
-          this.AirStrike.Discharged(this === G.PlayerPtr)
-          this.IsRecalcNeeded = true
-        }
-        break
-    }
-    return true
-  }
-
-  Flag_Attach_Cell_Bool(cell: number, set_home: boolean = false): boolean {
-    /*
-    **	Randomly decide if we're going to search cells clockwise or counter-
-    **	clockwise
-    */
-    const clockwise = IRandom(0, 1) !== 0
 
     /*
-    **	Only continue if this cell is a legal placement cell.
+    **	Special check to allow GDI to build the MSAM by mission #9
+    **	and no sooner.
     */
-    if (Map.In_Radar(cell)) {
-      /*
-      **	If the flag already exists, then it must be removed from the object
-      **	it is attached to.
-      */
-      this.Flag_Remove(this.FlagLocation, set_home)
-
-      /*
-      **	Attach the flag to the cell specified. If it can't be placed, then pick
-      **	a nearby cell where it can be placed.
-      */
-      let newcell = cell
-      let rc = Map.Cell(newcell).Flag_Place(this.Class.House)
-      if (!rc) {
-        /*
-        **	Loop for increasing distance from the desired cell.
-        **	For each distance, randomly pick a starting direction.  Between
-        **	this and the clockwise/counterclockwise random value, the flag
-        **	should appear to be placed fairly randomly.
-        */
-        for (let dist = 1; dist < 32; dist++) {
-          /*
-          **	Clockwise search.
-          */
-          if (clockwise) {
-            let rot = IRandom(FACING_N, FACING_NW)
-            for (let fcounter = FACING_N; fcounter <= FACING_NW; fcounter++) {
-              newcell = Coord_Cell(Coord_Move(Cell_Coord(cell), Facing_Dir(rot), dist * 256))
-              if (Map.In_Radar(newcell) && Map.Cell(newcell).Flag_Place(this.Class.House)) {
-                dist = 32
-                rc = true
-                break
-              }
-              rot++
-              if (rot > FACING_NW) rot = FACING_N
-            }
-          } else {
-            /*
-            **	Counter-clockwise search
-            */
-            let rot = IRandom(FACING_N, FACING_NW)
-            for (let fcounter = FACING_NW; fcounter >= FACING_N; fcounter--) {
-              newcell = Coord_Cell(Coord_Move(Cell_Coord(cell), Facing_Dir(rot), dist * 256))
-              if (Map.In_Radar(newcell) && Map.Cell(newcell).Flag_Place(this.Class.House)) {
-                dist = 32
-                rc = true
-                break
-              }
-              rot--
-              if (rot < FACING_N) rot = FACING_NW
-            }
-          }
-        }
-      }
-
-      /*
-      **	If we've found a spot for the flag, place the flag at the new cell.
-      **	if 'set_home' is set, OR this house has no current flag home cell,
-      **	mark that cell as this house's flag home cell.
-      */
-      if (rc) {
-        this.FlagLocation = As_Target_Cell(newcell)
-
-        if (set_home || this.FlagHome === 0) {
-          Map.Cell(newcell).Overlay = OVERLAY_FLAG_SPOT
-          this.FlagHome = newcell
-        }
-      }
-
-      return rc
+    if (house === HOUSE_GOOD && type.What_Am_I() === RTTI_UNITTYPE && (type as UnitTypeClass).Type === UNIT_MLRS && level < 9) {
+      return false
     }
-    return false
+
+    /*
+    **	Special case to disable the APC from the Nod player.
+    */
+    if (house === HOUSE_BAD && type.What_Am_I() === RTTI_UNITTYPE && (type as UnitTypeClass).Type === UNIT_APC) {
+      return false
+    }
+
+    /*
+    **	Ensure that the Temple of Nod cannot be built by GDI even
+    **	if GDI has captured the Nod construction yard.
+    */
+    if (
+      type.What_Am_I() === RTTI_BUILDINGTYPE &&
+      ((type as BuildingTypeClass).Type === STRUCT_TEMPLE || (type as BuildingTypeClass).Type === STRUCT_OBELISK) &&
+      this.Class.House === HOUSE_GOOD
+    ) {
+      return false
+    }
+
+    /*
+    **	Ensure that the rocket launcher tank cannot be built by Nod.
+    */
+    if (type.What_Am_I() === RTTI_UNITTYPE && (type as UnitTypeClass).Type === UNIT_MLRS && this.Class.House === HOUSE_BAD) {
+      return false
+    }
+
+    /*
+    **	Ensure that the ion cannon cannot be built if
+    **	Nod has captured the GDI construction yard.
+    */
+    if (type.What_Am_I() === RTTI_BUILDINGTYPE && (type as BuildingTypeClass).Type === STRUCT_EYE && this.Class.House === HOUSE_BAD) {
+      return false
+    }
+
+    /*
+    **	Nod can build the advanced power plant at scenario #12.
+    */
+    if (house === HOUSE_BAD && level >= 12 && type.What_Am_I() === RTTI_BUILDINGTYPE && (type as BuildingTypeClass).Type === STRUCT_ADVANCED_POWER) {
+      level = type.Scenario
+    }
+
+    /*
+    **	Nod cannot build a helipad in the normal game.
+    */
+    if (house === HOUSE_BAD && type.What_Am_I() === RTTI_BUILDINGTYPE && (type as BuildingTypeClass).Type === STRUCT_HELIPAD) {
+      return false
+    }
+
+    /*
+    **	GDI can build the sandbag wall only from scenario #9 onwards.
+    */
+    if (house === HOUSE_GOOD && level < 8 && type.What_Am_I() === RTTI_BUILDINGTYPE && (type as BuildingTypeClass).Type === STRUCT_SANDBAG_WALL) {
+      return false
+    }
+
+    /*
+    **	GDI has a special second training mission. Adjust the scenario level so that
+    **	scenario two will still feel like scenario #1.
+    */
+    if (house === HOUSE_GOOD && level === 2) {
+      level = 1
+    }
+
+    return (pre & flags) === pre && type.Scenario <= level
   }
 
-  Flag_Attach_Unit_Bool(object: UnitClass | null, set_home: boolean = false): boolean {
-    if (object !== null && !object.IsInLimbo) {
-      this.Flag_Remove(this.FlagLocation, set_home)
+  static Init(): void {
+    Houses.Free_All()
 
-      /*
-      **	Attach the flag to the object.
-      */
-      object.Flag_Attach(this.Class.House)
-      this.FlagLocation = object.As_Target()
-      return true
+    for (let index = HOUSE_FIRST; index < HOUSE_COUNT; index++) {
+      HouseTriggers[index].length = 0
     }
-    return false
-  }
-
-  Flag_Remove(target: number, set_home: boolean = false): boolean {
-    let rc = false // The C++ leaves it open for a cell that is not on the map. No caller looks at it.
-
-    if (Target_Legal(target)) {
-      /*
-      **	Remove the flag from a unit
-      */
-      const object = As_Unit(target)
-      if (object !== null) {
-        rc = object.Flag_Remove()
-        if (rc && this.FlagLocation === target) {
-          this.FlagLocation = TARGET_NONE
-        }
-      } else {
-        /*
-        **	Remove the flag from a cell
-        */
-        const cell = As_Cell(target)
-        if (Map.In_Radar(cell)) {
-          rc = Map.Cell(cell).Flag_Remove()
-          if (rc && this.FlagLocation === target) {
-            this.FlagLocation = TARGET_NONE
-          }
-        }
-      }
-
-      /*
-      **	Handle the flag home cell:
-      **	If 'set_home' is set, clear the home value & the cell's overlay
-      */
-      if (set_home) {
-        if (this.FlagHome) {
-          Map.Cell(this.FlagHome).Overlay = OVERLAY_NONE
-          Map.Flag_Cell(this.FlagHome)
-          this.FlagHome = 0
-        }
-      }
-
-      return rc
-    }
-    return false
-  }
-
-  Init_Data(color: number, house: number, credits: number): void {
-    this.Credits = this.InitialCredits = credits
-    this.ActLike = house
-    this.RemapColor = color
-    switch (color) {
-      case REMAP_YELLOW:
-        this.RemapTable = RemapYellow
-        this.Class.Color = 157
-        this.Class.BrightColor = 5
-        break
-
-      case REMAP_RED:
-        this.RemapTable = RemapRed
-        this.Class.Color = 123
-        this.Class.BrightColor = 127
-        break
-
-      case REMAP_AQUA:
-        this.RemapTable = RemapBlueGreen
-        this.Class.Color = 135
-        this.Class.BrightColor = 2
-        break
-
-      case REMAP_ORANGE:
-        this.RemapTable = RemapOrange
-        this.Class.Color = 26
-        this.Class.BrightColor = 24
-        break
-
-      case REMAP_GREEN:
-        this.RemapTable = RemapGreen
-        this.Class.Color = 167
-        this.Class.BrightColor = 159
-        break
-
-      case REMAP_BLUE:
-        this.RemapTable = RemapBlue
-        this.Class.Color = 203
-        this.Class.BrightColor = 201
-        break
-    }
-  }
-
-  Sell_Wall(cell: number): void {
-    if (cell !== 0) {
-      const overlay = Map.Cell(cell).Overlay
-
-      if (overlay !== OVERLAY_NONE && Map.Cell(cell).Owner === this.Class.House) {
-        const optr = OverlayTypeClass.As_Reference(overlay)
-
-        if (optr.IsWall) {
-          let cost = 0
-          switch (overlay) {
-            case OVERLAY_SANDBAG_WALL:
-              cost = BuildingTypeClass.As_Reference(STRUCT_SANDBAG_WALL).Cost_Of()
-              break
-
-            case OVERLAY_CYCLONE_WALL:
-              cost = BuildingTypeClass.As_Reference(STRUCT_CYCLONE_WALL).Cost_Of()
-              break
-
-            case OVERLAY_BRICK_WALL:
-              cost = BuildingTypeClass.As_Reference(STRUCT_BRICK_WALL).Cost_Of()
-              break
-
-            case OVERLAY_BARBWIRE_WALL:
-              cost = BuildingTypeClass.As_Reference(STRUCT_BARBWIRE_WALL).Cost_Of()
-              break
-
-            case OVERLAY_WOOD_WALL:
-              cost = BuildingTypeClass.As_Reference(STRUCT_WOOD_WALL).Cost_Of()
-              break
-
-            default:
-              cost = 0
-              break
-          }
-          this.Refund_Money((cost / 2) | 0)
-          Map.Cell(cell).Overlay = OVERLAY_NONE
-          Map.Cell(cell).OverlayData = 0
-          Map.Cell(cell).Owner = HOUSE_NONE
-          Map.Cell(cell).Wall_Update()
-          Map.Cell(cell).Recalc_Attributes()
-          Map.Cell(cell).Redraw_Objects()
-          ObjectClass.Detach_This_From_All(As_Target_Cell(cell), true)
-        }
-      }
-    }
-  }
-
-  Flag_To_Die(): boolean {
-    if (!this.IsToWin && !this.IsToDie && !this.IsToLose) {
-      this.IsToDie = true
-      this.BorrowedTime.Set(TICKS_PER_SECOND)
-    }
-    return this.IsToDie
-  }
-
-  Flag_To_Win(): boolean {
-    if (!this.IsToWin && !this.IsToDie && !this.IsToLose) {
-      this.IsToWin = true
-      this.BorrowedTime.Set(TICKS_PER_SECOND)
-    }
-    return this.IsToWin
-  }
-
-  Flag_To_Lose(): boolean {
-    this.IsToWin = false
-    if (!this.IsToDie && !this.IsToLose) {
-      this.IsToLose = true
-      this.BorrowedTime.Set(TICKS_PER_SECOND)
-    }
-    return this.IsToLose
-  }
-
-  Make_Ally_Housestype(house: number): void {
-    if (house !== HOUSE_NONE && !this.Is_Ally_Housestype(house)) {
-      /*
-      **	If in normal game play but the house is defeated, then don't allow the ally
-      **	key to work.
-      */
-      if (!G.ScenarioInit && (this.IsDefeated || house === HOUSE_JP)) return
-
-      this.Allies = (this.Allies | (1 << house)) >>> 0
-
-      if (G.GameToPlay !== GAME_NORMAL && !G.ScenarioInit) {
-        /*
-        **	Sweep through all techno objects and perform a cheeseball tarcom clear to ensure
-        **	that fighting will most likely stop when the cease fire begins.
-        */
-        for (let index = 0; index < Logic.Count(); index++) {
-          const object = Logic.Objects[index]
-
-          // Only a TechnoClass has an owner, so the cast is safe.
-          if (!object.IsInLimbo && object.Owner() === this.Class.House) {
-            const target = (object as TechnoClass).TarCom
-            if (Target_Legal(target) && As_Techno(target) !== null) {
-              if (this.Is_Ally_Object(As_Techno(target))) {
-                ;(object as TechnoClass).TarCom = TARGET_NONE
-              }
-            }
-          }
-        }
-
-        const buffer = sprintf(Text_String(TXT_HAS_ALLIED), this.Name, HouseClass.As_Pointer(house)!.Name)
-        Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor], MESSAGE_STYLE, 1200, 0, 0)
-        Map.Flag_To_Redraw(false)
-      }
-    }
-  }
-
-  Make_Enemy_Housestype(house: number): void {
-    if (house !== HOUSE_NONE && this.Is_Ally_Housestype(house)) {
-      const enemy = HouseClass.As_Pointer(house)
-      this.Allies = (this.Allies & ~(1 << house)) >>> 0
-      if (enemy !== null && enemy.Is_Ally_House(this)) {
-        enemy.Allies = (enemy.Allies & ~(1 << this.Class.House)) >>> 0
-      }
-
-      if (G.GameToPlay !== GAME_NORMAL && !G.ScenarioInit) {
-        const buffer = sprintf(Text_String(TXT_AT_WAR), this.Name, enemy!.Name)
-        Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor], MESSAGE_STYLE, 600, 0, 0)
-        Map.Flag_To_Redraw(false)
-      }
-    }
-  }
-
-  Is_Ally_Housestype(house: number): boolean {
-    if (house !== HOUSE_NONE) {
-      return ((1 << house) & this.Allies) !== 0
-    }
-    return false
-  }
-
-  Is_Ally_House(house: HouseClass | null): boolean {
-    if (house !== null) {
-      return this.Is_Ally_Housestype(house.Class.House)
-    }
-    return false
-  }
-
-  Is_Ally_Object(object: ObjectClass | null): boolean {
-    if (object !== null) {
-      return this.Is_Ally_Housestype(object.Owner())
-    }
-    return false
   }
 
   AI(): void {
@@ -1547,144 +1035,645 @@ export class HouseClass {
     }
   }
 
-  Can_Build_Structtype_Housestype(s: number, house: number): boolean {
-    return this.Can_Build_Technotype_Housestype(BuildingTypeClass.As_Reference(s), house)
+  Attacked(): void {
+    if (this.SpeakAttackDelay.Expired() && G.PlayerPtr!.Class.House === this.Class.House) {
+      Speak(VOX_BASE_UNDER_ATTACK)
+      this.SpeakAttackDelay.Set(Options.Normalize_Delay(SPEAK_DELAY))
+
+      /*
+      **	If there is a trigger event associated with being attacked, process it
+      **	now.
+      */
+      const triggers = HouseTriggers[this.Class.House]
+      for (let index = 0; index < triggers.length; index++) {
+        triggers[index].Spring_Eventtype_Housestype_Long(EVENT_ATTACKED, this.Class.House)
+      }
+    }
   }
 
-  Can_Build_Infantrytype_Housestype(infantry: number, house: number): boolean {
-    return this.Can_Build_Technotype_Housestype(InfantryTypeClass.As_Reference(infantry), house)
+  Adjust_Power(adjust: number): void {
+    this.Power = (this.Power + adjust) | 0
   }
 
-  Can_Build_Unittype_Housestype(unit: number, house: number): boolean {
-    return this.Can_Build_Technotype_Housestype(UnitTypeClass.As_Reference(unit), house)
+  Adjust_Drain(adjust: number): void {
+    this.Drain = (this.Drain + adjust) | 0
   }
 
-  Can_Build_Aircrafttype_Housestype(aircraft: number, house: number): boolean {
-    return this.Can_Build_Technotype_Housestype(AircraftTypeClass.As_Reference(aircraft), house)
+  Harvested(tiberium: number): void {
+    const oldtib = this.Tiberium
+
+    this.Tiberium = (this.Tiberium + tiberium) | 0
+    if (this.Tiberium > this.Capacity) {
+      this.Tiberium = this.Capacity
+      this.IsMaxedOut = true
+    }
+    this.HarvestedCredits = (this.HarvestedCredits + tiberium) >>> 0
+    this.Silo_Redraw_Check(oldtib, this.Capacity)
   }
 
-  Can_Build_Technotype_Housestype(type: TechnoTypeClass | null, house: number): boolean {
-    if (type === null || !type.IsBuildable || !((1 << house) & type.Ownable)) return false
+  Available_Money(): number {
+    return (this.Tiberium + this.Credits) | 0
+  }
 
-    /*
-    **	The computer can always build everthing.
-    */
-    if (!this.IsHuman) return true
-
-    /*
-    **	Perform some equivalency fixups for the building existance flags.
-    */
-    let flags = this.ActiveBScan | 0
-    let pre = type.Pre | 0
-    if (flags & STRUCTF_ADVANCED_POWER) flags |= STRUCTF_POWER
-    if (flags & STRUCTF_HAND) flags |= STRUCTF_BARRACKS
-    if (flags & STRUCTF_OBELISK) flags |= STRUCTF_ATOWER
-    if (flags & STRUCTF_TEMPLE) flags |= STRUCTF_EYE
-    if (flags & STRUCTF_AIRSTRIP) flags |= STRUCTF_WEAP
-    if (flags & STRUCTF_SAM) flags |= STRUCTF_HELIPAD
-
-    /*
-    **	Multiplayer game uses a different legality check for building.
-    */
-    if (G.GameToPlay !== GAME_NORMAL || (Special.IsJurassic && G.AreThingiesEnabled)) {
-      return (pre & flags) === pre && type.Level <= G.BuildLevel >>> 0
+  Spend_Money(money: number): void {
+    const oldtib = this.Tiberium
+    if (money >>> 0 > this.Tiberium >>> 0) {
+      money = (money - this.Tiberium) | 0
+      this.Tiberium = 0
+      this.Credits = (this.Credits - money) | 0
+    } else {
+      this.Tiberium = (this.Tiberium - money) | 0
     }
+    this.Silo_Redraw_Check(oldtib, this.Capacity)
+    this.CreditsSpent = (this.CreditsSpent + money) >>> 0 // An error of the original: without the part that was paid in Tiberium.
+  }
 
-    let level = G.BuildLevel | 0
+  Refund_Money(money: number): void {
+    this.Credits = (this.Credits + money) | 0
+  }
 
-    /*
-    **	Special check to make the mission objective buildings the prerequisite
-    **	for the stealth tank in mission #11 only.
-    */
-    if (house === HOUSE_BAD && type.What_Am_I() === RTTI_UNITTYPE && (type as UnitTypeClass).Type === UNIT_STANK && level === 11) {
-      pre = STRUCTF_MISSION
-      level = type.Scenario
+  Adjust_Capacity(adjust: number, inanger: boolean = false): number {
+    const oldcap = this.Capacity
+    let retval = 0
+
+    this.Capacity = (this.Capacity + adjust) | 0
+    this.Capacity = Math.max(this.Capacity, 0)
+    if (this.Tiberium > this.Capacity) {
+      retval = (this.Tiberium - this.Capacity) | 0
+      this.Tiberium = this.Capacity
+      if (!inanger) {
+        // Never: everybody asks in anger
+        this.Refund_Money(retval)
+        retval = 0
+      } else {
+        this.IsMaxedOut = true
+      }
     }
+    this.Silo_Redraw_Check(this.Tiberium, oldcap)
+    return retval
+  }
 
-    /*
-    **	Special case check to ensure that GDI doesn't get the bazooka guy
-    **	until mission #8.
-    */
-    if (house === HOUSE_GOOD && type.What_Am_I() === RTTI_INFANTRYTYPE && (type as InfantryTypeClass).Type === INFANTRY_E3 && level < 7) {
-      return false
+  Silo_Redraw_Check(oldtib: number, oldcap: number): void {
+    let oldratio = 0
+    if (oldcap) oldratio = (Math.imul(oldtib, 5) / oldcap) | 0
+    let newratio = 0
+    if (this.Capacity) newratio = (Math.imul(this.Tiberium, 5) / this.Capacity) | 0
+
+    if (oldratio !== newratio) {
+      for (let index = 0; index < Buildings.Count(); index++) {
+        const b = Buildings.Ptr(index)
+        if (!b.IsInLimbo && b.House === this && b.Class.Type === STRUCT_STORAGE) {
+          b.Mark(MARK_CHANGE)
+        }
+      }
     }
+  }
 
-    /*
-    **	Special check to allow GDI to build the MSAM by mission #9
-    **	and no sooner.
-    */
-    if (house === HOUSE_GOOD && type.What_Am_I() === RTTI_UNITTYPE && (type as UnitTypeClass).Type === UNIT_MLRS && level < 9) {
-      return false
+  static Read_INI(buffer: string): void {
+    for (let index = HOUSE_FIRST; index < HOUSE_COUNT; index++) {
+      const hname = HouseTypeClass.As_Reference(index).IniName
+      let maxunit = WWGetPrivateProfileInt(hname, 'MaxUnit', EACH_UNIT_MAX, buffer)
+
+      maxunit = Math.max(maxunit, 150)
+
+      let maxbuilding = WWGetPrivateProfileInt(hname, 'MaxBuilding', EACH_BUILDING_MAX, buffer)
+
+      maxbuilding = Math.max(maxbuilding, 150)
+
+      const credits = WWGetPrivateProfileInt(hname, 'Credits', 0, buffer)
+
+      const p = HouseClass.New(index)!
+
+      p.MaxBuilding = maxbuilding
+      p.MaxUnit = maxunit
+      p.Credits = Math.imul(credits, 100)
+      p.InitialCredits = p.Credits
+      p.Edge = Source_From_Name(WWGetPrivateProfileString(hname, 'Edge', '', 127, buffer))
+      if (p.Edge === SOURCE_NONE) {
+        p.Edge = SOURCE_NORTH
+      }
+
+      if (G.GameToPlay === GAME_NORMAL) {
+        const buf = WWGetPrivateProfileString(hname, 'Allies', '', 127, buffer)
+        if (buf.length) {
+          const strtok = Tokens(buf)
+          for (let tok = strtok(', \t'); tok !== null; tok = strtok(', \t')) {
+            p.Make_Ally_Housestype(HouseTypeClass.From_Name(tok))
+          }
+        } else {
+          /*
+          **	Special case for when no allies are specified in the INI file.
+          **	The GDI side defaults to considering the neutral side to be
+          **	friendly.
+          */
+          if (p.Class.House === HOUSE_GOOD) {
+            p.Make_Ally_Housestype(HOUSE_NEUTRAL)
+          }
+        }
+      }
     }
+  }
 
-    /*
-    **	Special case to disable the APC from the Nod player.
-    */
-    if (house === HOUSE_BAD && type.What_Am_I() === RTTI_UNITTYPE && (type as UnitTypeClass).Type === UNIT_APC) {
-      return false
+  Is_Ally_Housestype(house: number): boolean {
+    if (house !== HOUSE_NONE) {
+      return ((1 << house) & this.Allies) !== 0
     }
+    return false
+  }
 
-    /*
-    **	Ensure that the Temple of Nod cannot be built by GDI even
-    **	if GDI has captured the Nod construction yard.
-    */
-    if (
-      type.What_Am_I() === RTTI_BUILDINGTYPE &&
-      ((type as BuildingTypeClass).Type === STRUCT_TEMPLE || (type as BuildingTypeClass).Type === STRUCT_OBELISK) &&
-      this.Class.House === HOUSE_GOOD
-    ) {
-      return false
+  Is_Ally_House(house: HouseClass | null): boolean {
+    if (house !== null) {
+      return this.Is_Ally_Housestype(house.Class.House)
     }
+    return false
+  }
 
-    /*
-    **	Ensure that the rocket launcher tank cannot be built by Nod.
-    */
-    if (type.What_Am_I() === RTTI_UNITTYPE && (type as UnitTypeClass).Type === UNIT_MLRS && this.Class.House === HOUSE_BAD) {
-      return false
+  Is_Ally_Object(object: ObjectClass | null): boolean {
+    if (object !== null) {
+      return this.Is_Ally_Housestype(object.Owner())
     }
+    return false
+  }
 
-    /*
-    **	Ensure that the ion cannon cannot be built if
-    **	Nod has captured the GDI construction yard.
-    */
-    if (type.What_Am_I() === RTTI_BUILDINGTYPE && (type as BuildingTypeClass).Type === STRUCT_EYE && this.Class.House === HOUSE_BAD) {
-      return false
+  Make_Ally_Housestype(house: number): void {
+    if (house !== HOUSE_NONE && !this.Is_Ally_Housestype(house)) {
+      /*
+      **	If in normal game play but the house is defeated, then don't allow the ally
+      **	key to work.
+      */
+      if (!G.ScenarioInit && (this.IsDefeated || house === HOUSE_JP)) return
+
+      this.Allies = (this.Allies | (1 << house)) >>> 0
+
+      if (G.GameToPlay !== GAME_NORMAL && !G.ScenarioInit) {
+        /*
+        **	Sweep through all techno objects and perform a cheeseball tarcom clear to ensure
+        **	that fighting will most likely stop when the cease fire begins.
+        */
+        for (let index = 0; index < Logic.Count(); index++) {
+          const object = Logic.Objects[index]
+
+          // Only a TechnoClass has an owner, so the cast is safe.
+          if (!object.IsInLimbo && object.Owner() === this.Class.House) {
+            const target = (object as TechnoClass).TarCom
+            if (Target_Legal(target) && As_Techno(target) !== null) {
+              if (this.Is_Ally_Object(As_Techno(target))) {
+                ;(object as TechnoClass).TarCom = TARGET_NONE
+              }
+            }
+          }
+        }
+
+        const buffer = sprintf(Text_String(TXT_HAS_ALLIED), this.Name, HouseClass.As_Pointer(house)!.Name)
+        Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor], MESSAGE_STYLE, 1200, 0, 0)
+        Map.Flag_To_Redraw(false)
+      }
     }
+  }
 
-    /*
-    **	Nod can build the advanced power plant at scenario #12.
-    */
-    if (house === HOUSE_BAD && level >= 12 && type.What_Am_I() === RTTI_BUILDINGTYPE && (type as BuildingTypeClass).Type === STRUCT_ADVANCED_POWER) {
-      level = type.Scenario
+  Make_Enemy_Housestype(house: number): void {
+    if (house !== HOUSE_NONE && this.Is_Ally_Housestype(house)) {
+      const enemy = HouseClass.As_Pointer(house)
+      this.Allies = (this.Allies & ~(1 << house)) >>> 0
+      if (enemy !== null && enemy.Is_Ally_House(this)) {
+        enemy.Allies = (enemy.Allies & ~(1 << this.Class.House)) >>> 0
+      }
+
+      if (G.GameToPlay !== GAME_NORMAL && !G.ScenarioInit) {
+        const buffer = sprintf(Text_String(TXT_AT_WAR), this.Name, enemy!.Name)
+        Messages.Add_Message(buffer, MPlayerTColors[this.RemapColor], MESSAGE_STYLE, 600, 0, 0)
+        Map.Flag_To_Redraw(false)
+      }
     }
-
-    /*
-    **	Nod cannot build a helipad in the normal game.
-    */
-    if (house === HOUSE_BAD && type.What_Am_I() === RTTI_BUILDINGTYPE && (type as BuildingTypeClass).Type === STRUCT_HELIPAD) {
-      return false
-    }
-
-    /*
-    **	GDI can build the sandbag wall only from scenario #9 onwards.
-    */
-    if (house === HOUSE_GOOD && level < 8 && type.What_Am_I() === RTTI_BUILDINGTYPE && (type as BuildingTypeClass).Type === STRUCT_SANDBAG_WALL) {
-      return false
-    }
-
-    /*
-    **	GDI has a special second training mission. Adjust the scenario level so that
-    **	scenario two will still feel like scenario #1.
-    */
-    if (house === HOUSE_GOOD && level === 2) {
-      level = 1
-    }
-
-    return (pre & flags) === pre && type.Scenario <= level
   }
 
   Remap_Table(blushing: boolean = false, unit: boolean = false): Uint8Array | null {
     throw new Undrawn('HouseClass::Remap_Table')
+  }
+
+  Suggested_New_Team(alertcheck: boolean = false): TeamTypeClass | null {
+    return TeamTypeClass.Suggested_New_Team(this, this.UScan | 0, this.IScan | 0, this.IsAlerted && alertcheck)
+  }
+
+  Adjust_Threat(region: number, threat: number): void {
+    let neg: number
+
+    if (threat < 0) {
+      threat = -threat | 0
+      neg = 1
+    } else {
+      neg = 0
+    }
+
+    for (let lp = 0; lp < 9; lp++) {
+      this.Regions[region + ThreatRegion[lp]].Adjust_Threat(threat >> ThreatShift[lp], neg)
+    }
+  }
+
+  Begin_Production_Rttitype_Int(type: number, id: number): number {
+    let result = true
+    let fptr: FactoryClass | null
+    const tech = Fetch_Techno_Type(type, id)
+    const factory = Factory_Field(type)
+
+    /*
+    **	Check for legality of the production object type suggested.
+    */
+    if (factory === null) return PROD_ILLEGAL
+
+    /*
+    **	If the house is already busy producing the requested object, then
+    **	return with this failure code, unless we are restarting production.
+    */
+    if (this[factory] !== -1) {
+      fptr = Factories.Raw_Ptr(this[factory])
+      if (fptr.Is_Building()) return PROD_CANT
+    } else {
+      fptr = FactoryClass.New()
+      if (fptr === null) return PROD_CANT
+      this[factory] = Factories.ID(fptr)
+      result = tech !== null ? fptr.Set_Technotype_House(tech, this) : fptr.Set_Int_House(id, this)
+    }
+
+    if (result) {
+      fptr.Start()
+
+      /*
+      **	Link this factory to the sidebar so that proper graphic feedback
+      **	can take place.
+      */
+      if (G.PlayerPtr === this) {
+        Map.Factory_Link(this[factory], type, id)
+      }
+
+      return PROD_OK
+    }
+    return PROD_CANT // An error of the original: the factory that got no object stays with the house.
+  }
+
+  Begin_Production_Void(): void {
+    this.IsStarted = true
+  }
+
+  Suspend_Production(type: number): number {
+    const factory = Factory_Field(type)
+
+    /*
+    **	Check for legality of the production object type suggested.
+    */
+    if (factory === null) return PROD_ILLEGAL
+
+    /*
+    **	If there is no factory of this kind at work, then return with
+    **	this failure code.
+    */
+    if (this[factory] === -1) return PROD_CANT
+
+    /*
+    **	Actually suspend the production.
+    */
+    Factories.Raw_Ptr(this[factory]).Suspend()
+
+    /*
+    **	Tell the sidebar that it needs to be redrawn because of this.
+    */
+    if (G.PlayerPtr === this) {
+      Map.IsToRedraw_Sidebar = true
+      Map.Column[0].IsToRedraw = true
+      Map.Column[1].IsToRedraw = true
+      Map.Flag_To_Redraw(false)
+    }
+
+    return PROD_OK
+  }
+
+  Abandon_Production(type: number): number {
+    const factory = Factory_Field(type)
+
+    /*
+    **	Check for legality of the production object type suggested.
+    */
+    if (factory === null) return PROD_ILLEGAL
+
+    /*
+    **	If there is no factory to abandon, then return with a failure code.
+    */
+    if (this[factory] === -1) return PROD_CANT
+
+    /*
+    **	Fetch the factory pointer object.
+    */
+    const fptr = Factories.Raw_Ptr(this[factory])
+
+    /*
+    **	Tell the sidebar that it needs to be redrawn because of this.
+    */
+    if (G.PlayerPtr === this) {
+      Map.Abandon_Production(type, this[factory])
+
+      if (type === RTTI_BUILDINGTYPE || type === RTTI_BUILDING) {
+        Map.PendingObjectPtr = null
+        Map.PendingObject = null
+        Map.PendingHouse = HOUSE_NONE
+        Map.Set_Cursor_Shape(null)
+      }
+    }
+
+    /*
+    **	Abandon production of the object.
+    */
+    fptr.Abandon()
+    fptr.Delete()
+    this[factory] = -1
+
+    return PROD_OK
+  }
+
+  Special_Weapon_AI(id: number): void {
+    /*
+    **	Loop through all of the building objects on the map
+    **	and see which ones are available.
+    */
+    let bestptr: BuildingClass | null = null
+    let best = -1
+
+    for (let index = 0; index < Buildings.Count(); index++) {
+      const b = Buildings.Ptr(index)
+
+      /*
+      **	If the building is valid, not in limbo, not in the process of
+      **	being destroyed and not our ally, then we can consider it.
+      */
+      if (!b.IsInLimbo && b.Strength && !this.Is_Ally_Object(b)) {
+        if (b.Value() > best || best === -1) {
+          best = b.Value()
+          bestptr = b
+        }
+      }
+    }
+
+    if (bestptr !== null) {
+      const cell = Coord_Cell(bestptr.Center_Coord())
+      this.Place_Special_Blast(id, cell)
+    }
+  }
+
+  Place_Special_Blast(id: number, cell: number): boolean {
+    let launchsite: BuildingClass | null = null
+    switch (id) {
+      case SPC_ION_CANNON:
+        if (this.IonCannon.Is_Ready()) {
+          const anim = AnimClass.New(ANIM_ION_CANNON, Cell_Coord(cell))
+          if (anim !== null) anim.OwnerHouse = this.Class.House
+          if (this === G.PlayerPtr) {
+            Map.IsTargettingMode = 0
+          }
+          this.IonCannon.Discharged(G.PlayerPtr === this)
+          this.IsRecalcNeeded = true
+        }
+        break
+
+      case SPC_NUCLEAR_BOMB:
+        if (this.NukeStrike.Is_Ready()) {
+          /*
+          **	Search for a suitable launch site for this missile.
+          */
+          for (let index = 0; index < Buildings.Count(); index++) {
+            const b = Buildings.Ptr(index)
+            if (!b.IsInLimbo && b.House === this && b.Class.Type === STRUCT_TEMPLE) {
+              launchsite = b
+              break
+            }
+          }
+
+          /*
+          **	If a launch site was found, then proceed with the normal launch
+          **	sequence.
+          */
+          if (launchsite !== null) {
+            launchsite.Assign_Mission(MISSION_MISSILE)
+            launchsite.Commence()
+            this.NukeDest = cell
+            this.NukePieces = 0
+          } else {
+            /*
+            **	Only in the multiplayer version can the nuclear bomb be
+            **	sent from some off screen source.
+            */
+            if (G.GameToPlay === GAME_NORMAL) return false
+
+            /*
+            **	Since no launch site was found, just bring the missile in
+            **	directly from the North map edge.
+            */
+            const bullet = BulletClass.New(BULLET_NUKE_DOWN)
+            if (bullet !== null) {
+              const start = Cell_Coord(XY_Cell(Cell_X(cell), 0))
+              bullet.Assign_Target(As_Target_Cell(cell))
+              bullet.Payback = null
+              bullet.Strength = 1
+              if (!bullet.Unlimbo(start, DIR_S)) {
+                bullet.Delete()
+              } else {
+                bullet.PrimaryFacing.Set_Current(DIR_S)
+              }
+              Speak(VOX_INCOMING_NUKE)
+              Sound_Effect_Voctype_Coordinate_Int(VOC_NUKE_FIRE, start)
+            }
+          }
+          if (this === G.PlayerPtr) {
+            Map.IsTargettingMode = 0
+          }
+          this.NukeStrike.Discharged(this === G.PlayerPtr)
+          this.IsRecalcNeeded = true
+        }
+        break
+
+      case SPC_AIR_STRIKE:
+        if (this.AirStrike.Is_Ready()) {
+          let strike = 1
+          if (G.GameToPlay === GAME_NORMAL) {
+            strike = Bound(((G.BuildLevel >>> 0) / 3) | 0, 1, 3)
+          } else {
+            strike = Bound((G.MPlayerUnitCount / 5) | 0, 1, 3)
+          }
+          Create_Air_Reinforcement(this, AIRCRAFT_A10, strike, MISSION_HUNT, As_Target_Cell(cell), TARGET_NONE)
+          if (this === G.PlayerPtr) {
+            Map.IsTargettingMode = 0
+          }
+          this.AirStrike.Discharged(this === G.PlayerPtr)
+          this.IsRecalcNeeded = true
+        }
+        break
+    }
+    return true
+  }
+
+  Place_Object(type: number, cell: number): boolean {
+    let factory: FactoryClass | null = null
+
+    // The special weapons are no case of the C++ here.
+    const field = type === RTTI_SPECIAL ? null : Factory_Field(type)
+    if (field !== null && this[field] !== -1) {
+      factory = Factories.Raw_Ptr(this[field])
+    }
+
+    /*
+    **	Only if there is a factory active for this type, can it be "placed".
+    **	In the case of a missing factory, then this request is completely bogus --
+    **	ignore it. This might occur if, between two events to exit the same
+    **	object, the mouse was clicked on the sidebar to start building again.
+    **	The second placement event should NOT try to place the object that is
+    **	just starting construction.
+    */
+    if (factory !== null && factory.Has_Completed()) {
+      const tech = factory.Get_Object()
+
+      if (cell === -1) {
+        const pending = factory.Get_Object()
+        if (pending !== null) {
+          const builder = pending.Who_Can_Build_Me(false, false)
+
+          if (builder !== null && builder.Exit_Object(pending)) {
+            /*
+            **	Since the object has left the factory under its own power, delete
+            **	the production manager tied to this slot in the sidebar. Its job
+            **	has been completed.
+            */
+            factory.Completed()
+            this.Abandon_Production(type)
+          } else {
+            /*
+            **	The object could not leave under it's own power. Just wait
+            **	until the player tries to place the object again.
+            */
+            return false
+          }
+        }
+      } else {
+        if (tech !== null) {
+          const builder = tech.Who_Can_Build_Me(false, false)
+          if (builder !== null) {
+            /*
+            **	Ensures that the proximity check is performed even when the building is
+            **	placed by way of a remote event.
+            */
+            if (tech.What_Am_I() !== RTTI_BUILDING || (tech as BuildingClass).Passes_Proximity_Check(cell)) {
+              builder.Transmit_Message_Radiomessagetype_Radio(RADIO_HELLO, tech)
+              if (tech.Unlimbo(Cell_Coord(cell))) {
+                factory.Completed()
+                this.Abandon_Production(type)
+
+                if (G.PlayerPtr === this) {
+                  Sound_Effect_Voctype_Coordinate_Int(VOC_SLAM)
+                  Map.Set_Cursor_Shape(null)
+                  Map.PendingObjectPtr = null
+                  Map.PendingObject = null
+                  Map.PendingHouse = HOUSE_NONE
+                }
+                return true
+              } else {
+                if (this === G.PlayerPtr) {
+                  Speak(VOX_DEPLOY)
+                }
+              }
+              builder.Transmit_Message_Radiomessagetype_Long_Radio(RADIO_OVER_OUT)
+            }
+          }
+          return false
+        } else {
+          // Play a bad sound here?
+          return false
+        }
+      }
+    }
+
+    return true
+  }
+
+  Manual_Place(builder: BuildingClass | null, object: BuildingClass | null): boolean {
+    if (this === G.PlayerPtr && Map.PendingObject === null && builder !== null && object !== null) {
+      /*
+      **	Ensures that object selection doesn't remain when
+      **	building placement takes place.
+      */
+      Unselect_All()
+
+      Map.Repair_Mode_Control(0)
+      Map.Sell_Mode_Control(0)
+
+      Map.PendingObject = object.Class
+      Map.PendingObjectPtr = object
+      Map.PendingHouse = this.Class.House
+
+      Map.Set_Cursor_Shape(object.Occupy_List_Bool(true))
+      Map.Set_Cursor_Pos(Coord_Cell(builder.Coord))
+      builder.Mark(MARK_CHANGE)
+      return true
+    }
+    return false
+  }
+
+  // Never: in a skirmish the computers play along
+  Clobber_All(): void {
+    for (let i = 0; i < Aircraft.Count(); i++) {
+      if (Aircraft.Ptr(i).House === this) {
+        Aircraft.Ptr(i).Delete()
+        i--
+      }
+    }
+    for (let i = 0; i < Units.Count(); i++) {
+      if (Units.Ptr(i).House === this) {
+        Units.Ptr(i).Delete()
+        i--
+      }
+    }
+    for (let i = 0; i < Infantry.Count(); i++) {
+      if (Infantry.Ptr(i).House === this) {
+        Infantry.Ptr(i).Delete()
+        i--
+      }
+    }
+    for (let i = 0; i < Buildings.Count(); i++) {
+      if (Buildings.Ptr(i).House === this) {
+        Buildings.Ptr(i).Delete()
+        i--
+      }
+    }
+    for (let i = 0; i < TeamTypes.Count(); i++) {
+      if (TeamTypes.Ptr(i).House === this.Class.House) {
+        TeamTypes.Ptr(i).Delete()
+        i--
+      }
+    }
+    for (let i = 0; i < Triggers.Count(); i++) {
+      if (Triggers.Ptr(i).House === this.Class.House) {
+        Triggers.Ptr(i).Delete()
+        i--
+      }
+    }
+
+    this.Delete()
+  }
+
+  Add_Nuke_Piece(piece: number = -1): void {
+    if (piece === -1) {
+      piece = 1
+      if (!(this.NukePieces & 0x01)) {
+        piece = 1
+      }
+      if (!(this.NukePieces & 0x02)) {
+        piece = 2
+      }
+      if (!(this.NukePieces & 0x04)) {
+        piece = 3
+      }
+    }
+    this.NukePieces = (this.NukePieces | (1 << (piece - 1))) & 0x07
+  }
+
+  Detach(target: number, all: boolean): void {
+    // Nothing: the C++ has its lines in comments.
   }
 
   Suggest_New_Object(objecttype: number): TechnoTypeClass | null {
@@ -1921,348 +1910,145 @@ export class HouseClass {
     return techno
   }
 
-  Harvested(tiberium: number): void {
-    const oldtib = this.Tiberium
+  Flag_Remove(target: number, set_home: boolean = false): boolean {
+    let rc = false // The C++ leaves it open for a cell that is not on the map. No caller looks at it.
 
-    this.Tiberium = (this.Tiberium + tiberium) | 0
-    if (this.Tiberium > this.Capacity) {
-      this.Tiberium = this.Capacity
-      this.IsMaxedOut = true
-    }
-    this.HarvestedCredits = (this.HarvestedCredits + tiberium) >>> 0
-    this.Silo_Redraw_Check(oldtib, this.Capacity)
-  }
-
-  Available_Money(): number {
-    return (this.Tiberium + this.Credits) | 0
-  }
-
-  Spend_Money(money: number): void {
-    const oldtib = this.Tiberium
-    if (money >>> 0 > this.Tiberium >>> 0) {
-      money = (money - this.Tiberium) | 0
-      this.Tiberium = 0
-      this.Credits = (this.Credits - money) | 0
-    } else {
-      this.Tiberium = (this.Tiberium - money) | 0
-    }
-    this.Silo_Redraw_Check(oldtib, this.Capacity)
-    this.CreditsSpent = (this.CreditsSpent + money) >>> 0 // An error of the original: without the part that was paid in Tiberium.
-  }
-
-  Refund_Money(money: number): void {
-    this.Credits = (this.Credits + money) | 0
-  }
-
-  Attacked(): void {
-    if (this.SpeakAttackDelay.Expired() && G.PlayerPtr!.Class.House === this.Class.House) {
-      Speak(VOX_BASE_UNDER_ATTACK)
-      this.SpeakAttackDelay.Set(Options.Normalize_Delay(SPEAK_DELAY))
+    if (Target_Legal(target)) {
+      /*
+      **	Remove the flag from a unit
+      */
+      const object = As_Unit(target)
+      if (object !== null) {
+        rc = object.Flag_Remove()
+        if (rc && this.FlagLocation === target) {
+          this.FlagLocation = TARGET_NONE
+        }
+      } else {
+        /*
+        **	Remove the flag from a cell
+        */
+        const cell = As_Cell(target)
+        if (Map.In_Radar(cell)) {
+          rc = Map.Cell(cell).Flag_Remove()
+          if (rc && this.FlagLocation === target) {
+            this.FlagLocation = TARGET_NONE
+          }
+        }
+      }
 
       /*
-      **	If there is a trigger event associated with being attacked, process it
-      **	now.
+      **	Handle the flag home cell:
+      **	If 'set_home' is set, clear the home value & the cell's overlay
       */
-      const triggers = HouseTriggers[this.Class.House]
-      for (let index = 0; index < triggers.length; index++) {
-        triggers[index].Spring_Eventtype_Housestype_Long(EVENT_ATTACKED, this.Class.House)
-      }
-    }
-  }
-
-  Adjust_Power(adjust: number): void {
-    this.Power = (this.Power + adjust) | 0
-  }
-
-  Adjust_Drain(adjust: number): void {
-    this.Drain = (this.Drain + adjust) | 0
-  }
-
-  Adjust_Capacity(adjust: number, inanger: boolean = false): number {
-    const oldcap = this.Capacity
-    let retval = 0
-
-    this.Capacity = (this.Capacity + adjust) | 0
-    this.Capacity = Math.max(this.Capacity, 0)
-    if (this.Tiberium > this.Capacity) {
-      retval = (this.Tiberium - this.Capacity) | 0
-      this.Tiberium = this.Capacity
-      if (!inanger) {
-        // Never: everybody asks in anger
-        this.Refund_Money(retval)
-        retval = 0
-      } else {
-        this.IsMaxedOut = true
-      }
-    }
-    this.Silo_Redraw_Check(this.Tiberium, oldcap)
-    return retval
-  }
-
-  Power_Fraction(): number {
-    if (this.Power) {
-      if (this.Drain) {
-        return Cardinal_To_Fixed(this.Drain, this.Power) | 0
-      } else {
-        return 0x0100
-      }
-    }
-    return 0
-  }
-
-  Tiberium_Fraction(): number {
-    return !this.Tiberium ? 0 : Cardinal_To_Fixed(this.Capacity, this.Tiberium) | 0
-  }
-
-  Begin_Production_Void(): void {
-    this.IsStarted = true
-  }
-
-  Suggested_New_Team(alertcheck: boolean = false): TeamTypeClass | null {
-    return TeamTypeClass.Suggested_New_Team(this, this.UScan | 0, this.IScan | 0, this.IsAlerted && alertcheck)
-  }
-
-  Adjust_Threat(region: number, threat: number): void {
-    let neg: number
-
-    if (threat < 0) {
-      threat = -threat | 0
-      neg = 1
-    } else {
-      neg = 0
-    }
-
-    for (let lp = 0; lp < 9; lp++) {
-      this.Regions[region + ThreatRegion[lp]].Adjust_Threat(threat >> ThreatShift[lp], neg)
-    }
-  }
-
-  static Init(): void {
-    Houses.Free_All()
-
-    for (let index = HOUSE_FIRST; index < HOUSE_COUNT; index++) {
-      HouseTriggers[index].length = 0
-    }
-  }
-
-  static One_Time(): void {
-    // Nothing: the C++ has its loop in a comment.
-  }
-
-  static As_Pointer(house: number): HouseClass | null {
-    for (let index = 0; index < Houses.Count(); index++) {
-      if (Houses.Ptr(index).Class.House === house) {
-        return Houses.Ptr(index)
-      }
-    }
-    return null
-  }
-
-  static Read_INI(buffer: string): void {
-    for (let index = HOUSE_FIRST; index < HOUSE_COUNT; index++) {
-      const hname = HouseTypeClass.As_Reference(index).IniName
-      let maxunit = WWGetPrivateProfileInt(hname, 'MaxUnit', EACH_UNIT_MAX, buffer)
-
-      maxunit = Math.max(maxunit, 150)
-
-      let maxbuilding = WWGetPrivateProfileInt(hname, 'MaxBuilding', EACH_BUILDING_MAX, buffer)
-
-      maxbuilding = Math.max(maxbuilding, 150)
-
-      const credits = WWGetPrivateProfileInt(hname, 'Credits', 0, buffer)
-
-      const p = HouseClass.New(index)!
-
-      p.MaxBuilding = maxbuilding
-      p.MaxUnit = maxunit
-      p.Credits = Math.imul(credits, 100)
-      p.InitialCredits = p.Credits
-      p.Edge = Source_From_Name(WWGetPrivateProfileString(hname, 'Edge', '', 127, buffer))
-      if (p.Edge === SOURCE_NONE) {
-        p.Edge = SOURCE_NORTH
-      }
-
-      if (G.GameToPlay === GAME_NORMAL) {
-        const buf = WWGetPrivateProfileString(hname, 'Allies', '', 127, buffer)
-        if (buf.length) {
-          const strtok = Tokens(buf)
-          for (let tok = strtok(', \t'); tok !== null; tok = strtok(', \t')) {
-            p.Make_Ally_Housestype(HouseTypeClass.From_Name(tok))
-          }
-        } else {
-          /*
-          **	Special case for when no allies are specified in the INI file.
-          **	The GDI side defaults to considering the neutral side to be
-          **	friendly.
-          */
-          if (p.Class.House === HOUSE_GOOD) {
-            p.Make_Ally_Housestype(HOUSE_NEUTRAL)
-          }
+      if (set_home) {
+        if (this.FlagHome) {
+          Map.Cell(this.FlagHome).Overlay = OVERLAY_NONE
+          Map.Flag_Cell(this.FlagHome)
+          this.FlagHome = 0
         }
       }
+
+      return rc
     }
+    return false
   }
 
-  Detach(target: number, all: boolean): void {
-    // Nothing: the C++ has its lines in comments.
-  }
-
-  Add_Nuke_Piece(piece: number = -1): void {
-    if (piece === -1) {
-      piece = 1
-      if (!(this.NukePieces & 0x01)) {
-        piece = 1
-      }
-      if (!(this.NukePieces & 0x02)) {
-        piece = 2
-      }
-      if (!(this.NukePieces & 0x04)) {
-        piece = 3
-      }
-    }
-    this.NukePieces = (this.NukePieces | (1 << (piece - 1))) & 0x07
-  }
-
-  Has_Nuke_Device(): boolean {
-    if (G.GameToPlay !== GAME_NORMAL || !this.IsHuman) return true
-    return (this.NukePieces & 0x07) === 0x07
-  }
-
-  // Never: in a skirmish the computers play along
-  Clobber_All(): void {
-    for (let i = 0; i < Aircraft.Count(); i++) {
-      if (Aircraft.Ptr(i).House === this) {
-        Aircraft.Ptr(i).Delete()
-        i--
-      }
-    }
-    for (let i = 0; i < Units.Count(); i++) {
-      if (Units.Ptr(i).House === this) {
-        Units.Ptr(i).Delete()
-        i--
-      }
-    }
-    for (let i = 0; i < Infantry.Count(); i++) {
-      if (Infantry.Ptr(i).House === this) {
-        Infantry.Ptr(i).Delete()
-        i--
-      }
-    }
-    for (let i = 0; i < Buildings.Count(); i++) {
-      if (Buildings.Ptr(i).House === this) {
-        Buildings.Ptr(i).Delete()
-        i--
-      }
-    }
-    for (let i = 0; i < TeamTypes.Count(); i++) {
-      if (TeamTypes.Ptr(i).House === this.Class.House) {
-        TeamTypes.Ptr(i).Delete()
-        i--
-      }
-    }
-    for (let i = 0; i < Triggers.Count(); i++) {
-      if (Triggers.Ptr(i).House === this.Class.House) {
-        Triggers.Ptr(i).Delete()
-        i--
-      }
-    }
-
-    this.Delete()
-  }
-
-  Blowup_All(): void {
+  Flag_Attach_Cell_Bool(cell: number, set_home: boolean = false): boolean {
     /*
-    **	Find everything owned by this house & blast it with a huge amount of damage
-    **	at zero range.  Do units before infantry, so the units' drivers are killed
-    **	too.  Using Explosion_Damage is like dropping a big bomb right on the
-    **	object; it will also damage anything around it.
+    **	Randomly decide if we're going to search cells clockwise or counter-
+    **	clockwise
     */
-    for (let i = 0; i < Units.Count(); i++) {
-      if (Units.Ptr(i).House === this && !Units.Ptr(i).IsInLimbo) {
-        const uptr = Units.Ptr(i)
+    const clockwise = IRandom(0, 1) !== 0
 
+    /*
+    **	Only continue if this cell is a legal placement cell.
+    */
+    if (Map.In_Radar(cell)) {
+      /*
+      **	If the flag already exists, then it must be removed from the object
+      **	it is attached to.
+      */
+      this.Flag_Remove(this.FlagLocation, set_home)
+
+      /*
+      **	Attach the flag to the cell specified. If it can't be placed, then pick
+      **	a nearby cell where it can be placed.
+      */
+      let newcell = cell
+      let rc = Map.Cell(newcell).Flag_Place(this.Class.House)
+      if (!rc) {
         /*
-        **	Some units can't be killed with one shot, so keep damaging them until
-        **	they're gone.  The unit will destroy itself, and put an infantry in
-        **	its place.  When the unit destroys itself, decrement 'i' since
-        **	its pointer will be removed from the active pointer list.
+        **	Loop for increasing distance from the desired cell.
+        **	For each distance, randomly pick a starting direction.  Between
+        **	this and the clockwise/counterclockwise random value, the flag
+        **	should appear to be placed fairly randomly.
         */
-        let count = 0
-        while (Units.Ptr(i) === uptr && uptr.Strength) {
-          Explosion_Damage(uptr.Center_Coord(), 0x7FFF, null, WARHEAD_HE)
-          count++
-          if (count > 5) {
-            uptr.Delete()
-            break
-          }
-        }
-        i--
-      }
-    }
-
-    /*
-    **	Destroy all aircraft owned by this house.
-    */
-    for (let i = 0; i < Aircraft.Count(); i++) {
-      if (Aircraft.Ptr(i).House === this && !Aircraft.Ptr(i).IsInLimbo) {
-        const aptr = Aircraft.Ptr(i)
-
-        const damage = { Value: 0x7FFF }
-        aptr.Take_Damage(damage, 0, WARHEAD_HE, null)
-        if (!aptr.IsActive) {
-          i--
-        }
-      }
-    }
-
-    /*
-    **	Buildings don't delete themselves when they die; they shake the screen
-    **	and begin a countdown, so don't decrement 'i' when it's destroyed.
-    */
-    for (let i = 0; i < Buildings.Count(); i++) {
-      if (Buildings.Ptr(i).House === this && !Buildings.Ptr(i).IsInLimbo) {
-        const bptr = Buildings.Ptr(i)
-
-        let count = 0
-        bptr.IsSurvivorless = true
-        while (Buildings.Ptr(i) === bptr && bptr.Strength) {
-          Explosion_Damage(bptr.Center_Coord(), 0x7FFF, null, WARHEAD_HE)
-          count++
-          if (count > 5) {
-            bptr.Delete()
-            break
+        for (let dist = 1; dist < 32; dist++) {
+          /*
+          **	Clockwise search.
+          */
+          if (clockwise) {
+            let rot = IRandom(FACING_N, FACING_NW)
+            for (let fcounter = FACING_N; fcounter <= FACING_NW; fcounter++) {
+              newcell = Coord_Cell(Coord_Move(Cell_Coord(cell), Facing_Dir(rot), dist * 256))
+              if (Map.In_Radar(newcell) && Map.Cell(newcell).Flag_Place(this.Class.House)) {
+                dist = 32
+                rc = true
+                break
+              }
+              rot++
+              if (rot > FACING_NW) rot = FACING_N
+            }
+          } else {
+            /*
+            **	Counter-clockwise search
+            */
+            let rot = IRandom(FACING_N, FACING_NW)
+            for (let fcounter = FACING_NW; fcounter >= FACING_N; fcounter--) {
+              newcell = Coord_Cell(Coord_Move(Cell_Coord(cell), Facing_Dir(rot), dist * 256))
+              if (Map.In_Radar(newcell) && Map.Cell(newcell).Flag_Place(this.Class.House)) {
+                dist = 32
+                rc = true
+                break
+              }
+              rot--
+              if (rot < FACING_N) rot = FACING_NW
+            }
           }
         }
       }
-    }
 
-    /*
-    **	Infantry don't delete themselves when they die; they go into a death-
-    **	animation sequence, so there's no need to decrement 'i' when they die.
-    **	Infantry should die by different types of warheads, so their death
-    **	anims aren't all synchronized.
-    */
-    for (let i = 0; i < Infantry.Count(); i++) {
-      if (Infantry.Ptr(i).House === this && !Infantry.Ptr(i).IsInLimbo) {
-        const iptr = Infantry.Ptr(i)
+      /*
+      **	If we've found a spot for the flag, place the flag at the new cell.
+      **	if 'set_home' is set, OR this house has no current flag home cell,
+      **	mark that cell as this house's flag home cell.
+      */
+      if (rc) {
+        this.FlagLocation = As_Target_Cell(newcell)
 
-        let count = 0
-        while (Infantry.Ptr(i) === iptr && iptr.Strength) {
-          const warhead = IRandom(WARHEAD_SA, WARHEAD_FIRE)
-          Explosion_Damage(iptr.Center_Coord(), 0x7FFF, null, warhead)
-          if (iptr.IsActive) {
-            const damage = { Value: 0x7FFF }
-            iptr.Take_Damage(damage, 0, warhead)
-          }
-
-          count++
-          if (count > 5) {
-            iptr.Delete()
-            break
-          }
+        if (set_home || this.FlagHome === 0) {
+          Map.Cell(newcell).Overlay = OVERLAY_FLAG_SPOT
+          this.FlagHome = newcell
         }
       }
+
+      return rc
     }
+    return false
+  }
+
+  Flag_Attach_Unit_Bool(object: UnitClass | null, set_home: boolean = false): boolean {
+    if (object !== null && !object.IsInLimbo) {
+      this.Flag_Remove(this.FlagLocation, set_home)
+
+      /*
+      **	Attach the flag to the object.
+      */
+      object.Flag_Attach(this.Class.House)
+      this.FlagLocation = object.As_Target()
+      return true
+    }
+    return false
   }
 
   MPlayer_Defeated(): void {
@@ -2497,17 +2283,231 @@ export class HouseClass {
     Map.Render()
   }
 
-  Silo_Redraw_Check(oldtib: number, oldcap: number): void {
-    let oldratio = 0
-    if (oldcap) oldratio = (Math.imul(oldtib, 5) / oldcap) | 0
-    let newratio = 0
-    if (this.Capacity) newratio = (Math.imul(this.Tiberium, 5) / this.Capacity) | 0
+  Blowup_All(): void {
+    /*
+    **	Find everything owned by this house & blast it with a huge amount of damage
+    **	at zero range.  Do units before infantry, so the units' drivers are killed
+    **	too.  Using Explosion_Damage is like dropping a big bomb right on the
+    **	object; it will also damage anything around it.
+    */
+    for (let i = 0; i < Units.Count(); i++) {
+      if (Units.Ptr(i).House === this && !Units.Ptr(i).IsInLimbo) {
+        const uptr = Units.Ptr(i)
 
-    if (oldratio !== newratio) {
-      for (let index = 0; index < Buildings.Count(); index++) {
-        const b = Buildings.Ptr(index)
-        if (!b.IsInLimbo && b.House === this && b.Class.Type === STRUCT_STORAGE) {
-          b.Mark(MARK_CHANGE)
+        /*
+        **	Some units can't be killed with one shot, so keep damaging them until
+        **	they're gone.  The unit will destroy itself, and put an infantry in
+        **	its place.  When the unit destroys itself, decrement 'i' since
+        **	its pointer will be removed from the active pointer list.
+        */
+        let count = 0
+        while (Units.Ptr(i) === uptr && uptr.Strength) {
+          Explosion_Damage(uptr.Center_Coord(), 0x7FFF, null, WARHEAD_HE)
+          count++
+          if (count > 5) {
+            uptr.Delete()
+            break
+          }
+        }
+        i--
+      }
+    }
+
+    /*
+    **	Destroy all aircraft owned by this house.
+    */
+    for (let i = 0; i < Aircraft.Count(); i++) {
+      if (Aircraft.Ptr(i).House === this && !Aircraft.Ptr(i).IsInLimbo) {
+        const aptr = Aircraft.Ptr(i)
+
+        const damage = { Value: 0x7FFF }
+        aptr.Take_Damage(damage, 0, WARHEAD_HE, null)
+        if (!aptr.IsActive) {
+          i--
+        }
+      }
+    }
+
+    /*
+    **	Buildings don't delete themselves when they die; they shake the screen
+    **	and begin a countdown, so don't decrement 'i' when it's destroyed.
+    */
+    for (let i = 0; i < Buildings.Count(); i++) {
+      if (Buildings.Ptr(i).House === this && !Buildings.Ptr(i).IsInLimbo) {
+        const bptr = Buildings.Ptr(i)
+
+        let count = 0
+        bptr.IsSurvivorless = true
+        while (Buildings.Ptr(i) === bptr && bptr.Strength) {
+          Explosion_Damage(bptr.Center_Coord(), 0x7FFF, null, WARHEAD_HE)
+          count++
+          if (count > 5) {
+            bptr.Delete()
+            break
+          }
+        }
+      }
+    }
+
+    /*
+    **	Infantry don't delete themselves when they die; they go into a death-
+    **	animation sequence, so there's no need to decrement 'i' when they die.
+    **	Infantry should die by different types of warheads, so their death
+    **	anims aren't all synchronized.
+    */
+    for (let i = 0; i < Infantry.Count(); i++) {
+      if (Infantry.Ptr(i).House === this && !Infantry.Ptr(i).IsInLimbo) {
+        const iptr = Infantry.Ptr(i)
+
+        let count = 0
+        while (Infantry.Ptr(i) === iptr && iptr.Strength) {
+          const warhead = IRandom(WARHEAD_SA, WARHEAD_FIRE)
+          Explosion_Damage(iptr.Center_Coord(), 0x7FFF, null, warhead)
+          if (iptr.IsActive) {
+            const damage = { Value: 0x7FFF }
+            iptr.Take_Damage(damage, 0, warhead)
+          }
+
+          count++
+          if (count > 5) {
+            iptr.Delete()
+            break
+          }
+        }
+      }
+    }
+  }
+
+  Flag_To_Die(): boolean {
+    if (!this.IsToWin && !this.IsToDie && !this.IsToLose) {
+      this.IsToDie = true
+      this.BorrowedTime.Set(TICKS_PER_SECOND)
+    }
+    return this.IsToDie
+  }
+
+  Flag_To_Win(): boolean {
+    if (!this.IsToWin && !this.IsToDie && !this.IsToLose) {
+      this.IsToWin = true
+      this.BorrowedTime.Set(TICKS_PER_SECOND)
+    }
+    return this.IsToWin
+  }
+
+  Flag_To_Lose(): boolean {
+    this.IsToWin = false
+    if (!this.IsToDie && !this.IsToLose) {
+      this.IsToLose = true
+      this.BorrowedTime.Set(TICKS_PER_SECOND)
+    }
+    return this.IsToLose
+  }
+
+  Init_Data(color: number, house: number, credits: number): void {
+    this.Credits = this.InitialCredits = credits
+    this.ActLike = house
+    this.RemapColor = color
+    switch (color) {
+      case REMAP_YELLOW:
+        this.RemapTable = RemapYellow
+        this.Class.Color = 157
+        this.Class.BrightColor = 5
+        break
+
+      case REMAP_RED:
+        this.RemapTable = RemapRed
+        this.Class.Color = 123
+        this.Class.BrightColor = 127
+        break
+
+      case REMAP_AQUA:
+        this.RemapTable = RemapBlueGreen
+        this.Class.Color = 135
+        this.Class.BrightColor = 2
+        break
+
+      case REMAP_ORANGE:
+        this.RemapTable = RemapOrange
+        this.Class.Color = 26
+        this.Class.BrightColor = 24
+        break
+
+      case REMAP_GREEN:
+        this.RemapTable = RemapGreen
+        this.Class.Color = 167
+        this.Class.BrightColor = 159
+        break
+
+      case REMAP_BLUE:
+        this.RemapTable = RemapBlue
+        this.Class.Color = 203
+        this.Class.BrightColor = 201
+        break
+    }
+  }
+
+  Power_Fraction(): number {
+    if (this.Power) {
+      if (this.Drain) {
+        return Cardinal_To_Fixed(this.Drain, this.Power) | 0
+      } else {
+        return 0x0100
+      }
+    }
+    return 0
+  }
+
+  Tiberium_Fraction(): number {
+    return !this.Tiberium ? 0 : Cardinal_To_Fixed(this.Capacity, this.Tiberium) | 0
+  }
+
+  Has_Nuke_Device(): boolean {
+    if (G.GameToPlay !== GAME_NORMAL || !this.IsHuman) return true
+    return (this.NukePieces & 0x07) === 0x07
+  }
+
+  Sell_Wall(cell: number): void {
+    if (cell !== 0) {
+      const overlay = Map.Cell(cell).Overlay
+
+      if (overlay !== OVERLAY_NONE && Map.Cell(cell).Owner === this.Class.House) {
+        const optr = OverlayTypeClass.As_Reference(overlay)
+
+        if (optr.IsWall) {
+          let cost = 0
+          switch (overlay) {
+            case OVERLAY_SANDBAG_WALL:
+              cost = BuildingTypeClass.As_Reference(STRUCT_SANDBAG_WALL).Cost_Of()
+              break
+
+            case OVERLAY_CYCLONE_WALL:
+              cost = BuildingTypeClass.As_Reference(STRUCT_CYCLONE_WALL).Cost_Of()
+              break
+
+            case OVERLAY_BRICK_WALL:
+              cost = BuildingTypeClass.As_Reference(STRUCT_BRICK_WALL).Cost_Of()
+              break
+
+            case OVERLAY_BARBWIRE_WALL:
+              cost = BuildingTypeClass.As_Reference(STRUCT_BARBWIRE_WALL).Cost_Of()
+              break
+
+            case OVERLAY_WOOD_WALL:
+              cost = BuildingTypeClass.As_Reference(STRUCT_WOOD_WALL).Cost_Of()
+              break
+
+            default:
+              cost = 0
+              break
+          }
+          this.Refund_Money((cost / 2) | 0)
+          Map.Cell(cell).Overlay = OVERLAY_NONE
+          Map.Cell(cell).OverlayData = 0
+          Map.Cell(cell).Owner = HOUSE_NONE
+          Map.Cell(cell).Wall_Update()
+          Map.Cell(cell).Recalc_Attributes()
+          Map.Cell(cell).Redraw_Objects()
+          ObjectClass.Detach_This_From_All(As_Target_Cell(cell), true)
         }
       }
     }

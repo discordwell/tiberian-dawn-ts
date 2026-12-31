@@ -64,21 +64,6 @@ export class TerrainTypeClass extends ObjectTypeClass {
     return RTTI_TERRAINTYPE
   }
 
-  static From_Name(name: string | null): number {
-    if (name !== null) {
-      for (let index = TERRAIN_FIRST; index < TERRAIN_COUNT; index++) {
-        if (stricmp(name, TerrainTypeClass.Pointers[index].IniName) === 0) {
-          return index
-        }
-      }
-    }
-    return TERRAIN_NONE // Never: no mission of the discs has an unknown name
-  }
-
-  static As_Reference(type: number): TerrainTypeClass {
-    return TerrainTypeClass.Pointers[type]
-  }
-
   static Init(theater: number = THEATER_TEMPERATE): void {
     if (theater !== G.LastTheater) {
       for (let index = TERRAIN_FIRST; index < TERRAIN_COUNT; index++) {
@@ -103,6 +88,21 @@ export class TerrainTypeClass extends ObjectTypeClass {
 
   override Coord_Fixup(coord: number): number {
     return coord & 0xFF00FF00
+  }
+
+  static From_Name(name: string | null): number {
+    if (name !== null) {
+      for (let index = TERRAIN_FIRST; index < TERRAIN_COUNT; index++) {
+        if (stricmp(name, TerrainTypeClass.Pointers[index].IniName) === 0) {
+          return index
+        }
+      }
+    }
+    return TERRAIN_NONE // Never: no mission of the discs has an unknown name
+  }
+
+  static As_Reference(type: number): TerrainTypeClass {
+    return TerrainTypeClass.Pointers[type]
   }
 
   // Never: only the editor asked for this

@@ -57,10 +57,6 @@ export class AircraftTypeClass extends TechnoTypeClass {
     this.Mission = deforder
   }
 
-  override What_Am_I(): number {
-    return RTTI_AIRCRAFTTYPE
-  }
-
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let classid = AIRCRAFT_FIRST; classid < AIRCRAFT_COUNT; classid++) {
@@ -74,23 +70,6 @@ export class AircraftTypeClass extends TechnoTypeClass {
 
   static As_Reference(a: number): AircraftTypeClass {
     return AircraftTypeClass.Pointers[a]
-  }
-
-  static Init(theater: number): void {
-    if (theater !== G.LastTheater) {
-      if (G.ScreenWidth !== 320) {
-        for (let index = AIRCRAFT_FIRST; index < AIRCRAFT_COUNT; index++) {
-          const uclass = AircraftTypeClass.As_Reference(index)
-
-          uclass.CameoData = null
-
-          const cameo_ptr = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}ICNH.${Theaters[theater].Suffix}`)
-          if (cameo_ptr !== null) {
-            uclass.CameoData = cameo_ptr
-          }
-        }
-      }
-    }
   }
 
   static override One_Time(): void {
@@ -110,19 +89,6 @@ export class AircraftTypeClass extends TechnoTypeClass {
 
     AircraftTypeClass.LRotorData = MixFileClass.Retrieve('LROTOR.SHP')
     AircraftTypeClass.RRotorData = MixFileClass.Retrieve('RROTOR.SHP')
-  }
-
-  override Repair_Cost(): number {
-    return Fixed_To_Cardinal((this.Cost / ((this.MaxStrength / AircraftTypeClass_REPAIR_STEP) | 0)) | 0, AircraftTypeClass_REPAIR_PERCENT)
-  }
-
-  override Repair_Step(): number {
-    return AircraftTypeClass_REPAIR_STEP
-  }
-
-  override Dimensions(width: Ref<number>, height: Ref<number>): void {
-    width.Value = 21
-    height.Value = 20
   }
 
   override Create_One_Of(house: HouseClass | null): ObjectClass | null {
@@ -156,6 +122,14 @@ export class AircraftTypeClass extends TechnoTypeClass {
     return anybuilding
   }
 
+  override Repair_Cost(): number {
+    return Fixed_To_Cardinal((this.Cost / ((this.MaxStrength / AircraftTypeClass_REPAIR_STEP) | 0)) | 0, AircraftTypeClass_REPAIR_PERCENT)
+  }
+
+  override Repair_Step(): number {
+    return AircraftTypeClass_REPAIR_STEP
+  }
+
   override Max_Pips(): number {
     if (this.IsTransporter) {
       return this.Max_Passengers()
@@ -166,6 +140,32 @@ export class AircraftTypeClass extends TechnoTypeClass {
     }
     // Never: nobody can select a plane
     return 0
+  }
+
+  static Init(theater: number): void {
+    if (theater !== G.LastTheater) {
+      if (G.ScreenWidth !== 320) {
+        for (let index = AIRCRAFT_FIRST; index < AIRCRAFT_COUNT; index++) {
+          const uclass = AircraftTypeClass.As_Reference(index)
+
+          uclass.CameoData = null
+
+          const cameo_ptr = MixFileClass.Retrieve(`${uclass.IniName.slice(0, 4)}ICNH.${Theaters[theater].Suffix}`)
+          if (cameo_ptr !== null) {
+            uclass.CameoData = cameo_ptr
+          }
+        }
+      }
+    }
+  }
+
+  override Dimensions(width: Ref<number>, height: Ref<number>): void {
+    width.Value = 21
+    height.Value = 20
+  }
+
+  override What_Am_I(): number {
+    return RTTI_AIRCRAFTTYPE
   }
 }
 

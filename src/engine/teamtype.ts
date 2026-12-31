@@ -295,6 +295,18 @@ export class TeamTypeClass extends AbstractTypeClass {
     return null
   }
 
+  static Mission_From_Name(name: string | null): number {
+    if (name !== null) {
+      for (let order = TMISSION_FIRST as number; order < TMISSION_COUNT; order++) {
+        if (stricmp(TeamTypeClass.TMissions[order], name) === 0) {
+          return order
+        }
+      }
+    }
+
+    return TMISSION_NONE // Never: no mission of the discs has an unknown name
+  }
+
   /** A new team of this type without members, or null if there are as many as are allowed. */
   Create_One_Of(): TeamClass | null {
     if (G.ScenarioInit || TeamClass.Number[TeamTypes.ID(this)] < this.MaxAllowed) {
@@ -312,18 +324,6 @@ export class TeamTypeClass extends AbstractTypeClass {
         index--
       }
     }
-  }
-
-  static Mission_From_Name(name: string | null): number {
-    if (name !== null) {
-      for (let order = TMISSION_FIRST as number; order < TMISSION_COUNT; order++) {
-        if (stricmp(TeamTypeClass.TMissions[order], name) === 0) {
-          return order
-        }
-      }
-    }
-
-    return TMISSION_NONE // Never: no mission of the discs has an unknown name
   }
 
   /**

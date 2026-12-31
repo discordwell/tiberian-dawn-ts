@@ -205,30 +205,6 @@ export class BuildingClass extends TechnoClass {
     return RTTI_BUILDING
   }
 
-  static override Init(): void {
-    Buildings.Free_All()
-  }
-
-  Fetch_Anim_Control(): AnimControlType {
-    return this.Class.Anims[this.BState]
-  }
-
-  override Can_Player_Move(): boolean {
-    return false
-  }
-
-  override Class_Of(): ObjectTypeClass {
-    return this.Class
-  }
-
-  override Target_Coord(): number {
-    return this.Center_Coord()
-  }
-
-  static INI_Name(): string {
-    return 'STRUCTURES'
-  }
-
   /** Messages regulate the various cooperative ventures between buildings and units, such as construction, docking and unloading. */
   override Receive_Message(from: RadioClass | null, message: number, param: Ref<number>): number {
     switch (message) {
@@ -1349,6 +1325,30 @@ export class BuildingClass extends TechnoClass {
     }
 
     super.Assign_Target(target)
+  }
+
+  static override Init(): void {
+    Buildings.Free_All()
+  }
+
+  Fetch_Anim_Control(): AnimControlType {
+    return this.Class.Anims[this.BState]
+  }
+
+  override Can_Player_Move(): boolean {
+    return false
+  }
+
+  override Class_Of(): ObjectTypeClass {
+    return this.Class
+  }
+
+  override Target_Coord(): number {
+    return this.Center_Coord()
+  }
+
+  static INI_Name(): string {
+    return 'STRUCTURES'
   }
 
   /**

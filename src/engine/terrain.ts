@@ -94,149 +94,6 @@ export class TerrainClass extends ObjectClass {
     return RTTI_TERRAIN
   }
 
-  static override Init(): void {
-    Terrains.Free_All()
-  }
-
-  /** Starts the crumbling process. This only applies to trees. */
-  Start_To_Crumble(): void {
-    if (!this.IsCrumbling) {
-      this.IsCrumbling = true
-      this.Stage.Set_Rate(2)
-      this.Stage.Set_Stage(0)
-    }
-  }
-
-  override Class_Of(): ObjectTypeClass {
-    return this.Class
-  }
-
-  override Center_Coord(): number {
-    return Coord_Add(this.Coord, this.Class.CenterBase)
-  }
-
-  override Render_Coord(): number {
-    return this.Coord
-  }
-
-  override Sort_Y(): number {
-    return Coord_Add(this.Coord, this.Class.CenterBase)
-  }
-
-  override Target_Coord(): number {
-    return this.Sort_Y()
-  }
-
-  override Unlimbo(coord: number, dir: number = DIR_N): boolean {
-    if (this.Class.Theater & (1 << Map.Theater)) {
-      return super.Unlimbo(coord, dir)
-    }
-    return false
-  }
-
-  override Limbo(): boolean {
-    if (!this.IsInLimbo) {
-      const cell = Coord_Cell(this.Coord)
-      Map.Cell(cell).Flag &= ~MONOLITH
-    }
-    return super.Limbo()
-  }
-
-  override Can_Enter_Cell(cell: number, _facing: number = FACING_NONE): number {
-    if (cell >>> 0 >= MAP_CELL_TOTAL) return MOVE_NO
-
-    const offset = this.Occupy_List_Bool()! // Cell offset list.
-    for (let index = 0; offset[index] !== REFRESH_EOL; index++) {
-      if (!Map.Cell(((cell + offset[index]) << 16) >> 16).Is_Generally_Clear()) {
-        return MOVE_NO
-      }
-    }
-    return MOVE_OK
-  }
-
-  override Draw_It(x: number, y: number, window: number): void {
-    throw new Undrawn('TerrainClass::Draw_It')
-  }
-
-  override Mark(mark: number = MARK_CHANGE): boolean {
-    if (super.Mark(mark)) {
-      const overlap = this.Class.Overlap_List()
-      const occupy = this.Class.Occupy_List()
-      const cell = Coord_Cell(this.Coord)
-
-      switch (mark) {
-        case MARK_UP:
-          Map.Pick_Up(cell, this)
-          break
-
-        case MARK_DOWN:
-          Map.Place_Down(cell, this)
-          break
-
-        default:
-          Map.Refresh_Cells(cell, overlap)
-          Map.Refresh_Cells(cell, occupy)
-          break
-      }
-      return true
-    }
-    return false
-  }
-
-  /** The 9 pixels that make up the radar icon of this terrain object at the cell. */
-  Radar_Icon(cell: number): Uint8Array | null {
-    const icon = this.Class.Get_Radar_Data()! // get a pointer to radar icons
-    const width = icon[0] // extract the width from data
-    const height = icon[1] // extract the height from data
-
-    /*
-    ** Icon number that we need can be found by converting the cell and base
-    ** cell to and x and y offset from the upper left of the cell, and then
-    ** multiplying it by the width of the terrain in icons, which we
-    ** conveniantly stored out as the first byte of every icon we made.
-    */
-    const basecell = Coord_Cell(this.Coord) // find the base cell of terrain
-    const ydiff = Cell_Y(cell) - Cell_Y(basecell)
-    const xdiff = Cell_X(cell) - Cell_X(basecell)
-    if (xdiff < width && ydiff < height) {
-      const iconnum = ydiff * width + xdiff
-      return icon.subarray(2 + iconnum * 9)
-    }
-    return null
-  }
-
-  override Clicked_As_Target(_arg0: number = 7): void {}
-
-  /** The fire has gone out, and its animation has already been terminated. */
-  override Fire_Out(): void {
-    if (this.IsOnFire) {
-      this.IsOnFire = false
-      if (!this.IsCrumbling && this.Strength === 0) {
-        this.Detach_All()
-        this.Mark()
-        this.Start_To_Crumble()
-        AnimClass.New(ANIM_SMOKE_M, Coord_Add(this.Coord, this.Class.CenterBase))
-      }
-    }
-  }
-
-  /** Returns whether the terrain object was caught on fire by this. */
-  Catch_Fire(): boolean {
-    if (!this.IsCrumbling && !this.IsOnFire && this.Class.IsFlammable) {
-      let anim = AnimClass.New(ANIM_BURN_BIG, Coord_Add(this.Sort_Y(), 0xFFB00000 | 0))
-      if (anim !== null) {
-        anim.Attach_To(this)
-      }
-      anim = AnimClass.New(ANIM_BURN_MED, Coord_Add(this.Sort_Y(), 0xFF200000 | 0), 15)
-      if (anim !== null) {
-        anim.Attach_To(this)
-      }
-      this.IsOnFire = true
-      return true
-    }
-    return false
-  }
-
   override Take_Damage(damage: Ref<number>, distance: number, warhead: number, source: TechnoClass | null = null): number {
     let res = RESULT_NONE
 
@@ -277,6 +134,81 @@ export class TerrainClass extends ObjectClass {
 
   override As_Target(): number {
     return Build_Target(KIND_TERRAIN, Terrains.ID(this))
+  }
+
+  override Mark(mark: number = MARK_CHANGE): boolean {
+    if (super.Mark(mark)) {
+      const overlap = this.Class.Overlap_List()
+      const occupy = this.Class.Occupy_List()
+      const cell = Coord_Cell(this.Coord)
+
+      switch (mark) {
+        case MARK_UP:
+          Map.Pick_Up(cell, this)
+          break
+
+        case MARK_DOWN:
+          Map.Place_Down(cell, this)
+          break
+
+        default:
+          Map.Refresh_Cells(cell, overlap)
+          Map.Refresh_Cells(cell, occupy)
+          break
+      }
+      return true
+    }
+    return false
+  }
+
+  override Draw_It(x: number, y: number, window: number): void {
+    throw new Undrawn('TerrainClass::Draw_It')
+  }
+
+  static override Init(): void {
+    Terrains.Free_All()
+  }
+
+  override Can_Enter_Cell(cell: number, _facing: number = FACING_NONE): number {
+    if (cell >>> 0 >= MAP_CELL_TOTAL) return MOVE_NO
+
+    const offset = this.Occupy_List_Bool()! // Cell offset list.
+    for (let index = 0; offset[index] !== REFRESH_EOL; index++) {
+      if (!Map.Cell(((cell + offset[index]) << 16) >> 16).Is_Generally_Clear()) {
+        return MOVE_NO
+      }
+    }
+    return MOVE_OK
+  }
+
+  /** Returns whether the terrain object was caught on fire by this. */
+  Catch_Fire(): boolean {
+    if (!this.IsCrumbling && !this.IsOnFire && this.Class.IsFlammable) {
+      let anim = AnimClass.New(ANIM_BURN_BIG, Coord_Add(this.Sort_Y(), 0xFFB00000 | 0))
+      if (anim !== null) {
+        anim.Attach_To(this)
+      }
+      anim = AnimClass.New(ANIM_BURN_MED, Coord_Add(this.Sort_Y(), 0xFF200000 | 0), 15)
+      if (anim !== null) {
+        anim.Attach_To(this)
+      }
+      this.IsOnFire = true
+      return true
+    }
+    return false
+  }
+
+  /** The fire has gone out, and its animation has already been terminated. */
+  override Fire_Out(): void {
+    if (this.IsOnFire) {
+      this.IsOnFire = false
+      if (!this.IsCrumbling && this.Strength === 0) {
+        this.Detach_All()
+        this.Mark()
+        this.Start_To_Crumble()
+        AnimClass.New(ANIM_SMOKE_M, Coord_Add(this.Coord, this.Class.CenterBase))
+      }
+    }
   }
 
   override AI(): void {
@@ -336,6 +268,74 @@ export class TerrainClass extends ObjectClass {
       }
     }
   }
+
+  override Unlimbo(coord: number, dir: number = DIR_N): boolean {
+    if (this.Class.Theater & (1 << Map.Theater)) {
+      return super.Unlimbo(coord, dir)
+    }
+    return false
+  }
+
+  /** Starts the crumbling process. This only applies to trees. */
+  Start_To_Crumble(): void {
+    if (!this.IsCrumbling) {
+      this.IsCrumbling = true
+      this.Stage.Set_Rate(2)
+      this.Stage.Set_Stage(0)
+    }
+  }
+
+  override Class_Of(): ObjectTypeClass {
+    return this.Class
+  }
+
+  override Limbo(): boolean {
+    if (!this.IsInLimbo) {
+      const cell = Coord_Cell(this.Coord)
+      Map.Cell(cell).Flag &= ~MONOLITH
+    }
+    return super.Limbo()
+  }
+
+  override Center_Coord(): number {
+    return Coord_Add(this.Coord, this.Class.CenterBase)
+  }
+
+  override Render_Coord(): number {
+    return this.Coord
+  }
+
+  override Sort_Y(): number {
+    return Coord_Add(this.Coord, this.Class.CenterBase)
+  }
+
+  override Target_Coord(): number {
+    return this.Sort_Y()
+  }
+
+  /** The 9 pixels that make up the radar icon of this terrain object at the cell. */
+  Radar_Icon(cell: number): Uint8Array | null {
+    const icon = this.Class.Get_Radar_Data()! // get a pointer to radar icons
+    const width = icon[0] // extract the width from data
+    const height = icon[1] // extract the height from data
+
+    /*
+    ** Icon number that we need can be found by converting the cell and base
+    ** cell to and x and y offset from the upper left of the cell, and then
+    ** multiplying it by the width of the terrain in icons, which we
+    ** conveniantly stored out as the first byte of every icon we made.
+    */
+    const basecell = Coord_Cell(this.Coord) // find the base cell of terrain
+    const ydiff = Cell_Y(cell) - Cell_Y(basecell)
+    const xdiff = Cell_X(cell) - Cell_X(basecell)
+    if (xdiff < width && ydiff < height) {
+      const iconnum = ydiff * width + xdiff
+      return icon.subarray(2 + iconnum * 9)
+    }
+    return null
+  }
+
+  override Clicked_As_Target(_arg0: number = 7): void {}
 
   /** An entry is `cellnum = TypeName, Triggername`. */
   static Read_INI(buffer: string): void {

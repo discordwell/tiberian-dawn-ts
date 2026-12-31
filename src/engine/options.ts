@@ -94,9 +94,6 @@ export class OptionsClass {
     Theme.Player?.Set_Score_Vol(this.ScoreVolume)
   }
 
-  /** Here it does nothing: see the head of this file. */
-  Fixup_Palette(): void {}
-
   /** Controls the play shuffle setting. */
   Set_Shuffle(on: boolean): void {
     this.IsScoreShuffle = on
@@ -345,6 +342,9 @@ export class OptionsClass {
     }
     return delay
   }
+
+  /** Here it does nothing: see the head of this file. */
+  Fixup_Palette(): void {}
 
   /** Convert to a real volume value. */
   Normalize_Sound(volume: number): number {

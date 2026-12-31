@@ -72,10 +72,6 @@ export class HouseTypeClass {
     return HOUSE_NONE
   }
 
-  static As_Reference(house: number): HouseTypeClass {
-    return HouseTypeClass.Pointers[house]
-  }
-
   static One_Time(): void {
     /*
     **	Change the radar color for special units; otherwise, they'll be the same
@@ -85,6 +81,10 @@ export class HouseTypeClass {
       HouseJP.Color = COLOR_BAD
       HouseJP.BrightColor = COLOR_BRIGHT_BAD
     }
+  }
+
+  static As_Reference(house: number): HouseTypeClass {
+    return HouseTypeClass.Pointers[house]
   }
 }
 

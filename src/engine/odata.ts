@@ -71,6 +71,12 @@ export class OverlayTypeClass extends ObjectTypeClass {
     return RTTI_OVERLAYTYPE
   }
 
+  static override One_Time(): void {}
+
+  override Coord_Fixup(coord: number): number {
+    return coord & 0xFF00FF00
+  }
+
   static From_Name(name: string | null): number {
     if (name !== null) {
       for (let index = OVERLAY_FIRST; index < OVERLAY_COUNT; index++) {
@@ -84,6 +90,34 @@ export class OverlayTypeClass extends ObjectTypeClass {
 
   static As_Reference(type: number): OverlayTypeClass {
     return OverlayTypeClass.Pointers[type]
+  }
+
+  // Never: only the editor asked for this
+  override Occupy_List(placement: boolean = false): readonly number[] | null {
+    return _simple
+  }
+
+  /** The nine pixels of picture `data`, or null when there is no picture (the C++ then returned a bad address). */
+  Radar_Icon(data: number): Uint8Array | null {
+    const icon = this.Get_Radar_Data()
+    if (icon === null) return null
+    return icon.subarray(data * 9 + 2)
+  }
+
+  // Never: nothing lays concrete
+  Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
+    if (OverlayClass.New(this.Type, cell) !== null) {
+      return true
+    }
+    return false
+  }
+
+  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
+    return OverlayClass.New(this.Type, -1)
+  }
+
+  Draw_It(x: number, y: number, data: number): void {
+    throw new Undrawn('OverlayTypeClass::Draw_It')
   }
 
   static Init(theater: number): void {
@@ -100,40 +134,6 @@ export class OverlayTypeClass extends ObjectTypeClass {
         overlay.RadarIcon = Get_Radar_Icon(overlay.Get_Image_Data(), 0, -1, 3)
       }
     }
-  }
-
-  static override One_Time(): void {}
-
-  override Coord_Fixup(coord: number): number {
-    return coord & 0xFF00FF00
-  }
-
-  // Never: nothing lays concrete
-  Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
-    if (OverlayClass.New(this.Type, cell) !== null) {
-      return true
-    }
-    return false
-  }
-
-  override Create_One_Of(arg0: HouseClass | null): ObjectClass | null {
-    return OverlayClass.New(this.Type, -1)
-  }
-
-  // Never: only the editor asked for this
-  override Occupy_List(placement: boolean = false): readonly number[] | null {
-    return _simple
-  }
-
-  Draw_It(x: number, y: number, data: number): void {
-    throw new Undrawn('OverlayTypeClass::Draw_It')
-  }
-
-  /** The nine pixels of picture `data`, or null when there is no picture (the C++ then returned a bad address). */
-  Radar_Icon(data: number): Uint8Array | null {
-    const icon = this.Get_Radar_Data()
-    if (icon === null) return null
-    return icon.subarray(data * 9 + 2)
   }
 }
 

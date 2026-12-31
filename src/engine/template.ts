@@ -71,6 +71,28 @@ export class TemplateClass extends ObjectClass {
     return RTTI_TEMPLATE
   }
 
+  static Read_INI(buffer: string): void {
+    const len = buffer.length + 2
+    let buf = ''
+
+    for (const entry of WWGetPrivateProfileEntries(TemplateClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
+      const cell = (atoi(entry) << 16) >> 16
+      buf = WWGetPrivateProfileString(TemplateClass.INI_Name(), entry, null, 127, buffer) ?? buf
+      const temp = TemplateTypeClass.From_Name(/[^,\r\n]+/.exec(buf)?.[0] ?? null)
+      if (temp !== TEMPLATE_NONE) {
+        TemplateClass.New(temp, cell)
+      }
+    }
+  }
+
+  static INI_Name(): string {
+    return 'TEMPLATE'
+  }
+
+  override As_Target(): number {
+    return Build_Target(KIND_TEMPLATE, Templates.ID(this))
+  }
+
   static override Init(): void {
     Templates.Free_All()
   }
@@ -146,27 +168,5 @@ export class TemplateClass extends ObjectClass {
       return true
     }
     return false
-  }
-
-  override As_Target(): number {
-    return Build_Target(KIND_TEMPLATE, Templates.ID(this))
-  }
-
-  static Read_INI(buffer: string): void {
-    const len = buffer.length + 2
-    let buf = ''
-
-    for (const entry of WWGetPrivateProfileEntries(TemplateClass.INI_Name(), SHAPE_BUFFER_SIZE - len, buffer)) {
-      const cell = (atoi(entry) << 16) >> 16
-      buf = WWGetPrivateProfileString(TemplateClass.INI_Name(), entry, null, 127, buffer) ?? buf
-      const temp = TemplateTypeClass.From_Name(/[^,\r\n]+/.exec(buf)?.[0] ?? null)
-      if (temp !== TEMPLATE_NONE) {
-        TemplateClass.New(temp, cell)
-      }
-    }
-  }
-
-  static INI_Name(): string {
-    return 'TEMPLATE'
   }
 }
