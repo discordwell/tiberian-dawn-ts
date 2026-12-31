@@ -204,6 +204,7 @@ export function Attach_Input(canvas: HTMLCanvasElement, keyboard: WWKeyboardClas
   addEventListener('mousemove', Move, { signal })
   addEventListener('mousedown', Button, { signal })
   addEventListener('mouseup', Button, { signal })
+  canvas.addEventListener('click', () => {}, { signal }) // Safari on a phone makes a click out of the touch of a finger only where somebody listens for one.
   // It tells where the mouse went, and the last mousemove may have been well inside.
   document.documentElement.addEventListener('mouseleave', Move, { signal })
   addEventListener('blur', Blur, { signal })

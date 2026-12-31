@@ -330,6 +330,48 @@ Test('sound and colours are at the next start as the player left them', skip, as
   await page.close()
 })
 
+Test('whoever has no mouse gets through the options with the arrow keys, and with Tab to what these do not reach', skip, async (browser, name) => {
+  const page = await Start(browser, 'GDI 1')
+  const Press = async (...keys: string[]): Promise<void> => {
+    for (const key of keys) {
+      await page.keyboard.press(key)
+      await page.evaluate('for (let i = 0; i < 3; i++) loop.Step()')
+    }
+  }
+  await Options(page)
+  await Press('ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter')
+  await Pass(page, Dialog('Visual Controls'))
+  await Press('ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter')
+  await Pass(page, Dialog('SHUFFLE'))
+  const before = await page.evaluate<number>('Engine.Options.Volume')
+  for (let tries = 0; (await page.evaluate('document.activeElement.ariaLabel')) !== 'Sound volume:'; tries++) {
+    assert.ok(tries < 20, 'Tab never came to the slider')
+    await Press(name === 'webkit' ? 'Alt+Tab' : 'Tab') // Safari goes to all of them only with Alt, unless its settings say otherwise.
+  }
+  await Press('ArrowLeft')
+  assert.equal(await page.evaluate('Engine.Options.Volume'), before - 1)
+  await Press('Escape', 'Escape')
+  await Pass(page, 'loop.IsRunning')
+  await page.close()
+})
+
+// On an iPhone nothing in the menu could be touched.
+Test('a finger opens a dialog, and brings up the keyboard for a line of text', skip, async (browser, name, test) => {
+  if (name === 'firefox') return test.skip('Playwright’s Firefox is no phone')
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  await Open(page)
+  const Touch = async (role: 'button' | 'textbox', name: string): Promise<void> => {
+    const box = (await page.getByRole(role, { name, exact: true }).boundingBox())!
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  await Touch('button', 'Skirmish')
+  await page.waitForFunction(Dialog('LOST ARENA'))
+  await Touch('textbox', 'Your Name:')
+  await page.waitForFunction(`document.activeElement.ariaLabel === 'Your Name:'`)
+  await context.close()
+})
+
 Test('a closed tab has saved its game by itself, and it goes on at the same tick', skip, async (browser) => {
   const context = await browser.newContext({ viewport: { width: 1300, height: 860 } })
   const page = await Start(browser, 'GDI 1', await context.newPage())

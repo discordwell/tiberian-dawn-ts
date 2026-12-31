@@ -370,7 +370,7 @@ function* Game_Controls(stage: Pick<OptionsStage, 'Save_Settings'>): Screen {
 }
 
 /** The songs of the mission, one of which is played, and how loud everything is. */
-export function* Sound_Controls(): Screen {
+function* Sound_Controls(): Screen {
   const [BUTTON_STOP, BUTTON_PLAY, BUTTON_SHUFFLE, BUTTON_REPEAT, BUTTON_OPTIONS, SLIDER_MUSIC, SLIDER_SOUND] = [605, 606, 607, 608, 609, 610, 611]
   const [w, h] = [584, 292]
   const [x, y] = [(WIDTH - w) / 2, (HEIGHT - h) / 2]

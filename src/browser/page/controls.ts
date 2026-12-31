@@ -84,7 +84,8 @@ function Control(gadget: GadgetClass): ControlType | null {
 export class ControlsClass {
   readonly Element: HTMLElement
   private readonly Text = Make('p', { ariaLive: 'polite' })
-  private Controls: ControlType[] = []
+  /** Each with the frame that shows where the keys go. */
+  private Controls: (ControlType & { readonly Frame: HTMLElement })[] = []
   private First: GadgetClass | null = null
   private Last: GadgetClass | null = null
 
@@ -104,14 +105,14 @@ export class ControlsClass {
       this.Controls = []
       for (let gadget = list; gadget !== null; gadget = gadget.Get_Next()) {
         const control = Control(gadget)
-        if (control !== null) this.Controls.push(control)
+        if (control !== null) this.Controls.push({ ...control, Frame: Make('div', {}, control.Element) })
       }
-      this.Element.replaceChildren(this.Text, ...this.Controls.map(({ Element }) => Element))
+      this.Element.replaceChildren(this.Text, ...this.Controls.map(({ Frame }) => Frame))
     }
     const text = is_open ? `${Said.Caption} ${Said.Text}`.trim() : ''
     if (this.Text.textContent !== text) this.Text.textContent = text
-    for (const { Gadget, Element, Update } of this.Controls) {
-      Object.assign(Element.style, { left: `${Gadget.X}px`, top: `${Gadget.Y}px`, width: `${Gadget.Width}px`, height: `${Gadget.Height}px` })
+    for (const { Gadget, Frame, Update } of this.Controls) {
+      Object.assign(Frame.style, { left: `${Gadget.X}px`, top: `${Gadget.Y}px`, width: `${Gadget.Width}px`, height: `${Gadget.Height}px` })
       Update()
     }
   }

@@ -39,7 +39,7 @@ function Read_Choice(): SkirmishType {
 const Least_Units = (bases: boolean): number => Math.max(1, MPlayerCountMin[Number(bases)]!)
 
 /** As many units stay as many when the bases come or go: 6 of 12 beside a base are 26 of 50 without one. */
-export function Other_Units(units: number, bases: boolean): number {
+function Other_Units(units: number, bases: boolean): number {
   const [now, before] = [Number(bases), Number(!bases)]
   const Room = (bases: number): number => MPlayerCountMax[bases]! - MPlayerCountMin[bases]!
   return Fixed_To_Cardinal(Room(now), Cardinal_To_Fixed(Room(before), units - MPlayerCountMin[before]!)) + MPlayerCountMin[now]!
