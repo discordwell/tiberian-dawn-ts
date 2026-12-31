@@ -180,6 +180,7 @@ const Get_MPlayerScore = () => (Engine as unknown as { readonly MPlayerScore: re
  * The score of a game against others. This moves the columns. Multi_Score_Screen of the browser shows them, when it has announced the end of the mission,
  * and plays THEME_WIN1 to it.
  */
+// Page: test/browser/page.test.ts
 export function Multi_Score_Presentation(): void {
   /*
   ** Move all the scores over a notch if there's more games than can be

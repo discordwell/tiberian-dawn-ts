@@ -136,6 +136,7 @@ export class TeamClass extends AbstractClass {
     Teams.Free(this)
   }
 
+  // Never: nobody asks what a team is
   What_Am_I(): number {
     return RTTI_TEAM
   }
@@ -167,6 +168,7 @@ export class TeamClass extends AbstractClass {
     }
   }
 
+  // Never: nobody aims at a team
   As_Target(): number {
     return Build_Target(KIND_TEAM, Teams.ID(this))
   }

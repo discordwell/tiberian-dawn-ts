@@ -51,6 +51,7 @@ export class SmudgeTypeClass extends ObjectTypeClass {
     this.Type = smudge
   }
 
+  // Never: nobody asks the type of a scar in the ground
   override What_Am_I(): number {
     return RTTI_SMUDGETYPE
   }
@@ -82,6 +83,7 @@ export class SmudgeTypeClass extends ObjectTypeClass {
 
   static override One_Time(): void {}
 
+  // Never: only the editor asked for this
   override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
     if (SmudgeClass.New(this.Type, Cell_Coord(cell)) !== null) {
       return true
@@ -105,6 +107,7 @@ export class SmudgeTypeClass extends ObjectTypeClass {
     return _occupy
   }
 
+  // Never: only the editor asked for this
   override Overlap_List(): readonly number[] | null {
     return this.Occupy_List()
   }

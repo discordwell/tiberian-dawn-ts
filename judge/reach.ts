@@ -10,8 +10,9 @@
 //     --jobs 8
 //
 // Only the port runs here, and nothing is compared. The part of a line that was never reached stands between « and ». Left out are throws, which stand for what cannot
-// happen or what only the page draws, the answer to a null pointer, functions that only src/browser calls or nobody, as many in the original, and what stands behind a comment with "// Never:" and the
-// reason: the statement or function below it and the functions that follow without an empty line, or the line that it ends.
+// happen or what only the page draws, the answer to a null pointer, functions that only src/browser calls or nobody, as many in the original, and what stands behind a
+// comment with a reason, `// Never: the screen has 640 pixels` for what cannot happen, and `// Page: test/browser/sound.test.ts` for what only the page does. It speaks for
+// the statement or function below it and the functions that follow without an empty line, or for the line that it ends.
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
@@ -53,24 +54,41 @@ function add(coverage: Coverage): void {
 
 /** The file of --out: the text of each file of the engine, and the characters where reached and unreached take turns. */
 type Kept = Record<string, { text: string; turns: number[] }>
+const KEPT = new Map<string, (readonly [number, number, number])[]>()
 function keep(): Kept {
   const turns = (hits: Uint8Array) => [...hits.keys()].filter((i) => hits[i] !== (hits[i - 1] ?? 0))
   return Object.fromEntries([...reached].map(([name, hits]) => [name, { text: sources.get(name)!, turns: turns(hits) }]))
 }
 function addKept(path: string): void {
   for (const [name, { text, turns }] of Object.entries(JSON.parse(readFileSync(path, 'utf8')) as Kept)) {
-    const [now, hits] = [sources.get(name) ?? '', reached.get(name) ?? new Uint8Array()]
-    // Where the file has changed since, between its first and its last change, nothing counts
-    let [head, tail] = [0, 0]
-    while (head < text.length && text[head] === now[head]) head++
-    while (tail < Math.min(text.length, now.length) - head && text.at(-1 - tail) === now.at(-1 - tail)) tail++
-    const moved = now.length - text.length
-    for (let i = 0; i < turns.length; i += 2) {
-      const [from, to] = [turns[i]!, turns[i + 1] ?? text.length]
-      hits.fill(1, from, Math.min(to, head))
-      hits.fill(1, Math.max(from, text.length - tail) + moved, Math.max(to, text.length - tail) + moved)
-    }
+    const [now, all] = [sources.get(name), reached.get(name)]
+    if (now === undefined || all === undefined) continue
+    const hits = new Uint8Array(text.length)
+    for (let i = 0; i < turns.length; i += 2) hits.fill(1, turns[i], turns[i + 1] ?? text.length)
+    // Where the engine has changed since, a line counts if it is still there
+    for (const [from, to, length] of now === text ? [[0, 0, text.length] as const] : kept(text, now)) for (let i = 0; i < length; i++) all[to + i]! |= hits[from + i]!
   }
+}
+
+/** The lines that both texts have, in order: where each begins in the one and in the other, and its length. */
+function kept(old: string, now: string): (readonly [from: number, to: number, length: number])[] {
+  const known = KEPT.get(old)
+  if (known !== undefined) return known
+  const [a, b] = [old.split('\n'), now.split('\n')]
+  const width = b.length + 1
+  /** The longest list of common lines from line i of the one and line j of the other on. */
+  const best = new Uint16Array((a.length + 1) * width)
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) best[i * width + j] = a[i] === b[j] ? best[(i + 1) * width + j + 1]! + 1 : Math.max(best[(i + 1) * width + j]!, best[i * width + j + 1]!)
+  const found: (readonly [number, number, number])[] = []
+  for (let i = 0, j = 0, from = 0, to = 0; i < a.length && j < b.length; ) {
+    const same = a[i] === b[j]
+    const [left, right] = [same || best[(i + 1) * width + j]! >= best[i * width + j + 1]!, same || best[(i + 1) * width + j]! < best[i * width + j + 1]!]
+    if (same) found.push([from, to, a[i]!.length])
+    if (left) from += a[i++]!.length + 1
+    if (right) to += b[j++]!.length + 1
+  }
+  KEPT.set(old, found)
+  return found
 }
 
 /** The options of judge/port.ts for a run as it was named. */
@@ -126,11 +144,13 @@ const silent = (node: ts.Node): boolean =>
   (ts.isMethodDeclaration(node) && node.body?.statements.length === 1 && ts.isThrowStatement(node.body.statements[0]!)) ||
   ts.isTypeNode(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isThrowStatement(node) ||
   ts.isBreakStatement(node) || ts.isModifier(node)
-/** The answer to a null pointer, and what stands behind `??`. */
+/** The answer to a null pointer, in an `if` or between `?` and `:`, and what stands behind `??`. */
 const spare = (node: ts.Node): boolean => {
   const { parent } = node
   if (ts.isSourceFile(node)) return false
   if (ts.isBinaryExpression(parent)) return parent.right === node && parent.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+  const nothing = /^[\w.]+ (=|!)== null$/
+  if (ts.isConditionalExpression(parent) && nothing.test(parent.condition.getText())) return node === (parent.condition.getText().includes('===') ? parent.whenTrue : parent.whenFalse)
   const only = ts.isBlock(node) && node.statements.length === 1 ? node.statements[0]! : node
   return ts.isIfStatement(parent) && parent.thenStatement === node && ts.isReturnStatement(only) && /^[\w.]+ === null( \|\| [\w.]+ === null)*$/.test(parent.expression.getText())
 }
@@ -144,20 +164,23 @@ const parse = (name: string, text: string) => ts.createSourceFile(name, text, ts
 
 const files = new Map([...sources].sort().map(([name, text]) => [name, parse(name, text)]))
 const pieces = new Map<string, Piece>()
-let excused = 0
+/** Lines behind a comment with the reason why no run reaches them. */
+const excused = { Never: new Set<string>(), Page: new Set<string>() }
+type Excuse = keyof typeof excused
 for (const [name, file] of files) {
   const [text, hits] = [file.text, reached.get(name)!]
-  const says = (from: number, to: number) => text.slice(from, to).includes('// Never:')
+  const says = (from: number, to: number) => /\/\/ (Never|Page): /.exec(text.slice(from, to))?.[1] as Excuse | undefined
   /** Whether the member of the class before this one had such a comment. */
-  const above = { never: false }
-  const visit = (node: ts.Node, within: string, never: boolean): void => {
+  const above: { excuse?: Excuse } = {}
+  const visit = (node: ts.Node, within: string, excuse?: Excuse): void => {
     if (silent(node) || spare(node)) return
     within = nameOf(node, within)
-    if (ts.isClassElement(node) && !/\n\s*\n/.test(text.slice(node.pos, node.getStart()))) never ||= above.never
-    never ||= (ts.isStatement(node) || ts.isClassElement(node) || ts.isCaseOrDefaultClause(node)) && says(ts.getLeadingCommentRanges(text, node.pos)?.[0]?.pos ?? node.getStart(), node.getStart())
-    if (ts.isClassElement(node)) above.never = never
+    if (ts.isClassLike(node)) above.excuse = undefined
+    if (ts.isClassElement(node) && !/\n\s*\n/.test(text.slice(node.pos, node.getStart()))) excuse ??= above.excuse
+    if (ts.isStatement(node) || ts.isClassElement(node) || ts.isCaseOrDefaultClause(node)) excuse ??= says(ts.getLeadingCommentRanges(text, node.pos)?.[0]?.pos ?? node.getStart(), node.getStart())
+    if (ts.isClassElement(node)) above.excuse = excuse
     const children = node.getChildren(file)
-    if (children.length > 0) return children.forEach((child) => visit(child, within, never))
+    if (children.length > 0) return children.forEach((child) => visit(child, within, excuse))
     const start = node.getStart()
     const key = `${name} ${within}`
     const piece = pieces.get(key) ?? pieces.set(key, { file: name, name: within, words: new Map(), uses: new Set() }).get(key)!
@@ -165,11 +188,11 @@ for (const [name, file] of files) {
     if (SIGNS.has(node.kind) || node.getWidth() === 0 || ts.isJSDoc(node)) return
     const { line } = file.getLineAndCharacterOfPosition(start)
     const open = hits[start] === 0
-    never ||= open && says(start, text.indexOf('\n', start))
-    piece.words.set(line, [...(piece.words.get(line) ?? []), { start, end: node.getEnd(), open: open && !never }])
-    if (open && never) excused++
+    if (open) excuse ??= says(start, text.indexOf('\n', start))
+    piece.words.set(line, [...(piece.words.get(line) ?? []), { start, end: node.getEnd(), open: open && excuse === undefined }])
+    if (open && excuse) excused[excuse].add(`${name} ${line}`)
   }
-  visit(file, '', false)
+  visit(file, '')
 }
 
 /** The pieces that somebody comes to who uses these names. A name counts for all classes that have it. */
@@ -225,4 +248,4 @@ for (const [name, file] of files) {
   if (list.length > 0 && (!values.only || values.only.split(' ').includes(basename(name, '.ts')))) console.log(`${name}\n${list.join('\n')}`)
 }
 console.log(`${ours.open} of ${ours.lines} lines that a game can come to were never reached: ${((100 * ours.open) / ours.lines).toFixed(1)} %${failed ? `. ${failed} runs failed` : ''}`)
-console.log(`besides ${theirs.lines} lines that only the page calls, ${nobodys.lines} that nobody calls, and ${excused} words behind "// Never:"`)
+console.log(`besides ${theirs.lines} lines that only the page calls, ${nobodys.lines} that nobody calls, ${excused.Never.size} behind "// Never:" and ${excused.Page.size} behind "// Page:"`)

@@ -108,6 +108,7 @@ const Is_Song_There = (name: string): boolean => MixFileClass.Offset(name) !== n
  * Which song plays, and which comes next. When one ends decides when Next_Song draws a random number, and the sounds of the infantry draw from the same
  * generator. No rule of the game does.
  */
+// Page: test/browser/sound.test.ts
 export class ThemeClass {
   /** Handle to current score. */
   Current: number = 0

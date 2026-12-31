@@ -421,6 +421,7 @@ export class InfantryClass extends FootClass {
 
   override Active_Click_With_Actiontype_Object(action: number, object: ObjectClass | null): void {
     if (this.What_Action_Object(object) !== action) {
+      // Never: each one is asked for his own answer first
       switch (action) {
         case ACTION_SABOTAGE:
         case ACTION_CAPTURE:
@@ -629,11 +630,13 @@ export class InfantryClass extends FootClass {
           this.Do_Action(DO_FIRE_DEATH, true)
           break
 
+        // Never: nobody boxes, in the original neither
         case WARHEAD_FIST:
           Sound_Effect_Voctype_Coordinate_Int(sound, this.Coord)
           this.Do_Action(DO_PUNCH_DEATH, true)
           break
 
+        // Never: nobody boxes, in the original neither
         case WARHEAD_FOOT:
           Sound_Effect_Voctype_Coordinate_Int(sound, this.Coord)
           this.Do_Action(DO_KICK_DEATH, true)
@@ -727,6 +730,7 @@ export class InfantryClass extends FootClass {
       /*
       **	Request a fisticuff fight.
       */
+      // Never: nobody boxes, in the original neither
       case RADIO_PREPARE_TO_BOX:
         if (this.Contact_With_Whom() === from) {
           this.Do_Action(DO_ON_GUARD, true)
@@ -738,6 +742,7 @@ export class InfantryClass extends FootClass {
       /*
       **	Just received a kick! Take some damage.
       */
+      // Never: nobody boxes, in the original neither
       case RADIO_KICK: {
         const damage = { Value: Infantry_Kick_Damage[Random_Pick(0, 2)]! }
         if (this.Take_Damage(damage, 0, WARHEAD_FOOT, this) === RESULT_DESTROYED) return RADIO_STATIC
@@ -747,6 +752,7 @@ export class InfantryClass extends FootClass {
       /*
       **	Just received a punch! Take some damage.
       */
+      // Never: nobody boxes, in the original neither
       case RADIO_PUNCH: {
         const damage = { Value: Infantry_Punch_Damage[Random_Pick(0, 2)]! }
         if (this.Take_Damage(damage, 0, WARHEAD_FIST, this) === RESULT_DESTROYED) return RADIO_STATIC
@@ -1017,6 +1023,7 @@ export class InfantryClass extends FootClass {
         **	When death is due to hand-to-hand combat, use the gunfire death
         **	decay animation since there is no custom animation available - yet.
         */
+        // Never: nobody boxes, in the original neither
         case DO_PUNCH_DEATH:
         case DO_KICK_DEATH:
         // Fall into next case.
@@ -1366,10 +1373,12 @@ export class InfantryClass extends FootClass {
           this.IsProne = false
           break
 
+        // Never: nobody boxes, in the original neither
         case DO_READY_WEAPON:
           this.IsBoxing = false
           break
 
+        // Never: nobody boxes, in the original neither
         case DO_ON_GUARD:
           this.IsBoxing = true
           this.PrimaryFacing.Set(Direction8(this.Center_Coord(), As_Coord(this.TarCom)))

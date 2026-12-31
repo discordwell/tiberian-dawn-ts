@@ -9,7 +9,7 @@ import { alive, cellOf } from '../player.ts'
 import { alone, at, building, EMPTY, lines, man, ME, unit } from './stage.ts'
 
 const FOE = 'BadGuy'
-const WHO = ['E1', 'E4', 'E6', 'RMBO', 'C1', 'MOEBIUS', 'C7']
+const WHO = ['E1', 'E4', 'E6', 'RMBO', 'C1', 'MOEBIUS', 'C7', 'C2', 'C3', 'C4', 'C5', 'C6', 'C8', 'C9', 'C10', 'DELPHI', 'CHAN']
 const CARS = ['HTNK', 'HARV', 'MCV', 'APC', 'STNK', 'ARTY', 'MSAM', 'MHQ', 'JEEP', 'BIKE']
 export const change = `${EMPTY}
 [OVERLAY] ${at(48, 24)}=BRIK
@@ -24,7 +24,7 @@ ${lines('STRUCTURES', [
   building(FOE, 'PROC', 46, 15), building(FOE, 'EYE', 50, 15), building(FOE, 'TMPL', 53, 15), building(FOE, 'SAM', 57, 17), building(FOE, 'NUKE', 60, 16), building(FOE, 'HPAD', 42, 16), building('Neutral', 'V01', 60, 20), building('Neutral', 'MISS', 40, 20),
   building('Neutral', 'HOSP', 60, 24),
 ])}
-${lines('INFANTRY', [...WHO.map((type, i) => man(ME, type, 44 + i, 27, i % 5)), man(FOE, 'E1', 58, 21, 0, 'Sleep'), man(FOE, 'E6', 57, 21, 0, 'Sleep'), man('Neutral', 'C4', 56, 21, 0, 'Sleep'), man(ME, 'E1', 33, 36), man(ME, 'E1', 43, 36), man(ME, 'E1', 52, 36), man(ME, 'E1', 55, 36)])}
+${lines('INFANTRY', [...WHO.map((type, i) => man(ME, type, 42 + i, 27, i % 5)), man(FOE, 'E1', 58, 21, 0, 'Sleep'), man(FOE, 'E6', 57, 21, 0, 'Sleep'), man('Neutral', 'C4', 56, 21, 0, 'Sleep'), man(ME, 'E1', 33, 36), man(ME, 'E1', 43, 36), man(ME, 'E1', 52, 36), man(ME, 'E1', 55, 36)])}
 ${lines('UNITS', [...CARS.map((type, i) => unit(ME, type, 40 + 2 * i, 29)), unit(FOE, 'LTNK', 52, 20, 'Sleep'), unit(FOE, 'HARV', 49, 20, 'Sleep'), unit(FOE, 'APC', 46, 20, 'Sleep'), unit(ME, 'APC', 44, 22), unit(ME, 'HTNK', 54, 21, 'Guard', 100)])}
 `
 const KEYS: readonly Keys[] = [{}, { ctrl: true }, { alt: true }, { ctrl: true, alt: true }, { shift: true }]
@@ -41,7 +41,8 @@ export default function* (g: General): Script {
   /** Together at first, one after another: whoever goes away or into something is told to stay. */
   for (const [turn, group] of groups.entries()) {
     const home = new Map(group.map((o) => [o, cellOf(o)]))
-    for (const keys of KEYS) {
+    // One civilian is like another but for his voice
+    for (const keys of WHO.slice(7).includes(group[0]?.Class_Of().IniName ?? '') ? KEYS.slice(0, 1) : KEYS) {
       const goals = [...g.everybody, ...places]
       for (const [i, goal] of goals.entries()) {
         const who = group.filter(alive)

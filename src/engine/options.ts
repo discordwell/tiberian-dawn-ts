@@ -94,6 +94,7 @@ export class OptionsClass {
     Theme.Player?.Set_Score_Vol(this.ScoreVolume)
   }
 
+  // Page: test/browser/page.test.ts
   Process(): void {}
 
   /** Here it does nothing: see the head of this file. */
@@ -164,6 +165,7 @@ export class OptionsClass {
    *
    * SlowPalette, which is for old graphics cards, is left out.
    */
+  // Page: read when the game starts. Held against the original with 1500 files made by chance
   Load_Settings(buffer: string | null = null): void {
     if (buffer === null) return
     const Int = (entry: string, def: number): number => WWGetPrivateProfileInt(OPTIONS, entry, def, buffer)
@@ -354,6 +356,7 @@ export class OptionsClass {
 }
 
 /** Turns a secret word into the number by which the game knows it. The C++ meant to keep the words out of the program. */
+// Page: read when the game starts. Held against the original with 3013 words
 function Obfuscate(string: string): number {
   const buffer = new Uint8Array(128)
 

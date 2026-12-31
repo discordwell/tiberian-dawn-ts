@@ -376,7 +376,7 @@ export class StripClass {
     StripClass.ClockShapes = Hires_Retrieve('CLOCK.SHP')
 
     for (let lp = 0; lp < 3; lp++) {
-      StripClass.SpecialShapes[lp] = Retrieve(`${_file[lp]!}${factor ? 'ICNH' : 'ICON'}.SHP`)
+      StripClass.SpecialShapes[lp] = Retrieve(`${_file[lp]!}${factor ? 'ICNH' : 'ICON'}.SHP`) // Never: the screen has 640 pixels
     }
   }
 
@@ -438,7 +438,7 @@ export class StripClass {
   /** The original also reads ClockTranslucentTable here. src/browser/remap.ts does that. */
   Init_Theater(theater: number): void {
     for (let lp = 0; lp < 3; lp++) {
-      const cameo_ptr = Retrieve(`${_file[lp]!}${Get_Resolution_Factor() ? 'ICNH' : 'ICON'}.${Theaters[theater]!.Suffix}`)
+      const cameo_ptr = Retrieve(`${_file[lp]!}${Get_Resolution_Factor() ? 'ICNH' : 'ICON'}.${Theaters[theater]!.Suffix}`) // Never: the screen has 640 pixels
       if (cameo_ptr) {
         StripClass.SpecialShapes[lp] = cameo_ptr
       }
@@ -831,7 +831,7 @@ export class SidebarClass extends PowerClass {
     ** sidebar.  They are now variables because we need to change them for
     ** variable resolutions.
     */
-    const factor = G.ScreenWidth === 320 ? 1 : 2
+    const factor = G.ScreenWidth === 320 ? 1 : 2 // Never: the screen has 640 pixels
     this.SideBarWidth = SidebarClass_SIDEBARWIDTH * factor
     this.SideX = G.ScreenWidth - this.SideBarWidth
     this.SideY = Map.RadY + Map.RadHeight + (factor - 1)
@@ -1028,6 +1028,7 @@ export class SidebarClass extends PowerClass {
     return false
   }
 
+  // Page: the wheel of the mouse
   Scroll(up: boolean, column: number): boolean {
     if (this.Column[column]!.Scroll(up)) {
       this.IsToRedraw_Sidebar = true

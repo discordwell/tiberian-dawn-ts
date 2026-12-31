@@ -292,6 +292,7 @@ export class AircraftClass extends FootClass {
     /*
     **	Perform sighting every so often as controlled by the sight timer.
     */
+    // Never: no aircraft sees: SightRange is 0 for all
     if (this.IsOwnedByPlayer && this.Class.SightRange !== 0 && this.SightTimer.Expired()) {
       Map.Sight_From(Coord_Cell(this.Coord), this.Class.SightRange, false)
       this.SightTimer.Set(TICKS_PER_SECOND)
@@ -2060,6 +2061,7 @@ export class AircraftClass extends FootClass {
   }
 
   /** Lines of the form `number=house,type,strength,cell,facing,mission`. */
+  // Never: the original does not read aircraft either: no mission has the section
   static Read_INI(buffer: string): void {
     for (const entry of WWGetPrivateProfileEntries(this.INI_Name(), SHAPE_BUFFER_SIZE - (buffer.length + 2), buffer)) {
       const buf = WWGetPrivateProfileString(this.INI_Name(), entry, null, 127, buffer)
@@ -2098,6 +2100,7 @@ export class AircraftClass extends FootClass {
     }
   }
 
+  // Never: the original does not read aircraft either: no mission has the section
   static INI_Name(): string {
     return 'AIRCRAFT'
   }

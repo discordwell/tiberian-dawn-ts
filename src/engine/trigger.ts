@@ -794,6 +794,7 @@ export class TriggerClass {
   }
 
   /** Build_Target() of TARGET.H, written out. */
+  // Never: nobody aims at a trigger
   As_Target(): number {
     return ((KIND_TRIGGER << TARGET_MANTISSA) | Triggers.ID(this)) & 0xFFFF
   }

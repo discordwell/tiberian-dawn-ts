@@ -151,6 +151,7 @@ export class EventClass {
         const anim = AnimClass.New(data.AnimWhat, data.AnimWhere)
         if (anim) {
           if (data.AnimOwner !== HOUSE_NONE && G.PlayerPtr!.Class.House !== data.AnimOwner && !Special.IsVisibleTarget) {
+            // Never: only the marks of other people are hidden, and there is one
             anim.Make_Invisible()
           }
         }
@@ -294,6 +295,7 @@ export class EventClass {
       /*
       **	Exit the game. The C++ waits here until the voice has spoken.
       */
+      // Page: test/browser/page.test.ts
       case EventClass_EXIT:
         Theme.Queue_Song(THEME_NONE)
         Stop_Speaking()

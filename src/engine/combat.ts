@@ -29,7 +29,7 @@ export function Modify_Damage(damage: number, warhead: number, armor: number, di
   **	If there is no raw damage value to start with, then
   **	there can be no modified damage either.
   */
-  if (Special.IsInert || !damage || warhead === WARHEAD_NONE) return 0
+  if (Special.IsInert || !damage || warhead === WARHEAD_NONE) return 0 // Never: nobody can switch weapons off
 
   const whead = Warheads[warhead]!
 
@@ -52,7 +52,7 @@ const MAX_OBJECTS = 32
 
 /** Damages what is in the cell of an explosion and in the eight around it. The strength is 32 bits wide without a sign. */
 export function Explosion_Damage(coord: number, strength: number, source: TechnoClass | null, warhead: number): void {
-  if (!strength || Special.IsInert || warhead === WARHEAD_NONE) return
+  if (!strength || Special.IsInert || warhead === WARHEAD_NONE) return // Never: nobody can switch weapons off
 
   const whead = Warheads[warhead]!
   const range = ICON_LEPTON_W + (ICON_LEPTON_W >> 1) // Damage effect radius.

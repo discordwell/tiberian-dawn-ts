@@ -81,6 +81,7 @@ export class AnimTypeClass extends ObjectTypeClass {
     this.Type = anim
   }
 
+  // Never: nobody asks the type of an animation
   override What_Am_I(): number {
     return RTTI_ANIMTYPE
   }
@@ -99,6 +100,7 @@ export class AnimTypeClass extends ObjectTypeClass {
     }
   }
 
+  // Never: only the editor asked for this
   override Create_And_Place(_cell: number, _house: number = HOUSE_NONE): boolean {
     return false
   }

@@ -71,6 +71,7 @@ export class ObjectClass extends AbstractClass {
     CurrentObject.length = 0
   }
 
+  // Never: each kind that can be asked has its own
   What_Action_Object(_object: ObjectClass | null): number {
     return ACTION_NONE
   }
@@ -103,6 +104,7 @@ export class ObjectClass extends AbstractClass {
     return this.Class_Of().Full_Name()
   }
 
+  // Never: each kind that can be asked has its own
   Can_Repair(): boolean {
     return false
   }
@@ -111,6 +113,7 @@ export class ObjectClass extends AbstractClass {
     return false
   }
 
+  // Never: each kind that can be asked has its own
   Can_Player_Fire(): boolean {
     return false
   }
@@ -135,6 +138,7 @@ export class ObjectClass extends AbstractClass {
     return this.Center_Coord()
   }
 
+  // Never: each kind that can be asked has its own
   Sort_Y(): number {
     return this.Coord
   }
@@ -249,6 +253,7 @@ export class ObjectClass extends AbstractClass {
 
   Record_The_Kill(_source: TechnoClass | null): void {}
 
+  // Never: each kind that can be asked has its own
   Do_Shimmer(): void {}
 
   Exit_Object(_object: TechnoClass | null): number {
@@ -393,6 +398,7 @@ export class ObjectClass extends AbstractClass {
     }
   }
 
+  // Never: each kind that can be asked has its own
   Active_Click_With_Actiontype_Object(_action: number, _object: ObjectClass | null): void {}
 
   Active_Click_With_Actiontype_Cell(_action: number, _cell: number): void {}
@@ -453,6 +459,7 @@ export class ObjectClass extends AbstractClass {
     }
   }
 
+  // Never: each kind that can be asked has its own
   In_Range_Coordinate_Int(_coord: number, _which: number = 0): boolean {
     return false
   }
@@ -547,6 +554,7 @@ export class ObjectClass extends AbstractClass {
     return TARGET_NONE
   }
 
+  // Never: each kind that can be asked has its own
   Scatter(_threat: number, _forced: boolean = false): void {}
 
   Catch_Fire(): boolean {
@@ -555,6 +563,7 @@ export class ObjectClass extends AbstractClass {
 
   Fire_Out(): void {}
 
+  // Never: each kind that can be asked has its own
   Value(): number {
     return 0
   }
@@ -589,6 +598,7 @@ export class ObjectClass extends AbstractClass {
     return house !== null
   }
 
+  // Never: each kind that can be asked has its own
   Repair(_control: number): void {}
 
   Sell_Back(_control: number): void {}

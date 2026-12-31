@@ -355,6 +355,7 @@ export function Do_Reinforcements(teamtype: TeamTypeClass | null): boolean {
       break
     }
 
+    // Never: no house on the discs comes from there. See plays/reach/view.ts of the judge
     case SOURCE_OCEAN:
     case SOURCE_BEACH: {
       const cell = Map.Calculated_Cell(SOURCE_BEACH, teamtype.House)

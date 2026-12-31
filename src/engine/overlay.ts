@@ -71,6 +71,7 @@ export class OverlayClass extends ObjectClass {
     Overlays.Free(this)
   }
 
+  // Never: nobody asks the type of an overlay
   override What_Am_I(): number {
     return RTTI_OVERLAY
   }
@@ -120,6 +121,7 @@ export class OverlayClass extends ObjectClass {
         **	was previously placed.
         */
         if (this.Class.Type === OVERLAY_ROAD) {
+          // Never: nothing lays concrete
           if ((cellptr.Overlay === OVERLAY_ROAD && cellptr.OverlayData === 0) || (cellptr.Overlay === OVERLAY_NONE && cellptr.Is_Generally_Clear())) {
             if (cellptr.Overlay === OVERLAY_ROAD) {
               cellptr.OverlayData = 1
@@ -178,6 +180,7 @@ export class OverlayClass extends ObjectClass {
                   /*
                   **	Smudges go away when concrete is laid down.
                   */
+                  // Never: nothing lays concrete
                   cellptr.Smudge = SMUDGE_NONE
                   cellptr.SmudgeData = 0
                   cellptr.Concrete_Calc()

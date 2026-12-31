@@ -102,7 +102,7 @@ export class TabClass extends SidebarClass {
   }
 
   override One_Time(): void {
-    const factor = G.ScreenWidth === 320 ? 1 : 2
+    const factor = G.ScreenWidth === 320 ? 1 : 2 // Never: the screen has 640 pixels
     this.Eva_Width = 80 * factor
     this.Tab_Height = 8 * factor
 

@@ -203,6 +203,7 @@ export function Read_Scenario_Ini(root: string, fresh: boolean = true): boolean 
     if (G.Scenario <= 15) {
       G.BuildLevel = G.Scenario
     } else {
+      // Never: no mission has a higher number
       G.BuildLevel = WWGetPrivateProfileInt('Basic', 'BuildLevel', G.Scenario, buffer) >>> 0
     }
   }
@@ -283,6 +284,7 @@ export function Read_Scenario_Ini(root: string, fresh: boolean = true): boolean 
   */
   if (fresh) {
     if (!Map.Read_Binary(root, crc)) {
+      // Never: every map of the discs has its .BIN
       TemplateClass.Read_INI(buffer)
     }
   }
@@ -514,6 +516,7 @@ function Assign_Houses(): void {
 }
 
 /** Removes the computer AI houses & their units. */
+// Never: in a skirmish the computers play along
 function Remove_AI_Players(): void {
   for (let i = 0; i < MAX_PLAYERS; i++) {
     const housep = HouseClass.As_Pointer(i + HOUSE_MULTI1)!

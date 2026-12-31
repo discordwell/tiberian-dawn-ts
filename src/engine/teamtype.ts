@@ -244,6 +244,7 @@ export class TeamTypeClass extends AbstractTypeClass {
    */
   private static Read_Old_INI(buffer: string): void {
     for (const name of WWGetPrivateProfileEntries('Teams', SHAPE_BUFFER_SIZE - (buffer.length + 2), buffer)) {
+      // Never: no mission of the discs has teams in the old format
       const team = TeamTypeClass.New()!
       team.Set_Name(name)
 
@@ -303,6 +304,7 @@ export class TeamTypeClass extends AbstractTypeClass {
     return null
   }
 
+  // Never: only the editor took a team away
   Remove(): void {
     /*
     **	Remove all trigger references to this team.
@@ -415,6 +417,7 @@ export class TeamTypeClass extends AbstractTypeClass {
     return best
   }
 
+  // Never: nobody aims at a type of team
   As_Target(): number {
     return Build_Target(KIND_TEAMTYPE, TeamTypes.ID(this))
   }

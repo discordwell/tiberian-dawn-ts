@@ -226,6 +226,7 @@ export class AnimClass extends ObjectClass {
     this.Coord = Coord_Sub(this.Coord, obj.Center_Coord())
   }
 
+  // Never: only the marks of other people are hidden, and there is one
   Make_Invisible(): void {
     this.IsInvisible = true
   }
@@ -281,6 +282,7 @@ export class AnimClass extends ObjectClass {
   }
 
   /** An animation takes no cell. */
+  // Never: it overrides nothing, so nobody calls it
   Occupy_List_Void(): readonly number[] | null {
     return _simple
   }

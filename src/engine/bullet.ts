@@ -143,6 +143,7 @@ export class BulletClass extends ObjectClass {
     return Coord_Spillage_List(this.Coord, 10)
   }
 
+  // Never: it overrides nothing, so nobody calls it
   override Overlap_List(): readonly number[] | null {
     return this.Occupy_List_Void()
   }

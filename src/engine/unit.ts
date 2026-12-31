@@ -730,6 +730,7 @@ export class UnitClass extends TarComClass {
   /** An MCV that is clicked on deploys. Other clicks go to the lower classes. */
   override Active_Click_With_Actiontype_Object(action: number, object: ObjectClass | null): void {
     if (action !== this.What_Action_Object(object)) {
+      // Never: each one is asked for his own answer first
       switch (action) {
         case ACTION_SABOTAGE:
         case ACTION_CAPTURE:
@@ -2242,6 +2243,7 @@ export class UnitClass extends TarComClass {
   }
 
   /** The kind of infantry that gets out of the destroyed unit. */
+  // Never: nobody asks who comes out of a vehicle, in the original neither
   override Crew_Type(): number {
     if (this.Class.Primary === WEAPON_NONE) {
       if (Random_Pick(0, 1) === 0) {

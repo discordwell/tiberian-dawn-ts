@@ -70,6 +70,7 @@ export class SmudgeClass extends ObjectClass {
     Smudges.Free(this)
   }
 
+  // Never: nobody asks the type of a scar in the ground
   override What_Am_I(): number {
     return RTTI_SMUDGE
   }

@@ -191,6 +191,7 @@ export class FactoryClass {
   }
 
   /** Produces a special item, such as an ion cannon. */
+  // Never: special weapons are not produced
   Set_Int_House(type: number, house: HouseClass): boolean {
     /*
     **	If there is any production currently in progress, abandon it.
@@ -247,6 +248,7 @@ export class FactoryClass {
         if (this.Object !== null) {
           time = this.Object.Class_Of().Time_To_Build(this.House.Class.House)
         } else {
+          // Never: special weapons are not produced
           time = TICKS_PER_MINUTE * 5
         }
 
@@ -283,6 +285,7 @@ export class FactoryClass {
       G.ScenarioInit--
 
       if (this.SpecialItem) {
+        // Never: special weapons are not produced
         this.SpecialItem = SPC_NONE
       }
 
@@ -307,6 +310,7 @@ export class FactoryClass {
     if (this.Object !== null && this.Stage.Fetch_Stage() === STEP_COUNT) {
       return true
     }
+    // Never: special weapons are not produced
     if (this.SpecialItem && this.Stage.Fetch_Stage() === STEP_COUNT) {
       return true
     }
@@ -321,6 +325,7 @@ export class FactoryClass {
     return this.Object
   }
 
+  // Never: special weapons are not produced
   Get_Special_Item(): number {
     return this.SpecialItem
   }
@@ -352,6 +357,7 @@ export class FactoryClass {
       return true
     }
 
+    // Never: special weapons are not produced
     if (this.SpecialItem && this.Stage.Fetch_Stage() === STEP_COUNT) {
       this.SpecialItem = SPC_NONE
       this.IsSuspended = true

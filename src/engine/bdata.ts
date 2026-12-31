@@ -270,6 +270,7 @@ export class BuildingTypeClass extends TechnoTypeClass {
     return STRUCT_NONE
   }
 
+  // Never: only the editor asked for this
   override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
     const ptr = BuildingClass.New(this.Type, house)
     if (ptr !== null) {

@@ -74,6 +74,7 @@ export class BulletTypeClass extends ObjectTypeClass {
     this.Range = range
   }
 
+  // Never: nobody asks the type of a shot
   override What_Am_I(): number {
     return RTTI_BULLETTYPE
   }
@@ -98,6 +99,7 @@ export class BulletTypeClass extends ObjectTypeClass {
     }
   }
 
+  // Never: only the editor asked for this
   override Create_And_Place(_cell: number, _house: number = HOUSE_NONE): boolean {
     return false
   }

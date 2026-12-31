@@ -100,7 +100,7 @@ export class AircraftTypeClass extends TechnoTypeClass {
       /*
       **	Fetch the supporting data files for the unit.
       */
-      uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName}${G.ScreenWidth !== 320 ? 'ICNH' : 'ICON'}.SHP`)
+      uclass.CameoData = MixFileClass.Retrieve(`${uclass.IniName}${G.ScreenWidth !== 320 ? 'ICNH' : 'ICON'}.SHP`) // Never: the screen has 640 pixels
 
       /*
       **	Generic shape for all houses load method.
@@ -125,6 +125,7 @@ export class AircraftTypeClass extends TechnoTypeClass {
     height.Value = 20
   }
 
+  // Never: only the editor asked for this
   override Create_And_Place(_cell: number, _house: number = HOUSE_NONE): boolean {
     return false
   }
@@ -168,6 +169,7 @@ export class AircraftTypeClass extends TechnoTypeClass {
         return 5
       }
     }
+    // Never: nobody can select a plane
     return 0
   }
 }

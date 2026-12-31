@@ -46,24 +46,29 @@ const Is_Silent = (voc: number): boolean => !Options.Volume || voc === VOC_NONE 
 /** A sound at a place on the map. The player hears it fade with the distance. */
 export function Sound_Effect_Voctype_Coordinate_Int(voc: number, coord: COORDINATE = 0, variation: number = 1): void {
   if (Is_Silent(voc)) return
+  // Page: test/browser/sound.test.ts
   SoundQueue.push({ What: 'Sound_Effect_Coordinate', voc, coord, variation })
 }
 
 /** A sound without a place. The C++ returns its voice, which nobody asks for. */
 export function Sound_Effect_Voctype_Voltype_Int_Short(voc: number, volume: number, variation: number = 1, pan_value: number = 0): void {
   if (Is_Silent(voc)) return
+  // Page: test/browser/sound.test.ts
   SoundQueue.push({ What: 'Sound_Effect', voc, volume, variation, pan_value })
 }
 
 /** Whether the message is heard, waits or is dropped depends on the one that speaks. So the browser decides it, and has SpeakQueue and CurrentVoice. */
 export function Speak(voice: number): void {
+  // Page: test/browser/sound.test.ts
   if (Options.Volume && G.SampleType !== SAMPLE_NONE && voice !== VOX_NONE) SoundQueue.push({ What: 'Speak', voice })
 }
 
 /** Nothing waits here for its turn. The browser lets the next message speak, with each tick. */
+// Page: test/browser/sound.test.ts
 export function Speak_AI(): void {}
 
 export function Stop_Speaking(): void {
+  // Page: test/browser/sound.test.ts
   if (G.SampleType !== SAMPLE_NONE) SoundQueue.push({ What: 'Stop_Speaking' })
 }
 

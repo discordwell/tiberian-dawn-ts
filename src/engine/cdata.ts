@@ -58,6 +58,7 @@ import { MixFileClass } from '../formats/mixfile.ts'
 /** One list for all types: the next call of Occupy_List writes over it. */
 const _occupy: number[] = new Array(13 * 8 + 5).fill(0)
 
+// Never: only the editor worked with the types of the ground
 export class TemplateTypeClass extends ObjectTypeClass {
   Type: number = 0 // TemplateType, 1 byte
   /** Bit 1 << TheaterType is set for each theater that has this template. */

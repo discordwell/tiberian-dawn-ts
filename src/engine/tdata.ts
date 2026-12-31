@@ -60,6 +60,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
     this.Overlap = overlap
   }
 
+  // Never: nobody asks the type of a tree
   override What_Am_I(): number {
     return RTTI_TERRAINTYPE
   }
@@ -105,6 +106,7 @@ export class TerrainTypeClass extends ObjectTypeClass {
     return coord & 0xFF00FF00
   }
 
+  // Never: only the editor asked for this
   override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
     if (TerrainClass.New(this.Type, cell) !== null) {
       return true

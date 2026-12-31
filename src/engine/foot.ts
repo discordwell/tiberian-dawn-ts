@@ -974,15 +974,18 @@ export class FootClass extends TechnoClass {
       // A source that is already deleted is no infantry any more in the original.
       if (!source || source.What_Am_I() !== RTTI_INFANTRY || (source as InfantryClass).Class.Type !== INFANTRY_RAMBO) {
         if (this.What_Am_I() === RTTI_INFANTRY && (this.Class_Of() as InfantryTypeClass).IsCivilian && !(this as unknown as InfantryClass).IsTechnician) {
+          // Page: DeathAnnounce of CONQUER.INI changes only what is said
           if (Options.IsDeathAnnounce) Speak(VOX_DEAD_CIV)
         } else {
           if (this.House !== G.PlayerPtr && G.GameToPlay !== GAME_NORMAL) {
+            // Page: DeathAnnounce of CONQUER.INI changes only what is said
             if (Options.IsDeathAnnounce) Speak(VOX_ENEMY_UNIT)
           } else {
             if (this.House === G.PlayerPtr || Options.IsDeathAnnounce) {
               if (!Options.IsDeathAnnounce) {
                 Speak(VOX_UNIT_LOST)
               } else {
+                // Page: DeathAnnounce of CONQUER.INI changes only what is said
                 switch (this.House.ActLike) {
                   case HOUSE_GOOD:
                     Speak(VOX_DEAD_GDI)
@@ -1058,10 +1061,12 @@ export class FootClass extends TechnoClass {
   }
 
   /** The Tiberium that it unloads in one step. */
+  // Never: only a harvester is asked
   Offload_Tiberium_Bail(): number {
     return 0
   }
 
+  // Never: every kind has its own
   override Can_Enter_Cell(_cell: number, _facing: number = FACING_NONE): number {
     return MOVE_OK
   }

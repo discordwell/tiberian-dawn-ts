@@ -35,6 +35,7 @@ export class AbstractTypeClass {
     this.IniName = ini.slice(0, 8)
   }
 
+  // Never: every kind has its own
   What_Am_I(): number {
     return RTTI_ABSTRACTTYPE
   }
@@ -120,6 +121,7 @@ export class ObjectTypeClass extends AbstractTypeClass {
     throw new Error('ObjectTypeClass::Create_And_Place is pure virtual')
   }
 
+  // Never: every kind that can be built has its own
   Cost_Of(): number {
     return 0
   }
@@ -133,6 +135,7 @@ export class ObjectTypeClass extends AbstractTypeClass {
   }
 
   /** The cells that the object stands on, as offsets from its own. REFRESH_EOL ends the list. */
+  // Never: every kind that is asked has its own
   Occupy_List(_placement: boolean = false): readonly number[] | null {
     return Own_Cell
   }
@@ -142,6 +145,7 @@ export class ObjectTypeClass extends AbstractTypeClass {
     return No_Cell
   }
 
+  // Never: every kind that can be built has its own
   Who_Can_Build_Me(_intheory: boolean, _legal: boolean, _house: number): BuildingClass | null {
     return null
   }
@@ -230,6 +234,7 @@ export class TechnoTypeClass extends ObjectTypeClass {
   }
 
   /** What one step of a repair costs. */
+  // Never: every kind that can be repaired has its own
   Repair_Cost(): number {
     return 0
   }

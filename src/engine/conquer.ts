@@ -245,6 +245,7 @@ export function Call_Back(): void {
   /*
   **	Score maintenance
   */
+  // Page: test/browser/sound.test.ts
   if (G.SampleType) {
     Theme.AI()
     Speak_AI()
@@ -350,6 +351,7 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
   **	If there is no theme playing, but it looks like one is required, then start one
   **	playing. This is usually the symptom of there being no transition score.
   */
+  // Page: test/browser/sound.test.ts
   if (G.SampleType && Theme.What_Is_Playing() === THEME_NONE) {
     Theme.Queue_Song(THEME_PICK_ANOTHER)
   }
@@ -417,6 +419,7 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
     Map.Help_Text(TXT_NONE)
     Do_Win()
   }
+  // Page: test/browser/page.test.ts
   if (G.PlayerLoses) {
     G.PlayerWins = false
     G.PlayerLoses = false
@@ -424,6 +427,7 @@ export function Main_Loop(input?: () => void, judge?: () => void): boolean {
     Map.Help_Text(TXT_NONE)
     Do_Lose()
   }
+  // Page: test/browser/page.test.ts
   if (G.PlayerRestarts) {
     G.PlayerWins = false
     G.PlayerLoses = false
@@ -476,6 +480,7 @@ export function Play_Movie(name: string | null, theme: number = THEME_NONE, _clr
   if (name !== null) {
     Theme.Queue_Song(theme)
     Keyboard.Clear()
+    // Page: test/browser/movie.test.ts
     if (Is_Film_Available(`${name}.VQA`)) SoundQueue.push({ What: 'Play_Movie', name })
   }
 }

@@ -476,6 +476,7 @@ export class CellClass {
   }
 
   /** Gives concrete the picture that fits its neighbours, and fills a corner between two pieces with another piece. */
+  // Never: nothing lays concrete
   Concrete_Calc(): void {
     let icon: number // Icon number.
 
@@ -977,6 +978,7 @@ export class CellClass {
         ** Keep track of the number of each type of crate found
         */
         if (G.GameToPlay === GAME_INTERNET) {
+          // Never: only games over the internet count this
           object.House.TotalCrates!.Increment_Unit_Total(what)
         }
 

@@ -350,6 +350,7 @@ export class BuildingClass extends TechnoClass {
       **	and load/unload, check to make sure that this is allowed given the current
       **	state of the building.
       */
+      // Never: nobody asks this by radio
       case RADIO_ARE_REFINERY:
         if (this.Cargo.Is_Something_Attached() || this.In_Radio_Contact() || this.IsInLimbo || this.House.Class.House !== from!.Owner() || this.Class.Type !== STRUCT_REFINERY) {
           return RADIO_NEGATIVE
@@ -441,6 +442,7 @@ export class BuildingClass extends TechnoClass {
           **	gets converted into an overlay wall type when it is placed down. The
           **	actual building object itself is destroyed.
           */
+          // Never: a wall never stands as a building: Unlimbo makes it an overlay
           if (this.Class.IsWall) {
             switch (this.Class.Type) {
               case STRUCT_BRICK_WALL:
@@ -1774,11 +1776,13 @@ export class BuildingClass extends TechnoClass {
           decon = this.Mission !== MISSION_DECONSTRUCTION
           break
 
+        // Never: everybody asks to turn it round
         case 1:
           if (this.Mission === MISSION_DECONSTRUCTION) return
           decon = true
           break
 
+        // Never: everybody asks to turn it round
         case 0:
           if (this.Mission !== MISSION_DECONSTRUCTION) return
           decon = false
@@ -2968,6 +2972,7 @@ export class BuildingClass extends TechnoClass {
   }
 
   /** Announces the death of the building if the player knows it. */
+  // Never: nobody announces it, in the original neither
   override Death_Announcement(_source: TechnoClass | null = null): void {
     if (this.IsDiscoveredByPlayer || this.IsOwnedByPlayer) {
       if (this.House !== G.PlayerPtr && G.GameToPlay !== GAME_NORMAL) {
@@ -3083,7 +3088,7 @@ export class BuildingClass extends TechnoClass {
     /*
     **	Add in any Tiberium that was stored within the building.
     */
-    if (G.IsV107 && this.Class.Capacity > 0) {
+    if (G.IsV107 && this.Class.Capacity > 0) { // Never: IsV107 stands for a game against an older version
       cost += Fixed_To_Cardinal(this.Class.Capacity, Cardinal_To_Fixed(this.House.Capacity, this.House.Tiberium))
     }
     return cost
@@ -3150,6 +3155,7 @@ export class BuildingClass extends TechnoClass {
           fnum = this.House.BuildingFactory
           break
 
+        // Never: special weapons are not produced
         case RTTI_SPECIAL:
           fnum = this.House.SpecialFactory
           break

@@ -194,6 +194,7 @@ export function Init_Game(folder: FolderType): boolean {
   */
   if (!MixFileClass.Cache('CONQUER.MIX')) return false
   if (G.SampleType !== 0) {
+    // Page: test/browser/sound.test.ts
     MixFileClass.Cache('SOUNDS.MIX')
   }
 

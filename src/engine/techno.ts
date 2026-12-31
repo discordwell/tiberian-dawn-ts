@@ -177,6 +177,7 @@ export class TechnoClass extends RadioClass {
     return cost
   }
 
+  // Never: every kind that lets somebody out has its own
   Find_Exit_Cell(_techno: TechnoClass | null): number {
     return Coord_Cell(this.Docking_Coord())
   }
@@ -508,6 +509,7 @@ export class TechnoClass extends RadioClass {
   }
 
   /** Where an object that wants to load up has to go (`moveto`), and the direction that this one should face for it. */
+  // Never: every kind that carries somebody has its own
   Desired_Load_Dir(_object: ObjectClass | null, moveto: Ref<number>): number {
     moveto.Value = 0
     return DIR_N
@@ -547,6 +549,7 @@ export class TechnoClass extends RadioClass {
 
   Response_Select(): void {}
 
+  // Never: every kind has its own
   Response_Move(): void {}
 
   Response_Attack(): void {}
@@ -1768,6 +1771,7 @@ export class TechnoClass extends RadioClass {
       /*
       **	Just received instructions to attack the specified target.
       */
+      // Never: nobody says this by radio
       case RADIO_ATTACK_THIS:
         if (this.Techno_Type_Class().Primary !== WEAPON_NONE) {
           this.Assign_Target(param.Value & 0xFFFF)
@@ -1929,6 +1933,7 @@ export class TechnoClass extends RadioClass {
   }
 
   /** Lets an object leave this one. Returns whether there was room, 0 at this level. */
+  // Never: every kind has its own
   override Exit_Object(_object: TechnoClass | null): number {
     return 0
   }
@@ -1995,6 +2000,7 @@ export class TechnoClass extends RadioClass {
     }
   }
 
+  // Never: every kind has its own
   Enter_Idle_Mode(_initial: boolean = false): void {}
 
   override Unlimbo(coord: number, dir: number = DIR_N): boolean {

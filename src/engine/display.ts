@@ -374,6 +374,7 @@ export class DisplayClass extends MapClass {
   /*
   **	The functions of DISPLAY.H.
   */
+  // Never: HelpClass has its own
   Help_Text(_text: number, _x: number = -1, _y: number = -1, _color: number = YELLOW, _quick: boolean = false, _cost: number = 0): void {}
 
   /** Has no body in C++. MouseClass has the only one. */
@@ -1428,6 +1429,7 @@ export class DisplayClass extends MapClass {
         **	Dramatic entry point is somewhere on the visible screen as defined
         **	by the current tactical map position.
         */
+        // Never: no house on the discs comes from there. See plays/reach/view.ts of the judge
         case SOURCE_VISIBLE:
           // The original's compiler drew for the last argument first.
           y = Coord_YCell(this.TacticalCoord) + Random_Pick(0, Lepton_To_Cell(this.TacLeptonHeight) - 1)
@@ -2040,6 +2042,7 @@ export class DisplayClass extends MapClass {
     return this.Cell(Coord_Cell(coord)).Closest_Free_Spot(coord, any)
   }
 
+  // Never: nobody asks it, in the original neither
   Is_Spot_Free(coord: number): boolean {
     if (coord & 0xC000C000) {
       return true

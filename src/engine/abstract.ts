@@ -44,6 +44,7 @@ export class AbstractClass {
     return HOUSE_NONE
   }
 
+  // Never: whoever has a place has a function of its own
   Center_Coord(): number {
     return this.Coord
   }

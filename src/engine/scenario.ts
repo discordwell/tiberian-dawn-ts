@@ -200,6 +200,7 @@ export function Clear_Scenario(): void {
 }
 
 /** The end of a game with several houses. */
+// Page: test/browser/page.test.ts
 function End_Multiplayer_Game(): void {
   G.MPlayerGamesPlayed++
   Multi_Score_Presentation()
@@ -321,6 +322,7 @@ export function Next_Mission(): void {
 }
 
 /** The player has lost. After a mission it stops with G.Waits where the C++ shows the movie G.LoseMovie and asks whether to play again. */
+// Page: test/browser/page.test.ts
 export function Do_Lose(): void {
   Map.Set_Default_Mouse(MOUSE_NORMAL)
 
@@ -358,6 +360,7 @@ export function Play_Again(yes: boolean): void {
 }
 
 /** Handle the restart mission process: throws away the current game and reloads the appropriate mission. */
+// Page: test/browser/page.test.ts
 export function Do_Restart(): void {
   Map.Set_Default_Mouse(MOUSE_NORMAL)
   Keyboard.Clear()

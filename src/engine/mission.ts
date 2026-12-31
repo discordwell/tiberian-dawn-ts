@@ -78,6 +78,7 @@ export class MissionClass extends ObjectClass {
   **	What the missions do. They return the number of ticks to wait before the mission is processed again.
   */
   Mission_Sleep(): number { return TICKS_PER_SECOND * 30 }
+  // Never: each kind of object has its own for the missions that it can get
   Mission_Ambush(): number { return TICKS_PER_SECOND * 30 }
   Mission_Attack(): number { return TICKS_PER_SECOND * 30 }
   Mission_Capture(): number { return TICKS_PER_SECOND * 30 }

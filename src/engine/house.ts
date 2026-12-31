@@ -87,6 +87,7 @@ function Factory_Field(type: number): 'AircraftFactory' | 'UnitFactory' | 'Build
     case RTTI_INFANTRYTYPE:
       return 'InfantryFactory'
 
+    // Never: special weapons are not produced
     case RTTI_SPECIAL:
       return 'SpecialFactory'
   }
@@ -313,11 +314,13 @@ export class HouseClass {
     this.TotalCrates = New_UnitTracker(TOTAL_CRATE_TYPES) // 15 crate types
   }
 
+  // Never: houses are never deleted
   Destruct_House(): void {
     // The C++ frees the memory of the ten counters here, and nothing else.
   }
 
   /** C++ delete. */
+  // Never: houses are never deleted
   Delete(): void {
     this.Destruct_House()
     this.IsActive = false
@@ -1030,6 +1033,7 @@ export class HouseClass {
       if (this === G.PlayerPtr) {
         G.PlayerWins = true
       } else {
+        // Never: only the player's house is told to win or to lose
         G.PlayerLoses = true
       }
     }
@@ -1042,6 +1046,7 @@ export class HouseClass {
       if (this === G.PlayerPtr) {
         G.PlayerLoses = true
       } else {
+        // Never: only the player's house is told to win or to lose
         G.PlayerWins = true
       }
     }
@@ -1151,6 +1156,7 @@ export class HouseClass {
       if (G.GameToPlay !== GAME_NORMAL && this.Class.House === HOUSE_JP) {
         let rlimit: number
 
+        // Never: there is no skirmish with dinosaurs
         if (Special.IsJurassic && G.AreThingiesEnabled) {
           rlimit = 450
         } else {
@@ -1160,6 +1166,7 @@ export class HouseClass {
         if (IRandom(0, rlimit) === 0) {
           let obj: UnitClass | null = null
 
+          // Never: there is no skirmish with dinosaurs
           if (Special.IsJurassic && G.AreThingiesEnabled) {
             // The heap is asked first: when it is full, no number is drawn.
             if (Units.Avail()) obj = UnitClass.New(Random_Pick(UNIT_TRIC, UNIT_STEG), HOUSE_JP)
@@ -1194,6 +1201,7 @@ export class HouseClass {
       **	If a free harvester is to be created and the time is right, then create
       **	the harvester and clear the free harvester pending flag.
       */
+      // Never: nobody gets a free harvester any more, in the original neither
       if (this.IsFreeHarvester && this.FreeHarvester.Expired()) {
         this.IsFreeHarvester = false
         Create_Special_Reinforcement(this, UnitTypeClass.As_Reference(UNIT_HARVESTER), null)
@@ -1714,7 +1722,7 @@ export class HouseClass {
       level = 1
     }
 
-    if (G.Debug_Cheat) level = 98
+    if (G.Debug_Cheat) level = 98 // Never: nobody can cheat
     return (pre & flags) === pre && type.Scenario <= level
   }
 
@@ -2033,6 +2041,7 @@ export class HouseClass {
       retval = (this.Tiberium - this.Capacity) | 0
       this.Tiberium = this.Capacity
       if (!inanger) {
+        // Never: everybody asks in anger
         this.Refund_Money(retval)
         retval = 0
       } else {
@@ -2172,6 +2181,7 @@ export class HouseClass {
     return (this.NukePieces & 0x07) === 0x07
   }
 
+  // Never: in a skirmish the computers play along
   Clobber_All(): void {
     for (let i = 0; i < Aircraft.Count(); i++) {
       if (Aircraft.Ptr(i).House === this) {

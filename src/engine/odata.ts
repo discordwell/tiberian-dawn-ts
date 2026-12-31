@@ -67,6 +67,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
     this.DamagePoints = damagepoints
   }
 
+  // Never: nobody asks the type of an overlay
   override What_Am_I(): number {
     return RTTI_OVERLAYTYPE
   }
@@ -108,6 +109,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
     return coord & 0xFF00FF00
   }
 
+  // Never: nothing lays concrete
   override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
     if (OverlayClass.New(this.Type, cell) !== null) {
       return true
@@ -119,6 +121,7 @@ export class OverlayTypeClass extends ObjectTypeClass {
     return OverlayClass.New(this.Type, -1)
   }
 
+  // Never: only the editor asked for this
   override Occupy_List(placement: boolean = false): readonly number[] | null {
     return _simple
   }

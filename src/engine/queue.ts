@@ -232,6 +232,7 @@ function Execute_DoList(): void {
             /*
             ** Flag that this house lost because it quit.
             */
+            // Never: a skirmish has one person
             for (let player = 0; player < G.MPlayerCount; player++) {
               if (MPlayerID[player] === event.MPlayerID) {
                 HouseClass.As_Pointer(MPlayerHouses[player]!)!.IGaveUp = true

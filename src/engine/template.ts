@@ -34,6 +34,7 @@ export const TemplateStatics = {
  * Template objects function congruously to carpet on a floor. They have no depth, but merely control the icon to be rendered
  * as the cell's bottom most layer.
  */
+// Never: every map of the discs has its .BIN
 export class TemplateClass extends ObjectClass {
   Class: TemplateTypeClass = null!
 

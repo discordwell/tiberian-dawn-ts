@@ -64,6 +64,7 @@ export class LinkClass {
   }
 
   /** Puts this one behind `list`, and returns the head. */
+  // Page: test/browser/page.test.ts
   Add(list: LinkClass): LinkClass {
     /*
     **	Save ptr to next gadget.
@@ -131,6 +132,7 @@ export class LinkClass {
   }
 
   /** The destructor. In a C++ destructor the functions of heirs are gone already. */
+  // Never: nobody deletes a button
   Delete(): void {
     LinkClass.prototype.Remove.call(this)
   }
@@ -171,6 +173,7 @@ export class GadgetClass extends LinkClass {
     }
   }
 
+  // Never: nobody deletes a button
   override Delete(): void {
     if (this.Has_Focus()) {
       this.Clear_Focus()
@@ -223,6 +226,7 @@ export class GadgetClass extends LinkClass {
     GadgetClass.LastList = null
   }
 
+  // Page: test/browser/page.test.ts
   Peer_To_Peer(_flags: number, _key: Ref<number>, _whom: ControlClass): void {}
 
   override Remove(): GadgetClass | null {
@@ -481,6 +485,7 @@ export class GadgetClass extends LinkClass {
     }
   }
 
+  // Page: test/browser/page.test.ts
   Has_Focus(): boolean {
     return this === GadgetClass.Focused
   }
@@ -664,6 +669,7 @@ export class TextButtonClass extends ToggleClass {
   PrintFlags: number
 
   /** A number as the text is one of the game's texts. A width or height of -1 is taken from the text. */
+  // Page: test/browser/page.test.ts
   constructor(id: number, text: string | number | null, style: number, x: number, y: number, w = -1, h = -1, blackborder = false) {
     super(id, x, y, w, h)
     this.PrintFlags = style
@@ -679,6 +685,7 @@ export class TextButtonClass extends ToggleClass {
     }
   }
 
+  // Page: test/browser/page.test.ts
   Set_Text_Char(text: string | null, resize = false): void {
     this.String = text
     this.Flag_To_Redraw()
@@ -687,6 +694,7 @@ export class TextButtonClass extends ToggleClass {
     }
   }
 
+  // Page: test/browser/page.test.ts
   Set_Text_Int(text: number, resize = false): void {
     if (text !== TXT_NONE) {
       this.Set_Text_Char(Text_String(text), resize)

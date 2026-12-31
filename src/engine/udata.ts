@@ -222,6 +222,7 @@ export class UnitTypeClass extends TechnoTypeClass {
     }
   }
 
+  // Never: only the editor asked for this
   override Create_And_Place(cell: number, house: number = HOUSE_NONE): boolean {
     const unit = UnitClass.New(this.Type, house)
     if (unit !== null) {
