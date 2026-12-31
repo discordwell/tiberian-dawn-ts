@@ -93,9 +93,10 @@ export const G = {
   SpecialDialog: SDLG_NONE as number,
   /**
    * Not in the C++, which waits for the player inside Do_Win and Do_Lose. The engine cannot wait. It stops there and sets this, and whoever shows the
-   * game goes on with Next_Mission after 'won', and with Play_Again after 'lost'.
+   * game goes on with Next_Mission after 'won', and with Play_Again after 'lost'. He may note 'scored' when only the map is left to be shown: a game that is
+   * saved there does not show the rest again.
    */
-  Waits: '' as '' | 'won' | 'lost',
+  Waits: '' as '' | 'won' | 'scored' | 'lost',
   /** Main_Loop was left for that. What stands behind Do_Win and Do_Lose is still to be done. */
   IsLoopUnfinished: false,
   Debug_Map: false,

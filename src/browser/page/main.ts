@@ -2,7 +2,7 @@
 
 import {
   FADE_PALETTE_FAST, FADE_PALETTE_MEDIUM, FADE_PALETTE_SLOW, Frame, G, GAME_NORMAL, HOUSE_BAD, HOUSE_GOOD, Init_Game, KN_ESC, Keyboard, Main_Game, Map, NUMFAMENAMES, Next_Mission,
-  Play_Again, Queue_First_Song, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
+  Play_Again, Queue_First_Song, Set_Jurassic, Skip_Sabotaged_Mission, ScenarioStatics, SoundQueue, Special, THEME_AOI, THEME_NONE, TIMER_MINUTE, TXT_SCENARIO_LOST, TXT_SCENARIO_WON, Theme, type Fame,
 } from '../../engine/all.ts'
 import { Is_Paused } from '../comfort.ts'
 import { GDI_Ending, Nod_Ending } from '../draw/ending.ts'
@@ -18,7 +18,7 @@ import { PlayerFolder } from './files.ts'
 import { MoviesClass } from './movie.ts'
 import { Go_Back, Keep_By_Itself, Keep_From_Now_On, Keep_In_Play, Kept_Times, Load_Dialog, Remember_Unplayed, Take_In_Left } from './games.ts'
 import { LoopClass } from './loop.ts'
-import { Introduction, List_Missions, Main_Menu, Show_Title, type GameChoice } from './menu.ts'
+import { Introduction, Is_Jurassic, List_Missions, Main_Menu, Show_Title, type GameChoice } from './menu.ts'
 import { Restate_Mission, Special_Dialog } from './options.ts'
 import { Ask, Make, Tell } from './panel.ts'
 import { PageSound } from './sound.ts'
@@ -125,7 +125,7 @@ async function Main(): Promise<void> {
       if (await Load_Dialog()) {
         Theme.Pending = THEME_NONE // In a mission another song begins here.
         Theme.Queue_Song(THEME_AOI)
-        await Appear(FADE_PALETTE_MEDIUM)
+        if (G.Waits !== 'scored') await Appear(FADE_PALETTE_MEDIUM)
         await Play()
       }
     } else if (await Start(choice)) await Play()
@@ -170,8 +170,9 @@ async function Start({ Name, Difficulty }: GameChoice): Promise<boolean> {
   // The original takes the seed from the clock.
   G.CustomSeed = 1 + Math.floor(Math.random() * 0x7ffe)
   Theme.Fade_Out()
-  if (Name === null) {
-    Special.IsJurassic = G.AreThingiesEnabled = false // Of the last game.
+  const is_jurassic = Name !== null && Is_Jurassic(Name)
+  if (Name === null || is_jurassic) {
+    Set_Jurassic(is_jurassic) // Before the dinosaurs no film follows the choice.
     await Show(Choose_Side(stage))
   }
   const name = Name ?? (G.Whom === HOUSE_BAD ? 'SCB01EA' : 'SCG01EA')
@@ -208,6 +209,8 @@ async function Play_On(): Promise<void> {
       return Begin(FADE_PALETTE_MEDIUM, true)
     case 'won':
       return Won()
+    case 'scored':
+      return Scored()
     case 'lost':
       return Lost()
     case 'over':
@@ -291,7 +294,7 @@ async function With_Input<T>(what: () => Promise<T>): Promise<T> {
 
 const Say_The_End = (text: number): Promise<void> => loop.Show(Announce(text, () => sound.Is_Speaking()))
 
-/** What Do_Win shows. */
+/** What Do_Win shows, up to the map. */
 async function Won(): Promise<void> {
   const house = G.PlayerPtr!.Class.House
   await Say_The_End(TXT_SCENARIO_WON)
@@ -302,8 +305,19 @@ async function Won(): Promise<void> {
   else if (!Special.IsJurassic || !G.AreThingiesEnabled) {
     await Show(stage.Score_Screen())
     Skip_Sabotaged_Mission()
-    await Show(Map_Selection(Play_Sample))
+    G.Waits = 'scored'
+    return
   }
+  await Go_On()
+}
+
+/** The map, and the mission behind it. Whoever closes the page on the map comes back to it, and not to the score, or that would stand twice among the best. */
+async function Scored(): Promise<void> {
+  await Show(Map_Selection(Play_Sample))
+  await Go_On()
+}
+
+async function Go_On(): Promise<void> {
   Load(Next_Mission)
   if (G.GameActive) await Begin(FADE_PALETTE_FAST, false)
 }

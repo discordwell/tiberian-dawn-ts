@@ -7,7 +7,7 @@ import { Fade_To, type Screen } from '../draw/score.ts'
 import { VisiblePage } from '../draw/shared.ts'
 
 /** Why the game stands still: the original waits here for the player, inside Main_Game, Do_Win, Do_Lose and Do_Restart. */
-export type StopType = 'dialog' | 'won' | 'lost' | 'restarted' | 'over'
+export type StopType = 'dialog' | 'won' | 'scored' | 'lost' | 'restarted' | 'over'
 
 /** Later than this the game does not catch up, but goes on from now, as the original does on a slow machine. */
 const MOST_AT_ONCE = 6

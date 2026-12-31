@@ -69,8 +69,27 @@ async function Start(browser: Browser, mission: string, page?: Page): Promise<Pa
   return page
 }
 
-Test('behind a mission that is won come the score and the map, and then the next mission', skip, async (browser) => {
-  const page = await Start(browser, 'SCG01EA')
+/** Closes the tab as a player does, whom the browser asks whether he means it. */
+async function Close(page: Page): Promise<void> {
+  page.on('dialog', (dialog) => dialog.accept())
+  const closed = page.waitForEvent('close')
+  await page.close({ runBeforeUnload: true })
+  await closed
+}
+
+/** Loads the only game that is there. It has saved itself. Its time goes by only in Pass. */
+async function Load(page: Page): Promise<void> {
+  await Open(page)
+  await page.click('button:text-is("Load")')
+  assert.match((await page.textContent('dialog:has-text("Load a game") option'))!, /GDI 1.*saved by itself/)
+  assert.equal(await page.locator('dialog:has-text("Load a game") option').count(), 1)
+  await page.evaluate('loop.Advance = () => true')
+  await page.click('dialog:has-text("Load a game") >> button:text-is("Load")')
+}
+
+Test('behind a mission that is won come the score and the map, where the page may be closed, and then the next mission', skip, async (browser) => {
+  const context = await browser.newContext({ viewport: { width: 1300, height: 860 } })
+  let page = await Start(browser, 'SCG01EA', await context.newPage())
   await Pass(page, 'Engine.Frame > 100')
   await page.evaluate('Engine.G.PlayerWins = true')
   await Pass(page, 'Engine.G.Waits === "won"')
@@ -88,10 +107,23 @@ Test('behind a mission that is won come the score and the map, and then the next
     }
   }
   await Next('localStorage["tiberian-dawn-ts fame"]')
-  assert.match(await page.evaluate('JSON.parse(localStorage["tiberian-dawn-ts fame"])[0].name'), /^ME/)
+  const Names = (): Promise<string[]> => page.evaluate('JSON.parse(localStorage["tiberian-dawn-ts fame"]).map((fame) => fame.name.trim())')
+  const names = await Names()
+  assert.equal(names[0], 'ME')
+  await Pass(page, 'Engine.G.Waits === "scored" && loop.IsPointing')
+  await page.waitForTimeout(1000) // It saves once a second at most.
+  await Close(page)
+
+  // Its score came once more, and stood twice in the list.
+  page = await context.newPage()
+  await Load(page)
+  await page.evaluate('folder.Film = () => null')
+  await Pass(page, 'loop.IsPointing')
+  assert.equal(await page.evaluate('Engine.G.Waits'), 'scored')
   await Next(Dialog('Briefing'))
   assert.equal(await page.evaluate('Engine.G.ScenarioName'), 'SCG02EA')
-  await page.close()
+  assert.deepEqual(await Names(), names)
+  await context.close()
 })
 
 Test('a mission that is lost starts again', skip, async (browser) => {
@@ -101,6 +133,20 @@ Test('a mission that is lost starts again', skip, async (browser) => {
   await page.click('dialog >> text=Yes')
   await Pass(page, 'loop.IsRunning && Engine.Frame > 20')
   assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.Waits]'), ['SCB01EA', ''])
+  await page.close()
+})
+
+Test('before the dinosaurs the player chooses the side, and the scientists are those of that side', skip, async (browser) => {
+  const page = await browser.newPage({ viewport: { width: 1300, height: 860 } })
+  await Open(page)
+  await page.selectOption('#mission', 'SCJ01EA')
+  await page.evaluate('folder.Film = () => null; loop.Advance = () => true')
+  await page.click('text=Play the mission')
+  await Pass(page, 'loop.IsPointing')
+  const box = (await page.locator('canvas').boundingBox())!
+  await page.mouse.click(box.x + box.width * 0.7, box.y + box.height / 2)
+  await Pass(page, Dialog('Briefing'))
+  assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.PlayerPtr.ActLike === Engine.HOUSE_BAD]'), ['SCJ01EA', true])
   await page.close()
 })
 
@@ -159,18 +205,10 @@ Test('a closed tab has saved its game by itself, and it goes on at the same tick
   const page = await Start(browser, 'SCG01EA', await context.newPage())
   await page.waitForTimeout(1000) // It saves once a second at most.
   await page.evaluate('while (Engine.Frame < 200) loop.Step()')
-  page.on('dialog', (dialog) => dialog.accept())
-  const closed = page.waitForEvent('close')
-  await page.close({ runBeforeUnload: true })
-  await closed
+  await Close(page)
 
   const other = await context.newPage()
-  await Open(other)
-  await other.click('button:text-is("Load")')
-  assert.match((await other.textContent('dialog:has-text("Load a game") option'))!, /GDI 1.*saved by itself/)
-  assert.equal(await other.locator('dialog:has-text("Load a game") option').count(), 1)
-  await other.evaluate('loop.Advance = () => true')
-  await other.click('dialog:has-text("Load a game") >> button:text-is("Load")')
+  await Load(other)
   await Pass(other, 'loop.IsRunning')
   assert.equal(await other.evaluate('Engine.Frame'), 200)
   await context.close()

@@ -346,8 +346,8 @@ export function Select_Game(name: string | null, difficulty: number): boolean {
     G.ScenPlayer = [SCEN_PLAYER_GDI, SCEN_PLAYER_NOD, SCEN_PLAYER_JP, SCEN_PLAYER_MPLAYER]['GBJM'.indexOf(side.toUpperCase())]!
     G.ScenDir = dir!.toUpperCase() === 'W' ? SCEN_DIR_WEST : SCEN_DIR_EAST
     G.ScenVar = variation!.toUpperCase() === 'L' ? SCEN_VAR_LOSE : 'ABCD'.indexOf(variation!.toUpperCase())
-    // The menus for the missions of the add-on, from 20 on, leave HOUSE_GOOD for both sides.
-    G.Whom = G.ScenPlayer === SCEN_PLAYER_NOD && G.Scenario < 20 ? HOUSE_BAD : HOUSE_GOOD
+    // The menus for the missions of the add-on, from 20 on, leave HOUSE_GOOD for both sides. Before those with dinosaurs the player chooses, as before a campaign.
+    if (G.ScenPlayer !== SCEN_PLAYER_JP) G.Whom = G.ScenPlayer === SCEN_PLAYER_NOD && G.Scenario < 20 ? HOUSE_BAD : HOUSE_GOOD
     G.BuildLevel = 1
     Set_Jurassic(G.ScenPlayer === SCEN_PLAYER_JP)
     G.GameToPlay = GAME_NORMAL
@@ -411,7 +411,7 @@ export function Select_Game(name: string | null, difficulty: number): boolean {
  * Switches the dinosaurs on or off. The original does it with its command line, before it loads the pictures, and only then it loads those of the dinosaurs and
  * gives their house its color on the radar. So both are done here, and the pictures for the sidebar come with the theater.
  */
-function Set_Jurassic(on: boolean): void {
+export function Set_Jurassic(on: boolean): void {
   const load = on && !(Special.IsJurassic && G.AreThingiesEnabled)
   Special.IsJurassic = G.AreThingiesEnabled = on
   if (!load) return

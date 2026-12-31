@@ -19,6 +19,8 @@ export interface GameChoice {
 /** The letter in the names of the missions. The dinosaurs were hidden: the program of 1995 wanted a secret word when it was started. */
 const Sides = [['G', 'GDI'], ['B', 'Nod'], ['J', 'Dinosaurs']] as const
 
+export const Is_Jurassic = (mission: string): boolean => mission.startsWith('SCJ')
+
 /** The missions in the player's files, by side. */
 function Mission_Choice(): HTMLSelectElement {
   const groups = Sides.map(([letter, label]) => {
