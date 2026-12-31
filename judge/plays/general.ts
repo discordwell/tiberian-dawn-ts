@@ -52,6 +52,8 @@ export class General extends Player {
     /** Buildings that are enough for a script, in this order, in place of a whole base. */
     order: null as readonly number[] | null,
     train: true,
+    /** Whether damaged buildings are repaired. */
+    repair: true,
     /** Whether damaged vehicles go back to the workshop. */
     heal: true,
     attack: true,
@@ -173,7 +175,7 @@ export class General extends Player {
 
   private keep(): void {
     const { hands, house, buildings } = this
-    for (const b of buildings) if (b.Can_Repair() && !b.IsRepairing && house.Available_Money() > 300) hands.give('REPAIR', b.As_Target())
+    if (this.plan.repair) for (const b of buildings) if (b.Can_Repair() && !b.IsRepairing && house.Available_Money() > 300) hands.give('REPAIR', b.As_Target())
     if (td.Frame % 30 === 3) {
       this.deploy()
       this.dig()
