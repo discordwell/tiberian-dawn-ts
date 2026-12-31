@@ -16,11 +16,15 @@ const show = (o: td.ObjectClass | null): string => {
   return `${nameOf(o)} at ${td.Cell_X(cell)},${td.Cell_Y(cell)}`
 }
 
-/** Runs it with these keys held down. */
+/** Runs it with these keys held down and no others. Somebody else can be at the keyboard at the same time. */
 export function holding(keys: readonly number[], click: () => void): void {
-  for (const key of keys) Keyboard.Held.add(key & 0xff)
+  const { Held } = Keyboard
+  const before = [...Held]
+  Held.clear()
+  for (const key of keys) Held.add(key & 0xff)
   click()
-  Keyboard.Held.clear()
+  Held.clear()
+  for (const key of before) Held.add(key)
 }
 
 /** What clicks on an object or a cell order those who are selected, each as `Type Whom Mission Target Destination`. Nothing changes within a tick but the selection. */
