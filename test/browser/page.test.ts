@@ -287,6 +287,8 @@ Test('the images of both discs give the whole game with its films, and the brows
     await page.click('text=Use these')
     await To_Menu(page)
     assert.deepEqual(await Missions(), ['SCG02EA'])
+    const Saved = (): Promise<number> => page.evaluate(`Engine.Main_Game('SCG02EA', 1), Engine.Save_Game().length`)
+    const saved = await Saved()
     // Not the German texts that lie on the disc too.
     assert.match(await page.evaluate('Engine.Text_String(Engine.TXT_SCENARIO_WON)'), /^accomplished/i)
 
@@ -296,6 +298,8 @@ Test('the images of both discs give the whole game with its films, and the brows
     await page.click('dialog >> text=Back')
     await To_Menu(page)
     assert.deepEqual(await Missions(), ['SCG02EA', 'SCB02EA'])
+    // It was eight times as large, with pictures of the files as they were before. For that no browser has room when the tab closes.
+    assert.ok((await Saved()) < 2 * saved)
 
     await page.reload()
     await To_Menu(page)

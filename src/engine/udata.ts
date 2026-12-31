@@ -202,7 +202,7 @@ export class UnitTypeClass extends TechnoTypeClass {
     /*
     **	Load the wake shapes in at this time.
     */
-    UnitTypeClass.WakeShapes ??= MixFileClass.Retrieve('WAKE.SHP')
+    UnitTypeClass.WakeShapes = MixFileClass.Retrieve('WAKE.SHP')
   }
 
   /** Fetches the sidebar icons of a theater. */

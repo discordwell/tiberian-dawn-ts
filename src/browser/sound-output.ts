@@ -27,9 +27,16 @@ export const SAMPLE_RATE = 22050
 const AHEAD = 2
 /** The way of an order to the sound card. */
 const DELAY = 0.02
+/**
+ * What has more samples than this is a song and comes in pieces, and its order goes out earlier. Firefox tells the time up to a twentieth of a second too late. With
+ * a late order the first piece would begin late too, and still sound when the second begins.
+ */
+export const SONG = 10 * SAMPLE_RATE
+const DELAY_OF_SONG = 0.1
 
 interface Voice {
   readonly Rate: number
+  readonly Delay: number
   readonly Blocks: Iterator<Int16Array | Uint8Array>
   readonly Gain: GainNode
   /** When the voice was asked for, by the clock on the wall. */
@@ -53,7 +60,7 @@ export class WebAudioOutput implements SoundOutput {
     const node = new GainNode(this.Context, { gain })
     if (pan === 0) node.connect(this.Context.destination)
     else node.connect(new StereoPannerNode(this.Context, { pan })).connect(this.Context.destination)
-    const voice: Voice = { Rate: Playback_Rate(sample), Blocks: sample.Blocks()[Symbol.iterator](), Gain: node, Asked: performance.now(), Next: 0, Done: false }
+    const voice: Voice = { Rate: Playback_Rate(sample), Delay: sample.Length > SONG ? DELAY_OF_SONG : DELAY, Blocks: sample.Blocks()[Symbol.iterator](), Gain: node, Asked: performance.now(), Next: 0, Done: false }
     this.Voices.set(handle, voice)
     this.Fetch(voice)
   }
@@ -96,7 +103,9 @@ export class WebAudioOutput implements SoundOutput {
       if (block instanceof Int16Array) for (let i = 0; i < block.length; i++) channel[i] = block[i]! / 0x8000
       else for (let i = 0; i < block.length; i++) channel[i] = (block[i]! - 0x80) / 0x80
 
-      if (voice.Next < now) voice.Next = now + DELAY
+      // Unpacking has taken its time. A piece that comes too late begins at once, and the next one would not wait for its end.
+      const { currentTime } = this.Context
+      if (voice.Next < currentTime) voice.Next = currentTime + voice.Delay
       const source = new AudioBufferSourceNode(this.Context, { buffer })
       source.connect(voice.Gain)
       source.start(voice.Next)

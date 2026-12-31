@@ -105,7 +105,11 @@ async function Main(): Promise<void> {
   }, { capture: true })
   // Where the browser does not lend it to the page, the Escape key ends the full screen and does nothing else. The player asked for the options with it, or for the end of a film.
   document.addEventListener('fullscreenchange', () => void (document.fullscreenElement === null && (loop.IsRunning || sound.InMovie) && Keyboard.Put_Key_Message(KN_ESC)))
-  addEventListener('beforeunload', (event) => void (G.GameActive && !failed && event.preventDefault())) // Or the game would be lost.
+  addEventListener('beforeunload', (event) => {
+    if (!G.GameActive || failed) return
+    void Keep_By_Itself(true) // For what comes later Chrome gives half a second, and in that a slow machine has saved nothing.
+    event.preventDefault() // The browser asks whether the player means it.
+  })
 
   if (DEVELOPMENT) Object.assign(window, { Engine: await import('../../engine/all.ts'), loop, folder })
 

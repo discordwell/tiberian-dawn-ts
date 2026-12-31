@@ -19,7 +19,7 @@
 // Translated to TypeScript and changed: RADAR.CPP, the picture of the radar.
 
 import {
-  BLACK, BOXSTYLE_RAISED, CLOAKED, Cell_X, Cell_Y, Coord_Cell, Coord_XLepton, Coord_YLepton, DKGREY, DisplayClass, G, GREY, HOUSE_COUNT, HOUSE_FIRST, HOUSE_MULTI1, HOUSE_NONE, HouseClass,
+  BLACK, BOXSTYLE_RAISED, CLOAKED, Cell_X, Cell_Y, Coord_Cell, Coord_XLepton, Coord_YLepton, DKGREY, DisplayClass, G, GREY, HOUSE_COUNT, HOUSE_FIRST, HOUSE_MULTI1, HouseClass,
   HouseTypeClass, LTGREEN, LTGREY, Lepton_To_Cell, MAP_CELL_TOTAL, MPlayerID, MPlayerNames, MPlayerTColors, Map, OVERLAY_NONE, OverlayTypeClass, RTTI_AIRCRAFT, RTTI_INFANTRY, RTTI_TERRAIN,
   RTTI_UNIT, RadarClass, RadarClass_MAX_RADAR_FRAMES as MAX_RADAR_FRAMES, RadarClass_PIXELSTACK as PIXELSTACK, RadarClass_RADAR_ACTIVATED_FRAME as RADAR_ACTIVATED_FRAME, Special, TBLACK,
   TEMPLATE_CLEAR1, TEMPLATE_NONE, TPF_6PT_GRAD, TPF_NOSHADOW, TPF_RIGHT, TPF_USE_GRAD_PAL, TXT_COMPUTER, TXT_KILLS_COLON, TXT_NAME_COLON, TemplateTypeClass, Text_String, WINDOW_MAIN, XY_Cell,
@@ -31,8 +31,8 @@ import {
   Set_Logic_Page,
 } from './shared.ts'
 
-/** The house whose frame RadarAnim is. */
-let _house = HOUSE_NONE
+/** The file of RadarAnim. The original asks only whether the house is another one, but here the dinosaurs come and go between two missions. */
+let _name = ''
 
 RadarClass.prototype.Draw_It = function (this: RadarClass, forced = false): void {
   DisplayClass.prototype.Draw_It.call(this, forced)
@@ -43,9 +43,10 @@ RadarClass.prototype.Draw_It = function (this: RadarClass, forced = false): void
   if (!forced && !this.IsToRedraw_Radar && !RadarClass.FullRedraw) return
 
   const { ActLike } = G.PlayerPtr!
-  if (ActLike !== _house) {
-    RadarClass.RadarAnim = Hires_Retrieve(Special.IsJurassic && G.AreThingiesEnabled ? 'RADAR.JP' : `RADAR.${HouseTypeClass.As_Reference(ActLike).Suffix}`)
-    _house = ActLike
+  const name = Special.IsJurassic && G.AreThingiesEnabled ? 'RADAR.JP' : `RADAR.${HouseTypeClass.As_Reference(ActLike).Suffix}`
+  if (name !== _name || RadarClass.RadarAnim === null) {
+    RadarClass.RadarAnim = Hires_Retrieve(name)
+    _name = name
   }
 
   /*

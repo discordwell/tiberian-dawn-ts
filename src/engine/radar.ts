@@ -277,6 +277,7 @@ export class RadarClass extends DisplayClass {
     }
 
     super.One_Time()
+    RadarClass.RadarAnim = null // The drawing fetches it from the files as they are now.
     RadarClass.RadarButton.X = this.RadX + this.RadOffX
     RadarClass.RadarButton.Y = this.RadY + this.RadOffY
     RadarClass.RadarButton.Width = this.RadIWidth

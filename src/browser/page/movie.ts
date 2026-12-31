@@ -37,8 +37,8 @@ const AHEAD = 2.5
 const ENOUGH = 0.5
 /** So many frames are unpacked in one sixtieth of a second, at most. */
 const AT_ONCE = 4
-/** The way of an order to the sound card, in seconds. */
-const DELAY = 0.02
+/** The way of an order to the sound card, in seconds. The sound comes in pieces, and one that is late would still sound under the next: see sound-output.ts. */
+const DELAY = 0.1
 /** The clock of the sound card may take a second to start. When it stood still for so many sixtieths it does not work, and the film goes on without it. */
 const DEAF = 3 * TIMER_SECOND
 

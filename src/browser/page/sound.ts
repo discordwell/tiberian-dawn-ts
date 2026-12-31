@@ -2,23 +2,20 @@
 
 import { Is_Available, Load_Alloc_Data, Map as GameMap, Options, SoundQueue, Special, Theme, type SoundRequest, type ThemePlayer } from '../../engine/all.ts'
 import { Uncompress_Pieces } from '../../formats/aud.ts'
-import { Audio_Init } from '../sound-output.ts'
+import { Audio_Init, SONG } from '../sound-output.ts'
 import { Sound_Effect, Sound_Effect_Coord, type SoundGame } from '../sound-effect.ts'
 import { SoundClass, type Sample } from '../sound.ts'
 import { SpeechClass } from '../speech.ts'
 
 const AUD_FLAG_16BIT = 2
-/** So many samples go to the sound card at a time. Most sounds are shorter, and a song is cut up. */
+/** A song goes to the sound card in pieces of so many samples while it plays, and all else as a whole. */
 const PIECE = 1 << 16
 
 /** The numbers come from the header, and the samples are unpacked while the sound plays. */
 function Read_Sample(data: Uint8Array): Sample {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
-  return {
-    Rate: view.getUint16(0, true),
-    Length: view.getInt32(6, true) >> (view.getUint8(10) & AUD_FLAG_16BIT ? 1 : 0),
-    Blocks: () => Uncompress_Pieces(data, PIECE),
-  }
+  const Length = view.getInt32(6, true) >> (view.getUint8(10) & AUD_FLAG_16BIT ? 1 : 0)
+  return { Rate: view.getUint16(0, true), Length, Blocks: () => Uncompress_Pieces(data, Length > SONG ? PIECE : Length) }
 }
 
 export class PageSound {

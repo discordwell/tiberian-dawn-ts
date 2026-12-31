@@ -189,6 +189,9 @@ export class MouseClass extends ScrollClass {
   override One_Time(): void {
     super.One_Time()
     MouseClass.MouseShapes = MixFileClass.Retrieve('MOUSE.SHP')
+    // When the player adds files, all is read again. The shape of before is of a file that is closed, and a saved game would hold that file whole.
+    MouseCursor.Shape = null
+    MouseStatics.startup = false
   }
 
   override Init_Clear(): void {
