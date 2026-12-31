@@ -55,7 +55,8 @@ export class ScreenClass {
     canvas.width = width
     canvas.height = height
     canvas.style.cssText = 'position: absolute; left: 0; top: 0; transform-origin: 0 0'
-    this.context = canvas.getContext('2d', { alpha: false })!
+    // Whole pictures come from memory, and nothing is drawn by the graphics card. Without that word WebKit takes ten milliseconds for each, and the others twice as long.
+    this.context = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
     this.image = this.context.createImageData(width, height)
     this.bits = new Uint32Array(this.image.data.buffer)
     new ResizeObserver(() => this.Fit()).observe(canvas.parentElement!)
