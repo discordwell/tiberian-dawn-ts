@@ -26,7 +26,7 @@ is older than the files in `tools/original` is refused.
 node judge/run.ts                         # every mission, 5000 ticks, side by side
 node judge/run.ts SCG01EA --ticks 500     # one
 node judge/run.ts SCB01EA --orders orders.txt
-node judge/run.ts --port gcc              # the original against another build of itself
+node judge/run.ts --port gcc              # the original against another build of itself. Do this for gcc, native64 and pattern, and with --plays, after each change of the patch
 node judge/run.ts --out judge/results/port.json && node judge/table.ts    # the table in README.md
 node judge/run.ts SCB01EA --port native --fault "77 draw"    # one random number too many, or "77 UNIT 0": one point of health less
 node judge/run.ts --player 7 --ticks 12000                # orders by chance: the player with seed 7 plays each mission in the port, then both get his orders
@@ -221,5 +221,5 @@ puts these right. Where it says "the program", the instructions of the game's ow
 - The byte in front of an empty path is 0, and so is what lies in `Path` behind its end. An entry goes out of the sidebar with `memmove`. A loaded house keeps its threats and its `BlitzTime`.
 
 All builds of the patched source agree on all 56 missions of the two discs for 5000 ticks: 32 and 64 bits, clang and gcc, and with rubbish in every variable that the original forgot to set. They do so too
-with the orders of a player who does things by chance, also under the sanitizers for addresses and undefined behaviour. What those still name changes nothing: a shift by 255, which the
+on every whole play of `judge/orders`, won and lost, and with the orders of a player who does things by chance, also under the sanitizers for addresses and undefined behaviour. What those still name changes nothing: a shift by 255, which the
 processor takes modulo 32 as JavaScript does, the address of a weapon that a soldier does not have, and 16 bytes of colours behind the end of their table.
