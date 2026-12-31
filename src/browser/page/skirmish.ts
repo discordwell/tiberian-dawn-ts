@@ -8,7 +8,7 @@ import { Ask, Choice, Labelled, Make, Slider } from './panel.ts'
 
 /** The houses and colours by their numbers. */
 const Houses = [[String(HOUSE_GOOD), 'GDI'], [String(HOUSE_BAD), 'Nod']] as const
-const Colours = ['Yellow', 'Red', 'Blue-green', 'Orange', 'Green', 'Blue']
+const Colours = ['Yellow', 'Red', 'Blue-green', 'Orange', 'Green', 'Blue-grey']
 const MOST_CREDITS = 9999
 const MOST_COMPUTERS = 5
 

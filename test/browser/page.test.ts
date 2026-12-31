@@ -163,7 +163,7 @@ Test('a mission that begins anew shows its film again', skip, async (browser) =>
   await page.close()
 })
 
-Test('a skirmish is won and counts in the score, and the next one is lost', skip, async (browser) => {
+Test('a skirmish is won and counts in the score, the next one is given up, and the third one left', skip, async (browser) => {
   const page = await browser.newPage({ viewport: { width: 1300, height: 860 } })
   await Open(page)
   await page.click('button:text-is("Skirmish")')
@@ -182,8 +182,13 @@ Test('a skirmish is won and counts in the score, and the next one is lost', skip
     await dialog.locator('button:text-is("Play")').click()
     await Pass(page, 'loop.IsRunning && Engine.Frame > 20')
   }
-  /** As when somebody gives up. */
-  const Destroy = (whom: string): Promise<unknown> => page.evaluate(`for (const house of Engine.Houses.ActivePointers) if (${whom}) house.Blowup_All()`)
+  /** Chooses in the options, and says yes. */
+  const End = async (how: string): Promise<void> => {
+    await page.keyboard.press('Escape')
+    await Pass(page, Dialog('Options'))
+    await page.click(`dialog >> button:text-is("${how}")`)
+    await page.click(`dialog:has-text("${how}") >> button:text-is("${how}")`)
+  }
   /** Past the announcement and the score, with a click now and then. */
   const To_Dialog = async (): Promise<void> => {
     await Pass(page, '!loop.IsRunning')
@@ -198,13 +203,18 @@ Test('a skirmish is won and counts in the score, and the next one is lost', skip
 
   await Play()
   assert.deepEqual(await page.evaluate('[Engine.G.ScenarioName, Engine.G.PlayerPtr.ActLike, Engine.G.MPlayerMax, Engine.G.MPlayerUnitCount]'), ['SCM03EA', 1, 6, 6])
-  await Destroy('house.Class.House >= Engine.HOUSE_MULTI1 && !house.IsHuman')
+  await page.evaluate('for (const house of Engine.Houses.ActivePointers) if (house.Class.House >= Engine.HOUSE_MULTI1 && !house.IsHuman) house.Blowup_All()')
   await To_Dialog()
   assert.deepEqual(await Score(), ['Jorg', 1, 1])
 
   assert.equal(await dialog.locator('label:has-text("Computer players") input').inputValue(), '5')
   await Play()
-  await Destroy('house.IsHuman')
+  await End('Give up')
+  await To_Dialog()
+  assert.deepEqual(await Score(), ['Jorg', 1, 2])
+
+  await Play()
+  await End('Leave')
   await To_Dialog()
   assert.deepEqual(await Score(), ['Jorg', 1, 2])
   await dialog.locator('button:text-is("Back")').click()
