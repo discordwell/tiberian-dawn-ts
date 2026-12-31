@@ -25,6 +25,9 @@ export function weaponsOf(who: Mine, against: Mine): { hurt: number; range: numb
   return { hurt, range }
 }
 
+/** How many cells somebody has to walk until his weapon reaches an enemy. */
+export const cellsTo = (man: Mine, foe: Mine): number => Math.max(0, man.Distance_Abstract(foe) / 256 - weaponsOf(man, foe).range)
+
 /** For each cell, how much damage per 100 ticks reaches it, from everybody in `foes`. */
 export function danger(foes: readonly Mine[], against: Mine): Float32Array {
   const field = new Float32Array(SIDE * SIDE)

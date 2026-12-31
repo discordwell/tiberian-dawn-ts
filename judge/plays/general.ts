@@ -7,7 +7,7 @@ import { inReach } from '../mouse.ts'
 import { factoryOf, weapon } from '../possible.ts'
 import type { Hands, Mine } from './hands.ts'
 import { SCRIPTS, type Script } from './missions.ts'
-import { beside, danger, passable, ways, weaponsOf, type Ways } from './paths.ts'
+import { beside, cellsTo, danger, passable, ways, weaponsOf, type Ways } from './paths.ts'
 import { alive, apart, cellOf, HARMLESS, isAircraft, isBuilding, isInfantry, nameOf, onMap, Player } from './player.ts'
 
 export type { Script }
@@ -75,6 +75,8 @@ export class General extends Player {
     goal: (foe: Mine): boolean => !HARMLESS.test(nameOf(foe)) && !/^(C\d+|CHAN|DELPHI|MOEBIUS)$/.test(nameOf(foe)),
     /** Whom nobody shoots at, whatever weapon he has. */
     spare: (_foe: Mine): boolean => false,
+    /** Whom somebody shoots at: the one with the least. `_others` is how much the others hurt him in 50 ticks already. */
+    price: (man: Foot, foe: Mine, _others: number): number => man.Distance_Abstract(foe) / 256 + (foe.Is_Weapon_Equipped() ? 0 : 5),
   }
   private readonly script: Script | null
   private readonly wave = new Set<Mine>()
@@ -440,6 +442,7 @@ export class General extends Player {
   /** Gives each one an enemy to shoot at, the nearest armed one first. Says who has none. */
   fight(group: readonly Foot[], foes: readonly Mine[], far: number): Foot[] {
     const free: Foot[] = []
+    const aimed = new Map<Mine, number>()
     const seen = foes.filter((foe) => foe.Cloak !== td.CLOAKED && !this.plan.spare(foe) && (this.plan.goal(foe) || foe.Is_Weapon_Equipped()) && group.some((man) => apart(cellOf(man), cellOf(foe)) <= far) && inReach(foe))
     for (const man of group) {
       const near = seen.filter((foe) => apart(cellOf(man), cellOf(foe)) <= far && weaponsOf(man, foe).hurt > 1)
@@ -447,8 +450,10 @@ export class General extends Player {
         free.push(man)
         continue
       }
-      const worth = (foe: Mine) => man.Distance_Abstract(foe) / 256 + (foe.Is_Weapon_Equipped() ? 0 : 5) + (foe.As_Target() === man.TarCom ? -2 : 0)
-      const foe = near.reduce((best, other) => (worth(other) < worth(best) ? other : best))
+      const price = (foe: Mine) => this.plan.price(man, foe, aimed.get(foe) ?? 0) + (foe.As_Target() === man.TarCom ? -2 : 0)
+      const foe = near.reduce((best, other) => (price(other) < price(best) ? other : best))
+      // Who still walks there does less
+      aimed.set(foe, (aimed.get(foe) ?? 0) + weaponsOf(man, foe).hurt * (cellsTo(man, foe) < 1 ? 0.5 : 0.15))
       // The shells of a tank hardly hurt a soldier, but its tracks kill him
       if (this.plan.crush && isInfantry(foe) && !isInfantry(man) && (man as td.UnitClass).Class.IsCrusher && apart(cellOf(man), cellOf(foe)) <= 4 && passable(man, cellOf(foe))) {
         if (man.NavCom !== td.As_Target_Cell(cellOf(foe)) && this.hands.room >= 10) this.hands.click([man], cellOf(foe))
@@ -461,6 +466,21 @@ export class General extends Player {
       this.hands.click([man], foe)
     }
     return free
+  }
+
+  /** The tanks of the computer drive over soldiers who shoot at them from near by. These step aside, away from where the tank goes. */
+  dodge(group: readonly Foot[]): void {
+    const tanks = this.foes.filter((foe) => foe.What_Am_I() === td.RTTI_UNIT && (foe as td.UnitClass).Class.IsCrusher) as td.UnitClass[]
+    for (const man of group.filter(isInfantry) as Foot[]) {
+      const tank = tanks.find((one) => td.Distance(one.Center_Coord(), man.Center_Coord()) < 0x1a0)
+      if (tank === undefined || this.hands.room < 10) continue
+      const ahead = td.Coord_Move(tank.Center_Coord(), tank.PrimaryFacing.Current(), 0x180)
+      const far = (cell: number) => Math.min(td.Distance(td.Cell_Coord(cell), ahead), td.Distance(td.Cell_Coord(cell), tank.Center_Coord()))
+      const cells = [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [2, -2], [-2, 2], [-2, -2]].map(([x, y]) => cellOf(man) + td.MAP_CELL_W * y! + x!).filter((cell) => passable(man, cell))
+      if (cells.length === 0) continue
+      const best = cells.reduce((one, other) => (far(other) > far(one) ? other : one))
+      if (!td.Target_Legal(man.NavCom) || apart(td.As_Cell(man.NavCom), best) >= 2) this.hands.click([man], best)
+    }
   }
 
   /**
